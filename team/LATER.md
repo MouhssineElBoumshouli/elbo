@@ -23,3 +23,6 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - A decision file's "Picked:" line doubles the full stop when the pick already ends with one ("days.."). Fixing it changes how later saves compare decisions, so it needs a migration-safe comparison first.
 - A shared plan is written to the checkout, not committed: the sharer must commit and push it before teammates can push back ("Pull the plan first"). A "Share" that also commits `.team/plan.json` would remove that step.
 - The decision file keeps the plan's original "why" after a push-back changes the pick; only the push-back line explains the new pick.
+- "Save for later" from inside a chat: today an agent writes `.team/later.md` because the AGENTS.md section tells it to; there is no chat button or team tool for it.
+- "Not yet" on "Version 1 is done" lasts until the page reloads; it is not remembered.
+- Planning runs are not kept across a server restart once saved ("only the 20 newest plans are kept" showed for a saved run after a restart).

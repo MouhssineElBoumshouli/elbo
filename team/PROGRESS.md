@@ -2,6 +2,41 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-01: Elbo 1.0 Part D, the finish line
+
+- **What changed** (`c8abf9052d`):
+  - **Done when.**
+    - The writer returns 3 to 6 checks, each a must-have plus a plain test, and leaves them out of its prose.
+    - The app adds them as a "Done when" checklist in `.team/plan.md` (`planRender.ts`) and as a section on the plan page (`TeamPlanView.doneWhen`).
+    - The reviewer marks "a task that no Done when check needs" as a should.
+  - **Later list.**
+    - `.team/later.md` (pure: `team/planning/finishLine.ts`), with "Saved for later" and an input on the plan page (questions step and finished plan).
+    - Elbo's AGENTS.md section now says "Build only what's in the plan. Put new ideas in `.team/later.md` instead of building them." In a chat, the agent follows that line; there is no separate chat button.
+  - **Version 1 is done.**
+    - A card on Team home (Today when solo) appears once every task of the saved plan is done; the server counts them, because the feed leaves out finished tasks.
+    - "Ship it" writes a `Shipped: date` line in `.team/plan.md`. The card then becomes "Version 1 shipped on … · Not shipped yet", which removes the line again.
+    - "Plan the next part" opens the plan page, where the Later list is shown.
+    - "Not yet" hides the card for now. The pure logic and its test are in `versionDone.logic.ts`.
+  - **Services.** New `TeamFinishLine` service and three RPCs (`team.finishLine`, `team.saveForLater`, `team.setShipped`). `failureText` is now one shared file instead of two copies.
+- **Checked:**
+  - `check:changed` passed. Tests cover later.md (no duplicates, a person's own lines), the Shipped line (set and remove), plan task progress, the card states, the "Done when" render, the AGENTS line and the grader's `doneWhenFits`.
+  - **Eval:** `project-plans --case weekend-todo --no-baseline`, one sample, run on the existing Codex and Claude logins. The plan had 4 checks, rendered as the checklist. The review gave two shoulds; one of them was a task "No 'Done when' check needs". The grader's new row "Done when: 3 to 6 checks" is in the report.
+  - **Live (host server, team-demo31):**
+    - "Save for later" wrote `.team/later.md` and listed the idea; the same idea in other capitals was not added again.
+    - With a `Shipped:` line put in by hand, Team home showed "Version 1 shipped on 2026-12-01", and "Not shipped yet" removed the line from the file.
+    - Team home showed no card for a plan with no tasks.
+- **Not checked live:**
+  - The "Version 1 is done" card itself (team-demo31's plan has no tasks; covered by the logic test).
+  - "Done when" on the plan page: the saved run is not kept after a restart, and writing a new plan costs another run. The render and the view field are tested.
+- **Next:** Part E:
+  - `docs/user/README.md` "Getting started" and a short planning section.
+  - The full server typecheck, alone.
+  - The main-flow walkthrough on a fresh demo project.
+  - Fixes only for must-have breakers.
+  - A Beta release.
+  - `team/TWO_PERSON_TEST.md`.
+  - The final report.
+
 ## 2026-12-01: Elbo 1.0 Part C, planning slice 6 (team decisions)
 
 - **What changed** (`2822e5eb92` and the follow-up commit with this entry):
