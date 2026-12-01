@@ -13,9 +13,27 @@ export interface DecidedInput {
   /** "Adam: prefers PostgreSQL", one per member. */
   readonly votes: ReadonlyArray<string>;
   readonly decidedBy: string | null;
+  /** The reasoning for the decided pick when it isn't the plan's own: a push-back's answer. */
+  readonly why: string | null;
 }
 
 const VOTES_HEADING = "## Votes";
+const HISTORY_HEADING = "## How we got here";
+
+/** The text with `line` added at the end of "How we got here", made before the votes if missing. */
+function withHistoryLine(text: string, line: string): string {
+  const at = text.indexOf(`\n${HISTORY_HEADING}`);
+  if (at >= 0) {
+    const next = text.indexOf("\n## ", at + 1);
+    const end = next >= 0 ? next : text.length;
+    return `${text.slice(0, end).replace(/\s*$/u, "")}\n${line}\n${text.slice(end)}`;
+  }
+  const section = `${HISTORY_HEADING}\n\n${line}\n`;
+  const votes = text.indexOf(`\n${VOTES_HEADING}`);
+  return votes >= 0
+    ? `${text.slice(0, votes).replace(/\s*$/u, "")}\n\n${section}${text.slice(votes)}`
+    : `${text.replace(/\s*$/u, "")}\n\n${section}`;
+}
 const RULE_LINE = "Rule for agents:";
 
 /** The decision file after the decider decided or reopened it; the history stays as it was. */
@@ -23,7 +41,20 @@ export function decidedDecisionFile(raw: string, input: DecidedInput): string {
   const { fields, lists } = readFrontMatter(raw);
   const options = (lists.get("options") ?? []).map((option) => option.trim());
   const others = options.filter((option) => option !== input.pick);
-  let text = raw
+  // A new pick's own reasoning replaces the old one, which moves to "How we got here".
+  const pickedLine = /^Picked: (.*)$/mu.exec(raw)?.[1] ?? "";
+  const oldPick = pickedLine.replace(/\. Also looked at: .*$/u, "").replace(/\.$/u, "");
+  const oldWhy = /^Picked: .*\n\n([^\n]+)/mu.exec(raw)?.[1]?.trim() ?? "";
+  const newWhy = input.why?.trim() ?? "";
+  let source = raw;
+  if (newWhy !== "" && oldWhy !== "" && newWhy !== oldWhy && !oldWhy.startsWith(RULE_LINE)) {
+    source = source.replace(
+      /^(Picked: .*\n\n)[^\n]+/mu,
+      (_match, head: string) => `${head}${newWhy}`,
+    );
+    source = withHistoryLine(source, `- **Before the team decided:** ${oldPick}. ${oldWhy}`);
+  }
+  let text = source
     .replace(/^status:.*$/mu, `status: ${input.status}`)
     .replace(
       /^decided_by:.*$/mu,

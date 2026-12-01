@@ -29,8 +29,19 @@ describe("a team decision, decided", () => {
       rule: "Use PostgreSQL for every database.",
       votes: ["Adam: prefers PostgreSQL (the school runs it)", "Yassine: agrees"],
       decidedBy: "Sara",
+      why: "The school runs PostgreSQL and backs it up for us.",
     });
     assert.include(decided, "status: active");
+    // The reasoning matches the new pick; the plan's own moved to "How we got here".
+    assert.include(
+      decided,
+      "Picked: PostgreSQL. Also looked at: SQLite.\n\nThe school runs PostgreSQL",
+    );
+    assert.include(
+      decided,
+      "## How we got here\n\n- **Before the team decided:** SQLite. One file is simple to back up.\n",
+    );
+    assert.isBelow(decided.indexOf("## How we got here"), decided.indexOf("## Votes"));
     assert.include(decided, "decided_by: Sara, after the team's votes");
     assert.include(decided, "Picked: PostgreSQL. Also looked at: SQLite.");
     assert.include(decided, "Rule for agents: Use PostgreSQL for every database.");
@@ -46,7 +57,9 @@ describe("a team decision, decided", () => {
       rule: "Use PostgreSQL for every database.",
       votes: ["Adam: agrees"],
       decidedBy: null,
+      why: "The school runs PostgreSQL and backs it up for us.",
     });
+    assert.strictEqual(again.split("Before the team decided").length, 2);
     assert.include(again, "status: proposed");
     assert.strictEqual(again.split("## Votes").length, 2);
     assert.include(again, "- Adam: agrees");
@@ -59,6 +72,7 @@ describe("a team decision, decided", () => {
       rule: "Use SQLite through the ORM.",
       votes: [],
       decidedBy: "Sara",
+      why: null,
     });
     const rules = rulesFromDecisionFiles([
       { fileName: "0002-database.md", raw: active },

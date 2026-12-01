@@ -95,6 +95,25 @@ function actText(act: TeamNoteAct, nameOf: (memberId: string) => string): string
   }
 }
 
+/**
+ * The reasoning for a decided pick that isn't the plan's: the writer's answer to the push-back that
+ * proposed it, or a plain line when the decider switched without one. Null keeps the plan's own.
+ */
+function decidedWhy(
+  planPick: string,
+  state: NonNullable<ReturnType<typeof teamDecisionState>>,
+  nameOf: (memberId: string) => string,
+): string | null {
+  if (state.pick === planPick) return null;
+  const pushBack = state.pushBacks.findLast(
+    (entry) =>
+      entry.verdict === "change" && entry.pick === state.pick && entry.answer.trim() !== "",
+  );
+  if (pushBack !== undefined) return pushBack.answer;
+  const by = state.decidedBy ?? state.decider;
+  return `${nameOf(by)} picked this after the team's votes.`;
+}
+
 /** How a member's vote reads in the decision file. */
 const voteLine = (
   vote: Extract<TeamNoteAct, { readonly _tag: "vote" }> & { readonly by: string },
@@ -191,6 +210,7 @@ const make = Effect.gen(function* () {
             ),
           ],
           decidedBy: state.decidedBy === null ? null : nameOf(state.decidedBy),
+          why: decidedWhy(note.decision.picked, state, nameOf),
         }),
       );
       const files = yield* Effect.forEach(
