@@ -2,6 +2,13 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-01: Beta 1.0.0-nightly.20261201.13 released
+
+- `team-release.yml` on main `2b55b1b5e2`, channel beta: https://github.com/MouhssineElBoumshouli/elbo/actions/runs/46708181087. All jobs green, including Desktop Windows x64 Verify.
+- **Correction to the Part B entry:** the `ELBO_POSTHOG_KEY` repository variable is set (a `phc_` key; its value was not printed). This Beta therefore sends problem reports for people who say yes.
+- The first-run Windows job did not start on the release by itself; it ran by hand on the same code before the release (run 46706300102, pass). In LATER.md.
+- **What's left for 1.0:** the two-person test (`team/TWO_PERSON_TEST.md`, row 8) on this Beta, then Stable (row 9).
+
 ## 2026-12-01: Elbo 1.0 Part E, docs, walkthrough and Beta
 
 - **Docs** (`e33b4b777f`): `docs/user/README.md` has "Getting started" (install, the three AIs with one button each, no restart, the problem-reports question, Fix it in chats), a short "Planning" section (Done when, Saved for later, Version 1 is done, sharing and votes) and an updated "Privacy". The root README's privacy line matches.

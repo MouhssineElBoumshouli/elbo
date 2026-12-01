@@ -19,10 +19,10 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - `/pair#token=` links from `elbo pair` failed in the dev browser while the same kind of token worked in the pairing form.
 - The first-run job checks Antigravity's sign-in state only by assumption (a Google sign-in needs a browser).
 - Crash reports in problem reports: not built yet (Part B shipped setup checked, setup step failed and first chat). The list on the welcome screen leaves crashes out until they are sent. A crash needs a hook that still flushes before the process ends, and on the web side an RPC for client errors.
-- Problem reports need a real PostHog project (EU) and its key in the `ELBO_POSTHOG_KEY` repository variable; until then every build sends nothing.
 - A decision file's "Picked:" line doubles the full stop when the pick already ends with one ("days.."). Fixing it changes how later saves compare decisions, so it needs a migration-safe comparison first.
 - A shared plan is written to the checkout, not committed: the sharer must commit and push it before teammates can push back ("Pull the plan first"). A "Share" that also commits `.team/plan.json` would remove that step.
 - The decision file keeps the plan's original "why" after a push-back changes the pick; only the push-back line explains the new pick.
 - "Save for later" from inside a chat: today an agent writes `.team/later.md` because the AGENTS.md section tells it to; there is no chat button or team tool for it.
 - "Not yet" on "Version 1 is done" lasts until the page reloads; it is not remembered.
 - Planning runs are not kept across a server restart once saved ("only the 20 newest plans are kept" showed for a saved run after a restart).
+- The first-run Windows job's `release: published` trigger never fires: the release is made with the workflow's own token, and GitHub starts no workflows from those events. Run it by hand (`gh workflow run team-first-run.yml`) after each release, or start it from `team-release.yml`.
