@@ -1,15 +1,18 @@
 # team-layer: the Windows first-run proof (team/FINISH_LINE.md). On a clean windows-latest
 # machine, one process runs Elbo's own checks, installs Claude Code, Codex and Antigravity with
 # the commands the Install buttons use, re-reads the PATH and checks again: each must be found
-# "installed, signed out" without a restart. By hand and on releases, not on every push.
+# "installed, signed out" without a restart. By hand and after each release, not on every push.
 #
 #   gh workflow run team-first-run.yml -R MouhssineElBoumshouli/elbo --ref main
 name: Team first run (Windows)
 
 on:
   workflow_dispatch:
-  release:
-    types: [published]
+  # After each release. Not `release: published`: the release is made with the workflow's own
+  # token, and GitHub starts no workflows from events that token makes.
+  workflow_run:
+    workflows: ["Team release"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -18,11 +21,14 @@ jobs:
   first-run:
     name: First run on a clean Windows
     runs-on: windows-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          # The released commit, not whatever main has moved to since.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           sparse-checkout: |
             /*
             !/.repos/

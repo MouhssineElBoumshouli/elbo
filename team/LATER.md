@@ -25,4 +25,3 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - "Save for later" from inside a chat: today an agent writes `.team/later.md` because the AGENTS.md section tells it to; there is no chat button or team tool for it.
 - "Not yet" on "Version 1 is done" lasts until the page reloads; it is not remembered.
 - Planning runs are not kept across a server restart once saved ("only the 20 newest plans are kept" showed for a saved run after a restart).
-- The first-run Windows job's `release: published` trigger never fires: the release is made with the workflow's own token, and GitHub starts no workflows from those events. Run it by hand (`gh workflow run team-first-run.yml`) after each release, or start it from `team-release.yml`.
