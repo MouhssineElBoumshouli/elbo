@@ -42,7 +42,8 @@ Newest entries first. See team/WORKING_RULES.md for what each entry needs.
   - The throwaway repo `elbo-scratch-20261201` (private) is still on GitHub; say if it should be deleted.
   - The local copies `~/code/elbo-scratch-20261201` and `~/Elbo projects/elbo-scratch-20261201` are still there.
 - **Not tested:** accepting a real invite and a successful invite, since that needs a second GitHub account. That is what the two-person test is for.
-- **Next:** the Beta release, the first-run job on it, then the two-person test.
+- **Released:** Beta `1.0.0-nightly.20261201.14` (https://github.com/MouhssineElBoumshouli/elbo/actions/runs/46757301419, green). The Windows first-run job started by itself after it (run 46759003242, event `workflow_run`, on the released commit) and passed; the run by hand (46759118338) passed too.
+- **Next:** the two-person test (`team/TWO_PERSON_TEST.md`) on this Beta, then Stable.
 
 ## 2026-12-01: Beta 1.0.0-nightly.20261201.13 released
 
