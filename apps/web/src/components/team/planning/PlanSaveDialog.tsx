@@ -31,6 +31,9 @@ export function PlanSaveDialog(props: {
   readonly saving: boolean;
   readonly tellAgents: boolean;
   readonly onTellAgents: (tell: boolean) => void;
+  /** Team projects: share for votes instead of deciding alone. */
+  readonly share: boolean | null;
+  readonly onShare: (share: boolean) => void;
   readonly onSave: () => void;
   readonly onClose: () => void;
 }) {
@@ -139,6 +142,17 @@ export function PlanSaveDialog(props: {
               />
               Tell AI tools about this plan (AGENTS.md / CLAUDE.md)
             </label>
+            {props.share === null ? null : (
+              <label className="mt-1 flex cursor-pointer items-center gap-2 text-sm">
+                <Checkbox
+                  checked={props.share}
+                  disabled={props.saving}
+                  onCheckedChange={props.onShare}
+                />
+                Share with the team: everyone votes on each decision, and its rule is written once
+                you decide
+              </label>
+            )}
           </div>
         )}
         <DialogFooter>

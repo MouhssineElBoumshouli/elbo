@@ -45,6 +45,7 @@ const memberIdOf = (login: TeamLogin | string) => TeamMemberId.make(login);
 export const buildTeamNotes = (writers: ReadonlyArray<NoteWriter>): ReadonlyArray<TeamNote> => {
   const marks = new Map<string, Array<{ readonly by: string; readonly mark: TeamStateNoteMark }>>();
   const replies = new Map<string, Array<TeamNoteReply>>();
+  const acts = new Map<string, Array<TeamNote["acts"][number]>>();
   for (const writer of writers) {
     for (const mark of writer.file.noteMarks ?? []) {
       const list = marks.get(mark.noteId) ?? [];
@@ -60,6 +61,16 @@ export const buildTeamNotes = (writers: ReadonlyArray<NoteWriter>): ReadonlyArra
         createdAt: reply.createdAt,
       });
       replies.set(reply.noteId, list);
+      if (reply.act !== undefined) {
+        const noteActs = acts.get(reply.noteId) ?? [];
+        noteActs.push({
+          replyId: reply.replyId,
+          by: memberIdOf(writer.file.login),
+          act: reply.act,
+          createdAt: reply.createdAt,
+        });
+        acts.set(reply.noteId, noteActs);
+      }
     }
   }
 
@@ -104,6 +115,10 @@ export const buildTeamNotes = (writers: ReadonlyArray<NoteWriter>): ReadonlyArra
         replies: (replies.get(note.noteId) ?? [])
           .toSorted((a, b) => timeOf(a.createdAt) - timeOf(b.createdAt))
           .slice(-TEAM_NOTE_LIMITS.repliesPerNote),
+        decision: note.decision ?? null,
+        acts: (acts.get(note.noteId) ?? []).toSorted(
+          (a, b) => timeOf(a.createdAt) - timeOf(b.createdAt),
+        ),
       });
     }
   }

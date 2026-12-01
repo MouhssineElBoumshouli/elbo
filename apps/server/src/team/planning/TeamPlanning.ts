@@ -43,6 +43,7 @@ import { agreed, type DecisionAsk, openDecisions, withDecision } from "./planCha
 import { pickPlanSeats, planView, savePreviewView, stepOf } from "./planRun.ts";
 import { KEPT_RUNS, makePlanRuns, type Run } from "./planRuns.ts";
 import { TeamPlanSave } from "./planSaveService.ts";
+import { encodeSharedPlan, TeamPlanShared } from "./TeamPlanShared.ts";
 import { makePlanTurns } from "./planTurns.ts";
 
 export class TeamPlanning extends Context.Service<
@@ -86,6 +87,7 @@ const make = Effect.gen(function* () {
   const providers = yield* ProviderRegistry.ProviderRegistry;
   const teams = yield* TeamService;
   const planSave = yield* TeamPlanSave;
+  const planShared = yield* TeamPlanShared;
   const config = yield* ServerConfig.ServerConfig;
   const path = yield* Path.Path;
   const fileContext = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
@@ -244,21 +246,27 @@ const make = Effect.gen(function* () {
     const run = yield* runOf(input.runId);
     if (run.result === null) return yield* fail("This plan is not finished yet.");
     const open = openDecisions(run.result.decisions).length;
-    if (open > 0) {
+    // A shared plan's decisions are the team's to vote on, not the sharer's to settle first.
+    if (open > 0 && !input.share) {
       return yield* fail(
         `${open === 1 ? "1 decision still needs" : `${open} decisions still need`} your answer.`,
       );
     }
     const opened = yield* teamOf((yield* SubscriptionRef.get(run.state)).projectId);
     if (opened._tag === "NotInTeam") return yield* fail(opened.result.message);
+    const share = input.share && !opened.context.solo;
     return {
       run,
+      share,
       target: {
         teamRoot: opened.context.teamRoot,
         teamId: opened.context.teamFile.teamId,
         member: opened.context.member,
         plan: run.result,
         tellAgents: input.tellAgents,
+        sharedJson: share
+          ? yield* encodeSharedPlan({ brief: run.brief, plan: run.result }).pipe(Effect.orDie)
+          : null,
       },
     };
   });
@@ -270,8 +278,16 @@ const make = Effect.gen(function* () {
   });
 
   const save = Effect.fn("TeamPlanning.save")(function* (input: TeamPlanSaveInput) {
-    const { run, target } = yield* saveTarget(input);
+    const { run, target, share } = yield* saveTarget(input);
     const outcome = yield* planSave.save(target).pipe(Effect.mapError((e) => fail(e.detail)));
+    if (share) {
+      yield* planShared.share({
+        teamId: target.teamId,
+        member: target.member,
+        decisions: target.plan.decisions,
+        numbers: outcome.preview.numbers,
+      });
+    }
     run.saved = true;
     yield* persist(run);
     return savePreviewView(target.teamRoot, true, outcome.preview);

@@ -185,6 +185,7 @@ import * as TeamFeed from "./team/TeamFeed.ts"; // team-layer
 import * as TeamMergeFix from "./team/TeamMergeFix.ts"; // team-layer
 import * as TeamSetup from "./team/setup/TeamSetup.ts"; // team-layer
 import * as TeamPlanning from "./team/planning/TeamPlanning.ts"; // team-layer
+import * as TeamPlanShared from "./team/planning/TeamPlanShared.ts"; // team-layer
 import * as TeamNotes from "./team/TeamNotes.ts"; // team-layer
 import * as TeamQuestions from "./team/TeamQuestions.ts"; // team-layer
 
@@ -902,6 +903,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(TeamMergeFix.TeamMergeFix)({}),
   Layer.mock(TeamSetup.TeamSetup)({}), // team-layer
   Layer.mock(TeamPlanning.TeamPlanning)({}), // team-layer
+  Layer.mock(TeamPlanShared.TeamPlanShared)({}), // team-layer
 );
 
 const layerConfigSources = Layer.mergeAll(

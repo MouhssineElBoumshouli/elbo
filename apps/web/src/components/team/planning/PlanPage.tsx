@@ -105,7 +105,7 @@ export function PlanPage(props: {
   const suggested = suggestedSize(brief);
   const [size, setSize] = useState<TeamPlanSize | null>(null);
   const [busy, setBusy] = useState(false);
-  const saving = usePlanSave(props.environmentId, props.runId);
+  const saving = usePlanSave(props.environmentId, props.runId, members !== null);
 
   const start = useAtomCommand(teamPlanning.start, { reportFailure: false });
   const stop = useAtomCommand(teamPlanning.stop, { reportFailure: false });
@@ -344,7 +344,10 @@ export function PlanPage(props: {
                 {run.status === "done" ? (
                   <Button
                     disabled={
-                      busy || saving.busy || blocked !== null || (run.answering ?? pending) !== null
+                      busy ||
+                      saving.busy ||
+                      (blocked !== null && members === null) ||
+                      (run.answering ?? pending) !== null
                     }
                     onClick={() => void saving.open()}
                   >
@@ -362,7 +365,7 @@ export function PlanPage(props: {
                 <Button variant="ghost" onClick={() => void handleNewThread(projectRef)}>
                   Start building
                 </Button>
-                {blocked !== null ? (
+                {blocked !== null && members === null ? (
                   <span className="w-full text-sm text-warning-foreground">{blocked}</span>
                 ) : null}
               </div>
@@ -376,6 +379,8 @@ export function PlanPage(props: {
           saving={saving.busy}
           tellAgents={saving.tellAgents}
           onTellAgents={(tell) => void saving.setTellAgents(tell)}
+          share={saving.inTeam ? saving.share : null}
+          onShare={(share) => void saving.setShare(share)}
           onSave={() => void saving.confirm()}
           onClose={saving.close}
         />

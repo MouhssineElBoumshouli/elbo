@@ -1078,6 +1078,7 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
         path: path ?? null,
         forAgents: input.forAgents,
         createdAt: now,
+        ...(input.decision === undefined ? {} : { decision: input.decision }),
       }),
     );
     const { view: after } = yield* requireEntry(input.teamId);
@@ -1107,7 +1108,13 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
     const replyId = yield* newId;
     yield* changeMyFile(input.teamId, input.memberId, (file, now) =>
       NotesModel.markTeamNote(
-        NotesModel.addNoteReply(file, { noteId: input.noteId, replyId, text, createdAt: now }),
+        NotesModel.addNoteReply(file, {
+          noteId: input.noteId,
+          replyId,
+          text,
+          createdAt: now,
+          ...(input.act === undefined ? {} : { act: input.act }),
+        }),
         { noteId: input.noteId, seen: true },
         now,
       ),

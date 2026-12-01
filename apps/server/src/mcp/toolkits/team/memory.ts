@@ -260,10 +260,18 @@ export const parseDecision = (source: string, raw: string): MemoryEntry => {
     lists.get("files") ?? (fields.has("files") ? [fields.get("files")!] : []),
   );
   const who = fields.get("author") ?? "unknown";
+  // team-layer: a shared plan's decision waits for the team's votes; agents read, never vote.
+  const status = fields.get("status") ?? "";
+  const statusLabel =
+    status === "proposed"
+      ? "Proposed, not decided yet (the team is voting): "
+      : status.startsWith("replaced by")
+        ? `No longer in force, ${status}: `
+        : "";
   return {
     kind: "decision",
     says: firstWords(
-      firstParagraph.length > 0 ? `${title}: ${firstParagraph}` : title,
+      `${statusLabel}${firstParagraph.length > 0 ? `${title}: ${firstParagraph}` : title}`,
       TEAM_MEMORY_LIMITS.saysWords,
     ),
     who,

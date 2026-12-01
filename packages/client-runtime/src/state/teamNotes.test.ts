@@ -19,6 +19,8 @@ const note = (noteId: string, fields: Partial<TeamNote> = {}): TeamNote => ({
   doneAt: null,
   doneBy: null,
   replies: [],
+  decision: null,
+  acts: [],
   ...fields,
 });
 

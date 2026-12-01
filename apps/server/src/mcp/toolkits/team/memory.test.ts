@@ -184,6 +184,14 @@ describe("parseDecision", () => {
       "Use SQLite: One file, no server to run. Postgres later if we need it.",
     );
     assert.equal(decision.source, ".team/decisions/0001-use-sqlite.md");
+    const proposed = parseDecision(
+      ".team/decisions/0002-server.md",
+      "---\ntitle: Server\nstatus: proposed\nfrom: plan\n---\n\nPicked: Django.",
+    );
+    assert.equal(
+      proposed.says,
+      "Proposed, not decided yet (the team is voting): Server: Picked: Django.",
+    );
   });
 
   it("reads a dash list, and falls back to the heading or file name without front matter", () => {

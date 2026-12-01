@@ -32,6 +32,8 @@ export interface DecisionFileInput {
   readonly author: string;
   readonly date: string;
   readonly commit: string;
+  /** "proposed" when the plan is shared for the team's votes; its rules wait for the decider. */
+  readonly status: "active" | "proposed";
 }
 
 const slug = (text: string) =>
@@ -96,7 +98,7 @@ files: []
 commit: ${input.commit}
 options: ${yamlList(record.decision.options)}
 decided_by: ${decidedBy}
-status: active
+status: ${input.status}
 from: plan
 ---
 
@@ -133,6 +135,23 @@ function savedDecisions(decisions: ReadonlyArray<ExistingDecision>): ReadonlyArr
 
 const numberLabel = (number: number) => String(number).padStart(4, "0");
 
+/** A shared plan's "proposed" decision is still the plan's; only "replaced by" ends one. */
+const isLive = (status: string) => status === "active" || status === "proposed";
+
+/**
+ * The plan decision file a shared decision note is about: written by a plan, with the note's
+ * number and title. A team's own decisions share the numbering, so the number alone is not enough.
+ */
+export function findPlanDecisionFile(
+  existing: ReadonlyArray<ExistingDecision>,
+  decision: { readonly number: string; readonly title: string },
+): string | undefined {
+  return savedDecisions(existing).find(
+    (entry) =>
+      numberLabel(entry.number) === decision.number && sameText(entry.title, decision.title),
+  )?.fileName;
+}
+
 const replaced = (raw: string, by: string) =>
   raw.replace(/^status:.*$/mu, `status: replaced by ${by}`);
 
@@ -156,7 +175,7 @@ export function planDecisionFiles(input: DecisionFileInput) {
   for (const record of input.decisions) {
     const { decision } = record;
     const current = saved.find(
-      (entry) => entry.status === "active" && sameText(entry.title, decision.title),
+      (entry) => isLive(entry.status) && sameText(entry.title, decision.title),
     );
     if (current !== undefined) matched.add(current.fileName);
     if (current !== undefined && coreOf(current.body) === decisionCore(decision).trim()) {
@@ -197,7 +216,7 @@ export function planDecisionFiles(input: DecisionFileInput) {
     }
   }
   const kept = saved
-    .filter((entry) => entry.status === "active" && !matched.has(entry.fileName))
+    .filter((entry) => isLive(entry.status) && !matched.has(entry.fileName))
     .map((entry) => ({ number: numberLabel(entry.number), title: entry.title }));
   return { files, active, kept };
 }

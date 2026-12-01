@@ -16,6 +16,7 @@ import {
   planSaveProblems,
   previewPlanSave,
 } from "./planSave.ts";
+import { findPlanDecisionFile } from "./planSaveDecisions.ts";
 import type { PlanResult } from "./planSchemas.ts";
 
 const teamId = TeamId.make("team-1");
@@ -125,6 +126,7 @@ function inputFor(
     date: "2026-11-23",
     commit: "def",
     agentFiles,
+    shared: null,
   };
 }
 
@@ -350,5 +352,47 @@ describe("previewPlanSave", () => {
       'Task "Build the list page": "./" names the whole repo. Name the files or folders instead.',
       'Task "Build the list page": "../secrets" leaves the repo. Use repo-relative paths.',
     ]);
+  });
+
+  it("shares a plan for the team's votes: decisions proposed, no rule until decided", () => {
+    const preview = previewPlanSave({
+      ...inputFor(empty, planWith([stack, storage])),
+      shared: { json: '{"plan":1}', existing: null },
+    });
+    assert.include(preview.files[1]!.content, "status: proposed");
+    assert.deepStrictEqual(preview.rules.added, []);
+    assert.deepStrictEqual(
+      preview.files.map((file) => file.path),
+      [
+        ".team/plan.md",
+        ".team/decisions/0002-server.md",
+        ".team/decisions/0003-storage.md",
+        ".team/plan.json",
+      ],
+    );
+    // Notes carry the numbers the files got, after the team's own 0001.
+    assert.deepStrictEqual(preview.numbers, [
+      { number: "0002", title: "Server" },
+      { number: "0003", title: "Storage" },
+    ]);
+    const shared = apply(empty, preview);
+    const again = previewPlanSave({
+      ...inputFor(shared, planWith([stack, storage])),
+      shared: { json: '{"plan":1}', existing: '{"plan":1}' },
+    });
+    assert.deepStrictEqual(
+      again.files.map((file) => file.status),
+      ["unchanged", "unchanged", "unchanged", "unchanged"],
+    );
+    const existing = Object.entries(shared.files)
+      .filter(([path]) => path.startsWith(".team/decisions/"))
+      .map(([path, raw]) => ({ fileName: path.split("/").at(-1)!, raw }));
+    assert.strictEqual(
+      findPlanDecisionFile(existing, { number: "0002", title: "server" }),
+      "0002-server.md",
+    );
+    // A plan whose own numbering starts at 0001 never reaches the team's own decision.
+    assert.isUndefined(findPlanDecisionFile(existing, { number: "0001", title: "Server" }));
+    assert.isUndefined(findPlanDecisionFile(existing, { number: "0001", title: "Use tabs" }));
   });
 });

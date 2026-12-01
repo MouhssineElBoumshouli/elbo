@@ -1485,6 +1485,46 @@ describe("GitTeamService solo (no team file)", () => {
 
 // team-layer: notes (UI_PLAN.md slice 4).
 describe("GitTeamService notes", () => {
+  it.effect("carries a shared plan decision and a teammate's vote to the other server", () =>
+    Effect.gen(function* () {
+      const { teams, owner, friendTeams, friend } = yield* setUpTwo;
+      const teamId = teamFile.teamId;
+      const note = yield* teams.writeNote({
+        teamId,
+        memberId: owner.memberId,
+        to: null,
+        text: "Plan decision 0002, Database: SQLite. Vote on it.",
+        forAgents: false,
+        decision: {
+          number: "0002",
+          title: "Database",
+          picked: "SQLite",
+          options: ["SQLite", "PostgreSQL"],
+          why: "One file.",
+          rule: "Use SQLite through the ORM.",
+          decider: owner.memberId,
+        },
+      });
+      yield* teams.sync(teamId);
+      yield* friendTeams.sync(teamId);
+      yield* friendTeams.replyToNote({
+        teamId,
+        memberId: friend.memberId,
+        noteId: note.noteId,
+        text: "Prefers PostgreSQL.",
+        act: { _tag: "vote", choice: "prefer", option: "PostgreSQL", reason: "" },
+      });
+      yield* friendTeams.sync(teamId);
+      yield* teams.sync(teamId);
+      const [shared] = yield* teams.listNotes(teamId);
+      assert.strictEqual(shared?.decision?.picked, "SQLite");
+      assert.deepEqual(
+        shared?.acts.map((entry) => [String(entry.by), entry.act._tag]),
+        [["Friend", "vote"]],
+      );
+    }).pipe(Effect.provide(TestLayer)),
+  );
+
   it.effect(
     "shares a note, its seen, reply and done between two servers, each in its own file",
     () =>

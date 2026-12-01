@@ -28,10 +28,11 @@ import {
 import type { PlanResult } from "./planSchemas.ts";
 
 export const PLAN_FILE = `${TEAM_DIRECTORY_NAME}/plan.md`;
+export const PLAN_DATA_FILE = `${TEAM_DIRECTORY_NAME}/plan.json`;
 const RULEBOOK = `${TEAM_DIRECTORY_NAME}/${TEAM_RULEBOOK_FILE_NAME}`;
 /** Marks what a save wrote, so a later save finds it again and never doubles it. */
 const TASK_NOTE_START = "From the plan";
-const RULE_MARK = /\(plan decision (\d{4})\)$/u;
+export const RULE_MARK = /\(plan decision (\d{4})\)$/u;
 
 export interface PlanSaveInput {
   readonly plan: PlanResult;
@@ -48,6 +49,11 @@ export interface PlanSaveInput {
   readonly commit: string;
   /** AGENTS.md and CLAUDE.md as they are, when the save tells AI tools about the plan; else null. */
   readonly agentFiles: { readonly agents: string | null; readonly claude: string | null } | null;
+  /**
+   * Shared with the team (planning slice 6): decisions are written "proposed" with no rule until
+   * the decider decides, and `.team/plan.json` (this JSON) lets teammates push back on their AI.
+   */
+  readonly shared: { readonly json: string; readonly existing: string | null } | null;
 }
 
 export interface FileChange {
@@ -84,6 +90,8 @@ export interface PlanSavePreview {
   readonly tasks: ReadonlyArray<TaskChange>;
   /** Decisions from an earlier plan that this one doesn't have; they stay active. */
   readonly kept: ReadonlyArray<{ readonly number: string; readonly title: string }>;
+  /** The file number each of this plan's decisions is saved under. */
+  readonly numbers: ReadonlyArray<{ readonly number: string; readonly title: string }>;
 }
 
 function changeOf(path: string, before: string | null, after: string, detail: string): FileChange {
@@ -158,6 +166,7 @@ export function previewPlanSave(input: PlanSaveInput): PlanSavePreview {
     author: input.author,
     date: input.date,
     commit: input.commit,
+    status: input.shared === null ? "active" : "proposed",
   });
   const links = decisions.active
     .map(
@@ -179,7 +188,7 @@ export function previewPlanSave(input: PlanSaveInput): PlanSavePreview {
     ...ownedBefore.filter((item) => keptNumbers.has(RULE_MARK.exec(item)?.[1] ?? "")),
     ...decisions.active.flatMap(({ number, decision }) => {
       const rule = decision.rule.trim();
-      if (!rule) return [];
+      if (!rule || input.shared !== null) return [];
       const line = ruleConflict(rule, ownLines);
       if (line !== null) {
         held.push({ number, rule, line });
@@ -208,10 +217,21 @@ export function previewPlanSave(input: PlanSaveInput): PlanSavePreview {
           ]
         : []),
       ...agentFileChanges(input.agentFiles, rules),
+      ...(input.shared === null
+        ? []
+        : [
+            changeOf(
+              PLAN_DATA_FILE,
+              input.shared.existing,
+              input.shared.json,
+              "the plan's data, for the team's push-backs",
+            ),
+          ]),
     ],
     rules: { added, removed, held },
     tasks: planTasks(input),
     kept: decisions.kept,
+    numbers: decisions.active.map(({ number, decision }) => ({ number, title: decision.title })),
   };
 }
 

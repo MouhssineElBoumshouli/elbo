@@ -29,6 +29,47 @@ export const TEAM_NOTE_LIMITS = {
   agentNoteText: 200,
 } as const;
 
+/**
+ * A plan decision shared with the team for votes (planning slice 6): what the plan picked, from
+ * what, and who decides. Its rule is written only once it is decided.
+ */
+export const TeamNoteDecision = Schema.Struct({
+  number: Schema.String,
+  title: Schema.String,
+  picked: Schema.String,
+  options: Schema.Array(Schema.String),
+  why: Schema.String,
+  rule: Schema.String,
+  /** Who started the plan; the role can be handed over with a "handover" act. */
+  decider: Schema.String,
+});
+export type TeamNoteDecision = typeof TeamNoteDecision.Type;
+
+/**
+ * What a reply does on a decision note. Each member's latest vote counts; the decider's latest
+ * "decide" or "reopen" sets the status; a "pushBack" carries the writer's answer, run on the
+ * teammate's own AI.
+ */
+export const TeamNoteAct = Schema.Union([
+  Schema.TaggedStruct("vote", {
+    choice: Schema.Literals(["agree", "prefer", "against"]),
+    /** The other option, for "prefer". */
+    option: Schema.String,
+    reason: Schema.String,
+  }),
+  Schema.TaggedStruct("decide", { pick: Schema.String, rule: Schema.String }),
+  Schema.TaggedStruct("reopen", {}),
+  Schema.TaggedStruct("handover", { to: Schema.String }),
+  Schema.TaggedStruct("pushBack", {
+    message: Schema.String,
+    verdict: Schema.Literals(["defend", "change"]),
+    answer: Schema.String,
+    pick: Schema.String,
+    rule: Schema.String,
+  }),
+]);
+export type TeamNoteAct = typeof TeamNoteAct.Type;
+
 /** A note in its author's writer file. `to` null means everyone (solo: future you). */
 export const TeamStateTeamNote = Schema.Struct({
   noteId: TrimmedNonEmptyString,
@@ -39,6 +80,7 @@ export const TeamStateTeamNote = Schema.Struct({
   /** "Agents should know this": told to an agent working on `path`. */
   forAgents: Schema.Boolean,
   createdAt: IsoDateTime,
+  decision: Schema.optionalKey(TeamNoteDecision),
 });
 export type TeamStateTeamNote = typeof TeamStateTeamNote.Type;
 
@@ -63,6 +105,7 @@ export const TeamStateNoteReply = Schema.Struct({
   replyId: TrimmedNonEmptyString,
   text: TrimmedNonEmptyString,
   createdAt: IsoDateTime,
+  act: Schema.optionalKey(TeamNoteAct),
 });
 export type TeamStateNoteReply = typeof TeamStateNoteReply.Type;
 
@@ -90,6 +133,16 @@ export const TeamNote = Schema.Struct({
   doneBy: Schema.NullOr(TeamMemberId),
   /** Oldest first, capped. */
   replies: Schema.Array(TeamNoteReply),
+  decision: Schema.NullOr(TeamNoteDecision),
+  /** Every act on a decision note, oldest first, not capped: votes must all count. */
+  acts: Schema.Array(
+    Schema.Struct({
+      replyId: TrimmedNonEmptyString,
+      by: TeamMemberId,
+      act: TeamNoteAct,
+      createdAt: IsoDateTime,
+    }),
+  ),
 });
 export type TeamNote = typeof TeamNote.Type;
 
