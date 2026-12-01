@@ -44,6 +44,8 @@ import { pickPlanSeats, planView, savePreviewView, stepOf } from "./planRun.ts";
 import { KEPT_RUNS, makePlanRuns, type Run } from "./planRuns.ts";
 import { TeamPlanSave } from "./planSaveService.ts";
 import { encodeSharedPlan, TeamPlanShared } from "./TeamPlanShared.ts";
+import { TeamPlanPublish } from "./TeamPlanPublish.ts";
+import { shareBlockedText } from "./planPublish.ts";
 import { makePlanTurns } from "./planTurns.ts";
 
 export class TeamPlanning extends Context.Service<
@@ -88,6 +90,7 @@ const make = Effect.gen(function* () {
   const teams = yield* TeamService;
   const planSave = yield* TeamPlanSave;
   const planShared = yield* TeamPlanShared;
+  const publish = yield* TeamPlanPublish;
   const config = yield* ServerConfig.ServerConfig;
   const path = yield* Path.Path;
   const fileContext = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
@@ -272,15 +275,29 @@ const make = Effect.gen(function* () {
   });
 
   const previewSave = Effect.fn("TeamPlanning.previewSave")(function* (input: TeamPlanSaveInput) {
-    const { target } = yield* saveTarget(input);
+    const { target, share } = yield* saveTarget(input);
     const outcome = yield* planSave.preview(target).pipe(Effect.mapError((e) => fail(e.detail)));
-    return savePreviewView(target.teamRoot, false, outcome.preview);
+    const commit = share ? yield* publish.check(target.teamRoot, outcome.preview.files) : null;
+    return savePreviewView(
+      target.teamRoot,
+      false,
+      outcome.preview,
+      commit && { paths: commit.paths, blocked: shareBlockedText(commit.blocked) },
+    );
   });
 
   const save = Effect.fn("TeamPlanning.save")(function* (input: TeamPlanSaveInput) {
     const { run, target, share } = yield* saveTarget(input);
+    // Checked before writing: a file with the person's own changes would ride along in the commit.
+    const before = share
+      ? (yield* planSave.preview(target).pipe(Effect.mapError((e) => fail(e.detail)))).preview.files
+      : [];
+    const commit = yield* publish.check(target.teamRoot, before);
+    const blocked = shareBlockedText(commit.blocked);
+    if (blocked !== null) return yield* fail(blocked);
     const outcome = yield* planSave.save(target).pipe(Effect.mapError((e) => fail(e.detail)));
     if (share) {
+      yield* publish.publish(target.teamRoot, commit.paths, `Plan: ${target.plan.plan.title}`);
       yield* planShared.share({
         teamId: target.teamId,
         member: target.member,

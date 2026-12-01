@@ -54,6 +54,7 @@ import { TeamNotes } from "./TeamNotes";
 import { TeamVersionDone } from "./TeamVersionDone";
 import { InviteTeammate } from "./onboarding/InviteTeammate";
 import { MakeTeamProject } from "./onboarding/MakeTeamProject";
+import { TeamLatestBanner } from "./onboarding/TeamLatestBanner";
 import { syncLabel } from "./TeamPresenceChip";
 
 const MAX_PATHS = 3;
@@ -210,6 +211,7 @@ export function TeamHomePage(props: {
             </div>
 
             <TeamVersionDone environmentId={environmentId} projectId={projectId} />
+            {solo ? null : <TeamLatestBanner environmentId={environmentId} projectId={projectId} />}
 
             <div
               data-team-catch-up

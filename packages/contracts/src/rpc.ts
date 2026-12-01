@@ -431,6 +431,8 @@ import {
   TeamJoinableInput,
   TeamJoinInput,
   TeamJoinResult,
+  TeamLatest,
+  TeamLatestInput,
   TeamMakeInput,
   TeamMakePreview,
   TeamMakePreviewInput,
@@ -703,6 +705,8 @@ export const WS_METHODS = {
   teamInvite: "team.invite", // team-layer
   teamJoinable: "team.joinable", // team-layer
   teamJoin: "team.join", // team-layer
+  teamLatest: "team.latest", // team-layer
+  teamGetLatest: "team.getLatest", // team-layer
 } as const;
 
 const WsServerUpsertKeybindingRpc = Rpc.make(WS_METHODS.serverUpsertKeybinding, {
@@ -2288,6 +2292,16 @@ const WsTeamJoinableRpc = Rpc.make(WS_METHODS.teamJoinable, {
   success: TeamJoinable,
   error: onboardingError,
 });
+const WsTeamLatestRpc = Rpc.make(WS_METHODS.teamLatest, {
+  payload: TeamLatestInput,
+  success: TeamLatest,
+  error: onboardingError,
+});
+const WsTeamGetLatestRpc = Rpc.make(WS_METHODS.teamGetLatest, {
+  payload: TeamLatestInput,
+  success: TeamLatest,
+  error: onboardingError,
+});
 const WsTeamJoinRpc = Rpc.make(WS_METHODS.teamJoin, {
   payload: TeamJoinInput,
   success: TeamJoinResult,
@@ -2549,6 +2563,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamInviteRpc, // team-layer
   WsTeamJoinableRpc, // team-layer
   WsTeamJoinRpc, // team-layer
+  WsTeamLatestRpc, // team-layer
+  WsTeamGetLatestRpc, // team-layer
   WsTeamPlanPushBackRpc, // team-layer
   WsOrchestrationV2DispatchCommandRpc,
   WsOrchestrationV2GetWorkflowScriptRpc,

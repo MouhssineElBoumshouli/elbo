@@ -28,6 +28,15 @@ export function createTeamOnboardingAtoms<R, E>(
       label: "environment-data:team:joinable",
       tag: WS_METHODS.teamJoinable,
     }),
+    /** Newer shared team files on GitHub, and whether "Get it" can pull them in. */
+    latest: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:latest",
+      tag: WS_METHODS.teamLatest,
+    }),
+    getLatest: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:get-latest",
+      tag: WS_METHODS.teamGetLatest,
+    }),
     join: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:join",
       tag: WS_METHODS.teamJoin,

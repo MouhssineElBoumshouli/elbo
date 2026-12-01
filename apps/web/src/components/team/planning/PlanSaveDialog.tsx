@@ -153,6 +153,17 @@ export function PlanSaveDialog(props: {
                 you decide
               </label>
             )}
+            {preview.share === null ? null : preview.share.blocked !== null ? (
+              <p className="mt-1 text-xs text-warning-foreground" data-share-blocked>
+                {preview.share.blocked}
+              </p>
+            ) : (
+              <p className="mt-1 text-xs text-muted-foreground" data-share-files>
+                Saving also uploads only these files for your team, as one version:{" "}
+                <span className="font-mono">{preview.share.paths.join(", ")}</span>. Your other
+                changes stay on this computer.
+              </p>
+            )}
           </div>
         )}
         <DialogFooter>
@@ -163,7 +174,10 @@ export function PlanSaveDialog(props: {
               <Button variant="outline" onClick={props.onClose}>
                 Cancel
               </Button>
-              <Button disabled={props.saving || !writes} onClick={props.onSave}>
+              <Button
+                disabled={props.saving || !writes || (preview.share?.blocked ?? null) !== null}
+                onClick={props.onSave}
+              >
                 {props.saving ? "Saving…" : "Save the plan"}
               </Button>
             </>

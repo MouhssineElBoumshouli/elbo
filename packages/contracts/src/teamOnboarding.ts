@@ -65,3 +65,18 @@ export type TeamJoinInput = typeof TeamJoinInput.Type;
 /** The downloaded folder; the client adds it as a project. */
 export const TeamJoinResult = Schema.Struct({ workspaceRoot: Schema.String, title: Schema.String });
 export type TeamJoinResult = typeof TeamJoinResult.Type;
+
+/** Newer shared team files on GitHub ("New plan from Mouhssine. Get it"). */
+export const TeamLatestInput = Schema.Struct({ projectId: ProjectId });
+export type TeamLatestInput = typeof TeamLatestInput.Type;
+export const TeamLatest = Schema.Struct({
+  update: Schema.NullOr(
+    Schema.Struct({
+      text: Schema.String,
+      from: Schema.String,
+      /** Null when "Get it" can pull them in; otherwise why it can't, in words. */
+      blocked: Schema.NullOr(Schema.String),
+    }),
+  ),
+});
+export type TeamLatest = typeof TeamLatest.Type;

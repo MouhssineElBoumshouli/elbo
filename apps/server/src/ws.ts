@@ -295,6 +295,7 @@ import * as TeamPlanning from "./team/planning/TeamPlanning.ts"; // team-layer
 import * as TeamPlanShared from "./team/planning/TeamPlanShared.ts"; // team-layer
 import * as TeamFinishLine from "./team/planning/TeamFinishLine.ts"; // team-layer
 import * as TeamOnboarding from "./team/onboarding/TeamOnboarding.ts"; // team-layer
+import * as TeamLatest from "./team/onboarding/TeamLatest.ts"; // team-layer
 import * as TeamReleases from "./team/TeamReleases.ts"; // team-layer
 
 const CONFIG_DISCOVERY_TIMEOUT = Duration.seconds(5);
@@ -1607,6 +1608,7 @@ export const layerWsRpc = (
       const teamPlanShared = yield* TeamPlanShared.TeamPlanShared; // team-layer: shared plans
       const teamFinishLine = yield* TeamFinishLine.TeamFinishLine; // team-layer: finish line
       const teamOnboarding = yield* TeamOnboarding.TeamOnboarding; // team-layer: no terminal
+      const teamLatest = yield* TeamLatest.TeamLatest; // team-layer: Get the latest
       // Webhook URLs start agents; expose them only to operate-scoped sessions while keeping tasks readable.
       const withVisibleWebhookUrls = (result: ScheduledTaskListResult): ScheduledTaskListResult =>
         currentSession.scopes.includes(AuthOrchestrationOperateScope)
@@ -3596,6 +3598,8 @@ export const layerWsRpc = (
         [WS_METHODS.teamInvite]: (input) => teamOnboarding.invite(input), // team-layer
         [WS_METHODS.teamJoinable]: () => teamOnboarding.joinable, // team-layer
         [WS_METHODS.teamJoin]: (input) => teamOnboarding.join(input), // team-layer
+        [WS_METHODS.teamLatest]: (input) => teamLatest.check(input.projectId), // team-layer
+        [WS_METHODS.teamGetLatest]: (input) => teamLatest.get(input.projectId), // team-layer
         [WS_METHODS.teamPlanPushBack]: (input) => teamPlanShared.pushBack(input), // team-layer
         [WS_METHODS.teamPlanSave]: (input) => teamPlanning.save(input), // team-layer
         [WS_METHODS.subscribeResourceTelemetry]: (_input) =>

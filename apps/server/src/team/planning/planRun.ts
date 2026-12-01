@@ -132,9 +132,11 @@ export const savePreviewView = (
   folder: string,
   saved: boolean,
   preview: PlanSavePreview,
+  share: TeamPlanSavePreview["share"] = null,
 ): TeamPlanSavePreview => ({
   folder,
   saved,
+  share,
   files: preview.files.map(({ path, status, detail }) => ({ path, status, detail })),
   rules: { added: preview.rules.added, removed: preview.rules.removed },
   held: preview.rules.held,

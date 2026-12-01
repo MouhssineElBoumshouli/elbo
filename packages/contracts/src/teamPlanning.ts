@@ -230,6 +230,10 @@ export const TeamPlanSavePreview = Schema.Struct({
   /** Decisions from an earlier plan that this one doesn't have; they stay active. */
   kept: Schema.Array(Schema.Struct({ number: Schema.String, title: Schema.String })),
   saved: Schema.Boolean,
+  /** Shared with the team: the files committed and pushed, and why it can't when blocked. */
+  share: Schema.NullOr(
+    Schema.Struct({ paths: Schema.Array(Schema.String), blocked: Schema.NullOr(Schema.String) }),
+  ),
 });
 export type TeamPlanSavePreview = typeof TeamPlanSavePreview.Type;
 

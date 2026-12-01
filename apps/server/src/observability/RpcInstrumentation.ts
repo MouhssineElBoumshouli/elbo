@@ -257,6 +257,8 @@ const RPC_AGGREGATES = {
   [WS_METHODS.teamInvite]: "team", // team-layer
   [WS_METHODS.teamJoinable]: "team", // team-layer
   [WS_METHODS.teamJoin]: "team", // team-layer
+  [WS_METHODS.teamLatest]: "team", // team-layer
+  [WS_METHODS.teamGetLatest]: "team", // team-layer
   [WS_METHODS.teamPlanPushBack]: "team", // team-layer
   [WS_METHODS.teamPlanSave]: "team", // team-layer
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
