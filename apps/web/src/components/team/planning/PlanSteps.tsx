@@ -103,6 +103,22 @@ export function PlanResult(props: {
       <article className="rounded-xl border border-border/70 bg-card px-5 py-4">
         <ChatMarkdown text={view.body} cwd={undefined} />
       </article>
+      {view.doneWhen.length > 0 ? (
+        <section
+          className="flex flex-col gap-2 rounded-xl border border-border/70 p-4"
+          aria-label="Done when"
+        >
+          <h2 className="text-sm font-medium">Done when</h2>
+          <ul className="flex flex-col gap-1 text-sm">
+            {view.doneWhen.map((check) => (
+              <li key={check.mustHave}>
+                <span className="font-medium">{check.mustHave}:</span>{" "}
+                <span className="text-muted-foreground">{check.done}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {props.decisions}
       <section
         className="flex flex-col gap-2 rounded-xl border border-border/70 p-4"

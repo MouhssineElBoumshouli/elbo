@@ -1,18 +1,13 @@
 // team-layer: "Save the plan" (team/PLANNING_FEATURE_PLAN.md section 7): preview, the AGENTS.md /
 // CLAUDE.md choice, then the save. The preview is asked again when the choice changes, so the
 // dialog always shows exactly what will be written.
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, TeamPlanSavePreview } from "@t3tools/contracts";
 import { useState } from "react";
 
 import { teamPlanning } from "~/state/teamPlanning";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { toastManager } from "../../ui/toast";
-
-const failureText = (result: { readonly _tag: "Failure" } & object) => {
-  const error = squashAtomCommandFailure(result as never);
-  return error instanceof Error ? error.message : "Try again.";
-};
+import { failureText } from "./planFailure";
 
 export function usePlanSave(
   environmentId: EnvironmentId,

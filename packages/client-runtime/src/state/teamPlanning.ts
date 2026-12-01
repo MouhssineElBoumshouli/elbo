@@ -56,6 +56,19 @@ export function createTeamPlanningAtoms<R, E>(
       label: "environment-data:team:plan-push-back",
       tag: WS_METHODS.teamPlanPushBack,
     }),
+    /** Ideas saved for later and whether the version shipped (the finish line). */
+    finishLine: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:finish-line",
+      tag: WS_METHODS.teamFinishLine,
+    }),
+    saveForLater: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:save-for-later",
+      tag: WS_METHODS.teamSaveForLater,
+    }),
+    setShipped: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:set-shipped",
+      tag: WS_METHODS.teamSetShipped,
+    }),
     latest: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:plan-latest",
       tag: WS_METHODS.teamPlanLatest,

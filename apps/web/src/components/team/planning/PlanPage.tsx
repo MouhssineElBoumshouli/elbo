@@ -3,7 +3,6 @@
 // saving it.
 import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type {
   EnvironmentId,
   ProjectId,
@@ -43,13 +42,10 @@ import { PlanQuestions } from "./PlanQuestions";
 import { PlanSaveDialog } from "./PlanSaveDialog";
 import { PlanError, PlanInterrupted, PlanProgress, PlanResult, PlanSizeCheck } from "./PlanSteps";
 import { usePlanSave } from "./usePlanSave";
+import { failureText } from "./planFailure";
+import { PlanLater } from "./PlanLater";
 
 type Step = "start" | "questions" | "size";
-
-const failureText = (result: { readonly _tag: "Failure" } & object) => {
-  const error = squashAtomCommandFailure(result as never);
-  return error instanceof Error ? error.message : "Try again.";
-};
 
 export function PlanPage(props: {
   readonly environmentId: EnvironmentId;
@@ -369,6 +365,9 @@ export function PlanPage(props: {
                   <span className="w-full text-sm text-warning-foreground">{blocked}</span>
                 ) : null}
               </div>
+            ) : null}
+            {step === "questions" || run?.status === "done" ? (
+              <PlanLater environmentId={props.environmentId} projectId={props.projectId} />
             ) : null}
           </WorkspacePageContainer>
         </ScrollArea>

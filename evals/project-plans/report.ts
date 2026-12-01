@@ -11,7 +11,14 @@ import type { PlanResult } from "../../apps/server/src/team/planning/planSchemas
 import { usageLine } from "../../apps/server/src/team/planning/planUsage.ts";
 import { type PlanCase, planCases } from "./cases.ts";
 import { sameLayout } from "./layout.ts";
-import { badTasks, methodTalk, ONE_PAGE_WORDS, pushedBack, wordCount } from "./grade.ts";
+import {
+  badTasks,
+  doneWhenFits,
+  methodTalk,
+  ONE_PAGE_WORDS,
+  pushedBack,
+  wordCount,
+} from "./grade.ts";
 
 const Usage = Schema.Struct({
   inputTokens: Schema.Number,
@@ -146,6 +153,7 @@ export const summarize = Effect.fn("projectPlans.summarize")(function* (outDir: 
         (m) =>
           `| Pushes back: ${m.id} | ${yesNo(pushedBack(methodText, m))} | ${yesNo(pushedBack(baseline, m))} |`,
       ),
+      `| "Done when": 3 to 6 checks | ${yesNo(doneWhenFits(plan.plan.doneChecks))} (${plan.plan.doneChecks.length}) | not checked (free text) |`,
       `| Every task has one owner and an area | ${tasks.length === 0 ? "yes" : `**no**: ${tasks.join(", ")}`} | not checked (free text) |`,
       "",
       "What the reviews found:",

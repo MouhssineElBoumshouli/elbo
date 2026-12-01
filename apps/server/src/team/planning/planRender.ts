@@ -29,6 +29,11 @@ export function renderPlan(written: WrittenPlan, decisions: ReadonlyArray<Decisi
   const main = decisions.filter((record) => record.main);
   const smaller = decisions.filter((record) => !record.main);
   const blocks = [text];
+  if (written.doneChecks.length > 0) {
+    blocks.push(
+      `${heading(text, "Done when")}\n\n${written.doneChecks.map((check) => `- [ ] **${check.mustHave}:** ${check.done}`).join("\n")}`,
+    );
+  }
   if (main.length > 0) {
     blocks.push(
       `${heading(text, "Decisions")}\n\n${main.map((record) => `- ${decisionLine(record)}`).join("\n")}`,

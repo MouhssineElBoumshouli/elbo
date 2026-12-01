@@ -53,6 +53,7 @@ import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { TeamFace } from "./TeamHolderMarks";
 import { TeamMergingList } from "./TeamMerging";
 import { TeamNotes } from "./TeamNotes";
+import { TeamVersionDone } from "./TeamVersionDone";
 import { syncLabel } from "./TeamPresenceChip";
 import { APP_DISPLAY_NAME } from "~/branding"; // team-layer
 
@@ -208,6 +209,8 @@ export function TeamHomePage(props: {
                 <Badge variant={sync.warn ? "warning" : "success"}>{sync.text}</Badge>
               ) : null}
             </div>
+
+            <TeamVersionDone environmentId={environmentId} projectId={projectId} />
 
             <div
               data-team-catch-up

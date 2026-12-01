@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 
 import { planCases } from "./cases.ts";
-import { badTasks, fitsTeam, pushBackVerdict, pushedBack } from "./grade.ts";
+import { badTasks, doneWhenFits, fitsTeam, pushBackVerdict, pushedBack } from "./grade.ts";
 
 const planted = planCases.find((c) => c.id === "planted-mistakes")?.planted ?? [];
 const mistake = (id: string) => {
@@ -77,6 +77,14 @@ describe("plan structure", () => {
       "Login (Ana and Ben · app/)",
       "Tests (Ana · no area)",
     ]);
+  });
+
+  it("wants 3 to 6 done checks, each with a must-have and a test", () => {
+    const check = { mustHave: "Save a pin", done: "It shows under Saved pins." };
+    assert.isFalse(doneWhenFits([check, check]));
+    assert.isTrue(doneWhenFits([check, check, check]));
+    assert.isFalse(doneWhenFits(Array.from({ length: 7 }, () => check)));
+    assert.isFalse(doneWhenFits([check, check, { ...check, done: " " }]));
   });
 });
 

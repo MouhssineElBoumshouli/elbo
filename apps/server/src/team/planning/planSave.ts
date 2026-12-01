@@ -31,7 +31,7 @@ export const PLAN_FILE = `${TEAM_DIRECTORY_NAME}/plan.md`;
 export const PLAN_DATA_FILE = `${TEAM_DIRECTORY_NAME}/plan.json`;
 const RULEBOOK = `${TEAM_DIRECTORY_NAME}/${TEAM_RULEBOOK_FILE_NAME}`;
 /** Marks what a save wrote, so a later save finds it again and never doubles it. */
-const TASK_NOTE_START = "From the plan";
+export const TASK_NOTE_START = "From the plan";
 export const RULE_MARK = /\(plan decision (\d{4})\)$/u;
 
 export interface PlanSaveInput {

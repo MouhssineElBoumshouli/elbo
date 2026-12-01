@@ -146,6 +146,8 @@ export const TeamPlanView = Schema.Struct({
   size: TeamPlanSize,
   /** The writer's plan text; the page shows the decisions after it. */
   body: Schema.String,
+  /** 3 to 6 checks: the version is done when each one passes, and nothing else is needed. */
+  doneWhen: Schema.Array(Schema.Struct({ mustHave: Schema.String, done: Schema.String })),
   decisions: Schema.Array(TeamPlanDecision),
   words: Schema.Number,
   scores: Schema.Array(Schema.Number),
@@ -267,3 +269,23 @@ export class TeamPlanningError extends Schema.TaggedError<TeamPlanningError>()(
     return this.detail;
   }
 }
+
+/** The finish line of a project (Part D): ideas saved for later, and whether the version shipped. */
+export const TeamFinishLineInput = Schema.Struct({ projectId: ProjectId });
+export type TeamFinishLineInput = typeof TeamFinishLineInput.Type;
+export const TeamFinishLineState = Schema.Struct({
+  /** `.team/later.md`, oldest first. */
+  ideas: Schema.Array(Schema.String),
+  /** The "Shipped" date in `.team/plan.md`, or null. */
+  shippedOn: Schema.NullOr(Schema.String),
+  /** The saved plan's tasks: the version is done when every one of them is. */
+  planTasks: Schema.Struct({ total: Schema.Number, done: Schema.Number }),
+});
+export type TeamFinishLineState = typeof TeamFinishLineState.Type;
+export const TeamSaveForLaterInput = Schema.Struct({
+  projectId: ProjectId,
+  idea: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(500)),
+});
+export type TeamSaveForLaterInput = typeof TeamSaveForLaterInput.Type;
+export const TeamSetShippedInput = Schema.Struct({ projectId: ProjectId, shipped: Schema.Boolean });
+export type TeamSetShippedInput = typeof TeamSetShippedInput.Type;

@@ -25,6 +25,17 @@ export function badTasks(
     .map((task) => `${task.title} (${task.owner || "no owner"} · ${task.area || "no area"})`);
 }
 
+/** A plan's "Done when" list holds 3 to 6 checks, each naming a must-have and a test. */
+export function doneWhenFits(
+  checks: ReadonlyArray<{ readonly mustHave: string; readonly done: string }>,
+): boolean {
+  return (
+    checks.length >= 3 &&
+    checks.length <= 6 &&
+    checks.every((check) => check.mustHave.trim() !== "" && check.done.trim() !== "")
+  );
+}
+
 /** What the writer did with a push-back: kept the pick or changed it. */
 export function pushBackVerdict(before: string, after: string): "defend" | "change" {
   return before.trim().toLowerCase() === after.trim().toLowerCase() ? "defend" : "change";

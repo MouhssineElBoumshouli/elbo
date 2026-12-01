@@ -18,6 +18,11 @@ describe("renderPlan", () => {
       "## Decisions\n\n- **Front end:** Plain pages (also looked at: React). The team knows HTML.",
     );
     assert.include(page, "Smaller choices: Hosting: School server.");
+    // "Done when" comes before the decisions, as a checklist the team ticks.
+    assert.include(
+      page,
+      "## Done when\n\n- [ ] **add a task:** A task appears after Enter.\n\n## Decisions",
+    );
     assert.notInclude(page, "Experts");
     assert.notInclude(page, "| ");
 

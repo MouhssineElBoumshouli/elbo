@@ -425,6 +425,10 @@ import {
   TeamSetupFactsInput,
 } from "./teamSetup.ts"; // team-layer
 import {
+  TeamFinishLineInput,
+  TeamFinishLineState,
+  TeamSaveForLaterInput,
+  TeamSetShippedInput,
   TeamPlanActInput,
   TeamPlanPushBackInput,
   TeamPlanDecideInput,
@@ -678,6 +682,9 @@ export const WS_METHODS = {
   teamPlanAct: "team.planAct",
   teamPlanPushBack: "team.planPushBack",
   teamPlanSave: "team.planSave",
+  teamFinishLine: "team.finishLine", // team-layer
+  teamSaveForLater: "team.saveForLater", // team-layer
+  teamSetShipped: "team.setShipped", // team-layer
 } as const;
 
 const WsServerUpsertKeybindingRpc = Rpc.make(WS_METHODS.serverUpsertKeybinding, {
@@ -2227,6 +2234,21 @@ const WsTeamPlanLatestRpc = Rpc.make(WS_METHODS.teamPlanLatest, {
   success: TeamPlanLatestResult,
   error: Schema.Union([TeamPlanningError, EnvironmentAuthorizationError]),
 });
+const WsTeamFinishLineRpc = Rpc.make(WS_METHODS.teamFinishLine, {
+  payload: TeamFinishLineInput,
+  success: TeamFinishLineState,
+  error: Schema.Union([TeamPlanningError, EnvironmentAuthorizationError]),
+});
+const WsTeamSaveForLaterRpc = Rpc.make(WS_METHODS.teamSaveForLater, {
+  payload: TeamSaveForLaterInput,
+  success: TeamFinishLineState,
+  error: Schema.Union([TeamPlanningError, EnvironmentAuthorizationError]),
+});
+const WsTeamSetShippedRpc = Rpc.make(WS_METHODS.teamSetShipped, {
+  payload: TeamSetShippedInput,
+  success: TeamFinishLineState,
+  error: Schema.Union([TeamPlanningError, EnvironmentAuthorizationError]),
+});
 const WsTeamPlanActRpc = Rpc.make(WS_METHODS.teamPlanAct, {
   payload: TeamPlanActInput,
   success: Schema.Struct({}),
@@ -2475,6 +2497,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamPlanRetryRpc, // team-layer
   WsTeamPlanLatestRpc, // team-layer
   WsTeamPlanActRpc, // team-layer
+  WsTeamFinishLineRpc, // team-layer
+  WsTeamSaveForLaterRpc, // team-layer
+  WsTeamSetShippedRpc, // team-layer
   WsTeamPlanPushBackRpc, // team-layer
   WsOrchestrationV2DispatchCommandRpc,
   WsOrchestrationV2GetWorkflowScriptRpc,

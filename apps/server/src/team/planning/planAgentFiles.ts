@@ -19,7 +19,7 @@ export function planAgentsSection(rules: ReadonlyArray<string>): string {
     PLAN_START,
     "## Project plan",
     "",
-    "This project has a plan in `.team/plan.md` and its decisions in `.team/decisions/`. Read the plan before big changes; don't go against an active decision without asking.",
+    "This project has a plan in `.team/plan.md` and its decisions in `.team/decisions/`. Read the plan before big changes; don't go against an active decision without asking. Build only what's in the plan. Put new ideas in `.team/later.md` instead of building them.",
     ...(shown.length > 0
       ? [
           "",

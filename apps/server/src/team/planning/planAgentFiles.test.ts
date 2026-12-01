@@ -18,6 +18,7 @@ describe("AGENTS.md section", () => {
     );
     assert.isAtMost(section.split("\n").length, 16);
     assert.include(section, "`.team/plan.md`");
+    assert.include(section, "Put new ideas in `.team/later.md` instead of building them.");
     assert.include(section, "don't go against an active decision without asking");
     assert.include(section, "- Rule 8.");
     assert.include(section, "…and 4 more in `.team/rulebook.md`.");

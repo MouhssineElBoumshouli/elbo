@@ -93,6 +93,7 @@ export function planView(result: PlanResult): TeamPlanView {
     title: result.plan.title,
     size: result.size,
     body: result.plan.plan.trim(),
+    doneWhen: result.plan.doneChecks,
     decisions: result.decisions.map((record) => ({
       number: record.number,
       ...record.decision,
