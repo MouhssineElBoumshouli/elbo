@@ -46,6 +46,16 @@ export function createTeamPlanningAtoms<R, E>(
       label: "environment-data:team:plan-retry",
       tag: WS_METHODS.teamPlanRetry,
     }),
+    /** A vote, or the decider's step, on a shared decision. */
+    act: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:plan-act",
+      tag: WS_METHODS.teamPlanAct,
+    }),
+    /** A teammate's push-back on a shared decision, answered on their own AI. */
+    pushBackShared: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:plan-push-back",
+      tag: WS_METHODS.teamPlanPushBack,
+    }),
     latest: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:plan-latest",
       tag: WS_METHODS.teamPlanLatest,

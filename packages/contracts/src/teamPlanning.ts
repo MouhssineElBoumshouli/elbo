@@ -6,6 +6,8 @@
 import * as Schema from "effect/Schema";
 
 import { ProjectId } from "./baseSchemas.ts";
+import { TeamId } from "./team.ts";
+import { TeamNoteAct } from "./teamNotes.ts";
 
 /** One person on the project. An empty answer anywhere means "not sure, suggest something". */
 export const TeamPlanPerson = Schema.Struct({
@@ -67,6 +69,8 @@ export const TeamPlanStartResult = TeamPlanRunInput;
 export const TeamPlanSaveInput = Schema.Struct({
   runId: Schema.String,
   tellAgents: Schema.Boolean,
+  /** A team project: share for votes (decisions "proposed", rules after the decider decides). */
+  share: Schema.Boolean,
 });
 export type TeamPlanSaveInput = typeof TeamPlanSaveInput.Type;
 
@@ -236,6 +240,24 @@ export const TeamPlanDecideInput = Schema.Struct({
   ]),
 });
 export type TeamPlanDecideInput = typeof TeamPlanDecideInput.Type;
+
+/** A vote, or the decider's decide, reopen or hand-over, on a shared decision's Note. */
+export const TeamPlanActInput = Schema.Struct({
+  teamId: TeamId,
+  noteId: Schema.String,
+  act: Schema.Union(
+    TeamNoteAct.members.filter((member) => member.fields._tag.schema.literal !== "pushBack"),
+  ),
+});
+export type TeamPlanActInput = typeof TeamPlanActInput.Type;
+
+/** A push-back on a shared decision, answered on the clicking member's own AI. */
+export const TeamPlanPushBackInput = Schema.Struct({
+  teamId: TeamId,
+  noteId: Schema.String,
+  message: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000)),
+});
+export type TeamPlanPushBackInput = typeof TeamPlanPushBackInput.Type;
 
 export class TeamPlanningError extends Schema.TaggedError<TeamPlanningError>()(
   "TeamPlanningError",

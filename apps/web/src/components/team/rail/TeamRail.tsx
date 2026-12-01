@@ -5,7 +5,11 @@
  * {@link NARROW_QUERY} the chat list folds away: "Chats" opens it and opening a chat folds it again.
  */
 import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
-import type { EnvironmentId } from "@t3tools/contracts";
+import {
+  type EnvironmentId,
+  teamDecisionsWaiting,
+  teamDecisionsWaitingText,
+} from "@t3tools/contracts";
 import { useLocation, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import {
   HouseIcon,
@@ -114,7 +118,13 @@ export const TeamRail = memo(function TeamRail() {
     page: useSearch({ strict: false }),
   });
   const teams = useTeamFeed(target.environmentId ?? null);
-  const isTeam = findProjectTeam(teams, target.projectId ?? null)?.team.solo === false;
+  const projectTeam = findProjectTeam(teams, target.projectId ?? null)?.team;
+  const isTeam = projectTeam?.solo === false;
+  // team-layer: shared plan decisions waiting for this person (planning slice 6).
+  const decisionsWaiting =
+    projectTeam?.me == null
+      ? null
+      : teamDecisionsWaitingText(teamDecisionsWaiting(projectTeam.notes ?? [], projectTeam.me));
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- remembers the last open chat from the router, so Chats leads back to it
   useEffect(() => {
@@ -176,6 +186,7 @@ export const TeamRail = memo(function TeamRail() {
         label={isTeam ? "Team" : "Today"}
         icon={isTeam ? UsersIcon : HouseIcon}
         active={active === "team"}
+        dot={decisionsWaiting ?? undefined}
         onClick={() => void navigate({ to: "/team", search: target })}
       />
       {environmentId === null ? null : (

@@ -125,6 +125,7 @@ function inputFor(
     date: "2026-11-23",
     commit: "def",
     agentFiles,
+    shared: null,
   };
 }
 
@@ -350,5 +351,23 @@ describe("previewPlanSave", () => {
       'Task "Build the list page": "./" names the whole repo. Name the files or folders instead.',
       'Task "Build the list page": "../secrets" leaves the repo. Use repo-relative paths.',
     ]);
+  });
+
+  it("shares a plan for the team's votes: decisions proposed, no rule until decided", () => {
+    const preview = previewPlanSave({
+      ...inputFor(empty, planWith([stack, storage])),
+      shared: { json: '{"plan":1}', existing: null },
+    });
+    assert.include(preview.files[1]!.content, "status: proposed");
+    assert.deepStrictEqual(preview.rules.added, []);
+    assert.deepStrictEqual(
+      preview.files.map((file) => file.path),
+      [
+        ".team/plan.md",
+        ".team/decisions/0002-server.md",
+        ".team/decisions/0003-storage.md",
+        ".team/plan.json",
+      ],
+    );
   });
 });

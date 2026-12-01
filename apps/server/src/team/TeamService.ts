@@ -28,6 +28,8 @@ import type {
   TeamMember,
   TeamMemberId,
   TeamNote,
+  TeamNoteAct,
+  TeamNoteDecision,
   TeamTask,
   TeamTaskId,
   TeamTaskStatus,
@@ -331,12 +333,16 @@ export class TeamService extends Context.Service<
       readonly text: string;
       readonly path?: string | undefined;
       readonly forAgents: boolean;
+      /** A shared plan decision for votes (planning slice 6). */
+      readonly decision?: TeamNoteDecision | undefined;
     }) => Effect.Effect<TeamNote, TeamServiceError>;
     readonly replyToNote: (input: {
       readonly teamId: TeamId;
       readonly memberId: TeamMemberId;
       readonly noteId: string;
       readonly text: string;
+      /** A vote or a decider's step on a decision note. */
+      readonly act?: TeamNoteAct | undefined;
     }) => Effect.Effect<void, TeamServiceError>;
     /** Seen, and done or open again. Fails when the note is gone or not this member's to mark. */
     readonly markNote: (input: {

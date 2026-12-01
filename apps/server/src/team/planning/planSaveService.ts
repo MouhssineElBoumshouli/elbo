@@ -24,6 +24,7 @@ import { renderPlan } from "./planRender.ts";
 import { AGENTS_FILE, CLAUDE_FILE } from "./planAgentFiles.ts";
 import {
   describePlanSave,
+  PLAN_DATA_FILE,
   PLAN_FILE,
   type PlanSavePreview,
   planSaveProblems,
@@ -47,6 +48,8 @@ export interface PlanSaveTarget {
   readonly plan: PlanResult;
   /** Also write Elbo's section in AGENTS.md and the import in CLAUDE.md. */
   readonly tellAgents: boolean;
+  /** `.team/plan.json` when the plan is shared for the team's votes; else null. */
+  readonly sharedJson?: string | null | undefined;
 }
 
 export interface PlanSaveOutcome {
@@ -125,6 +128,13 @@ const make = Effect.gen(function* () {
             claude: yield* readOptional(path.join(target.teamRoot, CLAUDE_FILE)),
           }
         : null,
+      shared:
+        target.sharedJson == null
+          ? null
+          : {
+              json: target.sharedJson,
+              existing: yield* readOptional(path.join(target.teamRoot, PLAN_DATA_FILE)),
+            },
     });
     return { preview: result, text: describePlanSave(result) };
   });

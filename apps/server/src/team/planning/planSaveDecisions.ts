@@ -32,6 +32,8 @@ export interface DecisionFileInput {
   readonly author: string;
   readonly date: string;
   readonly commit: string;
+  /** "proposed" when the plan is shared for the team's votes; its rules wait for the decider. */
+  readonly status: "active" | "proposed";
 }
 
 const slug = (text: string) =>
@@ -96,7 +98,7 @@ files: []
 commit: ${input.commit}
 options: ${yamlList(record.decision.options)}
 decided_by: ${decidedBy}
-status: active
+status: ${input.status}
 from: plan
 ---
 

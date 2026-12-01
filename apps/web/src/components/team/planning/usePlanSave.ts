@@ -14,21 +14,32 @@ const failureText = (result: { readonly _tag: "Failure" } & object) => {
   return error instanceof Error ? error.message : "Try again.";
 };
 
-export function usePlanSave(environmentId: EnvironmentId, runId: string | undefined) {
+export function usePlanSave(
+  environmentId: EnvironmentId,
+  runId: string | undefined,
+  /** A team project offers "Share with the team", on by default. */
+  inTeam: boolean,
+) {
   const previewSave = useAtomCommand(teamPlanning.previewSave, { reportFailure: false });
   const save = useAtomCommand(teamPlanning.save, { reportFailure: false });
   const [preview, setPreview] = useState<TeamPlanSavePreview | null>(null);
   const [tellAgents, setTellAgents] = useState(true);
+  // Null follows the project: on in a team once the team has loaded.
+  const [shareChoice, setShare] = useState<boolean | null>(null);
+  const share = shareChoice ?? inTeam;
   const [busy, setBusy] = useState(false);
 
   const call = async (
     command: typeof previewSave,
-    tell: boolean,
+    options: { readonly tell: boolean; readonly share: boolean },
     failure: string,
   ): Promise<void> => {
     if (runId === undefined) return;
     setBusy(true);
-    const result = await command({ environmentId, input: { runId, tellAgents: tell } });
+    const result = await command({
+      environmentId,
+      input: { runId, tellAgents: options.tell, share: options.share && inTeam },
+    });
     setBusy(false);
     if (result._tag === "Failure") {
       toastManager.add({ type: "error", title: failure, description: failureText(result) });
@@ -37,16 +48,23 @@ export function usePlanSave(environmentId: EnvironmentId, runId: string | undefi
     setPreview(result.value);
   };
 
+  const options = { tell: tellAgents, share };
   return {
     preview,
     tellAgents,
+    share: share && inTeam,
+    inTeam,
     busy,
-    open: () => call(previewSave, tellAgents, "Could not prepare the save"),
+    open: () => call(previewSave, options, "Could not prepare the save"),
     setTellAgents: (tell: boolean) => {
       setTellAgents(tell);
-      return call(previewSave, tell, "Could not prepare the save");
+      return call(previewSave, { ...options, tell }, "Could not prepare the save");
     },
-    confirm: () => call(save, tellAgents, "Could not save the plan"),
+    setShare: (next: boolean) => {
+      setShare(next);
+      return call(previewSave, { ...options, share: next }, "Could not prepare the save");
+    },
+    confirm: () => call(save, options, "Could not save the plan"),
     close: () => setPreview(null),
   };
 }

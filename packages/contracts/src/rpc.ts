@@ -425,6 +425,8 @@ import {
   TeamSetupFactsInput,
 } from "./teamSetup.ts"; // team-layer
 import {
+  TeamPlanActInput,
+  TeamPlanPushBackInput,
   TeamPlanDecideInput,
   TeamPlanLatestInput,
   TeamPlanLatestResult,
@@ -673,6 +675,8 @@ export const WS_METHODS = {
   teamPlanDecide: "team.planDecide",
   teamPlanRetry: "team.planRetry",
   teamPlanLatest: "team.planLatest",
+  teamPlanAct: "team.planAct",
+  teamPlanPushBack: "team.planPushBack",
   teamPlanSave: "team.planSave",
 } as const;
 
@@ -2223,6 +2227,16 @@ const WsTeamPlanLatestRpc = Rpc.make(WS_METHODS.teamPlanLatest, {
   success: TeamPlanLatestResult,
   error: Schema.Union([TeamPlanningError, EnvironmentAuthorizationError]),
 });
+const WsTeamPlanActRpc = Rpc.make(WS_METHODS.teamPlanAct, {
+  payload: TeamPlanActInput,
+  success: Schema.Struct({}),
+  error: Schema.Union([TeamPlanningError, EnvironmentAuthorizationError]),
+});
+const WsTeamPlanPushBackRpc = Rpc.make(WS_METHODS.teamPlanPushBack, {
+  payload: TeamPlanPushBackInput,
+  success: Schema.Struct({}),
+  error: Schema.Union([TeamPlanningError, EnvironmentAuthorizationError]),
+});
 const WsTeamPlanDecideRpc = Rpc.make(WS_METHODS.teamPlanDecide, {
   payload: TeamPlanDecideInput,
   success: TeamPlanRunState,
@@ -2460,6 +2474,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamPlanDecideRpc, // team-layer
   WsTeamPlanRetryRpc, // team-layer
   WsTeamPlanLatestRpc, // team-layer
+  WsTeamPlanActRpc, // team-layer
+  WsTeamPlanPushBackRpc, // team-layer
   WsOrchestrationV2DispatchCommandRpc,
   WsOrchestrationV2GetWorkflowScriptRpc,
   WsOrchestrationV2GetNativeChildWorkRpc,
