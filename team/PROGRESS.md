@@ -2,6 +2,48 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-01: The team flow without a terminal (FINISH_LINE row 8)
+
+- **What changed:**
+  1. **Make this a team project** (`d985c2fb58`, `597cd91262`):
+     - One confirm lists every step. Then Elbo starts Git if needed, saves a first version, creates a **private** GitHub repo when there is no remote, and runs the `elbo team init` steps. Those steps (the remote checks, the solo carry-over) now live in `team/teamInitRemote.ts`, shared by the CLI and the app.
+     - It commits and pushes only `.team/`, and starts the team through the server's own TeamService.
+     - **Invite a teammate** on Team home sends the GitHub invite.
+     - Pure: `team/onboarding/teamOnboarding.logic.ts`. GitHub through `gh`: `TeamGitHub.ts`.
+  2. **Join a team** (`30f8677c89`), on the welcome screen and in the palette next to New project:
+     - Invites waiting for you, repos shared with you, and a box for a link.
+     - One click accepts the invite, downloads into Elbo projects, adds the project and opens its team.
+  3. **Share commits and pushes the plan files** (`bbb212b0ea`):
+     - Exactly the files the save changes, listed in the save dialog first.
+     - It refuses when one of them holds the person's own unsaved work (`planPublish.ts`).
+     - Deciding and reopening also send their files (`c0b5768d93`).
+  4. **Get it** (`bbb212b0ea`):
+     - Team home shows "New plan from …" or "New team files from …" when a teammate's shared files on GitHub are newer.
+     - It is a fast-forward only, never over unsaved work; it says in words what is in the way (`teamLatest.logic.ts`).
+  5. **Reasoning follows a new pick** (`7b5cdcc3ba`): the push-back's answer becomes the decision's reasoning, and the plan's own moves under "How we got here".
+  6. **The Windows first-run job** starts after each release (`workflow_run` on Team release), on the released commit (`b19eb35c8d`).
+  7. **No commands left:** `team/TWO_PERSON_TEST.md` (22 steps) and the team section of `docs/user/README.md` have none.
+  - **Fixed on the way** (`ad75cb7715`): plans saved before Part D could not be read (missing `doneWhen`), so the plan page said they were gone. That was my Part D regression; a test reads an old plan now.
+- **Checked:**
+  - `check:changed` passed for each commit. Tests cover links and names, the make-team steps, invite answers, the share files and refusal, "Get it" (when it shows, when a pull is safe), the moved reasoning, and an old saved plan.
+  - **GitHub, live, on a new throwaway repo:**
+    - "Make this a team project" on a plain folder `~/code/elbo-scratch-20261201` created the **private** repo `MouhssineElBoumshouli/elbo-scratch-20261201`, with "First version", "Set up team" and the team state ref. Team home then showed the team and "Invite a teammate".
+    - Invite to a username that doesn't exist: "There is no GitHub user called …".
+    - Join by pasting the repo's link downloaded it to `~/Elbo projects/elbo-scratch-20261201`, added the project, and it showed as a team (after the 15 s project check; join now opens the team at once).
+    - The Join page listed a real pending invite from another person. I did not accept it and took no picture.
+  - **Two servers, local team** (`~/code/team-demo33`, Sara's clone):
+    - The host's plan (Codex wrote, Claude reviewed) showed **Done when** on the plan page.
+    - The save dialog listed 6 files. The share commit held exactly those 6 files and was pushed. An unrelated unsaved README change stayed unsaved.
+    - Sara's Team home said "New plan from …". With an unsaved `AGENTS.md` of her own, it said that file would be overwritten and changed nothing. After removing it, **Get it** fast-forwarded and she had "2 decisions need your vote".
+    - Her push-back on 0002 ran on her Codex and changed the pick. The host took it: the file's reasoning is her push-back's answer, with the old reasoning under "How we got here". It was pushed as its own commit ("Decided 0002 …") with only that file.
+    - Sara's **Get it** said "New team files from …" and brought the decided file.
+  - Screenshots on `test-screenshots`, `2026-12-01-no-terminal/` (3).
+- **GitHub left as is:**
+  - The throwaway repo `elbo-scratch-20261201` (private) is still on GitHub; say if it should be deleted.
+  - The local copies `~/code/elbo-scratch-20261201` and `~/Elbo projects/elbo-scratch-20261201` are still there.
+- **Not tested:** accepting a real invite and a successful invite, since that needs a second GitHub account. That is what the two-person test is for.
+- **Next:** the Beta release, the first-run job on it, then the two-person test.
+
 ## 2026-12-01: Beta 1.0.0-nightly.20261201.13 released
 
 - `team-release.yml` on main `2b55b1b5e2`, channel beta: https://github.com/MouhssineElBoumshouli/elbo/actions/runs/46708181087. All jobs green, including Desktop Windows x64 Verify.

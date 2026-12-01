@@ -25,3 +25,9 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - "Save for later" from inside a chat: today an agent writes `.team/later.md` because the AGENTS.md section tells it to; there is no chat button or team tool for it.
 - "Not yet" on "Version 1 is done" lasts until the page reloads; it is not remembered.
 - Planning runs are not kept across a server restart once saved ("only the 20 newest plans are kept" showed for a saved run after a restart).
+- `team/planning/TeamPlanning.ts` is about 410 lines: split save and preview out before adding to it.
+- After the decider takes a push-back's pick, the decision card still shows the plan's original reasoning (the decision file has the new one).
+- "Get it" when blocked only explains what is in the way; merge help works on chat worktrees, not the project's own folder. An agent-assisted "combine them" for that case.
+- Sharing and deciding push to the branch the project folder is on; a teammate on another branch does not see it.
+- After "Make this a team project" the page showed Team home only after a reload in the one live test.
+- Not tested with a real second GitHub account: accepting an invite and an invite that succeeds (only "no such user" was tried).
