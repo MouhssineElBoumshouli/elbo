@@ -46,6 +46,19 @@ class FirstRunCheckFailed extends Schema.TaggedError<FirstRunCheckFailed>()("Fir
 }) {}
 const codexSettings = Schema.decodeSync(CodexSettings)({});
 
+/**
+ * The environment of an app started from the Start menu. The job's own PowerShell 7 passes its
+ * module path on, and Windows PowerShell 5.1 then cannot load Get-FileHash (Claude's installer
+ * failed on that); a fresh Windows 11 has only 5.1, with its default module path.
+ */
+const startMenuEnvironment = () =>
+  Object.fromEntries(
+    Object.entries(process.env).filter(
+      (entry): entry is [string, string] =>
+        entry[1] !== undefined && entry[0].toLowerCase() !== "psmodulepath",
+    ),
+  );
+
 /** Runs an Install button's command the way the app's terminal does: in PowerShell. */
 const runInstall = Effect.fn("firstRunCheck.runInstall")(
   function* (command: string) {
@@ -54,7 +67,7 @@ const runInstall = Effect.fn("firstRunCheck.runInstall")(
       ChildProcess.make(
         "powershell.exe",
         ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command],
-        { forceKillAfter: "5 seconds" },
+        { forceKillAfter: "5 seconds", env: startMenuEnvironment(), extendEnv: false },
       ),
     );
     const [out, err, code] = yield* Effect.all(
