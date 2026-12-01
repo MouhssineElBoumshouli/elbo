@@ -25,6 +25,7 @@ import { ScrollArea } from "../../ui/scroll-area";
 import { SidebarInset } from "../../ui/sidebar";
 import { toastManager } from "../../ui/toast";
 import { TeamSetupRows, useTeamSetupRows } from "./TeamSetupPanel";
+import { ProblemReportsQuestion } from "../ProblemReports";
 
 function Step({
   number,
@@ -168,6 +169,10 @@ export function TeamFirstStart({
               </p>
             ) : null}
           </Step>
+
+          <div className="mt-6">
+            <ProblemReportsQuestion environmentId={environmentId} />
+          </div>
 
           <div className="mt-6 flex items-center justify-between">
             <Button size="sm" variant="ghost-muted" onClick={onMore}>

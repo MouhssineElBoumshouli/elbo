@@ -910,6 +910,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     primaryEnvironmentOnly: true,
     searchTerms: ["onboarding setup first run getting started agents import projects"],
   },
+  // team-layer
+  {
+    id: "problem-reports",
+    title: "Anonymous problem reports",
+    to: "/settings/about",
+    searchTerms: ["privacy telemetry crash reports opt in send"],
+  },
   {
     id: "privacy-policy",
     title: "Privacy policy",

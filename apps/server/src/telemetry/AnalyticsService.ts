@@ -9,6 +9,7 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Random from "effect/Random";
@@ -20,11 +21,19 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
+import {
+  ELBO_POSTHOG_HOST,
+  isProblemReportEvent,
+  problemReportsActive,
+  problemReportsChoiceFromSettings,
+  scrubReport,
+} from "@t3tools/shared/problemReports"; // team-layer
+import * as NodeOS from "node:os"; // team-layer: the Windows version in a problem report
 
 import packageJson from "../../package.json" with { type: "json" };
 import * as ServerConfig from "../config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
-import { getTelemetryIdentity, type TelemetryOwner } from "./Identify.ts";
+import { getInstallIdOnly, getTelemetryIdentity, type TelemetryOwner } from "./Identify.ts";
 
 interface BufferedAnalyticsEvent {
   readonly uuid: string;
@@ -65,6 +74,15 @@ function retryDelayMs(failures: number, random: number): number {
   const ceiling = Math.min(RETRY_MAX_DELAY_MS, RETRY_BASE_DELAY_MS * 2 ** (failures - 1));
   return Math.round(ceiling / 2 + (ceiling / 2) * random);
 }
+
+// team-layer: Elbo's own PostHog project key, from the release build (ELBO_POSTHOG_KEY); empty
+// in every other build, and then nothing is ever sent.
+declare const __ELBO_POSTHOG_KEY__: string | undefined;
+const BUILD_POSTHOG_KEY = typeof __ELBO_POSTHOG_KEY__ === "undefined" ? "" : __ELBO_POSTHOG_KEY__;
+/** The build's key; tests swap it to prove what a keyed build sends. */
+export const ElboPosthogKey = Context.Reference<string>("elbo/telemetry/ElboPosthogKey", {
+  defaultValue: () => BUILD_POSTHOG_KEY,
+});
 
 const TelemetryEnvConfig = Config.all({
   // team-layer: no T3 PostHog key or ingest host in Elbo's build.
@@ -115,9 +133,8 @@ function serverOsFromNodePlatform(platform: string): ClientOs {
   }
 }
 
-/** @public */
-/** @public */
-export const make = Effect.gen(function* () {
+// team-layer: `elboReports` switches to Elbo's opt-in problem reports (key, host, events, scrub).
+const makeService = Effect.fn("AnalyticsService.make")(function* (elboReports: boolean) {
   const telemetryConfig = yield* TelemetryEnvConfig;
   const hostEnvironment = yield* HostProcess.Environment;
   const awaitingShellConsent = hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1";
@@ -127,6 +144,12 @@ export const make = Effect.gen(function* () {
   // A cached PATH does not establish consent from the current login shell.
   const telemetryEnabled = Effect.suspend(() => {
     if (!telemetryConfig.enabled || !policyAllows) return Effect.succeed(false);
+    // team-layer: only with Elbo's build key and the person's "yes" in Settings.
+    if (elboReports) {
+      return readProblemReportsChoice.pipe(
+        Effect.map((choice) => problemReportsActive({ key: elboKey, choice })),
+      );
+    }
     // team-layer: without a key and host there is nowhere to send.
     if (!telemetryConfig.posthogKey || !telemetryConfig.posthogHost) return Effect.succeed(false);
     if (!awaitingShellConsent) return Effect.succeed(true);
@@ -146,7 +169,18 @@ export const make = Effect.gen(function* () {
   });
   const httpClient = yield* HttpClient.HttpClient;
   const serverConfig = yield* ServerConfig.ServerConfig;
-  const { distinctId, installId } = yield* getTelemetryIdentity;
+  const fileSystem = yield* FileSystem.FileSystem;
+  // team-layer: the answer lives in settings.json; read it, at most every few seconds.
+  const readProblemReportsChoice = yield* fileSystem.readFileString(serverConfig.settingsPath).pipe(
+    Effect.map(problemReportsChoiceFromSettings),
+    Effect.orElseSucceed(() => "unset" as const),
+    Effect.cachedWithTTL("5 seconds"),
+  );
+  const elboKey = yield* ElboPosthogKey;
+  // team-layer: a random install id only; upstream's identity reads the AI account ids.
+  const { distinctId, installId } = yield* elboReports ? getInstallIdOnly : getTelemetryIdentity;
+  const posthogKey = elboReports ? elboKey : telemetryConfig.posthogKey;
+  const posthogHost = elboReports ? ELBO_POSTHOG_HOST : telemetryConfig.posthogHost;
   const crypto = yield* SecureRandom.SecureRandom;
   const bufferRef = yield* Ref.make<ReadonlyArray<BufferedAnalyticsEvent>>([]);
   const deliveryRef = yield* Ref.make<DeliveryState>({
@@ -203,32 +237,41 @@ export const make = Effect.gen(function* () {
     if (!(yield* telemetryEnabled) || !distinctId) return;
 
     const payload = {
-      api_key: telemetryConfig.posthogKey,
+      api_key: posthogKey,
       batch: events.map((event) => ({
         uuid: event.uuid,
         event: event.event,
         distinct_id: distinctId,
-        properties: {
-          ...event.properties,
-          ...(installId === null ? {} : { installId }),
-          $process_person_profile: false,
-          platform: hostPlatform,
-          wsl: Option.getOrUndefined(telemetryConfig.wslDistroName),
-          arch: hostArchitecture,
-          t3CodeVersion: packageJson.version,
-          telemetryChannel: ServerConfig.telemetryChannel,
-          clientType,
-          serverOs: serverOsFromNodePlatform(hostPlatform),
-          serverArch: hostArchitecture,
-          serverWslDistro: Option.getOrUndefined(telemetryConfig.wslDistroName),
-          serverAppVersion: packageJson.version,
-          serverMode: serverConfig.mode,
-        },
+        properties: elboReports
+          ? {
+              ...(scrubReport(event.properties ?? {}) as Record<string, unknown>),
+              ...(installId === null ? {} : { installId }),
+              $process_person_profile: false,
+              appVersion: packageJson.version,
+              channel: ServerConfig.telemetryChannel,
+              ...(hostPlatform === "win32" ? { windowsVersion: NodeOS.release() } : {}),
+            }
+          : {
+              ...event.properties,
+              ...(installId === null ? {} : { installId }),
+              $process_person_profile: false,
+              platform: hostPlatform,
+              wsl: Option.getOrUndefined(telemetryConfig.wslDistroName),
+              arch: hostArchitecture,
+              t3CodeVersion: packageJson.version,
+              telemetryChannel: ServerConfig.telemetryChannel,
+              clientType,
+              serverOs: serverOsFromNodePlatform(hostPlatform),
+              serverArch: hostArchitecture,
+              serverWslDistro: Option.getOrUndefined(telemetryConfig.wslDistroName),
+              serverAppVersion: packageJson.version,
+              serverMode: serverConfig.mode,
+            },
         timestamp: event.capturedAt,
       })),
     };
 
-    yield* HttpClientRequest.post(`${telemetryConfig.posthogHost}/batch/`).pipe(
+    yield* HttpClientRequest.post(`${posthogHost}/batch/`).pipe(
       HttpClientRequest.bodyJson(payload),
       Effect.flatMap(httpClient.execute),
       Effect.flatMap(HttpClientResponse.filterStatusOk),
@@ -312,6 +355,8 @@ export const make = Effect.gen(function* () {
 
   const record: AnalyticsService["Service"]["record"] = Effect.fn("AnalyticsService.record")(
     function* (event, properties) {
+      // team-layer: Elbo sends only its problem events, never upstream's usage events.
+      if (elboReports && !isProblemReportEvent(event)) return;
       if (!(yield* telemetryEnabled) || !distinctId) return;
 
       // Catch Node UUID defects too; best-effort telemetry drops events without UUIDs.
@@ -363,6 +408,9 @@ export const make = Effect.gen(function* () {
 });
 
 /** @public */
+export const make = makeService(false);
+
+/** @public */
 export const layerUpstream = Layer.effect(AnalyticsService, make);
 
 // team-layer: Elbo sends no usage data. No identity read, no buffer, no flush loop, and no
@@ -374,4 +422,11 @@ const layerOff = Layer.succeed(
   AnalyticsService.of({ record: ignore, flush: Effect.void, recordOwners: ignore }),
 );
 
-export const layer = TEAM_IDENTITY.usageData ? layerUpstream : layerOff;
+export const layerElbo = Layer.effect(AnalyticsService, makeService(true));
+
+// team-layer: a build without Elbo's key keeps the off layer: no identity read, nothing sent.
+export const layer = TEAM_IDENTITY.usageData
+  ? layerUpstream
+  : BUILD_POSTHOG_KEY !== ""
+    ? layerElbo
+    : layerOff;

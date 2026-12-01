@@ -31,6 +31,7 @@ import { TeamStaleViewLive } from "./TeamStaleView.ts";
 import { TeamWaitLive } from "./TeamWait.ts";
 import * as TeamWarmup from "./TeamWarmup.ts";
 import * as TeamSetup from "./setup/TeamSetup.ts";
+import { ProblemReportEventsLive } from "./setup/ProblemReportEvents.ts";
 import * as TeamPlanSave from "./planning/planSaveService.ts";
 import * as TeamPlanning from "./planning/TeamPlanning.ts";
 
@@ -46,6 +47,7 @@ export const layer = Layer.mergeAll(
   TeamWarmup.layer,
   TeamFeed.layer,
   TeamPlanning.layer,
+  ProblemReportEventsLive,
 ).pipe(
   Layer.provideMerge(TeamSetup.layer),
   Layer.provideMerge(TeamMergeFix.layer),

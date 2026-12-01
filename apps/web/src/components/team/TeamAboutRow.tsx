@@ -38,7 +38,7 @@ export function TeamUserGuideRow() {
   );
 }
 
-/** Settings → Legal: says plainly that Elbo collects no usage data. */
+/** Settings → Legal: what Elbo sends (nothing, unless problem reports are on). */
 export function TeamPrivacyRow(props: Omit<ComponentProps<typeof SettingsRow>, "description">) {
   return <SettingsRow {...props} description={TEAM_PRIVACY_LINE} />;
 }

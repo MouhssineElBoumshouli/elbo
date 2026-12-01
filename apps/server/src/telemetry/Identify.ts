@@ -294,6 +294,13 @@ export const getTelemetryIdentityForHome = Effect.fn("getTelemetryIdentityForHom
   };
 });
 
+// team-layer: Elbo's problem reports carry only the random install id, never an AI account id.
+export const getInstallIdOnly = upsertAnonymousId.pipe(
+  Effect.map(hashTelemetryId),
+  Effect.catch((error) => logTelemetryIdentityError(error).pipe(Effect.as(null))),
+  Effect.map((installId) => ({ distinctId: installId, installId })),
+);
+
 export const getTelemetryIdentity = Effect.flatMap(
   HostProcess.HomeDirectory,
   getTelemetryIdentityForHome,

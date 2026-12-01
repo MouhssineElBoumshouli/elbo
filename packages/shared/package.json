@@ -11,6 +11,10 @@
       "types": "./src/limitFailure.ts",
       "import": "./src/limitFailure.ts"
     },
+    "./problemReports": {
+      "types": "./src/problemReports.ts",
+      "import": "./src/problemReports.ts"
+    },
     "./teamGlass": {
       "types": "./src/teamGlass.ts",
       "import": "./src/teamGlass.ts"

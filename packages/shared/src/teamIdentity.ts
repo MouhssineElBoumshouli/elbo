@@ -39,7 +39,7 @@ export const TEAM_APP_LINK_PROTOCOL = new RegExp(
 
 export const TEAM_USER_GUIDE_URL = `https://github.com/${TEAM_IDENTITY.updateRepository}/blob/main/docs/user/README.md`;
 
-export const TEAM_PRIVACY_LINE = `${TEAM_IDENTITY.name} collects no usage data. It sends nothing about how you use it to us or to anyone else. The AI tools you connect, such as Claude and Codex, have their own privacy policies.`;
+export const TEAM_PRIVACY_LINE = `${TEAM_IDENTITY.name} collects no usage data. Only if you turn on anonymous problem reports does it send short reports about where setup or a chat went wrong, never your messages, code or names. The AI tools you connect, such as Claude and Codex, have their own privacy policies.`;
 
 // What upstream T3 Code uses today; the identity test fails if any of ours matches.
 export const T3_CODE_IDENTITY = {

@@ -38,6 +38,7 @@ import { AboutVersionTitle } from "./AboutVersionTitle";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
 import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
 import { TeamAboutRow, TeamPrivacyRow, TeamUserGuideRow } from "../team/TeamAboutRow"; // team-layer
+import { ProblemReportsSetting } from "../team/ProblemReports"; // team-layer
 import {
   canCheckForUpdate,
   getDesktopUpdateButtonTooltip,
@@ -2374,6 +2375,16 @@ export function AboutSettingsPanel() {
           />
         )}
       </SettingsSection>
+
+      {/* team-layer: Elbo's opt-in problem reports */}
+      {primaryEnvironmentId === null ? null : (
+        <SettingsSection id="privacy" title="Privacy">
+          <ProblemReportsSetting
+            environmentId={primaryEnvironmentId}
+            {...searchableSetting("problem-reports")}
+          />
+        </SettingsSection>
+      )}
 
       <SettingsSection id="legal" title="Legal">
         {/* team-layer: Elbo collects no usage data, so no link to T3 Code's policy. */}

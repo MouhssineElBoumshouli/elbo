@@ -24,6 +24,19 @@ Stable is a Beta that people used for about a week with no blocker. It rebuilds 
 - Stable: `<nextVersion>`, for example `1.0.0`. It sorts above all of its Betas.
 - "nightly" in the version is upstream's channel name underneath; the app shows it as **Beta**.
 
+## How to read problem reports
+
+Problem reports are opt-in. A person answers once on the welcome screen, and can change it in Settings → Privacy. Reports go to Elbo's own PostHog project (EU, `https://eu.i.posthog.com`).
+
+- **Turn them on for a release.** Set the repository variable `ELBO_POSTHOG_KEY` (Settings → Secrets and variables → Actions → Variables) to the project's API key, which starts with `phc_`. A build without it sends nothing, whatever people answer. The key is a write-only project key; still, never commit it.
+- **Events:**
+  - `elbo.setup_checked`: which of Claude, Codex and Antigravity are installed and signed in. Sent when that picture changes.
+  - `elbo.setup_step_failed`: an installed AI that cannot start (`step`, `ai`, `errorKind`, such as `notAllowed`).
+  - `elbo.first_chat`: once per install (`ai`, `succeeded`).
+- **Every event carries** `installId` (random, per install), `appVersion`, `channel` and, on Windows, `windowsVersion`.
+- **Where people get stuck:** in PostHog, filter `elbo.setup_checked` by `appVersion` and count installs whose `agents.*.installed` stays false, or stays true with `signedIn` false. Break `elbo.setup_step_failed` down by `ai` and `errorKind`. Count `elbo.first_chat` with `succeeded` false.
+- **Never sent:** messages, code, file or folder names, emails, account, repo or team names. `packages/shared/src/problemReports.ts` keeps an allowlist of fields and removes paths, URLs and emails from any text; its tests fail if one slips through.
+
 ## Good to know
 
 - The installer is **unsigned**. The release notes tell people how to get past SmartScreen ("More info" → "Run anyway") and what Smart App Control does.

@@ -133,6 +133,9 @@ jobs:
         run: node scripts/update-release-package-versions.ts "${{ needs.preflight.outputs.version }}"
 
       - name: Build JS bundle
+        # Elbo's PostHog key for opt-in problem reports; unset, the app sends nothing.
+        env:
+          ELBO_POSTHOG_KEY: ${{ vars.ELBO_POSTHOG_KEY }}
         run: vp run build:desktop:bundle
 
       - name: Upload JS bundle
