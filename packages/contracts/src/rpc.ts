@@ -425,6 +425,19 @@ import {
   TeamSetupFactsInput,
 } from "./teamSetup.ts"; // team-layer
 import {
+  TeamInviteInput,
+  TeamInviteResult,
+  TeamJoinable,
+  TeamJoinableInput,
+  TeamJoinInput,
+  TeamJoinResult,
+  TeamMakeInput,
+  TeamMakePreview,
+  TeamMakePreviewInput,
+  TeamMakeResult,
+  TeamOnboardingError,
+} from "./teamOnboarding.ts"; // team-layer
+import {
   TeamFinishLineInput,
   TeamFinishLineState,
   TeamSaveForLaterInput,
@@ -685,6 +698,11 @@ export const WS_METHODS = {
   teamFinishLine: "team.finishLine", // team-layer
   teamSaveForLater: "team.saveForLater", // team-layer
   teamSetShipped: "team.setShipped", // team-layer
+  teamMakePreview: "team.makePreview", // team-layer
+  teamMake: "team.make", // team-layer
+  teamInvite: "team.invite", // team-layer
+  teamJoinable: "team.joinable", // team-layer
+  teamJoin: "team.join", // team-layer
 } as const;
 
 const WsServerUpsertKeybindingRpc = Rpc.make(WS_METHODS.serverUpsertKeybinding, {
@@ -2249,6 +2267,32 @@ const WsTeamSetShippedRpc = Rpc.make(WS_METHODS.teamSetShipped, {
   success: TeamFinishLineState,
   error: Schema.Union([TeamPlanningError, EnvironmentAuthorizationError]),
 });
+const onboardingError = Schema.Union([TeamOnboardingError, EnvironmentAuthorizationError]);
+const WsTeamMakePreviewRpc = Rpc.make(WS_METHODS.teamMakePreview, {
+  payload: TeamMakePreviewInput,
+  success: TeamMakePreview,
+  error: onboardingError,
+});
+const WsTeamMakeRpc = Rpc.make(WS_METHODS.teamMake, {
+  payload: TeamMakeInput,
+  success: TeamMakeResult,
+  error: onboardingError,
+});
+const WsTeamInviteRpc = Rpc.make(WS_METHODS.teamInvite, {
+  payload: TeamInviteInput,
+  success: TeamInviteResult,
+  error: onboardingError,
+});
+const WsTeamJoinableRpc = Rpc.make(WS_METHODS.teamJoinable, {
+  payload: TeamJoinableInput,
+  success: TeamJoinable,
+  error: onboardingError,
+});
+const WsTeamJoinRpc = Rpc.make(WS_METHODS.teamJoin, {
+  payload: TeamJoinInput,
+  success: TeamJoinResult,
+  error: onboardingError,
+});
 const WsTeamPlanActRpc = Rpc.make(WS_METHODS.teamPlanAct, {
   payload: TeamPlanActInput,
   success: Schema.Struct({}),
@@ -2500,6 +2544,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamFinishLineRpc, // team-layer
   WsTeamSaveForLaterRpc, // team-layer
   WsTeamSetShippedRpc, // team-layer
+  WsTeamMakePreviewRpc, // team-layer
+  WsTeamMakeRpc, // team-layer
+  WsTeamInviteRpc, // team-layer
+  WsTeamJoinableRpc, // team-layer
+  WsTeamJoinRpc, // team-layer
   WsTeamPlanPushBackRpc, // team-layer
   WsOrchestrationV2DispatchCommandRpc,
   WsOrchestrationV2GetWorkflowScriptRpc,

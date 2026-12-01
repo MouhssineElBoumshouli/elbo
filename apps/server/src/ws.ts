@@ -294,6 +294,7 @@ import * as TeamSetup from "./team/setup/TeamSetup.ts"; // team-layer
 import * as TeamPlanning from "./team/planning/TeamPlanning.ts"; // team-layer
 import * as TeamPlanShared from "./team/planning/TeamPlanShared.ts"; // team-layer
 import * as TeamFinishLine from "./team/planning/TeamFinishLine.ts"; // team-layer
+import * as TeamOnboarding from "./team/onboarding/TeamOnboarding.ts"; // team-layer
 import * as TeamReleases from "./team/TeamReleases.ts"; // team-layer
 
 const CONFIG_DISCOVERY_TIMEOUT = Duration.seconds(5);
@@ -1605,6 +1606,7 @@ export const layerWsRpc = (
       const teamPlanning = yield* TeamPlanning.TeamPlanning; // team-layer: planning
       const teamPlanShared = yield* TeamPlanShared.TeamPlanShared; // team-layer: shared plans
       const teamFinishLine = yield* TeamFinishLine.TeamFinishLine; // team-layer: finish line
+      const teamOnboarding = yield* TeamOnboarding.TeamOnboarding; // team-layer: no terminal
       // Webhook URLs start agents; expose them only to operate-scoped sessions while keeping tasks readable.
       const withVisibleWebhookUrls = (result: ScheduledTaskListResult): ScheduledTaskListResult =>
         currentSession.scopes.includes(AuthOrchestrationOperateScope)
@@ -3589,6 +3591,11 @@ export const layerWsRpc = (
         [WS_METHODS.teamFinishLine]: (input) => teamFinishLine.state(input.projectId), // team-layer
         [WS_METHODS.teamSaveForLater]: (input) => teamFinishLine.saveForLater(input), // team-layer
         [WS_METHODS.teamSetShipped]: (input) => teamFinishLine.setShipped(input), // team-layer
+        [WS_METHODS.teamMakePreview]: (input) => teamOnboarding.previewMake(input.projectId), // team-layer
+        [WS_METHODS.teamMake]: (input) => teamOnboarding.make(input.projectId), // team-layer
+        [WS_METHODS.teamInvite]: (input) => teamOnboarding.invite(input), // team-layer
+        [WS_METHODS.teamJoinable]: () => teamOnboarding.joinable, // team-layer
+        [WS_METHODS.teamJoin]: (input) => teamOnboarding.join(input), // team-layer
         [WS_METHODS.teamPlanPushBack]: (input) => teamPlanShared.pushBack(input), // team-layer
         [WS_METHODS.teamPlanSave]: (input) => teamPlanning.save(input), // team-layer
         [WS_METHODS.subscribeResourceTelemetry]: (_input) =>

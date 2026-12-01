@@ -36,6 +36,7 @@ import * as TeamPlanSave from "./planning/planSaveService.ts";
 import * as TeamPlanning from "./planning/TeamPlanning.ts";
 import * as TeamPlanShared from "./planning/TeamPlanShared.ts";
 import * as TeamFinishLine from "./planning/TeamFinishLine.ts";
+import * as TeamOnboarding from "./onboarding/TeamOnboarding.ts";
 
 export const layer = Layer.mergeAll(
   TeamBriefingLive,
@@ -61,6 +62,7 @@ export const layer = Layer.mergeAll(
   Layer.provideMerge(TeamCards.layer),
   Layer.provideMerge(TeamPlanShared.layer),
   Layer.provideMerge(TeamFinishLine.layer),
+  Layer.provideMerge(TeamOnboarding.layer),
   Layer.provideMerge(TeamPlanSave.layer),
   Layer.provideMerge(GitTeamService.layer),
 );

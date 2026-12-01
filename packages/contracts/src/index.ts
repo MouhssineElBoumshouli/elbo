@@ -86,3 +86,4 @@ export * from "./teamDecisions.ts"; // team-layer: shared plan decisions (planni
 export * from "./teamMerging.ts"; // team-layer: merging help (MERGE_HELP_PLAN.md slice 1)
 export * from "./teamSetup.ts"; // team-layer: Check my setup (WINDOWS_RELEASE_PLAN.md 4a)
 export * from "./teamPlanning.ts"; // team-layer: planning (PLANNING_FEATURE_PLAN.md)
+export * from "./teamOnboarding.ts"; // team-layer: the team flow without a terminal

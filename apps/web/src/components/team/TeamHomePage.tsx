@@ -44,8 +44,6 @@ import { teamAwaitsUser, useTeamFeed, useTeamThreadCardsByThread } from "~/state
 import { formatDayAwareTimestamp, formatRelativeTimeLabel } from "~/timestampFormat";
 
 import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "../ui/popover";
 import { ScrollArea } from "../ui/scroll-area";
 import { SidebarInset } from "../ui/sidebar";
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
@@ -54,8 +52,9 @@ import { TeamFace } from "./TeamHolderMarks";
 import { TeamMergingList } from "./TeamMerging";
 import { TeamNotes } from "./TeamNotes";
 import { TeamVersionDone } from "./TeamVersionDone";
+import { InviteTeammate } from "./onboarding/InviteTeammate";
+import { MakeTeamProject } from "./onboarding/MakeTeamProject";
 import { syncLabel } from "./TeamPresenceChip";
-import { APP_DISPLAY_NAME } from "~/branding"; // team-layer
 
 const MAX_PATHS = 3;
 const TASK_STATUS: Record<TeamTask["status"], string> = {
@@ -253,7 +252,13 @@ export function TeamHomePage(props: {
               {solo ? null : <TeamTasks team={team} />}
               {solo ? null : <TeamHandoffs team={team} />}
               <NotesSection environmentId={environmentId} team={team} pathPrefix={pathPrefix} />
-              {solo ? <MakeTeamSection /> : null}
+              {solo ? (
+                <MakeTeamSection environmentId={environmentId} projectId={projectId} />
+              ) : (
+                <Section title="Invite a teammate">
+                  <InviteTeammate environmentId={environmentId} projectId={projectId} />
+                </Section>
+              )}
             </div>
           </WorkspacePageContainer>
         </ScrollArea>
@@ -485,48 +490,18 @@ function SoloChats(props: {
   );
 }
 
-/** Explains what turning the project into a team project does; the action comes later. */
-function MakeTeamSection() {
+/** Solo: turn the project into a team project (team/FINISH_LINE.md row 8). */
+function MakeTeamSection(props: {
+  readonly environmentId: EnvironmentId;
+  readonly projectId: ProjectId;
+}) {
   return (
     <Section title="Working with others?">
       <Muted>
-        Share what your chats hold, tasks and handoffs with teammates through the project's GitHub
-        repo. Nothing is shared until you do.
+        Share what your chats hold, tasks and handoffs with teammates through a private GitHub repo.
+        Nothing is shared until you do.
       </Muted>
-      <Popover>
-        <div>
-          <PopoverTrigger
-            render={
-              <Button variant="outline" size="compact">
-                <UsersIcon />
-                Make this a team project
-              </Button>
-            }
-          />
-        </div>
-        <PopoverPopup side="top" align="start" width="md" padding="compact">
-          <PopoverTitle>What this will do</PopoverTitle>
-          <ul className="mt-2 flex list-disc flex-col gap-1 pl-4 text-xs text-muted-foreground">
-            <li>
-              Add a small <span className="font-mono">.team/</span> folder to the repo for you to
-              commit, and keep the team's state on the repo's remote.
-            </li>
-            <li>
-              Teammates with push access join by pulling it and opening the project in{" "}
-              {APP_DISPLAY_NAME}.
-            </li>
-            <li>
-              They see which files each chat holds, the tasks and the handoff notes, and agents warn
-              before editing what someone else holds.
-            </li>
-            <li>Use a private repo: anyone who can read it can read the team state.</li>
-          </ul>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Not available from here yet. Today it is done with{" "}
-            <span className="font-mono">elbo team init</span> in the project folder.
-          </p>
-        </PopoverPopup>
-      </Popover>
+      <MakeTeamProject environmentId={props.environmentId} projectId={props.projectId} />
     </Section>
   );
 }

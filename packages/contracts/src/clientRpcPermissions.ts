@@ -99,6 +99,11 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.teamFinishLine]: AuthOrchestrationReadScope,
   [WS_METHODS.teamSaveForLater]: AuthOrchestrationOperateScope,
   [WS_METHODS.teamSetShipped]: AuthOrchestrationOperateScope,
+  [WS_METHODS.teamMakePreview]: AuthOrchestrationReadScope,
+  [WS_METHODS.teamMake]: AuthOrchestrationOperateScope,
+  [WS_METHODS.teamInvite]: AuthOrchestrationOperateScope,
+  [WS_METHODS.teamJoinable]: AuthOrchestrationReadScope,
+  [WS_METHODS.teamJoin]: AuthOrchestrationOperateScope,
   [WS_METHODS.teamPlanPushBack]: AuthOrchestrationOperateScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;

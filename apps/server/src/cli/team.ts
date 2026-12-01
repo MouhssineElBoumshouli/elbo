@@ -16,12 +16,7 @@
  * Host mode's `t3 team invite` and `invites` are parked in
  * team/parked/host-mode/ (team/STORAGE_PLAN.md 3.6).
  */
-import {
-  type EnvironmentId,
-  type TeamClaim,
-  type TeamLogin,
-  TEAM_STATE_REF,
-} from "@t3tools/contracts";
+import { type EnvironmentId, type TeamClaim, TEAM_STATE_REF } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
@@ -37,15 +32,10 @@ import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import { expandHomePath } from "../os-jank.ts";
 import * as GitTeamService from "../team/state/GitTeamService.ts";
-import * as SoloTeam from "../team/state/SoloTeam.ts";
 import * as TeamHost from "../team/state/TeamHost.ts";
 import { writerFilePath } from "../team/state/TeamStateModel.ts";
-import {
-  findRepoRoot,
-  initTeamProject,
-  TeamProjectRegisterError,
-  type TeamProjectInitResult,
-} from "../team/TeamProjectFiles.ts";
+import { planTeamRemote, type RemotePlan, soloTeamToCarry } from "../team/teamInitRemote.ts";
+import { initTeamProject, type TeamProjectInitResult } from "../team/TeamProjectFiles.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import { baseDirFlag, resolveCliAuthConfig } from "./config.ts";
@@ -84,23 +74,25 @@ export const teamStateLayer = (config: ServerConfig.ServerConfig["Service"]) =>
   );
 
 /** Fail fast instead of waiting on a credential prompt nobody can answer, GCM's window included. */
-const GIT_ENV = { GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", GCM_INTERACTIVE: "never" };
 
 export const PUBLIC_REPO_REFUSAL =
   "This repo is public, so its team state would be public too: anyone could read your GitHub logins, task titles and notes, the files you work on, handoff notes and when you work. Nothing was written. Make the repo private (GitHub Free allows unlimited private repos with collaborators), or run elbo team init --public-ok to accept that.";
+
+const CLI_WORDS = {
+  noRemote:
+    "this repo has no origin remote, where the team's shared state lives. Add one, then run elbo team init again",
+  get publicRepo() {
+    return PUBLIC_REPO_REFUSAL;
+  },
+  get remoteTeamWithoutFile() {
+    return REMOTE_TEAM_WITHOUT_FILE;
+  },
+};
 
 export const REMOTE_TEAM_WITHOUT_FILE =
   "The project's remote already holds a team's state, but this checkout has no .team/team.json. Pull the commit that adds it (git pull), then run elbo team init again. Nothing was written.";
 
 /** What `init` can do on the project's remote, decided before any file is written. */
-type RemotePlan =
-  | { readonly _tag: "localOnly"; readonly reason: string }
-  | {
-      readonly _tag: "create" | "join";
-      readonly remoteUrl: string;
-      readonly login: TeamLogin;
-      readonly isPublic: boolean;
-    };
 
 function formatTeamInitResult(result: TeamProjectInitResult): string {
   const changed = result.files.some((file) => file.status !== "unchanged");
@@ -159,92 +151,16 @@ export const runTeamInit = Effect.fn("runTeamInit")(function* (input: TeamInitIn
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
 
-  /** The solo team this folder (or its repo root) was used as, if any. */
-  const soloTeamOf = Effect.gen(function* () {
-    const repoRoot = yield* findRepoRoot(input.startDirectory);
-    const folders = [input.startDirectory, ...Option.toArray(repoRoot)];
-    for (const folder of folders) {
-      const teamId = yield* SoloTeam.soloTeamIdOf(folder);
-      if (yield* fs.exists(path.join(input.stateDirectory, `${teamId}.git`))) return teamId;
-    }
-    return undefined;
-  }).pipe(Effect.orElseSucceed(() => undefined));
-  const soloTeamId = yield* soloTeamOf;
+  const soloTeamId = yield* soloTeamToCarry(input).pipe(
+    Effect.provideService(FileSystem.FileSystem, fs),
+    Effect.provideService(Path.Path, path),
+  );
 
   const localOnly = (reason: string): RemotePlan => ({ _tag: "localOnly", reason });
-
-  /** Runs before any file is written; a failure writes nothing. */
   const planRemote = (repoRoot: string, teamFileIsNew: boolean) =>
-    Effect.gen(function* () {
-      const remote = yield* git.execute({
-        operation: "teamInit.remote",
-        cwd: repoRoot,
-        args: ["remote", "get-url", "origin"],
-        allowNonZeroExit: true,
-      });
-      const remoteUrl = remote.exitCode === 0 ? remote.stdout.trim() : "";
-      if (remoteUrl === "") {
-        return localOnly(
-          "this repo has no origin remote, where the team's shared state lives. Add one, then run elbo team init again",
-        );
-      }
-      const location = TeamHost.parseTeamRemoteUrl(remoteUrl);
-      const login = yield* host.login(remoteUrl, location);
-      if (login.status !== "signedIn") return localOnly(login.detail.replace(/\.$/u, ""));
-
-      let isPublic = false;
-      if (location !== null) {
-        const repo = `${location.owner}/${location.name}`;
-        const access = yield* host.repoAccess(location);
-        if (access.status === "notFound") {
-          return localOnly(`the GitHub account ${login.login} cannot see ${repo}`);
-        }
-        if (access.status === "unavailable") {
-          return localOnly(`could not check ${repo} on ${location.host}: ${access.detail}`);
-        }
-        if (!access.canPush) return localOnly(`${login.login} cannot push to ${repo}`);
-        if (access.isPublic && !input.publicOk) {
-          return yield* new TeamProjectRegisterError({ detail: PUBLIC_REPO_REFUSAL });
-        }
-        isPublic = access.isPublic;
-      }
-
-      const state = yield* git
-        .execute({
-          operation: "teamInit.lsRemote",
-          cwd: repoRoot,
-          args: ["ls-remote", "origin", TEAM_STATE_REF],
-          env: GIT_ENV,
-          allowNonZeroExit: true,
-          timeoutMs: 20_000,
-        })
-        .pipe(
-          // Timed out, or Git did not run: as unreachable as a failed command.
-          Effect.catchTags({
-            GitCommandError: (error) =>
-              Effect.succeed({ exitCode: -1, stdout: "", stderr: error.detail }),
-          }),
-        );
-      if (state.exitCode !== 0) {
-        return localOnly(
-          `could not reach origin (${state.stderr.trim().split("\n").at(-1) || "no answer"})`,
-        );
-      }
-      const exists = state.stdout.trim() !== "";
-      if (exists && teamFileIsNew) {
-        return yield* new TeamProjectRegisterError({ detail: REMOTE_TEAM_WITHOUT_FILE });
-      }
-      return {
-        _tag: exists ? "join" : "create",
-        remoteUrl,
-        login: login.login,
-        isPublic,
-      } satisfies RemotePlan;
-    }).pipe(
-      Effect.catchTags({
-        GitCommandError: (error) =>
-          Effect.fail(new TeamProjectRegisterError({ detail: error.message, cause: error })),
-      }),
+    planTeamRemote({ repoRoot, teamFileIsNew, publicOk: input.publicOk, words: CLI_WORDS }).pipe(
+      Effect.provideService(GitVcsDriver.GitVcsDriver, git),
+      Effect.provideService(TeamHost.TeamHost, host),
     );
 
   let plan: RemotePlan = localOnly("not checked");

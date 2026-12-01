@@ -179,6 +179,10 @@
       "types": "./src/state/teamPlanning.ts",
       "default": "./src/state/teamPlanning.ts"
     },
+    "./state/teamOnboarding": {
+      "types": "./src/state/teamOnboarding.ts",
+      "default": "./src/state/teamOnboarding.ts"
+    },
     "./state/teamHome": {
       "types": "./src/state/teamHome.ts",
       "default": "./src/state/teamHome.ts"
