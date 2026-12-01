@@ -11,6 +11,7 @@ import {
 import { classifyTurnFailure } from "@t3tools/shared/limitFailure";
 
 import { aiName, limitCardWords, resetPhrase } from "../limits/limitCard.logic";
+import { isSetupProblem, setupProblemWords } from "../limits/setupProblem.logic";
 
 export type DeadlineUnit = "days" | "weeks" | "months";
 
@@ -195,7 +196,10 @@ export function planErrorWords(
     message,
     resetAt: null,
   });
-  if (kind.kind !== "other") {
+  if (isSetupProblem(kind.kind)) {
+    return setupProblemWords(kind.kind, state.error?.driver ?? provider?.driver ?? "");
+  }
+  if (kind.kind === "limit" || kind.kind === "subscription") {
     return limitCardWords(
       kind.kind,
       provider,

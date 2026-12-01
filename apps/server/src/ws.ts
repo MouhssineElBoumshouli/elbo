@@ -287,6 +287,7 @@ import * as TeamFeed from "./team/TeamFeed.ts"; // team-layer
 import * as TeamChoices from "./team/TeamChoices.ts"; // team-layer
 import * as TeamQuestions from "./team/TeamQuestions.ts"; // team-layer
 import { elboProjectsRoot } from "./team/newProjectFolder.ts"; // team-layer
+import { refreshWindowsPath } from "./team/setup/windowsPath.ts"; // team-layer
 import * as TeamNotes from "./team/TeamNotes.ts"; // team-layer
 import * as TeamMergeFix from "./team/TeamMergeFix.ts"; // team-layer
 import * as TeamSetup from "./team/setup/TeamSetup.ts"; // team-layer
@@ -2461,6 +2462,8 @@ export const layerWsRpc = (
         [WS_METHODS.serverRefreshProviders]:
           /* Request instrumentation already owns the span; keep this helper in that context. */
           Effect.fnUntraced(function* (input) {
+            // team-layer: find what was installed since start, without a restart (Windows).
+            yield* refreshWindowsPath;
             if (input.modelCatalogOnly === true) {
               yield* providerRegistry.refreshModelCatalog;
               return { providers: [] };

@@ -92,7 +92,7 @@ export function resetPhrase(formatted: string | null, providerText: string | nul
 }
 
 export function limitCardWords(
-  kind: Exclude<FailureKind["kind"], "other">,
+  kind: Extract<FailureKind["kind"], "limit" | "subscription">,
   provider: ServerProvider | undefined,
   reset: string | null,
   /** Names the AI when the account's provider is not known. */

@@ -50,6 +50,37 @@ const row = (rows: ReturnType<typeof buildTeamSetupRows>, id: string) =>
   rows.find((entry) => entry.id === id);
 
 describe("buildTeamSetupRows", () => {
+  it("always lists Claude, Codex and Antigravity, each with one step to fix it", () => {
+    const rows = buildTeamSetupRows(
+      [
+        provider("claudeAgent", { installed: false, status: "error", auth: { status: "unknown" } }),
+        provider("codex", { status: "error", auth: { status: "unauthenticated" } }),
+        // Antigravity is off until set up, and a new computer does not have it.
+        provider("antigravity", { enabled: false, installed: false, status: "disabled" }),
+      ],
+      windowsFacts(),
+    );
+    expect(
+      rows
+        .filter((entry) => entry.group === "agent")
+        .map((entry) => [entry.name, entry.actions.map((action) => action.kind)]),
+    ).toEqual([
+      ["Claude", ["install"]],
+      ["Codex", ["signIn"]],
+      ["Antigravity (Google)", ["installManaged"]],
+    ]);
+    expect(row(rows, "provider:antigravity")?.message).toBe(
+      "Antigravity (Google) is not set up on this computer. Elbo installs it for you.",
+    );
+    const signedOut = buildTeamSetupRows(
+      [provider("antigravity", { status: "error", auth: { status: "unauthenticated" } })],
+      windowsFacts(),
+    );
+    expect(row(signedOut, "provider:antigravity")?.actions).toEqual([
+      { kind: "update", label: "Sign in" },
+    ]);
+  });
+
   it("says an expired Claude sign-in plainly and signs in with the file the server found", () => {
     const rows = buildTeamSetupRows(
       [

@@ -1,5 +1,5 @@
-// team-layer: sorts a failed Codex or Claude turn into "limit reached", "subscription not active" or
-// "other", for the chat's "Limit reached" card. The adapters only pass the failure through; this
+// team-layer: sorts a failed Codex or Claude turn into "limit reached", "subscription not active",
+// "not installed", "signed out", "not allowed" or "other", for the chat's limit and setup cards. The adapters only pass the failure through; this
 // reads what they pass (class, code, message, reset time).
 import { CHATGPT_USAGE_LIMIT_CODE, CHATGPT_WORKSPACE_USAGE_LIMIT_CODE } from "./usageLimits.ts";
 
@@ -20,6 +20,11 @@ export type FailureKind =
       readonly resetText: string | null;
     }
   | { readonly kind: "subscription" }
+  /** The AI's program is not on this computer (or not where it was). */
+  | { readonly kind: "notInstalled" }
+  | { readonly kind: "signedOut" }
+  /** The computer or a policy refused to run it. */
+  | { readonly kind: "notAllowed" }
   | { readonly kind: "other" };
 
 // Checked before limits: Claude reports an ended trial as a 429 rate-limit error.
@@ -42,6 +47,14 @@ const LIMIT_CODES = new Set([
 ]);
 const LIMIT_TEXT =
   /\b(hit your (usage )?limit|usage limit (reached|exceeded)|reached (their|your)[^.]*usage limit|limit reached)\b/i;
+
+// Each tested in limitFailure.test.ts against a real message from that AI.
+const SIGNED_OUT_TEXT =
+  /\b(not (logged|signed) in|please (log ?in|sign in|run [`'"]?\S+ (auth )?login)|login required|unauthenticated|authentication (failed|required)|invalid (api key|x-api-key)|oauth token (has )?expired|token (has )?expired|re-?authenticate)\b/i;
+const NOT_INSTALLED_TEXT =
+  /(\bENOENT\b|is not recognized as an internal or external command|command not found|\bnot found on PATH\b|could not find (the )?\S+ (executable|binary|cli)|\b(executable|binary|cli) not found\b)/i;
+const NOT_ALLOWED_TEXT =
+  /(\bEACCES\b|\bEPERM\b|access is denied|blocked by (group )?policy|operation not permitted|is not allowed to run|cannot be loaded because running scripts is disabled)/i;
 
 const RESET_TEXT = [/\btry again at ([^.]+?)\.?$/im, /\bresets (in [\w ]+?|at [^.]+?)\.?$/im];
 
@@ -72,5 +85,8 @@ export function classifyTurnFailure(failure: TurnFailure): FailureKind {
       resetText: failure.resetAt === null ? resetText(message) : null,
     };
   }
+  if (SIGNED_OUT_TEXT.test(message)) return { kind: "signedOut" };
+  if (NOT_INSTALLED_TEXT.test(message)) return { kind: "notInstalled" };
+  if (NOT_ALLOWED_TEXT.test(message)) return { kind: "notAllowed" };
   return { kind: "other" };
 }

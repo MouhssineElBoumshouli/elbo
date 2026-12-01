@@ -21,6 +21,7 @@ import {
 } from "@t3tools/shared/usageLimits";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { ArrowLeftRightIcon, CreditCardIcon, GaugeIcon } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { useComposerDraftStore } from "../../../composerDraftStore";
@@ -46,6 +47,8 @@ import {
   resetPhrase,
 } from "./limitCard.logic";
 import { limitStore, useLimitSwitch } from "./limitStore";
+import { isSetupProblem, setupRowFor } from "./setupProblem.logic";
+import { setupProblemItem } from "./setupProblemItem";
 
 interface LimitCardInput {
   readonly environmentId: EnvironmentId;
@@ -79,6 +82,7 @@ export function useLimitCard(input: LimitCardInput): {
   const startThreadTurn = useOrchestrationCommand(threadEnvironment.startTurn, {
     reportFailure: false,
   });
+  const navigate = useNavigate(); // team-layer: "Fix it" opens Check my setup
   const [busy, setBusy] = useState(false);
   const nowMinute = useNowMinute();
   const switched = useLimitSwitch(threadKey);
@@ -264,6 +268,23 @@ export function useLimitCard(input: LimitCardInput): {
     };
   }
   if (failure.kind === "other" || run === null) return { item: null, hidesError: false };
+  if (isSetupProblem(failure.kind)) {
+    return {
+      hidesError: true,
+      item: setupProblemItem({
+        runId: run.id,
+        kind: failure.kind,
+        driver: provider?.driver ?? "",
+        details: runtime?.lastError ?? null,
+        onFix: () =>
+          void navigate({
+            to: "/settings/setup",
+            search: { row: setupRowFor(String(run.providerInstanceId)) },
+          }),
+        buttons,
+      }),
+    };
+  }
 
   const formatted = resetAt ? formatUpcomingTimestamp(resetAt, input.timestampFormat) : null;
   const words = limitCardWords(

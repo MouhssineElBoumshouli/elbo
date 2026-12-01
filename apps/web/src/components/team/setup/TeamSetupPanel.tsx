@@ -10,6 +10,7 @@ import {
 } from "@t3tools/contracts";
 import {
   buildTeamSetupRows,
+  TEAM_SETUP_INTRO,
   type TeamSetupAction,
   type TeamSetupRow,
 } from "@t3tools/shared/teamSetupRows";
@@ -24,9 +25,10 @@ import { useEnvironmentScope } from "../../../state/session";
 import { teamSetup } from "../../../state/teamSetup";
 import { useAtomCommand } from "../../../state/use-atom-command";
 import { cn } from "../../../lib/utils";
-import { ClaudeAI, GitIcon, OpenAI } from "../../Icons";
+import { AntigravityIcon, ClaudeAI, GitIcon, OpenAI } from "../../Icons";
 import { Button } from "../../ui/button";
 import { toastManager } from "../../ui/toast";
+import { TeamSetupManagedInstall } from "./TeamSetupManagedInstall";
 import { TeamSetupTerminal, type TeamSetupRun } from "./TeamSetupTerminal";
 import { newAccountInstance } from "./newAccount";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
@@ -81,6 +83,7 @@ const STATE_LOOK: Record<TeamSetupRow["state"], { pill: string; word: string }> 
 function RowMark({ row }: { readonly row: TeamSetupRow }) {
   if (row.driver === "codex") return <OpenAI className="size-4.5 text-foreground" />;
   if (row.driver === "claudeAgent") return <ClaudeAI className="size-4.5 text-[#d97757]" />;
+  if (row.driver === "antigravity") return <AntigravityIcon className="size-4.5" />;
   if (row.group === "agentTool") return <PlugIcon className="size-4.5" />;
   if (row.id === "git") return <GitIcon className="size-4.5" />;
   if (row.id === "gh") return <GithubIcon className="size-4.5 text-foreground" />;
@@ -131,9 +134,12 @@ export function TeamSetupRows({
   environmentId,
   setup,
   agentsOnly = false,
+  focusRow,
 }: {
   readonly environmentId: EnvironmentId;
   readonly setup: TeamSetupState;
+  /** The row a chat's "Fix it" opened the page at. */
+  readonly focusRow?: string | undefined;
   /** The first start shows only the AI rows. */
   readonly agentsOnly?: boolean;
 }) {
@@ -145,11 +151,15 @@ export function TeamSetupRows({
   });
   const choose = useAtomCommand(teamSetup.choose, { reportFailure: false });
   const persistProviderInstance = usePersistEnvironmentProviderInstanceMutation(environmentId);
+  const startInstall = useAtomCommand(serverEnvironment.startProviderInstall, {
+    reportFailure: false,
+  });
   const canOperateTerminal = useEnvironmentScope(environmentId, AuthTerminalOperateScope);
   const canManageProviders = useEnvironmentScope(environmentId, AuthProvidersManageScope);
   const navigate = useNavigate();
   const [run, setRun] = useState<TeamSetupRun | null>(null);
   const [busyRow, setBusyRow] = useState<string | null>(null);
+  const [installing, setInstalling] = useState<TeamSetupRow | null>(null);
   const hasDesktop = typeof window !== "undefined" && window.desktopBridge !== undefined;
 
   const refreshRow = async (row: TeamSetupRow) => {
@@ -177,6 +187,30 @@ export function TeamSetupRows({
 
   const perform = async (row: TeamSetupRow, action: TeamSetupAction) => {
     const provider = providers?.find((entry) => entry.instanceId === row.instanceId);
+    if (action.kind === "installManaged" && provider !== undefined && serverConfig !== null) {
+      const instance = serverConfig.settings.providerInstances[provider.instanceId] ?? {
+        driver: provider.driver,
+      };
+      await persistProviderInstance({
+        operation: "upsert",
+        instanceId: provider.instanceId,
+        instance: turnedOnInstance(instance),
+      });
+      const started = await startInstall({
+        environmentId,
+        input: { instanceId: provider.instanceId },
+      });
+      if (started._tag === "Failure") {
+        toastManager.add({
+          type: "error",
+          title: `${row.name} could not be installed`,
+          description: "Check your internet connection, then try again.",
+        });
+        return;
+      }
+      setInstalling(row);
+      return;
+    }
     if (action.kind === "turnOn" && provider !== undefined && serverConfig !== null) {
       const instance = serverConfig.settings.providerInstances[provider.instanceId] ?? {
         driver: provider.driver,
@@ -239,6 +273,7 @@ export function TeamSetupRows({
   const disabledFor = (action: TeamSetupAction) => {
     if (action.kind === "install" || action.kind === "signIn")
       return !canOperateTerminal || run !== null;
+    if (action.kind === "installManaged") return !canManageProviders || installing !== null;
     if (
       action.kind === "turnOn" ||
       action.kind === "dontUse" ||
@@ -267,6 +302,11 @@ export function TeamSetupRows({
 
   return (
     <>
+      {shown.some((row) => row.group === "agent" && row.state !== "ready") ? (
+        <p className="text-sm text-muted-foreground" data-team-setup-intro>
+          {TEAM_SETUP_INTRO}
+        </p>
+      ) : null}
       {groups
         .filter((group) => group.rows.length > 0)
         .map((group) => (
@@ -279,7 +319,15 @@ export function TeamSetupRows({
                 <div
                   key={row.id}
                   data-team-setup-row={row.id}
-                  className="flex items-center gap-3.5 px-4 py-3.5"
+                  ref={(node) => {
+                    if (node !== null && row.id === focusRow) {
+                      node.scrollIntoView({ block: "center" });
+                    }
+                  }}
+                  className={cn(
+                    "flex items-center gap-3.5 px-4 py-3.5",
+                    row.id === focusRow && "bg-primary/6 ring-2 ring-primary/30 ring-inset",
+                  )}
                 >
                   <RowBadge row={row} />
                   <div className="min-w-0 flex-1">
@@ -316,6 +364,18 @@ export function TeamSetupRows({
         <p className="px-4 py-2 text-xs text-muted-foreground">
           This connection cannot run setup steps on this computer.
         </p>
+      ) : null}
+      {installing?.instanceId !== undefined ? (
+        <TeamSetupManagedInstall
+          environmentId={environmentId}
+          instanceId={installing.instanceId}
+          name={installing.name}
+          onFinished={() => {
+            const row = installing;
+            setInstalling(null);
+            void refreshRow(row);
+          }}
+        />
       ) : null}
       {run !== null ? (
         <div className="px-4 pb-4">

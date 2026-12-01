@@ -7,6 +7,8 @@ import { TEAM_IDENTITY } from "./teamIdentity.ts";
 
 export type TeamSetupActionKind =
   | "install"
+  /** Elbo's own managed install (Antigravity): turns the provider on and downloads it. */
+  | "installManaged"
   | "signIn"
   | "update"
   | "turnOn"
@@ -44,7 +46,15 @@ export interface TeamSetupRow {
 export const TEAM_CLAUDE_SIGNED_OUT_MESSAGE =
   "Claude is signed out on this computer. Sign in again to use Claude here.";
 
-const NAMES: Readonly<Record<string, string>> = { claudeAgent: "Claude", codex: "Codex" };
+const NAMES: Readonly<Record<string, string>> = {
+  claudeAgent: "Claude",
+  codex: "Codex",
+  antigravity: "Antigravity (Google)",
+};
+
+/** The first line of the setup list: why there is something to install at all. */
+export const TEAM_SETUP_INTRO =
+  "Your ChatGPT, Claude or Google plan works through its own coding program. Elbo installs it for you, then you sign in once.";
 const WSL_DRIVERS: Readonly<Record<string, "claude" | "codex">> = {
   claudeAgent: "claude",
   codex: "codex",
@@ -64,6 +74,16 @@ const INSTALL_COMMANDS: Readonly<Record<string, { windows: string; posix: string
     windows: "irm https://chatgpt.com/codex/install.ps1 | iex",
     posix: "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
   },
+};
+
+/** The command an Install button runs, for the Windows first-run job to run the same. */
+export const teamInstallCommand = (driver: string, platform: Platform): string | undefined => {
+  const commands = INSTALL_COMMANDS[driver];
+  return commands === undefined
+    ? undefined
+    : platform === "windows"
+      ? commands.windows
+      : commands.posix;
 };
 
 const WINGET = "--exact --source winget --accept-package-agreements --accept-source-agreements";
@@ -123,6 +143,15 @@ function providerRow(provider: ServerProvider, facts: TeamSetupFacts | null): Te
     instanceId: provider.instanceId,
     driver: provider.driver,
   };
+  // Antigravity is off until set up; for a new user "off" and "not installed" are the same step.
+  if (provider.driver === "antigravity" && (!provider.installed || !provider.enabled)) {
+    return {
+      ...base,
+      state: "needsAction",
+      message: `${name} is not set up on this computer. ${TEAM_IDENTITY.name} installs it for you.`,
+      actions: [{ kind: "installManaged", label: "Install" }],
+    };
+  }
   if (!provider.enabled || provider.status === "disabled") {
     return {
       ...base,
@@ -138,24 +167,28 @@ function providerRow(provider: ServerProvider, facts: TeamSetupFacts | null): Te
   const withWsl = (row: TeamSetupRow): TeamSetupRow =>
     wsl === null ? row : { ...row, note: wsl.note, actions: [...row.actions, wsl.action] };
   if (!provider.installed) {
-    const commands = INSTALL_COMMANDS[provider.driver];
+    const command = teamInstallCommand(provider.driver, platform);
     return withWsl({
       ...base,
       state: "needsAction",
       message: `${name} is not installed on this computer.`,
       actions: [
-        commands === undefined
+        command === undefined
           ? { kind: "update", label: "Set up" }
-          : {
-              kind: "install",
-              label: "Install",
-              command: platform === "windows" ? commands.windows : commands.posix,
-            },
+          : { kind: "install", label: "Install", command },
       ],
     });
   }
   if (provider.auth.status === "unauthenticated") {
     const command = signInCommand(provider, facts, platform);
+    if (provider.driver === "antigravity") {
+      return {
+        ...base,
+        state: "needsAction",
+        message: `${name} is signed out on this computer. Sign in with your Google account.`,
+        actions: [{ kind: "update", label: "Sign in" }],
+      };
+    }
     return withWsl({
       ...base,
       state: "needsAction",
@@ -181,17 +214,17 @@ function providerRow(provider: ServerProvider, facts: TeamSetupFacts | null): Te
   if (provider.status === "ready") {
     return { ...base, state: "ready", message: `${name} is ready.`, actions: [] };
   }
+  // The provider's own words go under Details, never as the main line.
   return {
     ...base,
     state: "needsAction",
-    message: provider.message
-      ? `${name} needs a look: ${provider.message}`
-      : `${name} needs a look.`,
+    message: `${name} could not start on this computer. Check again, or reinstall it if this stays.`,
+    ...(provider.message ? { note: `Details: ${provider.message}` } : {}),
     actions: [{ kind: "checkAgain", label: "Check again" }],
   };
 }
 
-/** Claude and Codex always get a row; another agent only once it is installed and on. */
+/** Claude, Codex and Antigravity always get a row; another agent only once installed and on. */
 const listedProvider = (provider: ServerProvider) =>
   provider.driver in NAMES || (provider.installed && provider.enabled);
 
@@ -339,7 +372,7 @@ function toolRows(facts: TeamSetupFacts): ReadonlyArray<TeamSetupRow> {
   return [git, gh, ...home];
 }
 
-const AGENT_ORDER: Readonly<Record<string, number>> = { claudeAgent: 0, codex: 1 };
+const AGENT_ORDER: Readonly<Record<string, number>> = { claudeAgent: 0, codex: 1, antigravity: 2 };
 
 /** Every row, agents first. `facts` is null until the server answers the first time. */
 export function buildTeamSetupRows(
@@ -350,14 +383,14 @@ export function buildTeamSetupRows(
     .filter(listedProvider)
     .sort(
       (a, b) =>
-        (AGENT_ORDER[a.driver] ?? 2) - (AGENT_ORDER[b.driver] ?? 2) ||
+        (AGENT_ORDER[a.driver] ?? 3) - (AGENT_ORDER[b.driver] ?? 3) ||
         providerName(a).localeCompare(providerName(b)),
     )
     .map((provider) => providerRow(provider, facts));
   // One "Add another account" per AI that can hold several, on its last ready row.
   const lastReady = new Map(
     agents.flatMap((row, index) =>
-      row.state === "ready" && row.driver !== undefined && row.driver in NAMES
+      row.state === "ready" && row.driver !== undefined && row.driver in DEFAULT_BINARIES
         ? [[row.driver, index] as const]
         : [],
     ),
@@ -365,7 +398,7 @@ export function buildTeamSetupRows(
   const withAdd = agents.map((row, index) => {
     const extraAccount =
       row.driver !== undefined &&
-      row.driver in NAMES &&
+      row.driver in DEFAULT_BINARIES &&
       String(row.instanceId).toLowerCase() !== String(row.driver).toLowerCase();
     const actions: TeamSetupAction[] = [...row.actions];
     if (row.driver !== undefined && lastReady.get(row.driver) === index) {

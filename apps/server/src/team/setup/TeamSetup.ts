@@ -32,6 +32,7 @@ import * as ServerConfig from "../../config.ts";
 import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import { codexToolsOffInApp, setCodexToolsOffInApp } from "./codexToolChoices.ts";
+import { refreshWindowsPath } from "./windowsPath.ts";
 
 const CLI_TIMEOUT = Duration.seconds(15);
 // WSL may have to start its VM first.
@@ -126,6 +127,11 @@ const make = Effect.gen(function* () {
   const homeDirectory = yield* HostProcess.HomeDirectory;
   const environment = yield* HostProcess.Environment;
   const platform = setupPlatform(hostPlatform);
+  const refreshPath = refreshWindowsPath.pipe(
+    Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+  );
+  // A program installed while the app was closed may be on the registry PATH but not ours yet.
+  yield* refreshPath;
   const choicesPath = path.join(config.stateDir, CHOICES_FILE);
   const cached = yield* Ref.make<Option.Option<TeamSetupFacts>>(Option.none());
   const wslCache = yield* Ref.make<Option.Option<TeamSetupFacts["wsl"]>>(Option.none());
@@ -257,6 +263,7 @@ const make = Effect.gen(function* () {
   const facts: TeamSetup["Service"]["facts"] = Effect.fn("TeamSetup.facts")(function* (input) {
     const known = yield* Ref.get(cached);
     if (Option.isSome(known) && input.refresh !== true) return known.value;
+    if (input.refresh === true) yield* refreshPath;
     const fresh = yield* gather(input.refresh === true).pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
       Effect.provideService(Path.Path, path),

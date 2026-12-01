@@ -1,5 +1,6 @@
 // team-layer: Settings → Check my setup (team/WINDOWS_RELEASE_PLAN.md section 4a): a summary on
 // top, then the AI and Tools rows (team/mockups/slice3/setup.html).
+import { useSearch } from "@tanstack/react-router";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
 
@@ -38,6 +39,7 @@ function Summary({ setup }: { readonly setup: TeamSetupState }) {
 
 function SetupPage({ environmentId }: { readonly environmentId: EnvironmentId }) {
   const setup = useTeamSetupRows(environmentId);
+  const focusRow = useSearch({ strict: false, select: (search) => search.row });
   return (
     <div id="check-my-setup" className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
@@ -52,7 +54,7 @@ function SetupPage({ environmentId }: { readonly environmentId: EnvironmentId })
         </Button>
       </div>
       <Summary setup={setup} />
-      <TeamSetupRows environmentId={environmentId} setup={setup} />
+      <TeamSetupRows environmentId={environmentId} setup={setup} focusRow={focusRow} />
       <p className="text-center text-xs text-muted-foreground">
         Agents can see this list too, and will point you to the right button.
       </p>

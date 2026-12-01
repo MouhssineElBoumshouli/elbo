@@ -1,0 +1,43 @@
+# team-layer: the Windows first-run proof (team/FINISH_LINE.md). On a clean windows-latest
+# machine, one process runs Elbo's own checks, installs Claude Code, Codex and Antigravity with
+# the commands the Install buttons use, re-reads the PATH and checks again: each must be found
+# "installed, signed out" without a restart. By hand and on releases, not on every push.
+#
+#   gh workflow run team-first-run.yml -R MouhssineElBoumshouli/elbo --ref main
+name: Team first run (Windows)
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  first-run:
+    name: First run on a clean Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Install
+        run: vp install
+
+      - name: Check, install with the Install buttons' commands, check again
+        shell: pwsh
+        run: node apps/server/scripts/team-first-run-check.ts

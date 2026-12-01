@@ -13,6 +13,45 @@ const failure = (overrides: Partial<TurnFailure>): TurnFailure => ({
 describe("classifyTurnFailure", () => {
   it.each([
     {
+      source: "Node, spawning a program that is not there",
+      message: "spawn codex ENOENT",
+      kind: "notInstalled",
+    },
+    {
+      source: "cmd.exe on Windows",
+      message:
+        "'claude' is not recognized as an internal or external command,\r\noperable program or batch file.",
+      kind: "notInstalled",
+    },
+    {
+      source: "Claude Code, expired sign-in",
+      message: "Invalid API key · Please run /login",
+      kind: "signedOut",
+    },
+    {
+      source: "Anthropic API, expired OAuth token",
+      message: "OAuth token has expired. Please obtain a new token or refresh your existing token.",
+      kind: "signedOut",
+    },
+    { source: "Codex, before codex login", message: "Not logged in", kind: "signedOut" },
+    {
+      source: "PowerShell execution policy",
+      message:
+        "File C:\\Users\\sara\\AppData\\Roaming\\npm\\codex.ps1 cannot be loaded because running scripts is disabled on this system.",
+      kind: "notAllowed",
+    },
+    { source: "Node, a file it may not run", message: "spawn EACCES", kind: "notAllowed" },
+    {
+      source: "control: a network drop is not a setup problem",
+      message: "stream disconnected before completion: error sending request for url",
+      kind: "other",
+    },
+  ])("sorts a setup problem in plain kinds: $source", ({ message, kind }) => {
+    expect(classifyTurnFailure(failure({ message })).kind).toBe(kind);
+  });
+
+  it.each([
+    {
       source: "codex exec, Elbo's planning eval, 2026-11-22",
       message:
         "You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/codex/settings/usage to purchase more credits or try again at 11:44 PM.",
