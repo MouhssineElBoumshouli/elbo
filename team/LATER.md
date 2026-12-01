@@ -18,3 +18,5 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - Starting Elbo from PowerShell 7 while the app terminal falls back to Windows PowerShell can pass PowerShell 7's module path to installers (seen in the first-run job).
 - `/pair#token=` links from `elbo pair` failed in the dev browser while the same kind of token worked in the pairing form.
 - The first-run job checks Antigravity's sign-in state only by assumption (a Google sign-in needs a browser).
+- Crash reports in problem reports: not built yet (Part B shipped setup checked, setup step failed and first chat). The list on the welcome screen leaves crashes out until they are sent. A crash needs a hook that still flushes before the process ends, and on the web side an RPC for client errors.
+- Problem reports need a real PostHog project (EU) and its key in the `ELBO_POSTHOG_KEY` repository variable; until then every build sends nothing.

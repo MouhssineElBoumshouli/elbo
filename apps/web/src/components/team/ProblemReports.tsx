@@ -15,7 +15,6 @@ const WHAT_IS_SENT = [
   "Which setup step failed and what kind of error it was.",
   "Which AIs are installed and signed in (yes or no).",
   "Whether your first chat worked.",
-  "Crash reports, with every file path removed.",
 ];
 const NEVER_SENT =
   "Never sent: your messages, code, file or folder names, emails, account, repo or team names.";

@@ -2,6 +2,25 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-01: Elbo 1.0 Part B, opt-in anonymous problem reports
+
+- **What changed** (`e69e41057d` and the follow-up commit with this entry):
+  - **No second system.** `AnalyticsService` gained an Elbo mode (`layerElbo`). It sends only `elbo.*` events, carries only the random install id (never the AI account ids upstream reads), and goes to `https://eu.i.posthog.com`.
+  - **Key and consent.** The key is baked in at build time from the `ELBO_POSTHOG_KEY` Actions variable, in both the JS bundle and the CLI executable builds. With no key the layer stays the old off layer. With a key, it sends only once settings.json says `elboProblemReports: "on"`; the setting starts as `"unset"`.
+  - **Scrubber.** Pure, in `packages/shared/src/problemReports.ts`: an allowlist of fields at every depth, and removal of paths (Windows, UNC, POSIX, `~`), URLs and emails from any text.
+  - **Events** (`team/setup/ProblemReportEvents.ts`): `elbo.setup_checked` (Claude, Codex and Antigravity installed and signed in, yes or no, sent when that changes), `elbo.setup_step_failed` (an installed AI that cannot start, by error kind only) and `elbo.first_chat` (once per install, through a marker file).
+  - **UI.** The welcome screen asks once, with two equal buttons and the plain list of what is and isn't sent. Settings → About has a new Privacy section with the same switch and list. The Legal privacy line now mentions the opt-in.
+  - **RELEASING.md** has "How to read problem reports".
+- **Checked:**
+  - `check:changed` passed (format, lint, knip, typecheck of 41 packages, 9 test files, React compiler).
+  - Tests: no key sends nothing even after a yes; a key with no answer, or with "no", sends nothing; a key plus yes sends exactly one batch to the EU host holding only the problem event, with the path scrubbed and no project name. Scrubber tests use Windows, UNC, POSIX and `~` paths, URLs and emails. Upstream's analytics tests still pass.
+  - Live on a dev server: the question appeared on /welcome; "Don't send" hid it and saved `"off"`; the Settings switch then saved `"on"` and back `"off"`. The dev build has no key, and the log shows no PostHog request.
+  - My one screenshot of the question showed real account emails, so I deleted it. No picture is kept for this part.
+- **Not done:**
+  - Crash reports. The list no longer promises them (in LATER.md).
+  - No PostHog project exists yet, so `ELBO_POSTHOG_KEY` is unset and releases send nothing until Mouhssine creates the EU project and sets the variable.
+- **Next:** Part C, planning slice 6 (team decisions), from branch `wip/planning-slice6`. First fix its known bugs: deciding can write into the team's own decision file with the same number, and sharing twice duplicates decision files. Then the two-server test with a real push-back.
+
 ## 2026-12-01: Elbo 1.0 Part A, a first run that works on Windows
 
 - **Why:** a friend on Windows 11 with Beta .12 and three paid plans got "not found" for all three AIs and gave up.

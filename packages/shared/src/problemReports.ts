@@ -9,7 +9,6 @@ const PROBLEM_REPORT_EVENTS = [
   "elbo.setup_checked",
   "elbo.setup_step_failed",
   "elbo.first_chat",
-  "elbo.crash",
 ] as const;
 export type ProblemReportEvent = (typeof PROBLEM_REPORT_EVENTS)[number];
 
