@@ -79,6 +79,14 @@ describe("buildTeamSetupRows", () => {
     expect(row(signedOut, "provider:antigravity")?.actions).toEqual([
       { kind: "update", label: "Sign in" },
     ]);
+    // Right after its install, Claude cannot tell whether it is signed in.
+    const fresh = buildTeamSetupRows(
+      [provider("claudeAgent", { status: "warning", auth: { status: "unknown" } })],
+      windowsFacts(),
+    );
+    expect(row(fresh, "provider:claudeagent")?.actions.map((action) => action.kind)).toEqual([
+      "signIn",
+    ]);
   });
 
   it("says an expired Claude sign-in plainly and signs in with the file the server found", () => {

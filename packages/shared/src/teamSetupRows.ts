@@ -179,7 +179,13 @@ function providerRow(provider: ServerProvider, facts: TeamSetupFacts | null): Te
       ],
     });
   }
-  if (provider.auth.status === "unauthenticated") {
+  // A fresh Claude cannot say whether it is signed in (the Windows first-run job saw "Could not
+  // verify Claude authentication status"); for a new user that means: sign in.
+  const signInUnknown =
+    provider.driver === "claudeAgent" &&
+    provider.auth.status === "unknown" &&
+    provider.status !== "ready";
+  if (provider.auth.status === "unauthenticated" || signInUnknown) {
     const command = signInCommand(provider, facts, platform);
     if (provider.driver === "antigravity") {
       return {

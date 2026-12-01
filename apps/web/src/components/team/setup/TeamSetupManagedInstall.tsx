@@ -25,17 +25,20 @@ export function TeamSetupManagedInstall(props: {
   useEffect(() => {
     if (ended) finished(phase === "succeeded");
   }, [ended, phase]);
-  const percent =
-    state?.totalBytes != null && state.totalBytes > 0
-      ? Math.floor((state.downloadedBytes / state.totalBytes) * 100)
-      : null;
+  const megabytes = (bytes: number) => (bytes / 1_000_000).toFixed(1);
+  const progress =
+    state == null || state.downloadedBytes === 0
+      ? ""
+      : state.totalBytes != null && state.totalBytes > 0
+        ? ` (${megabytes(state.downloadedBytes)} of ${megabytes(state.totalBytes)} MB)`
+        : ` (${megabytes(state.downloadedBytes)} MB so far)`;
   return (
     <p role="status" className="px-4 pb-3 text-xs text-muted-foreground">
       {phase === "failed"
         ? `${props.name} could not be installed. Check your internet connection, then try again.`
         : phase === "succeeded"
           ? `${props.name} is installed. Checking it…`
-          : `Installing ${props.name}${percent === null ? "" : ` (${percent}%)`}… this can take a few minutes.`}
+          : `Installing ${props.name}${progress}… this can take a few minutes.`}
     </p>
   );
 }

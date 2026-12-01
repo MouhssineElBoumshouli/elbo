@@ -2,6 +2,38 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-01: Elbo 1.0 Part A, a first run that works on Windows
+
+- **Why:** a friend on Windows 11 with Beta .12 and three paid plans got "not found" for all three AIs and gave up.
+- **What changed** (`c34a1a188d`, plus the follow-ups in this entry):
+  - **Rows:**
+    - Check my setup and the welcome screen always list Claude, Codex and "Antigravity (Google)", each with one button. Antigravity used to appear only once found.
+    - One intro line: "Your ChatGPT, Claude or Google plan works through its own coding program. Elbo installs it for you, then you sign in once."
+    - Pure: `packages/shared/src/teamSetupRows.ts`.
+  - **Install:**
+    - Claude and Codex keep the official installers; the job runs the buttons' exact commands, through the new `teamInstallCommand`.
+    - Antigravity's Install turns it on and starts Elbo's managed install, with a progress line (`TeamSetupManagedInstall.tsx`).
+  - **Where installers put things (read, not guessed):**
+    - Claude: `%USERPROFILE%\.local\bin\claude.exe`, and it does not change PATH (code.claude.com/docs/en/troubleshoot-install).
+    - Codex: `%LOCALAPPDATA%\Programs\OpenAI\Codex\bin\codex.exe`, user PATH only (releases.openai.com/codex/install.ps1, `$defaultVisibleBinDir`).
+  - **No restart:** before every provider check (and at start, and on Check again), the server re-reads the user and system PATH from the registry and adds those two folders (`team/setup/windowsPath.ts`, pure with tests). The setup terminal already re-checks the row when an install or sign-in ends.
+  - **Plain errors:**
+    - A chat that fails because its AI is not installed, is signed out or is not allowed to run shows plain words and "Fix it", which opens Check my setup at that row (highlighted), with the raw text under "Details". Kinds are added to `limitFailure.ts`, tested on real messages; the words are in `setupProblem.logic.ts`.
+    - In Check my setup, a provider's own error moved from the main line to "Details".
+    - A fresh Claude that cannot tell whether it is signed in now gets "Sign in", not "could not start".
+  - **Proof on Windows:**
+    - `.github/workflows/team-first-run.yml` (by hand and on releases) runs `apps/server/scripts/team-first-run-check.ts`, which uses Elbo's own checks.
+    - **Passing run: https://github.com/MouhssineElBoumshouli/elbo/actions/runs/46635856939.**
+      - Before: none of the three found.
+      - Installs: Claude and Codex exited 0; Antigravity succeeded.
+      - After, in the same process with no restart: Codex installed and unauthenticated, Antigravity installed and unauthenticated, Claude installed with sign-in unknown.
+    - The first run (46634680729) failed on Claude: the job's PowerShell 7 passed its module path to Windows PowerShell 5.1, which then could not load Get-FileHash. The job now starts installs with a Start-menu environment; a fresh Windows 11 has only 5.1.
+- **Checked:** `check:changed` passed on the Part A commit. Live: Check my setup lists all three with the intro line, and Antigravity's Install starts the managed download (slow on this connection; not waited out).
+- **Not sure:**
+  - Antigravity's sign-in in the job is assumed signed out (it needs a browser), not checked.
+  - Someone who starts Elbo from PowerShell 7 while the terminal falls back to Windows PowerShell could hit the same module-path problem (in LATER.md).
+- **Next:** Part B, opt-in anonymous problem reports. In progress, uncommitted: the `elboProblemReports` setting, `packages/shared/src/problemReports.ts` (allowlist, scrubber, tests pass) and team-layer edits to `AnalyticsService.ts`. Left: the build define `__ELBO_POSTHOG_KEY__` in `apps/server/vite.config.ts` and the release workflow; the welcome question and Settings → Privacy switch; the events (setup checked or failed, first chat, crash); the no-key test; RELEASING.md "How to read problem reports".
+
 ## 2026-12-01: Restart, two new must-haves
 
 - **After the laptop restart:**
