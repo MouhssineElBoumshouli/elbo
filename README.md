@@ -36,7 +36,7 @@ More in the [user guide](./docs/user/README.md).
 
 ## Privacy
 
-Elbo collects no usage data. It sends nothing about how you use it to us or to anyone else. The AI tools you connect have their own privacy policies.
+Elbo collects no usage data. Only if you turn on anonymous problem reports does it send short reports about where setup or a chat went wrong, never your messages, code or names. The AI tools you connect have their own privacy policies.
 
 ## For contributors
 
