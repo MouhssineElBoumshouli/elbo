@@ -36,6 +36,7 @@ import { PlanResult, type DecisionRecord } from "./planSchemas.ts";
 import { findPlanDecisionFile, sameText } from "./planSaveDecisions.ts";
 import { decidedDecisionFile, rulesFromDecisionFiles, withPlanRules } from "./planShareFiles.ts";
 import { makePlanTurns } from "./planTurns.ts";
+import { TeamPlanPublish } from "./TeamPlanPublish.ts";
 
 /** `.team/plan.json`: the plan and its brief, so a teammate's AI can answer a push-back. */
 export const SharedPlanFile = Schema.Struct({ brief: PlanBrief, plan: PlanResult });
@@ -126,6 +127,7 @@ const make = Effect.gen(function* () {
   const providers = yield* ProviderRegistry.ProviderRegistry;
   const fileContext = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
   const turns = yield* makePlanTurns;
+  const publish = yield* TeamPlanPublish;
 
   const me = Effect.fn("TeamPlanShared.me")(function* (teamId: TeamId) {
     const member = yield* teams.currentMember(teamId);
@@ -193,10 +195,20 @@ const make = Effect.gen(function* () {
       const fileName = findPlanDecisionFile(existing, note.decision);
       if (fileName === undefined) {
         return yield* fail(
-          `Decision ${note.decision.number}'s file is not in this checkout yet: pull the plan first.`,
+          `Decision ${note.decision.number}'s file is not in this folder yet: click Get it on Team home first.`,
         );
       }
       const file = path.join(folder, fileName);
+      // Sent to the team as one version, minus any file holding the decider's own unsaved work.
+      const shared = [
+        `${TEAM_DIRECTORY_NAME}/${TEAM_DECISIONS_DIRECTORY_NAME}/${fileName}`,
+        `${TEAM_DIRECTORY_NAME}/${TEAM_RULEBOOK_FILE_NAME}`,
+        AGENTS_FILE,
+      ];
+      const before = yield* publish.check(
+        root,
+        shared.map((sharedPath) => ({ path: sharedPath, status: "changed" })),
+      );
       yield* fs.writeFileString(
         file,
         decidedDecisionFile(yield* fs.readFileString(file), {
@@ -233,6 +245,18 @@ const make = Effect.gen(function* () {
       );
       yield* fs.writeFileString(rulebookFile, next.rulebook);
       yield* fs.writeFileString(agentsFile, next.agents);
+      const changed = yield* publish.check(
+        root,
+        shared
+          .filter((sharedPath) => !before.blocked.includes(sharedPath))
+          .map((sharedPath) => ({ path: sharedPath, status: "changed" })),
+      );
+      // `check` after writing lists what changed; files with nothing new are left out.
+      yield* publish.publish(
+        root,
+        changed.blocked,
+        `${state.status === "active" ? "Decided" : "Reopened"} ${note.decision.number} ${note.decision.title}: ${state.pick}`,
+      );
     },
     Effect.provide(fileContext),
     Effect.mapError((error) =>
@@ -324,7 +348,9 @@ const make = Effect.gen(function* () {
     }).pipe(
       Effect.provide(fileContext),
       Effect.mapError(() =>
-        fail(`Pull the plan first: ${PLAN_DATA_FILE} is not in this checkout yet.`),
+        fail(
+          `Get the plan first: click Get it on Team home (${PLAN_DATA_FILE} is not in this folder yet).`,
+        ),
       ),
     );
     const record = shared.plan.decisions.find((item) =>
