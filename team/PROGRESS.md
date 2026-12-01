@@ -2,6 +2,20 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-01: Restart, two new must-haves
+
+- **After the laptop restart:**
+  - No `.git/index.lock` and no git process; no dev servers were left on the ports.
+  - The uncommitted planning slice 6 work (32 files) failed lint, knip and the typecheck, so it is off `main`, on branch `wip/planning-slice6` (`938f447334`, committed with `--no-verify` because it can't pass yet). Part C continues from it.
+  - Known bugs in it: deciding writes into the decision file whose number matches the plan's own numbering (it hit a team's own `0001` file in team-demo30, since restored); sharing twice makes duplicate decision files.
+- **What changed:** `team/FINISH_LINE.md` gains "A new Windows user can install Elbo and get a first chat working with Claude, Codex or Antigravity without help" and "Opt-in anonymous problem reports", before planning slice 6. Now nine items; the guide item covers getting started too.
+- **Next:** Part A, a first run that works on Windows:
+  - all three AIs always listed, with one fix button each;
+  - the right install folders;
+  - re-reading the Windows PATH without a restart;
+  - plain errors with "Fix it";
+  - a windows-latest job that proves it.
+
 ## 2026-11-23: Elbo 1.0 Part 1, fixes
 
 - **What changed:**
