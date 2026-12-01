@@ -3,6 +3,7 @@
  * questions become, a planning run's progress and result, and the save preview. The server runs
  * one AI writing and the other reviewing; clients only show these shapes.
  */
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import { ProjectId } from "./baseSchemas.ts";
@@ -147,7 +148,10 @@ export const TeamPlanView = Schema.Struct({
   /** The writer's plan text; the page shows the decisions after it. */
   body: Schema.String,
   /** 3 to 6 checks: the version is done when each one passes, and nothing else is needed. */
-  doneWhen: Schema.Array(Schema.Struct({ mustHave: Schema.String, done: Schema.String })),
+  // Plans saved before "Done when" existed have none; without the default they could not be read.
+  doneWhen: Schema.Array(Schema.Struct({ mustHave: Schema.String, done: Schema.String })).pipe(
+    Schema.withDecodingDefault(Effect.succeed([])),
+  ),
   decisions: Schema.Array(TeamPlanDecision),
   words: Schema.Number,
   scores: Schema.Array(Schema.Number),

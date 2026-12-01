@@ -97,4 +97,30 @@ describe("plan runs across a restart", () => {
       assert.deepStrictEqual(yield* readStoredRuns(folder), [run]);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
+
+  it.effect("still reads a plan saved before it had Done when checks", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const folder = yield* fs.makeTempDirectoryScoped({ prefix: "elbo-plan-runs-" });
+      const view = {
+        title: "To-do",
+        size: "small",
+        body: "Plan.",
+        decisions: [],
+        words: 1,
+        scores: [8],
+        changes: [],
+        nits: 0,
+      };
+      yield* fs.writeFileString(
+        `${folder}/old.json`,
+        JSON.stringify({
+          ...stored({ status: "done", step: null }),
+          state: { ...stored().state, status: "done", step: null, view },
+        }),
+      );
+      const [read] = yield* readStoredRuns(folder);
+      assert.deepStrictEqual(read?.state.view?.doneWhen, []);
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
 });
