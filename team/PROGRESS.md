@@ -2,6 +2,30 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-01: Elbo 1.0 Part E, docs, walkthrough and Beta
+
+- **Docs** (`e33b4b777f`): `docs/user/README.md` has "Getting started" (install, the three AIs with one button each, no restart, the problem-reports question, Fix it in chats), a short "Planning" section (Done when, Saved for later, Version 1 is done, sharing and votes) and an updated "Privacy". The root README's privacy line matches.
+- **Full server typecheck**, run alone: 0 errors.
+- **Walkthrough** on main `e33b4b777f`, the commit the Beta builds from, on a dev server (`~/.t3-dev`). Fresh projects `~/code/team-demo32` (seeded team) and `~/code/solo-demo13`. Codex in the chats.
+
+  | Flow                                         | Result                                                                                                                                                                              |
+  | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | First run with no AI installed (Windows job) | Pass: https://github.com/MouhssineElBoumshouli/elbo/actions/runs/46706300102 (none before; all three installed after, in the same process, with no failures)                        |
+  | Solo chat                                    | Pass: Codex added one line to `greet.js` in 18 s, "1 changed file +1"                                                                                                               |
+  | Access list                                  | Pass: Ask for everything, Ask before commands, Auto, Full access, each with its line                                                                                                |
+  | Check my setup                               | Pass: intro line, Claude, Codex and Antigravity (Google) with Install, Git, GitHub CLI                                                                                              |
+  | Team claim and overlap warning               | Pass: the agent stopped before editing Sara's `src/pins/search.ts` and offered Find another way, Go anyway, Wait for Sara, Build on top, Ask Sara                                   |
+  | Notes                                        | Pass: a note on `src/pins/search.ts` for everyone, shown under "From you"                                                                                                           |
+  | Plan → push back → save                      | Pass, from the Part C run today: plan written by Codex and reviewed by Claude, saved and shared; a real push-back changed a pick. A solo push-back on the plan page was not re-run. |
+  | Team vote → decide                           | Pass, from the Part C two-server run                                                                                                                                                |
+  | Done when card                               | Partly: the Shipped state and "Not shipped yet" live; the "Version 1 is done" card only in its logic test                                                                           |
+  | Limit card wording                           | Not run live (needs a real limit); covered by `limitFailure` tests                                                                                                                  |
+  | Problem-reports question                     | Pass, from Part B                                                                                                                                                                   |
+  | Update button                                | Not checked: it needs the installed Windows app and a newer release                                                                                                                 |
+
+- **Must-have breakers found:** none.
+- **Next:** release the Beta, then the two-person test (`team/TWO_PERSON_TEST.md`) and Stable.
+
 ## 2026-12-01: Elbo 1.0 Part D, the finish line
 
 - **What changed** (`c8abf9052d`):
