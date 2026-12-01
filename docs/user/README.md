@@ -47,15 +47,13 @@ Every project keeps a memory of its own, even if you never make a team. Your cha
 
 ## Working as a team
 
-A team shares one GitHub repository. Everyone needs push access to it and the GitHub CLI signed in (`gh auth login`; Check my setup shows it).
+A team shares one private GitHub repository. Everyone needs the GitHub CLI signed in: **Setup → GitHub CLI → Sign in**.
 
-**Make the team (once):**
+**Make the team (once):** on **Today**, click **Make this a team project**. Elbo lists what it will do, then, after you confirm, puts the project in a **private** GitHub repo (it makes one if needed), adds a small `.team/` folder and starts the team. Then type a teammate's GitHub username under **Invite a teammate**. Anyone who can read the repo can read the team's notes, so Elbo refuses public repos.
 
-1. Use a **private** repository. Anyone who can read the repo can read the team's notes, so Elbo refuses public ones.
-2. Install the `elbo` command: **Settings → About → elbo command**. Open a new terminal afterwards.
-3. In the project folder, run `elbo team init`. It adds a small `.team/` folder. Commit it and push.
+**Join a team:** on the welcome screen click **Join a team** (or **Ctrl+K → Join a team**). Accept an invite, pick a repo shared with you, or paste its link. Elbo downloads it into **Elbo projects** and opens it. Notes, tasks and claims you made alone in a project carry over when it becomes a team.
 
-**Join a team:** pull the repo and open the project in Elbo. Notes, tasks and claims you made alone in that project carry over.
+**Get the latest:** when a teammate shares a plan or decides, Team home says so. Click **Get it**. If your own unsaved changes are in the way, Elbo says which files and changes nothing.
 
 **What changes once you are a team:**
 
