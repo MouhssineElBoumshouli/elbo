@@ -1595,6 +1595,17 @@ function OpenCommandPaletteDialog(props: {
         openNewProjectFlow();
       },
     });
+    // team-layer: a teammate's project from GitHub, next to starting a new one.
+    actionItems.push({
+      kind: "action",
+      value: "action:join-team",
+      searchTerms: ["join a team", "join team", "invite", "clone", "teammate", "github"],
+      title: "Join a team",
+      icon: <UsersIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/join" });
+      },
+    });
   }
 
   const addProjectAction: CommandPaletteActionItem = {

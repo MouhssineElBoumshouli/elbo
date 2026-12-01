@@ -13,6 +13,7 @@ import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PairRouteImport } from './routes/pair'
+import { Route as JoinRouteImport } from './routes/join'
 import { Route as GuestRouteImport } from './routes/guest'
 import { Route as ConnectAgentRouteImport } from './routes/connect-agent'
 import { Route as ConnectRouteImport } from './routes/connect'
@@ -74,6 +75,11 @@ const PlanRoute = PlanRouteImport.update({
 const PairRoute = PairRouteImport.update({
   id: '/pair',
   path: '/pair',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuestRoute = GuestRouteImport.update({
@@ -298,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/connect': typeof ConnectRoute
   '/connect-agent': typeof ConnectAgentRoute
   '/guest': typeof GuestRoute
+  '/join': typeof JoinRoute
   '/pair': typeof PairRoute
   '/plan': typeof PlanRoute
   '/team': typeof TeamRoute
@@ -344,6 +351,7 @@ export interface FileRoutesByTo {
   '/connect': typeof ConnectRoute
   '/connect-agent': typeof ConnectAgentRoute
   '/guest': typeof GuestRoute
+  '/join': typeof JoinRoute
   '/pair': typeof PairRoute
   '/plan': typeof PlanRoute
   '/team': typeof TeamRoute
@@ -393,6 +401,7 @@ export interface FileRoutesById {
   '/connect': typeof ConnectRoute
   '/connect-agent': typeof ConnectAgentRoute
   '/guest': typeof GuestRoute
+  '/join': typeof JoinRoute
   '/pair': typeof PairRoute
   '/plan': typeof PlanRoute
   '/team': typeof TeamRoute
@@ -443,6 +452,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/connect-agent'
     | '/guest'
+    | '/join'
     | '/pair'
     | '/plan'
     | '/team'
@@ -489,6 +499,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/connect-agent'
     | '/guest'
+    | '/join'
     | '/pair'
     | '/plan'
     | '/team'
@@ -537,6 +548,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/connect-agent'
     | '/guest'
+    | '/join'
     | '/pair'
     | '/plan'
     | '/team'
@@ -586,6 +598,7 @@ export interface RootRouteChildren {
   ConnectRoute: typeof ConnectRoute
   ConnectAgentRoute: typeof ConnectAgentRoute
   GuestRoute: typeof GuestRoute
+  JoinRoute: typeof JoinRoute
   PairRoute: typeof PairRoute
   PlanRoute: typeof PlanRoute
   TeamRoute: typeof TeamRoute
@@ -622,6 +635,13 @@ declare module '@tanstack/react-router' {
       path: '/pair'
       fullPath: '/pair'
       preLoaderRoute: typeof PairRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guest': {
@@ -1015,6 +1035,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectRoute: ConnectRoute,
   ConnectAgentRoute: ConnectAgentRoute,
   GuestRoute: GuestRoute,
+  JoinRoute: JoinRoute,
   PairRoute: PairRoute,
   PlanRoute: PlanRoute,
   TeamRoute: TeamRoute,

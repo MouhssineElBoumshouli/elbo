@@ -1,30 +1,21 @@
 // team-layer: the first start (team/WINDOWS_RELEASE_PLAN.md section 4b). Three steps only: pick a
 // project folder, connect one AI (the same rows as Check my setup), start a chat. Upstream's
 // welcome page stays one click away as "More options".
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import { inferProjectTitleFromPath } from "@t3tools/client-runtime/state/projects";
 import type { EnvironmentId, ScopedProjectRef } from "@t3tools/contracts";
 import { hasReadyAgent } from "@t3tools/shared/teamSetupRows";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
+import { Link } from "@tanstack/react-router";
 import { CheckIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { openCommandPalette } from "../../../commandPaletteBus";
 import { completeOnboarding } from "../../../onboarding/firstRun";
 import { ensureLocalApi } from "../../../localApi";
-import { newProjectId } from "../../../lib/utils";
-import { waitForProject } from "../../../state/entities";
-import { projectEnvironment } from "../../../state/projects";
-import { useAtomCommand } from "../../../state/use-atom-command";
 import { Button } from "../../ui/button";
 import { ScrollArea } from "../../ui/scroll-area";
 import { SidebarInset } from "../../ui/sidebar";
-import { toastManager } from "../../ui/toast";
 import { TeamSetupRows, useTeamSetupRows } from "./TeamSetupPanel";
+import { useAddProjectFolder } from "../onboarding/useAddProjectFolder";
 import { ProblemReportsQuestion } from "../ProblemReports";
 
 function Step({
@@ -66,7 +57,7 @@ export function TeamFirstStart({
   readonly onDone: (projectRef: ScopedProjectRef | undefined) => Promise<void>;
   readonly onMore: () => void;
 }) {
-  const createProject = useAtomCommand(projectEnvironment.create, { reportFailure: false });
+  const addProjectFolder = useAddProjectFolder(environmentId);
   const setup = useTeamSetupRows(environmentId);
   const [project, setProject] = useState<{ ref: ScopedProjectRef; title: string } | null>(null);
   const [picking, setPicking] = useState(false);
@@ -76,33 +67,7 @@ export function TeamFirstStart({
 
   const addPickedFolder = async () => {
     const path = await ensureLocalApi().dialogs.pickFolder();
-    if (!path) return null;
-    const projectId = newProjectId();
-    const title = inferProjectTitleFromPath(path);
-    const result = await createProject({
-      environmentId,
-      input: {
-        projectId,
-        title,
-        workspaceRoot: path,
-        createWorkspaceRootIfMissing: true,
-        defaultModelSelection: null,
-      },
-    });
-    if (result._tag === "Failure") {
-      if (!isAtomCommandInterrupted(result)) {
-        const error = squashAtomCommandFailure(result);
-        toastManager.add({
-          type: "error",
-          title: "Could not add the folder",
-          description: error instanceof Error ? error.message : "Try another folder.",
-        });
-      }
-      return null;
-    }
-    const ref = scopeProjectRef(environmentId, projectId);
-    await waitForProject(ref, 3_000).catch(() => null);
-    return { ref, title };
+    return path ? addProjectFolder(path) : null;
   };
 
   const pickFolder = async () => {
@@ -136,9 +101,14 @@ export function TeamFirstStart({
 
           <Step number={1} title="Pick a project folder" done={project !== null}>
             {project === null ? (
-              <Button disabled={picking} onClick={() => void pickFolder()}>
-                {picking ? "Opening…" : "Pick a folder"}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button disabled={picking} onClick={() => void pickFolder()}>
+                  {picking ? "Opening…" : "Pick a folder"}
+                </Button>
+                <Button variant="outline" render={<Link to="/join" />}>
+                  Join a team
+                </Button>
+              </div>
             ) : (
               <div className="flex items-center gap-3 text-sm">
                 <span>{project.title}</span>

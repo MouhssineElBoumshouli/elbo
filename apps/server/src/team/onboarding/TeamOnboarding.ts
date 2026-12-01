@@ -21,7 +21,7 @@ import * as ProjectService from "../../project/ProjectService.ts";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { elboProjectsRoot } from "../newProjectFolder.ts";
 import * as TeamHost from "../state/TeamHost.ts";
-import { initTeamProject } from "../TeamProjectFiles.ts";
+import { findTeamFile, initTeamProject } from "../TeamProjectFiles.ts";
 import { planTeamRemote, type RemotePlan, soloTeamToCarry } from "../teamInitRemote.ts";
 import { TeamService } from "../TeamService.ts";
 import * as TeamGitHub from "./TeamGitHub.ts";
@@ -316,6 +316,17 @@ const make = Effect.gen(function* () {
     const taken = yield* fs.readDirectory(parent).pipe(Effect.orElseSucceed(() => []));
     const folder = path.join(parent, freeFolderName(repo.name, taken));
     yield* github.clone(repo, folder).pipe(Effect.mapError(words));
+    // Open the team now, so the project shows as a team at once, not after the next project check.
+    const found = yield* findTeamFile(folder).pipe(
+      files,
+      paths,
+      Effect.orElseSucceed(() => Option.none()),
+    );
+    if (Option.isSome(found)) {
+      yield* teams
+        .openTeam({ teamFile: found.value.teamFile, checkout: found.value.teamRoot })
+        .pipe(Effect.ignore);
+    }
     return { workspaceRoot: folder, title: repo.name };
   });
 
