@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   teamDecisionActProblem,
+  pushBackOutcome,
   teamDecisionState,
   teamDecisionsWaiting,
   teamDecisionsWaitingText,
@@ -102,5 +103,14 @@ describe("teamDecisionState", () => {
       "This decision is already decided.",
     );
     expect(teamDecisionActProblem(decided, "sara", { _tag: "reopen" })).toBeNull();
+  });
+});
+
+describe("pushBackOutcome", () => {
+  it("reads as one sentence whether or not the new pick ends with a full stop", () => {
+    expect(pushBackOutcome({ verdict: "change", pick: "Restart now." })).toBe(
+      "changed it to Restart now",
+    );
+    expect(pushBackOutcome({ verdict: "defend", pick: "" })).toBe("defended it");
   });
 });

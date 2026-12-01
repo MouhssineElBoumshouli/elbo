@@ -8,6 +8,7 @@ import {
   type TeamFeedTeam,
   type TeamNote,
   type TeamNoteAct,
+  pushBackOutcome,
   teamDecisionActProblem,
   teamDecisionState,
 } from "@t3tools/contracts";
@@ -23,6 +24,10 @@ import { useAtomCommand } from "~/state/use-atom-command";
 
 const VOTE_WORDS = { agree: "agrees", prefer: "prefers", against: "is against" } as const;
 const MY_VOTE_WORDS = { agree: "agree", prefer: "prefer", against: "are against" } as const;
+
+// Options are whole sentences; a button keeps one line, the card above shows the full text.
+const shortLabel = (text: string, max = 48) =>
+  text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 
 export function TeamDecisionCard(props: {
   readonly environmentId: EnvironmentId;
@@ -125,9 +130,7 @@ export function TeamDecisionCard(props: {
         <div key={`${entry.by}:${entry.message}`} className="border-l-2 border-border ps-2">
           <span className="font-medium">{name(entry.by)} pushed back:</span> {entry.message}{" "}
           <span className="text-muted-foreground">
-            The plan's writer{" "}
-            {entry.verdict === "change" ? `changed it to ${entry.pick}` : "defended it"}:{" "}
-            {entry.answer}
+            The plan's writer {pushBackOutcome(entry)}: {entry.answer}
           </span>
           {deciding && state.status === "proposed" && entry.verdict === "change" ? (
             <Button
@@ -138,7 +141,7 @@ export function TeamDecisionCard(props: {
                 void act({ _tag: "decide", pick: entry.pick, rule: entry.rule }, "take-change")
               }
             >
-              Take {entry.pick}
+              Take {shortLabel(entry.pick)}
             </Button>
           ) : null}
         </div>
@@ -169,8 +172,9 @@ export function TeamDecisionCard(props: {
                 variant={chosen("prefer", option) ? "default" : "outline"}
                 disabled={busy}
                 onClick={() => vote("prefer", option)}
+                title={option}
               >
-                Prefer {option}
+                Prefer {shortLabel(option)}
               </Button>
             ))}
             <Button
@@ -221,7 +225,7 @@ export function TeamDecisionCard(props: {
                   void act({ _tag: "decide", pick: state.pick, rule: state.rule }, "keep")
                 }
               >
-                Decide: keep {state.pick}
+                Decide: keep {shortLabel(state.pick)}
               </Button>
               {others.map((option) => (
                 <Button
@@ -230,8 +234,9 @@ export function TeamDecisionCard(props: {
                   variant="outline"
                   disabled={busy}
                   onClick={() => void act({ _tag: "decide", pick: option, rule: "" }, "switch")}
+                  title={option}
                 >
-                  Switch to {option}
+                  Switch to {shortLabel(option)}
                 </Button>
               ))}
             </>

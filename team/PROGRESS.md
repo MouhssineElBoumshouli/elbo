@@ -2,6 +2,42 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-01: Elbo 1.0 Part C, planning slice 6 (team decisions)
+
+- **What changed** (`2822e5eb92` and the follow-up commit with this entry):
+  - The parked work from `wip/planning-slice6` was brought onto main. It now passes `check:changed`: one lint rule, two needless exports, and test fixtures missing the new note fields.
+  - **Sharing a plan.** Each proposed decision becomes a Note with one changeable vote per member (Agree / Prefer another option / Against with a reason).
+  - **Push-backs** run on the teammate's own AI, using `.team/plan.json`.
+  - **The decider** (the plan's starter, who can hand over) keeps, switches, takes the push-back's pick, reopens or hands over. Deciding makes the file active, writes its rule into the rulebook and AGENTS.md, and records votes, push-backs and who decided.
+  - "Needs you" shows on Team home and in the sidebar ("2 decisions need your vote").
+  - Agents see "Proposed, not decided yet (the team is voting)" in team memory search, and no agent tool can vote.
+  - Solo is unchanged.
+  - **Fixed from the branch:**
+    - Notes use the numbers the files got, so 0002 and 0003 come after the team's own 0001.
+    - Deciding only touches the plan file with that number and title (`findPlanDecisionFile`), never the team's own decision.
+    - Sharing again finds "proposed" files instead of making duplicates.
+    - A push-back finds its decision by title.
+    - The card says "You decide" and "Decided by you".
+  - **Fixed after the live test:**
+    - Push-backs are recorded in the decision file.
+    - No more ".:" in the push-back sentence: one shared `pushBackOutcome` used by server and web.
+    - Long option buttons are shortened to one line, with the full text as a tooltip.
+- **Checked:**
+  - `check:changed` passed.
+  - Tests:
+    - Shared save: numbers 0002 and 0003; a second share changes nothing; `findPlanDecisionFile` never returns the team's own 0001.
+    - Decision state, votes and acts (contracts), the `pushBackOutcome` row, and the memory search label.
+  - **Two-person test, live:** two dev servers on one computer. Host: `~/.t3-dev`, login `mouhssine`. Member: `T3CODE_PORT_OFFSET=20`, `~/.t3-dev-member`, login `Sara`. Fresh `~/code/team-demo31` (seeded, `file://` origin) with Sara's own clone.
+    1. The host wrote a small plan (Codex wrote, Claude reviewed: 2 decisions) and saved it shared. Files were 0002 and 0003, `status: proposed`, with no rules yet.
+    2. I committed and pushed the plan as the person would. Sara's server showed "Team · 2 decisions need your vote" within 10 s.
+    3. Sara agreed with 0003. She pushed back on 0002 with a real reason, and her own Codex changed the pick, in 109 s.
+    4. The host saw "Sara agrees" and the push-back, took the push-back's pick on 0002 and kept 0003.
+    5. Both files became `active` with `decided_by: mouhssine, after the team's votes`. 0003 lists "Sara: agrees", and its rule went into the rulebook and AGENTS.md. The team's own 0001 was untouched.
+    6. Sara's card read "Decided by mouhssine", with no Reopen for her. The host reopened 0002 and decided again, and Sara's push-back then appeared in the file.
+  - Screenshots on `test-screenshots`, `2026-12-01-elbo-1.0/` (2 so far this round: a1, c1).
+- **Not checked live:** handing over to another member, "Against" with a reason, and Prefer. They are covered by contract tests only.
+- **Next:** Part D, the finish-line feature: "Done when" checks on the plan page and in `.team/plan.md`; `.team/later.md` with "Save for later"; the AGENTS.md line; the "Version 1 is done" card; the reviewer flagging unneeded tasks.
+
 ## 2026-12-01: Elbo 1.0 Part B, opt-in anonymous problem reports
 
 - **What changed** (`e69e41057d` and the follow-up commit with this entry):

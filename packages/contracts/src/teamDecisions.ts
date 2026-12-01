@@ -123,3 +123,9 @@ export function teamDecisionsWaitingText(
   ];
   return parts.length === 0 ? null : parts.join("; ");
 }
+
+/** "changed it to Restart now" or "defended it": what the plan's writer did with a push-back. */
+export const pushBackOutcome = (pushBack: Pick<PushBack, "verdict" | "pick">) =>
+  pushBack.verdict === "change"
+    ? `changed it to ${pushBack.pick.replace(/[.!?]+$/u, "")}`
+    : "defended it";

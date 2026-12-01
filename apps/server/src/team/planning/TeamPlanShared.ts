@@ -12,6 +12,7 @@ import {
   TEAM_DECISIONS_DIRECTORY_NAME,
   TEAM_DIRECTORY_NAME,
   TEAM_RULEBOOK_FILE_NAME,
+  pushBackOutcome,
   teamDecisionActProblem,
   teamDecisionState,
 } from "@t3tools/contracts";
@@ -89,7 +90,7 @@ function actText(act: TeamNoteAct, nameOf: (memberId: string) => string): string
       return `Handed the decision to ${nameOf(act.to)}.`;
     case "pushBack":
       return cut(
-        `Pushed back: "${act.message}" The plan's writer ${act.verdict === "change" ? `changed it to ${act.pick}` : "defended it"}: ${act.answer}`,
+        `Pushed back: "${act.message}" The plan's writer ${pushBackOutcome(act)}: ${act.answer}`,
       );
   }
 }
@@ -183,7 +184,12 @@ const make = Effect.gen(function* () {
           status: state.status,
           pick: state.pick,
           rule: state.rule,
-          votes: state.votes.map((vote) => voteLine(vote, nameOf)),
+          votes: [
+            ...state.votes.map((vote) => voteLine(vote, nameOf)),
+            ...state.pushBacks.map(
+              (pushBack) => `${nameOf(pushBack.by)}: ${actText(pushBack, nameOf)}`,
+            ),
+          ],
           decidedBy: state.decidedBy === null ? null : nameOf(state.decidedBy),
         }),
       );

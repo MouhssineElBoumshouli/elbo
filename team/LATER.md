@@ -20,3 +20,6 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - The first-run job checks Antigravity's sign-in state only by assumption (a Google sign-in needs a browser).
 - Crash reports in problem reports: not built yet (Part B shipped setup checked, setup step failed and first chat). The list on the welcome screen leaves crashes out until they are sent. A crash needs a hook that still flushes before the process ends, and on the web side an RPC for client errors.
 - Problem reports need a real PostHog project (EU) and its key in the `ELBO_POSTHOG_KEY` repository variable; until then every build sends nothing.
+- A decision file's "Picked:" line doubles the full stop when the pick already ends with one ("days.."). Fixing it changes how later saves compare decisions, so it needs a migration-safe comparison first.
+- A shared plan is written to the checkout, not committed: the sharer must commit and push it before teammates can push back ("Pull the plan first"). A "Share" that also commits `.team/plan.json` would remove that step.
+- The decision file keeps the plan's original "why" after a push-back changes the pick; only the push-back line explains the new pick.
