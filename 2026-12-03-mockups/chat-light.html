@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<title>Elbo mockup: chat (light)</title>
+<link rel="stylesheet" href="mockup.css?v=4" />
+</head>
+<body>
+<div class="app">
+  <nav class="rail panel">
+    <img src="elbo.svg" alt="Elbo" />
+    <a class="on"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chats</a>
+    <a><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Team <span class="dot"></span></a>
+    <a><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>Setup</a>
+    <div class="spacer"></div>
+    <a><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</a>
+  </nav>
+
+  <aside class="side panel">
+    <div class="brand">Elbo <small>club-shop</small></div>
+    <div class="search">Search chats</div>
+
+    <div class="label">Needs you</div>
+    <div class="needs">
+      <div class="need"><span class="who sara">SA</span><b>Sara</b><span class="what">votes on "Pay at pickup"</span></div>
+      <div class="need"><span class="who me">AI</span><b>Codex</b><span class="what">asks to run npm test</span></div>
+    </div>
+
+    <div class="label">Chats</div>
+    <div class="chats">
+      <div class="chat on"><div class="t">Add the cart page</div><div class="m"><span class="pill">Working</span>src/cart.ts</div></div>
+      <div class="chat"><div class="t">Fix the price rounding</div><div class="m"><span class="pill warn">Needs you</span>1 card</div></div>
+      <div class="chat"><div class="t">Write the README</div><div class="m"><span class="pill ok">Done</span>2h ago</div></div>
+      <div class="chat"><div class="t">Physics homework: projectiles</div><div class="m"><span class="pill ok">Done</span>yesterday</div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div class="crumb">club-shop / <b>Add the cart page</b></div>
+      <div class="presence"><span class="av sara">SA</span><span class="av omar">OM</span>Sara and Omar · synced</div>
+    </div>
+
+    <div class="column">
+      <div class="msg-you">Add a cart page that lists the items and the total. Round prices to two decimals.</div>
+
+      <div class="work">✓ Read 3 files · planned 2 files</div>
+
+      <div class="card warn">
+        <div class="h">Sara is editing src/prices.ts</div>
+        <div class="s">The agent stopped before changing it. Choose how it goes on.</div>
+        <div class="btns">
+          <button class="btn primary">Wait for Sara</button>
+          <button class="btn">Find another way</button>
+          <button class="btn">Go anyway</button>
+          <button class="btn">Ask Sara</button>
+        </div>
+      </div>
+
+      <div class="msg-ai">
+        <h4>Elbo</h4>
+        <p>The cart page is in <code>src/cart.ts</code>. It lists each item and adds them up. For the total with tax:</p>
+        <div class="math">total = Σ (price<sub>i</sub> × qty<sub>i</sub>) × (1 + t)</div>
+        <p>I left <code>src/prices.ts</code> alone while Sara works on it.</p>
+      </div>
+    </div>
+
+    <div class="composer panel">
+      <div class="ph">Ask Elbo to change something, or type @ to point at a file</div>
+      <div class="row"><span>+ &nbsp; Codex · Luna &nbsp; · &nbsp; Ask before commands</span><span class="send">↑</span></div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

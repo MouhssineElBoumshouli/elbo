@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Elbo mockup: Team home</title>
+<link rel="stylesheet" href="mockup.css?v=4" />
+</head>
+<body>
+<div class="app">
+  <nav class="rail panel">
+    <img src="elbo.svg" alt="Elbo" />
+    <a><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chats</a>
+    <a class="on"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Team <span class="dot"></span></a>
+    <a><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>Setup</a>
+    <div class="spacer"></div>
+    <a><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</a>
+  </nav>
+
+  <main class="main">
+    <div class="page">
+      <h1>club-shop</h1>
+      <div class="sub">Team of 3 · synced a minute ago · plan "Version 1": 3 of 5 done</div>
+
+      <div class="grid">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <section class="panel box">
+            <h2>Needs you</h2>
+            <div class="need" style="margin-bottom:6px"><span class="who sara">SA</span><b>Sara</b><span class="what">pushed back on "Pay at pickup": wants card payments</span></div>
+            <div class="need" style="margin-bottom:6px"><span class="who omar">OM</span><b>Omar</b><span class="what">asks you to review "Order emails"</span></div>
+            <div class="need"><span class="who me">AI</span><b>Your chat</b><span class="what">waits on src/prices.ts (Sara)</span></div>
+          </section>
+
+          <section class="panel box">
+            <h2>Who is working on what</h2>
+            <div class="row"><span class="av sara">SA</span><div class="grow">Sara · Price rounding<small>src/prices.ts, src/tax.ts · working now</small></div><span class="pill">2 files</span></div>
+            <div class="row"><span class="av omar">OM</span><div class="grow">Omar · Order emails<small>src/mail/*.ts · pushed, not merged</small></div><span class="pill warn">Review</span></div>
+            <div class="row"><span class="av me">MO</span><div class="grow">You · Cart page<small>src/cart.ts · waiting for Sara</small></div><span class="pill">1 file</span></div>
+          </section>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <section class="panel box">
+            <h2>Version 1 · Done when</h2>
+            <div class="bar" style="margin-bottom:10px"><i style="width:60%"></i></div>
+            <div class="row"><span class="check done"></span><div class="grow">A shopper can browse the products</div></div>
+            <div class="row"><span class="check done"></span><div class="grow">The cart shows items and the total</div></div>
+            <div class="row"><span class="check done"></span><div class="grow">Prices round to two decimals</div></div>
+            <div class="row"><span class="check"></span><div class="grow">An order sends a confirmation email</div></div>
+            <div class="row"><span class="check"></span><div class="grow">Pickup or card payment works</div></div>
+          </section>
+
+          <section class="panel box">
+            <h2>Notes</h2>
+            <div class="row"><span class="av omar">OM</span><div class="grow">"Mail keys are in the club's 1Password, not in .env."<small>for everyone · 20 min ago</small></div></div>
+            <div class="row"><span class="av sara">SA</span><div class="grow">"Tax is 21% for everything in the shop."<small>for agents · yesterday</small></div></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
