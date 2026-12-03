@@ -470,6 +470,7 @@ export function AppSidebarLayout({
       <SidebarProvider
         className="h-dvh! min-h-0!"
         data-panel-animations={routePanelAnimationsActive ? "true" : "false"}
+        data-team-rail-room={showSidebar ? "" : undefined} // team-layer: look/elbo.css, no :has()
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
       >

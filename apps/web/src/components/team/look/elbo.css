@@ -103,11 +103,7 @@ html[data-theme-id="elbo"] .bg-info.text-white {
 /* Links in messages no longer differ by color, so they keep a quiet underline. */
 html[data-theme-id="elbo"]
   .chat-markdown
-  a:not(
-    .chat-markdown-file-link,
-    :has([data-slot="context-chip-label"]),
-    [data-markdown-image-link]
-  ) {
+  a:not(.chat-markdown-file-link, [data-slot="context-chip"], [data-markdown-image-link]) {
   text-decoration-line: underline;
   text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
   text-underline-offset: 0.2em;
@@ -178,29 +174,30 @@ html[data-window-material] [data-app-sidebar] .surface-grain {
   background-image: none;
 }
 
-/* The rail is a column in the sidebar wrapper; the fixed sidebar and its toggle move past it. */
+/* The rail is a column in the sidebar wrapper; the fixed sidebar and its toggle move past it.
+   AppSidebarLayout marks the wrapper: a :has() there re-checked styles on every streamed word. */
 @media (min-width: 768px) {
-  [data-slot="sidebar-wrapper"]:has(> [data-team-rail]) [data-slot="sidebar-container"] {
+  [data-slot="sidebar-wrapper"][data-team-rail-room] [data-slot="sidebar-container"] {
     left: var(--team-rail-width);
   }
 
-  [data-slot="sidebar-wrapper"]:has(> [data-team-rail])
+  [data-slot="sidebar-wrapper"][data-team-rail-room]
     [data-collapsible="offcanvas"]
     [data-slot="sidebar-container"] {
     left: calc(var(--team-rail-width) - var(--sidebar-width));
   }
 
-  [data-slot="sidebar-wrapper"]:has(> [data-team-rail]) [data-sidebar-control] {
+  [data-slot="sidebar-wrapper"][data-team-rail-room] [data-sidebar-control] {
     transform: translateX(var(--team-rail-width));
   }
 
   /* The chat sits on a white card over the soft background. */
-  html[data-theme-id="elbo"] [data-slot="sidebar-wrapper"]:has(> [data-team-rail]) {
+  html[data-theme-id="elbo"] [data-slot="sidebar-wrapper"][data-team-rail-room] {
     background-color: var(--app-chrome-background);
   }
 
   html[data-theme-id="elbo"]
-    [data-slot="sidebar-wrapper"]:has(> [data-team-rail])
+    [data-slot="sidebar-wrapper"][data-team-rail-room]
     > main[data-slot="sidebar-inset"] {
     height: calc(100dvh - 1rem);
     margin: 0.5rem 0.5rem 0.5rem 0;
@@ -212,7 +209,7 @@ html[data-window-material] [data-app-sidebar] .surface-grain {
 
   /* Windows draws its window buttons at the top right: the card stays flush there. */
   html.wco[data-theme-id="elbo"]
-    [data-slot="sidebar-wrapper"]:has(> [data-team-rail])
+    [data-slot="sidebar-wrapper"][data-team-rail-room]
     > main[data-slot="sidebar-inset"] {
     height: calc(100dvh - 0.5rem);
     margin-top: 0;
@@ -224,7 +221,7 @@ html[data-window-material] [data-app-sidebar] .surface-grain {
   }
 
   html.dark[data-theme-id="elbo"]
-    [data-slot="sidebar-wrapper"]:has(> [data-team-rail])
+    [data-slot="sidebar-wrapper"][data-team-rail-room]
     > main[data-slot="sidebar-inset"] {
     box-shadow: none;
   }
