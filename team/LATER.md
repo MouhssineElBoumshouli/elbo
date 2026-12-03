@@ -31,3 +31,6 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - Sharing and deciding push to the branch the project folder is on; a teammate on another branch does not see it.
 - After "Make this a team project" the page showed Team home only after a reload in the one live test.
 - Not tested with a real second GitHub account: accepting an invite and an invite that succeeds (only "no such user" was tried).
+- The dev server's splash and icons are upstream's dev ("blueprint") icon; release and Beta builds use Elbo's.
+- Agents sometimes answer in a PDF nobody asked for. Agent instructions could say "answer in the chat, with Markdown and $…$ math, unless asked for a file" (model-facing text: needs an eval first).
+- Strings renamed to "Elbo" lose upstream's non-English translations.

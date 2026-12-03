@@ -26,7 +26,7 @@ Upstream moves about 1,300 commits a week, so a sync is always big. "How to keep
    - Server: `vp test run src/team/ src/mcp/toolkits/team/ src/cli/team.test.ts src/auth/ChatGptRpcScopes.test.ts`, plus the upstream tests of every hooked server file (`ThreadSettlementService`, the Claude and Codex adapters, `ws`, `ProviderTurnStartService`, `RunExecutionService`).
    - Web: `src/components/team/`, `MessagesTimeline.logic`, `session-logic`, `Sidebar.logic`; browser project: `ThreadNotificationCoordinator.badge.browser`.
    - client-runtime: `src/work-log/`, `src/state/teamMarkers`, `src/state/teamMerging`. Contracts: `teamFeed`, `teamCards`.
-8. **Name guard and workflows.** `vp test run scripts/team-name-guard.test.ts` from the root: upstream adds new "T3 Code" strings with every release. Use `APP_DISPLAY_NAME` (web: `~/branding`; desktop: `src/team/appName.ts`) or `TEAM_IDENTITY.name` (server, packages); contracts name no app. Allowlist only what must stay, with a reason. Then `gh workflow list --all` and `gh workflow disable` every new upstream workflow: on this fork only "Team CI", "Team release" and "Release desktop build" (called by Team release) stay on.
+8. **Name guard and workflows.** `vp test run scripts/team-name-guard.test.ts` from the root: upstream adds new "T3 Code" strings with every release. Use `APP_DISPLAY_NAME` (web: `~/branding`; desktop: `src/team/appName.ts`) or `TEAM_IDENTITY.name` (server, packages); contracts name no app. Allowlist only what must stay, with a reason. Then `gh workflow list -R MouhssineElBoumshouli/elbo --all` and `gh workflow disable -R MouhssineElBoumshouli/elbo` every new upstream workflow: on this fork only "Team CI", "Team release" and "Release desktop build" (called by Team release) stay on.
 9. **Check hooks still cover every path** (see the checklist below), then a live run per `team/WORKING_RULES.md`. Screenshots go to `test-screenshots`.
 10. **Land.** `git switch main && git merge --no-ff sync/upstream-YYYY-MM-DD && git push origin main`. Add a PROGRESS.md entry, and update the file list below if it changed.
 
@@ -46,7 +46,7 @@ Markers surviving is not enough. After every sync, check:
 
 ## Upstream files we hook into
 
-Every edit carries a `team-layer` comment, so `git grep -n team-layer -- ':!team/'` is the source of truth. As of 2026-11-19 (v0.1.10):
+Every edit carries a `team-layer` comment, so `git grep -n team-layer -- ':!team/'` is the source of truth. The list below is the logic hooks as of 2026-11-19 (v0.1.10); since v0.1.13 also `packages/provider-core/src/server/compatibility.ts` (the "does not work with this Elbo release" text) and the i18n lint exclusions in `vite.config.ts`. Name-only edits ("T3 Code" → Elbo) are in about 250 more files and are not listed:
 
 - **Server wiring:** `apps/server/src/server.ts` (team layers; the MCP transport with the team tools), `ws.ts` (team RPC handlers) + `ws.test.ts` (team services mocked), `binCli.ts` (`t3 team`), `auth/RpcAuthorization.ts`, `observability/RpcInstrumentation.ts`, `mcp/McpHttpServer.ts` (`layer` tagged `@public`: unused here).
 - **Turns and providers:** `orchestration-v2/RunExecutionService.ts` (turn text), `ProviderTurnStartService.ts` (handoff turns keep the turn text), `ThreadSettlementService.ts` (+ its test: no auto-settle while a card is in play), `Adapters/ClaudeAdapterV2.ts`, `CodexAdapterV2.ts`, `provider/CodexDeveloperInstructions.ts`, `packages/provider-core/src/server/runtimeInstructions.ts`.
@@ -90,3 +90,20 @@ The first sync to a release tag instead of main. 34 conflicted files, about 90 s
 - **A gap that predated the sync:** turns carrying a context handoff, side-chat context or restart note rebuilt their prompt from the stored message, dropping the turn note and briefing (`ProviderTurnStartService`). Upstream's side chats made it hit more often.
 - **Found only live:** upstream moved building the rendered timeline's entries from `ChatView` into `ThreadTimeline`. Our card merge stayed in `ChatView`, so no card showed, with zero type errors and all tests green. The sidebar ("Input", holder marks) still looked right, which is what gave it away.
 - **`routeTree.gen.ts`:** take theirs, then run the TanStack generator (`@tanstack/router-generator`'s `Generator` with `getConfig({ autoCodeSplitting: true, target: "react" }, apps/web)`); it only adds `/team`.
+
+## 2026-12-03 sync to v0.1.13 (2,136 commits)
+
+197 conflicted files, 523 spots. About 400 of them were only our renames ("T3 Code" → Elbo) colliding with upstream's new i18n layer.
+
+- **Upstream translated its UI.** Almost every string now goes through `gt()`, `msg()` or `<T>`, so nearly every rename conflicted. Two scripts did most of it (in the session scratchpad, not kept): a hunk whose only change on our side was the name took upstream's text with the name changed; a word-level 3-way merge took the rest where our edit and upstream's touched different words. The word merge once put `${APP_DISPLAY_NAME}` inside a plain `msg("...")` string, where it shows literally: after a sync, search merged files for `"…${` inside quotes. Inside i18n strings write "Elbo", not the display-name variable.
+- **New i18n lint rule** (`t3code/no-untranslated-copy`): team files are excluded in `vite.config.ts` (the team layer is English-only); our few English lines inside upstream files carry an `oxlint-disable-next-line ... -- team-layer: English-only` comment.
+- **~90 new "T3 Code" strings** for the name guard. Renamed in place; agent feedback's are allowlisted because the feature is hidden (below).
+- **Agent feedback** (new, Labs) sends reports to the T3 team through the analytics service, which in Elbo is off or sends only problem reports. Hidden in Labs and search (`TEAM_IDENTITY.usageData`).
+- **Telemetry**: upstream renamed the key and host config (`T3CODE_TELEMETRY_KEY`/`HOST`) and now sends only the install id. `AnalyticsService.ts` was rebuilt from upstream's file with our problem-report branch re-applied; Elbo's `getInstallIdOnly` is gone (upstream does the same now).
+- **Prompt text moved** in `ProviderTurnStartService.startWithHandoffs` (`requestText`); our fix (build on `turnInput.message.text`, which carries the turn note) moved with it.
+- **MCP transport**: upstream added `layerMilestoneEvents` to `McpHttpServer.layer`; `server.ts` builds the same list plus the team tools.
+- **Codex MCP startup notices** now carry a sign-in button (`mcpSignIn`); our once-per-run notice keeps it.
+- **Our test kit** (`teamOrchestrator.testkit.ts`) needs `ModelManifest.layerTest`: 75 type errors from that one missing layer.
+- **Trademark**: upstream added `TRADEMARK.md`. README has a "Not T3 Code" section saying Elbo is an unofficial fork; the guard allowlists it. Release builds already use Elbo's icons; the dev server still shows upstream's dev icon.
+- **`gh` defaults to upstream** in this checkout: pass `-R MouhssineElBoumshouli/elbo` to every `gh workflow`/`gh run` command, or it lists (and could change) T3's own.
+- **New upstream workflows disabled**: `mobile-eas-preview-build`, `mobile-eas-production-build`.

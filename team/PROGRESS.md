@@ -2,6 +2,29 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-03: Part 1, synced to upstream v0.1.13
+
+- **What changed** (`28555afe48` merge, `70541a360f`, landed as `3b1b391060`):
+  - Merged the stable tag v0.1.13 (from v0.1.10; 2,136 upstream commits, 197 conflicted files) per `team/UPSTREAM_SYNC.md`. What was hard is in its new "2026-12-03" section: upstream translated its UI, so almost every rename conflicted.
+  - Re-applied every team hook; the turn-text fix moved with upstream's prompt code; the MCP transport gets upstream's new milestone events; telemetry rebuilt on upstream's new config.
+  - Hidden on purpose: Agent feedback (it reports to the T3 team through usage data Elbo never sends).
+  - README says Elbo is an unofficial fork (upstream's new `TRADEMARK.md`).
+  - Fixed on the way: the team tool description test (41 words) that had made Team CI fail on main since 2026-12-01.
+- **Upstream features from v0.1.11 to v0.1.13, and simple mode** (`70541a360f`):
+  - **Shown, also in simple mode:** Issues page and Pull requests page (sidebar buttons were hidden in simple mode: now shown), Usage page with pace (same), in-app browser tunnels and port forwarding, Antigravity Auto mode (permissions list), Edit from here (Cursor, Antigravity), app language (Settings → General → Language), side chats with Add to chat and @, multi-repository projects (the repository picker was missing from simple mode's "⋯": added), sign-in button on a Codex tool that failed to start, large file previews, copy file paths, copy buttons, GBK files, the timeline's jump ticks (were hidden: now shown), thread rows with machine, PR, issue and diff line (were cut to title only: now upstream's), prompt stash and shared checkout protection (automatic), dictation that keeps recording across chats, table copy as HTML, hover cards for linked chats and issues.
+  - **Simple mode's settings** now list General, Appearance, Chat, Voice, Check my setup, Scheduled tasks, Archive, About. Archive was missing (archive had no way back in simple mode).
+  - **Behind "Show advanced settings", on purpose (need technical knowledge):** issue tracker and source control accounts, Keybindings (unassign, action search), terminal shell, usage history retention, preview tunnel, Environments and the connections map, Secrets, Devices (stop simulators), Worktrees (sparse checkout), and the Labs betas: Workflows (with subjects and pools), Linked threads, Prompt suggestions.
+  - **Not in Elbo, on purpose:** Agent feedback (above); phone app, phone pairing and Apple Speech (no phone app; Windows only); T3 Connect, guest links and the Connect account (Elbo's cloud is off); terminal triage (files on T3's tracker).
+  - **Math:** on by default now (Appearance → Render math). KaTeX loads only when a message has math. This is the "unreadable math" from your note: upstream had it off.
+- **Checked:**
+  - Typecheck, each package alone: contracts, shared, client-runtime, provider-core, the 29 other packages, web, desktop, scripts, mobile, evals, and server (twice, the last at the end, alone): 0 errors.
+  - Tests: server team (375), hooked upstream server tests (1,106 + Codex 230 + others touched by renames), web team and hooked (480 + 2 browser files), client-runtime, contracts, shared: all pass. Name guard: passes.
+  - fmt, lint and knip passed in the commit hook.
+  - **Live** (dev server, `~/.t3-dev`, fresh `~/code/team-demo34`, simple mode, Codex Luna): a chat editing Sara's file got the briefing, stopped on the "Sara is editing" card, finished after "Go anyway", and its answer showed the quadratic formula as math. Sidebar showed Pull requests, Issues, Usage; Settings showed the new list; Team home loaded. Pictures: `test-screenshots`, `2026-12-03-sync/` (2).
+- **Not checked live:** the Codex tool sign-in button (needs a tool that fails to start), the multi-repository picker (needs a multi-repo project), Issues with a real tracker.
+- **Unsure:** renamed i18n strings lose their non-English translations (Elbo is English-only today).
+- **Next:** Part 2, speed.
+
 ## 2026-12-01: The team flow without a terminal (FINISH_LINE row 8)
 
 - **What changed:**
