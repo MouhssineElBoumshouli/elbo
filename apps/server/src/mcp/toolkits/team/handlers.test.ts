@@ -1071,6 +1071,27 @@ describe("team toolkit", () => {
   );
 
   it.effect(
+    "plans files solo: a chat that stopped in the same folder no longer holds its files",
+    () =>
+      Effect.gen(function* () {
+        const root = yield* makeProjectFolder(false);
+        const { call, stopTurn } = yield* makeHarness({
+          workspaceRoot: root,
+          startsTeam: false,
+          host: fakeTeamHost(null),
+        });
+        inTeam(yield* call("team_plan", { files: ["src/a.ts"] }, THREAD_B));
+        yield* stopTurn(THREAD_B);
+        const plan = inTeam(yield* call("team_plan", { files: ["src/a.ts"] }));
+        assert.notProperty(plan, "choice");
+        assert.equal(
+          plan.message,
+          "Planned and claimed 1 file; the user sees the plan. No overlaps.",
+        );
+      }),
+  );
+
+  it.effect(
     "plans files solo: another chat is the holder; go anyway is told and not asked again",
     () =>
       Effect.gen(function* () {

@@ -47,6 +47,7 @@ import * as ProjectService from "../project/ProjectService.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { heldElsewhere } from "./heldElsewhere.ts";
+import { makeSoloHolders } from "./soloHolders.ts";
 import { diffToTeamPaths } from "./TeamAutoNotes.ts";
 import * as TeamChoices from "./TeamChoices.ts";
 import { installTeamEditCheck, type TeamEditCheck } from "./teamEditCheck.ts";
@@ -88,6 +89,7 @@ export const make = Effect.gen(function* () {
   const git = yield* GitVcsDriver.GitVcsDriver;
   const environmentId = yield* (yield* ServerEnvironment.ServerEnvironment).getEnvironmentId;
   const { resolve } = yield* makeTeamResolver;
+  const soloHolders = yield* makeSoloHolders;
 
   /**
    * The repo paths that differ from the commit being merged in; all of them
@@ -162,7 +164,7 @@ export const make = Effect.gen(function* () {
       ]);
       return heldElsewhere({
         paths: checked,
-        claims,
+        claims: yield* soloHolders.stillHolding(context, claims, (claim) => claim.thread),
         viewer: { thread: context.thread, memberId: context.member.memberId, solo: context.solo },
         names: new Map(members.map((member) => [member.memberId, member.displayName])),
         wentAhead: new Set([...wentAhead, ...undo]),

@@ -22,6 +22,7 @@ import * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import { folderKey, realFolder } from "../../../team/folders.ts";
 import { holdersOf } from "../../../team/heldElsewhere.ts";
+import { makeSoloHolders } from "../../../team/soloHolders.ts";
 import * as TeamCards from "../../../team/TeamCards.ts";
 import * as TeamChoices from "../../../team/TeamChoices.ts";
 import * as TeamNotes from "../../../team/TeamNotes.ts";
@@ -198,6 +199,8 @@ const make = Effect.gen(function* () {
       Effect.orElseSucceed(() => null),
     );
 
+  const soloHolders = yield* makeSoloHolders;
+
   /** Where each claiming thread's work is, looked up once per thread. */
   const makeWhereOf = (context: TeamContext) => {
     const known = new Map<string, string>();
@@ -295,7 +298,11 @@ const make = Effect.gen(function* () {
     note: string | undefined,
   ) =>
     Effect.gen(function* () {
-      const { claim, overlaps, confirmed } = yield* teams
+      const {
+        claim,
+        overlaps: allOverlaps,
+        confirmed,
+      } = yield* teams
         .claimPaths({
           teamId: context.teamFile.teamId,
           memberId: context.member.memberId,
@@ -305,6 +312,7 @@ const make = Effect.gen(function* () {
           ...(yield* ownBranchOf(context)),
         })
         .pipe(Effect.mapError(fromService("claim")));
+      const overlaps = yield* soloHolders.stillHolding(context, allOverlaps, (o) => o.claim.thread);
       const names = overlaps.length === 0 ? new Map<string, string>() : yield* namesOf(context);
       const tasks =
         overlaps.length === 0

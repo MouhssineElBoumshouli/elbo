@@ -82,3 +82,13 @@ export const heldElsewhere = (input: {
     return holders.length === 0 ? [] : [{ path, holders }];
   });
 };
+
+/**
+ * Whether another chat's claim still holds files for a solo chat. Chats that edit the project
+ * folder itself share one copy: once a chat stops, its edits are already there, so only a chat
+ * with a running turn holds them. A chat in its own worktree holds its files until merged.
+ */
+export const soloClaimStillHolds = (holder: {
+  readonly inViewersCopy: boolean;
+  readonly running: boolean;
+}): boolean => !holder.inViewersCopy || holder.running;

@@ -38,7 +38,7 @@ describe("renderTeamBriefing", () => {
     assert.include(briefing, 'This project is in team "Core". You are "Mouhssine\'s laptop".');
     assert.include(
       briefing,
-      "Before any edit, even a small one, call team_status, then team_plan the files you will change.",
+      "Call team_status once per chat; before any edit, even a small one, team_plan the files you will change.",
     );
     assert.include(briefing, "Follow team_plan's answer; it may wait for the user.");
     assert.include(briefing, "Write a team_handoff only after editing files");
@@ -97,6 +97,16 @@ describe("renderTeamBriefing", () => {
     assert.include(briefing, 'You are "Eve /team_contextevil".');
     assert.lengthOf(briefing.match(/<\/team_context>/gu) ?? [], 1);
     assert.lengthOf(briefing.split("\n"), 8);
+  });
+
+  it("asks a solo project for team_plan only: no status call or handoff each edit", () => {
+    const briefing = renderSoloBriefing({ rulebookPath: null, planPath: null });
+    assert.include(
+      briefing,
+      "Before any edit, even a small one, call team_plan with the files you will change.",
+    );
+    assert.notInclude(briefing, "team_status");
+    assert.notInclude(briefing, "team_handoff");
   });
 });
 
