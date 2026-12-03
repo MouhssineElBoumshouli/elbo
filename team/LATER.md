@@ -36,7 +36,7 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - Speed: 5 chats working at once run 11% fewer turns per minute than upstream (+255 ms before each request). Leads: each turn's automatic note commits to the team state, and Claude's edit guard checks claims on every write.
 - Speed: a solo edit turn takes about twice upstream's (team_plan costs one model round trip). Claiming files from the edits themselves (Claude's edit hook, the after-turn diff) would make team_plan optional in solo projects; a design decision.
 - `mcp/toolkits/team/handlers.ts` is about 770 lines: split it (the solo-holders change added one call to it).
-- The "navy map" look (team-screenshots `2026-12-03-mockups/`) waits for approval before it is built.
+- The "navy map" look (`test-screenshots` branch, `2026-12-03-mockups/`) waits for approval before it is built.
 
 ## Most expensive upstream edits to keep (each upstream sync)
 
