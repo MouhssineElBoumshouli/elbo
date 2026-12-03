@@ -16,6 +16,7 @@ import {
 import { afterEach, assert, beforeEach, describe, it } from "@effect/vitest";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as Effect from "effect/Effect";
+import * as TestClock from "effect/testing/TestClock";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -300,13 +301,18 @@ describe("team briefing resolver", () => {
       const teamJson = path.join(root, ".team", "team.json");
       const [first, broken, notInTeam, brokenAfter] = yield* Effect.gen(function* () {
         const resolver = yield* makeTeamBriefingResolver;
+        // A lookup is reused for two seconds (resolve.ts), so each change waits that out.
+        const later = TestClock.adjust("3 seconds");
         const first = yield* resolver(THREAD_ID);
         yield* fs.writeFileString(teamJson, "{ not json");
+        yield* later;
         const broken = yield* resolver(THREAD_ID);
         // A team this server cannot use: the team's id is not on the remote.
         yield* fs.writeFileString(teamJson, `{ "teamId": "team-elsewhere", "name": "Other" }`);
+        yield* later;
         const notInTeam = yield* resolver(THREAD_ID);
         yield* fs.writeFileString(teamJson, "{ not json");
+        yield* later;
         const brokenAfter = yield* resolver(THREAD_ID);
         return [first, broken, notInTeam, brokenAfter] as const;
       }).pipe(Effect.provide(makeDependencies(root)));

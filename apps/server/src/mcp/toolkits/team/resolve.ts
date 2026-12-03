@@ -19,6 +19,7 @@ import type {
   TeamThreadRef,
   ThreadId,
 } from "@t3tools/contracts";
+import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
@@ -133,7 +134,15 @@ export const openProjectTeam = (input: {
     });
   });
 
+/**
+ * One turn start resolves the same chat several times (turn note, briefing, edit checks), each a
+ * thread and project read, a folder walk and a team open. Reusing a result for a moment does it
+ * once; a team made or joined shows within the moment.
+ */
+const RESOLVE_REUSE_MS = 2_000;
+
 export const makeTeamResolver = Effect.gen(function* () {
+  const recentlyResolved = new Map<string, { readonly at: number; readonly value: Resolved }>();
   const teams = yield* TeamService.TeamService;
   const orchestrator = yield* Orchestrator.OrchestratorV2;
   const projects = yield* ProjectService.ProjectService;
@@ -142,7 +151,10 @@ export const makeTeamResolver = Effect.gen(function* () {
   const lookupFailed = (operation: string) => (cause: unknown) =>
     new TeamToolFailedError({ operation, cause });
 
-  const resolve = (scope: { readonly environmentId: EnvironmentId; readonly threadId: ThreadId }) =>
+  const resolveNow = (scope: {
+    readonly environmentId: EnvironmentId;
+    readonly threadId: ThreadId;
+  }) =>
     Effect.gen(function* () {
       const thread = yield* orchestrator
         .getThreadShell(scope.threadId)
@@ -162,6 +174,18 @@ export const makeTeamResolver = Effect.gen(function* () {
         projectName: project.value.title,
         thread: { environmentId: scope.environmentId, threadId: scope.threadId },
       }).pipe(Effect.provideService(TeamService.TeamService, teams), Effect.provide(fileContext));
+    });
+
+  const resolve = (scope: { readonly environmentId: EnvironmentId; readonly threadId: ThreadId }) =>
+    Effect.gen(function* () {
+      const key = `${scope.environmentId}/${scope.threadId}`;
+      const now = yield* Clock.currentTimeMillis;
+      const cached = recentlyResolved.get(key);
+      if (cached !== undefined && now - cached.at < RESOLVE_REUSE_MS) return cached.value;
+      const value = yield* resolveNow(scope);
+      if (recentlyResolved.size > 500) recentlyResolved.clear();
+      recentlyResolved.set(key, { at: now, value });
+      return value;
     });
 
   return { resolve };

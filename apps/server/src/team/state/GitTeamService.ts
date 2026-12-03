@@ -825,6 +825,11 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
             detail: "this folder became a team; open its team from a checkout with .team/team.json",
           } as const);
     }
+    // Already set up: answer without the lock, which turns' automatic notes hold while they commit.
+    if (entry.me?.login === SoloTeam.SOLO_LOGIN && entry.view !== null) {
+      const member = memberOf(entry, SoloTeam.SOLO_LOGIN);
+      if (member !== null) return { status: "member", team: toTeam(entry.view), member } as const;
+    }
     return yield* entry.lock.withPermits(1)(
       Effect.gen(function* () {
         const now = yield* nowIso;
