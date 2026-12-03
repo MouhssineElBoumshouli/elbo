@@ -2,6 +2,21 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-03: Part 5, "navy map" mockups (for approval)
+
+- **What:** four static mockups on `test-screenshots`, folder `2026-12-03-mockups/` (`cee9f77167`): the chat screen, Team home and the plan page in dark navy, and the chat screen in light mode. Dotted world map behind everything, floating rounded panels, a clean chat column, small "Needs you" rows; Elbo's cyan and icon. `NOTES.md` there says what each shows.
+- **Light by design:** the map is one still picture (a PNG or WebP per theme in the app), drawn once; no animation, no blur, no `:has()`.
+- **Nothing built.** Waiting for your approval.
+
+## 2026-12-03: Part 4, Beta 1.0.0-nightly.20261203.16 and the Windows first-run job
+
+- **First try failed** (run 47210473816, on `8dfac648f4`): both desktop builds stopped on the CLI archive's smoke test, "missing client/.vite/manifest.json". Since v0.1.13, `release-desktop.yml` restores that file from a copy that upstream's release job stages, because artifacts skip hidden folders. Team release now stages it too (`e5221608d5`). Nothing was published by the failed run.
+- **Released:** Beta `1.0.0-nightly.20261203.16` (https://github.com/MouhssineElBoumshouli/elbo/actions/runs/47212661026): all jobs green, including the Windows install-and-start check.
+- **Windows first-run job** started by itself after the release (run 47215989748, `workflow_run`, on `e5221608d5`) and passed.
+- **Two-person test:** no step changed (checked all 22 against today's changes), so `team/TWO_PERSON_TEST.md` stays as it is.
+- **Team CI:** green on `e5221608d5`.
+- **Next:** Part 5's mockups wait for your approval; then the two-person test on this Beta.
+
 ## 2026-12-03: Part 3, sync every stable release
 
 - **What changed:** `team/UPSTREAM_SYNC.md`'s policy now says: sync every upstream stable release within a few days, only stable tags, security fixes the same day, and how to see a new one (`gh release list -R pingdotgg/t3code --exclude-pre-releases`). "How to keep syncs cheap" gained "renames are plain text" (no name imports). `team/LATER.md` lists the six most expensive upstream edits to keep, with what they cost this sync; the old "no upstream syncs" line is gone.
