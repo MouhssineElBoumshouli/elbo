@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { settingsNavGroups } from "../../settings/settingsSearch";
+import { teamSettingsNavGroups, teamSettingsTitle } from "./teamSettings";
 
 const SETTINGS_NAV_GROUPS = settingsNavGroups(true);
-import { teamSettingsNavGroups, teamSettingsTitle } from "./teamSettings";
 
 const paths = (groups: ReturnType<typeof teamSettingsNavGroups>) =>
   groups.flatMap((group) => group.paths);
@@ -12,7 +12,16 @@ describe("teamSettingsNavGroups", () => {
   it("shows only the everyday sections in simple mode", () => {
     expect(
       paths(teamSettingsNavGroups(SETTINGS_NAV_GROUPS, { simple: true, advanced: false })),
-    ).toEqual(["/settings/general", "/settings/appearance", "/settings/setup", "/settings/about"]);
+    ).toEqual([
+      "/settings/general",
+      "/settings/appearance",
+      "/settings/chat",
+      "/settings/voice",
+      "/settings/setup",
+      "/settings/scheduled-tasks",
+      "/settings/archived",
+      "/settings/about",
+    ]);
   });
 
   it("shows every section with advanced settings on, or simple mode off", () => {
@@ -27,7 +36,7 @@ describe("teamSettingsNavGroups", () => {
 
   it("leaves out an everyday section the app does not have here", () => {
     const groups = [
-      { heading: "Preferences", paths: ["/settings/general", "/settings/chat"] as const },
+      { heading: "Preferences", paths: ["/settings/general", "/settings/keybindings"] as const },
     ];
     expect(paths(teamSettingsNavGroups(groups, { simple: true, advanced: false }))).toEqual([
       "/settings/general",

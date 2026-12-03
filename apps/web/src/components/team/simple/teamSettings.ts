@@ -3,10 +3,16 @@
 import { deviceFlag } from "../deviceFlag";
 import type { SettingsPath } from "../../settings/settingsSearch";
 
+// Everyday sections. Settings that need technical knowledge (providers, worktrees, source
+// control, connections, keybindings, labs...) wait for "Show advanced settings".
 const SIMPLE_SECTIONS: ReadonlyArray<SettingsPath> = [
   "/settings/general",
   "/settings/appearance",
+  "/settings/chat",
+  "/settings/voice",
   "/settings/setup",
+  "/settings/scheduled-tasks",
+  "/settings/archived",
   "/settings/about",
 ];
 

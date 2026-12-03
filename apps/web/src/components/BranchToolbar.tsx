@@ -816,6 +816,21 @@ export const BranchToolbar = memo(function BranchToolbar({
                 { label: "Branch", rows: panelRows("branch") },
               ]
             : []),
+          ...(offersRepositoryChoice
+            ? [
+                {
+                  // oxlint-disable-next-line t3code/no-untranslated-copy -- team-layer: English-only
+                  label: "Repositories",
+                  rows: (
+                    <WorktreeRepositoriesControl
+                      project={activeProject}
+                      draftTarget={draftId ?? threadRef}
+                      offersBaseBranch={!showBranchControls}
+                    />
+                  ),
+                },
+              ]
+            : []),
           ...(!showGitControls && showEnvironmentIndicator && availableEnvironments
             ? [
                 {

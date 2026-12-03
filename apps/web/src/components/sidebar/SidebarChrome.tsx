@@ -235,8 +235,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   });
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
-  // team-layer: in simple mode the rail's Settings stands in for this row (wide windows only).
-  const teamHidesIcons = useTeamSimpleMode() && !isMobile;
+  // team-layer: in simple mode the rail's Settings stands in for this one (wide windows only).
+  const teamHidesSettings = useTeamSimpleMode() && !isMobile;
   const closeMobileSidebar = () => {
     if (isMobile) {
       setOpenMobile(false);
@@ -281,13 +281,15 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             </span>
           </SidebarMenuButton>
         </SidebarMenuItem>
-      ) : teamHidesIcons ? null /* team-layer */ : (
+      ) : (
         <>
-          <SidebarUtilityItem
-            icon={<SettingsIcon />}
-            label={gt("Settings")}
-            onClick={handleSettingsClick}
-          />
+          {teamHidesSettings ? null /* team-layer */ : (
+            <SidebarUtilityItem
+              icon={<SettingsIcon />}
+              label={gt("Settings")}
+              onClick={handleSettingsClick}
+            />
+          )}
           {pullRequestsSupported ? (
             <SidebarUtilityItem
               icon={<PullRequestGlyph.pullRequest />}
