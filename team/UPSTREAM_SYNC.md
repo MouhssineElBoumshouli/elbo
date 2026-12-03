@@ -4,11 +4,11 @@ How to pull in pingdotgg/t3code, and where our team layer hooks into upstream fi
 
 ## Policy
 
-- **No weekly syncs.** Between syncs, we build our own features.
-- **Only stable release tags** (`vX.Y.Z`, e.g. `v0.1.10`). Never `main`, nightly or preview tags: a tested release is a safer base than daily main.
-- **Sync only when** (1) a release has something we want, (2) a provider stops working, or (3) there is a security fix.
-
-Upstream moves about 1,300 commits a week, so a sync is always big. "How to keep syncs cheap" below matters more than a calendar.
+- **Sync every upstream stable release within a few days of it coming out**, not only when one has something we want. Upstream ships a stable tag about once a week (v0.1.11 on 2026-11-19, v0.1.12 on 11-24, v0.1.13 on 11-26), a few hundred commits each. Skipping three cost 2,136 commits and 197 conflicted files at once; one release at a time stays a short job.
+- **Only stable release tags** (`vX.Y.Z`). Never `main`, nightly or preview tags.
+- **To see if one is out:** `gh release list -R pingdotgg/t3code --exclude-pre-releases --limit 3`.
+- **A security fix** in a release is synced the same day.
+- **Keep each sync cheap** by keeping the team-layer edits in upstream files small (below, and the costly edits in `team/LATER.md`). A new team feature that needs a hook adds one line in the upstream file and keeps its code in our own files.
 
 ## Keep deleted
 
@@ -60,6 +60,7 @@ Every edit carries a `team-layer` comment, so `git grep -n team-layer -- ':!team
 - **Hooks are one line that calls our code.** Logic lives in `team/` files; the upstream file only imports and calls. A rewritten upstream file then costs a re-applied call, not a re-written feature (the timeline card row moved to `team/TeamCardTimelineRow.tsx` for this reason).
 - **Follow upstream's tooling, scoped.** Upstream added lint rules, knip export checks and new Effect diagnostics that its pre-commit enforces. Fix the meaningful findings in our code; turn off only pure style rules, only for team files, in one marked place.
 - **Don't widen upstream's API for us.** Every export we add to an upstream package (like `gitHubAuthStatus`) or every private function a team test calls becomes a conflict when upstream tidies it. Prefer building what we need in our own files (`mergeOrder.ts` builds its own PR helper).
+- **Renames are plain text.** Write "Elbo" inside upstream's strings (`gt()`, `msg()`, `<T>`, template literals); no `APP_DISPLAY_NAME`/`TEAM_IDENTITY` import for a name. The v0.1.13 sync removed about 70 such imports: each was one more conflicting line.
 - **Keep the hook list and checklist above current**, and read the release notes of the target tag before merging.
 
 ## What was hard (2026-10-11 sync, 805 commits)

@@ -2,6 +2,40 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-03: Part 3, sync every stable release
+
+- **What changed:** `team/UPSTREAM_SYNC.md`'s policy now says: sync every upstream stable release within a few days, only stable tags, security fixes the same day, and how to see a new one (`gh release list -R pingdotgg/t3code --exclude-pre-releases`). "How to keep syncs cheap" gained "renames are plain text" (no name imports). `team/LATER.md` lists the six most expensive upstream edits to keep, with what they cost this sync; the old "no upstream syncs" line is gone.
+- **Checked:** Markdown only; no typecheck or tests.
+- **Next:** Part 4, the Beta release.
+
+## 2026-12-03: Part 2, speed against upstream v0.1.13
+
+- **How measured:** upstream's own benchmarks, `vp run report:client ab` and `vp run report:server ab --quick`, plain upstream v0.1.13 (A) against Elbo (B), alternating on this laptop, 2 rounds. Plus real Codex Luna edit turns in fresh solo projects, timed through `elbo thread start --wait`.
+- **What cost the most, and the fixes:**
+  1. **`elbo.css` `:has()` selectors** (`c4bb411dd5`): the rail and chat card used `:has()` on the app's outermost wrapper, and chat links `:not(:has())`, so every DOM change (each streamed word) re-checked styles across the page. The layout marks the wrapper itself now. This was the whole client gap.
+  2. **Three team tool calls per edit** (`04ae55ef4e`): the briefing asked for team_status, team_plan and team_handoff around every edit, even solo. Team projects: status once per chat. Solo: team_plan only.
+  3. **Finished chats kept holding files** (`04ae55ef4e`): in a solo project, a chat editing the folder in place held its files until archived, so the next chat on the same file stopped on a card. Measured: 238 s, then gave up without editing. A chat that stopped in the same folder no longer holds them; worktree chats still do.
+  4. **Turn start waited on team lookups** (`dc7e50e113`): several team resolves per turn, and the solo team's lock held by the previous turns' automatic notes.
+- **Before / after** (Elbo against upstream; median of each run, 2 runs a side):
+
+  | Measure                            |                 Before |                                   After |
+  | :--------------------------------- | ---------------------: | --------------------------------------: |
+  | Switch to a streaming chat (paint) |                   +78% |                                    −14% |
+  | Renderer CPU while a chat streams  |                   +37% |                                    −12% |
+  | Revisit a long chat (paint)        |                   +27% |                                    −18% |
+  | Idle chat CPU                      |                  +100% |                +27% (0.8 → 1.0%, noisy) |
+  | Typing (key to paint)              |                     0% |                0% (short), +4 ms (long) |
+  | Memory (heap after all rounds)     |                    −2% |                                     −2% |
+  | Server startup                     |                    −2% |                                     −3% |
+  | New chat, send to AI request       |                    +4% |               −5% (re-run, after fix 4) |
+  | 20 chats working, turns per minute |                    −5% |                                      0% |
+  | 5 chats working, turns per minute  |          (not flagged) |                      −11% (gated worse) |
+  | Edit turn, solo, real Codex Luna   | 23–238 s, 3 team calls | 19–28 s, 1 team call (upstream 10–15 s) |
+
+- **Not within 10% yet:** 5 chats working at once (−11% turns per minute, +255 ms before each request); first open of the PR panel and the diff panel spiked in one client run (+176%, +62%, intervals cross zero); idle CPU +27% is inside noise. A solo edit turn is still about twice upstream's, because team_plan costs one model round trip. Both in LATER.md.
+- **Checked:** typecheck (server, web) and the team tests (351) after each fix; new test: a chat that stopped in the same folder no longer holds its files (fails on the old code); `check:changed` before each push; Team CI green on `c4bb411dd5`.
+- **Next:** Part 3.
+
 ## 2026-12-03: Part 1, synced to upstream v0.1.13
 
 - **What changed** (`28555afe48` merge, `70541a360f`, landed as `3b1b391060`):

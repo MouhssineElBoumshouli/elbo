@@ -10,7 +10,6 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - Splitting the big team files (GitTeamService and friends) into smaller ones.
 - The remaining "thread" wording in the UI.
 - An /init-style AGENTS.md setup for projects that have none.
-- Upstream syncs, unless one fixes a security problem.
 - Removing tasks a failed plan save already added (the save can only name them).
 - New-project folder choice on mobile.
 - Planning answer drafts kept in the data folder instead of the browser.
@@ -34,3 +33,18 @@ One line each. Moving something into 1.0 needs a reason from [FINISH_LINE.md](FI
 - The dev server's splash and icons are upstream's dev ("blueprint") icon; release and Beta builds use Elbo's.
 - Agents sometimes answer in a PDF nobody asked for. Agent instructions could say "answer in the chat, with Markdown and $…$ math, unless asked for a file" (model-facing text: needs an eval first).
 - Strings renamed to "Elbo" lose upstream's non-English translations.
+- Speed: 5 chats working at once run 11% fewer turns per minute than upstream (+255 ms before each request). Leads: each turn's automatic note commits to the team state, and Claude's edit guard checks claims on every write.
+- Speed: a solo edit turn takes about twice upstream's (team_plan costs one model round trip). Claiming files from the edits themselves (Claude's edit hook, the after-turn diff) would make team_plan optional in solo projects; a design decision.
+- `mcp/toolkits/team/handlers.ts` is about 770 lines: split it (the solo-holders change added one call to it).
+- The "navy map" look (team-screenshots `2026-12-03-mockups/`) waits for approval before it is built.
+
+## Most expensive upstream edits to keep (each upstream sync)
+
+Measured on the v0.1.13 sync (523 conflict spots in 197 files).
+
+1. **"T3 Code" → Elbo renames in about 250 upstream files**: about 400 of the 523 spots, because upstream's translation layer rewrapped nearly every string. A cheaper way needs a decision: rename at build time (one Vite transform over string literals, with the name guard's allowlist), or keep upstream's text and override English through the translation catalog.
+2. **Simple mode inside upstream UI**: the "⋯" strip in `BranchToolbar`, the permission list in `ComposerFooterControls`, plain words in `CommandPalette`, `Sidebar`, `SidebarThreadRow`, `ChatHeader`, `PanelLayoutControls`, the settings nav. Upstream reshapes these files most releases (`SidebarThreadRow` was rewritten and re-hooked by hand this time).
+3. **Team cards in the timeline** (`ThreadTimeline`, `MessagesTimeline.logic`, `ChatView`): upstream moves timeline code often, and a lost card typechecks and passes tests.
+4. **`AnalyticsService.ts`** (Elbo's problem reports): rebuilt from upstream's file this sync.
+5. **The prompt-text fix in `ProviderTurnStartService`**: upstream rewrote that code path this sync.
+6. **`elbo.css`** relies on upstream's `data-slot` attributes and layout; a renamed slot silently drops the look.
