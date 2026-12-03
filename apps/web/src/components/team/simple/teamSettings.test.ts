@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { SETTINGS_NAV_GROUPS } from "../../settings/settingsSearch";
+import { settingsNavGroups } from "../../settings/settingsSearch";
+
+const SETTINGS_NAV_GROUPS = settingsNavGroups(true);
 import { teamSettingsNavGroups, teamSettingsTitle } from "./teamSettings";
 
 const paths = (groups: ReturnType<typeof teamSettingsNavGroups>) =>

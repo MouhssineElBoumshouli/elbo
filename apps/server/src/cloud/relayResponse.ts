@@ -65,10 +65,14 @@ function recoveryHint(error: RelayProtectedError): string {
     case "RelayEnvironmentLinkLimitExceededError":
       return `Unlink an unused environment in Elbo Connect, then restart ${TEAM_IDENTITY.name} on this machine.`;
     case "RelayAuthInvalidError":
-      return `Run \`elbo connect login\` to check this machine's authorization. If the stored credential was revoked, sign out with \`elbo connect logout\`, then run \`elbo connect\` again. Restart ${TEAM_IDENTITY.name} after signing in.`;
-    case "RelayEnvironmentLinkProofExpiredError":
+      return "Run `elbo connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `elbo connect logout`, then run `elbo connect` again. Restart Elbo after signing in.";
     case "RelayEnvironmentLinkProofInvalidError":
-      return `Check this machine's date and time, update ${TEAM_IDENTITY.name}, then restart it.`;
+      if (error.reason === "environment_key_mismatch") {
+        return "Elbo Connect already has this environment linked with a different key. Unlink it in Elbo Connect, then restart Elbo on this machine.";
+      }
+      return "Check this machine's date and time, update Elbo, then restart it.";
+    case "RelayEnvironmentLinkProofExpiredError":
+      return "Check this machine's date and time, update Elbo, then restart it.";
     default:
       return "Retry when the relay is available. If this continues, include the trace ID when reporting it.";
   }

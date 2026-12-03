@@ -28,7 +28,7 @@ import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer
 
 const CURSOR_PRESENTATION = {
   displayName: "Cursor",
-  supportsConversationRollback: false,
+  supportsConversationRollback: true,
   showInteractionModeToggle: true,
 } as const;
 const EMPTY_CAPABILITIES: ModelCapabilities = createModelCapabilities({

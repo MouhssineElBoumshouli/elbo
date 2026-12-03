@@ -47,3 +47,7 @@ Elbo collects no usage data. Only if you turn on anonymous problem reports does 
 ## License
 
 [MIT](./LICENSE). The license and the notices of the open source projects Elbo uses are in the app under Settings → About → Open source licenses.
+
+## Not T3 Code
+
+Elbo is an unofficial fork based on the [T3 Code](https://github.com/pingdotgg/t3code) source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. The MIT license covers only the source code; the T3 Code name, wordmark, logos and icons belong to T3 Tools, Inc. (see [TRADEMARK.md](./TRADEMARK.md)), and Elbo uses its own name and icon.

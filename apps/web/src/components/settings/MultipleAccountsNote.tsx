@@ -1,10 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId, ProviderDriverKind } from "@t3tools/contracts";
+import { T, Var } from "gt-react";
 import { InfoIcon } from "lucide-react";
 
 import { serverEnvironment } from "../../state/server";
 import { Alert, AlertDescription } from "../ui/alert";
-import { APP_DISPLAY_NAME } from "~/branding"; // team-layer
 
 const PROVIDER_NAMES = new Map<string, string>([
   ["codex", "Codex"],
@@ -33,8 +33,10 @@ export function MultipleAccountsNote({
       <AlertDescription>
         {/* team-layer: Elbo supports a second account for when one runs out. */}
         <p>
-          You can add a second {providerName} account for when one runs out. {APP_DISPLAY_NAME} will
-          ask before it switches a chat to it.
+          <T>
+            You can add a second <Var>{providerName}</Var> account for when one runs out. Elbo will
+            ask before it switches a chat to it.
+          </T>
         </p>
       </AlertDescription>
     </Alert>
