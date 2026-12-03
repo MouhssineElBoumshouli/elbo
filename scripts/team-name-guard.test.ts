@@ -98,9 +98,51 @@ const ALLOWED: ReadonlyArray<{ file: string; text: string; reason: string }> = [
     text: '"T3 Code Relay API"',
     reason: "T3 Connect's API; cloud is off in Elbo",
   },
+  {
+    file: "README.md",
+    text: "T3 Code",
+    reason: "the unofficial-fork attribution TRADEMARK.md asks forks to give",
+  },
+  {
+    file: "apps/server/src/cli/feedback.ts",
+    text: "Send feedback about T3 Code to the T3 team",
+    reason: "agent feedback goes to the T3 team; hidden in Elbo, which sends no usage data",
+  },
+  {
+    file: "apps/server/src/feedback/FeedbackReport.ts",
+    text: "Turn it on in T3 Code",
+    reason: "agent feedback goes to the T3 team; hidden in Elbo, which sends no usage data",
+  },
+  {
+    file: "apps/server/src/mcp/toolkits/feedback/tools.ts",
+    text: "Send feedback to the T3 team",
+    reason: "agent feedback goes to the T3 team; hidden in Elbo, which sends no usage data",
+  },
+  {
+    file: "packages/provider-core/src/server/runtimeInstructions.ts",
+    text: "`t3_feedback` reports are wanted",
+    reason: "agent feedback goes to the T3 team; hidden in Elbo, which sends no usage data",
+  },
+  {
+    file: "apps/web/src/components/settings/LabsSettingsPanel.tsx",
+    text: "T3 Code",
+    reason: "agent feedback goes to the T3 team; hidden in Elbo, which sends no usage data",
+  },
 ];
 
-const LINK_ALLOWED: ReadonlyArray<{ file: string; text: string; reason: string }> = [];
+const LINK_ALLOWED: ReadonlyArray<{ file: string; text: string; reason: string }> = [
+  {
+    file: "README.md",
+    text: "unofficial fork based on the [T3 Code](https://github.com/pingdotgg/t3code)",
+    reason: "the unofficial-fork attribution TRADEMARK.md asks forks to give",
+  },
+  {
+    file: "apps/web/src/components/workflows/WorkflowRunsView.tsx",
+    text: "t3code/blob/v0.1.13/docs/user/workflows.md",
+    reason:
+      "Labs workflows: Elbo's guide has no section; T3's guide at the synced tag (move it each sync)",
+  },
+];
 
 const stripComment = (line: string): string => {
   const trimmed = line.trimStart();

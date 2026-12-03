@@ -4,9 +4,6 @@ import { TEAM_IDENTITY } from "./teamIdentity.ts";
 
 export type TeamReleaseChannel = "beta" | "stable";
 
-/** Upstream's update channels keep their names underneath; only the words people see change. */
-export const TEAM_CHANNEL_LABELS = { latest: "Stable", nightly: "Beta" } as const;
-
 /**
  * Beta keeps upstream's nightly version shape so the updater needs no changes: within one base
  * version the date, then the run number, sort each Beta above the one before. Stable is the base.
