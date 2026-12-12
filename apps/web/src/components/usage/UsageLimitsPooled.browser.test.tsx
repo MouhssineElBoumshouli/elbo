@@ -75,7 +75,7 @@ it("reports one account balance for session and weekly limits", async () => {
         const panel = screen.container.querySelector<HTMLElement>("[data-elbo-quota]");
         expect(panel).not.toBeNull();
         if (!panel) continue;
-        expect(getComputedStyle(panel).borderRadius).toBe("16px");
+        expect(getComputedStyle(panel).borderRadius).toBe("10px");
         expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth + 1);
         expect(screen.container.querySelectorAll("[data-elbo-balance]")).toHaveLength(1);
       }

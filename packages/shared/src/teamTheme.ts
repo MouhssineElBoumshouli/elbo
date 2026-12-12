@@ -6,17 +6,16 @@ import type { ThemeColors, ThemeDefinition } from "./themePalettes.ts";
 export const ELBO_THEME_ID = "elbo";
 
 /**
- * Elbo's one accent, the app icon's cyan: buttons, the current rail entry, focus, your messages.
- * Change it here and in apps/web/index.html's boot copy (a test keeps them in sync). Every grey
- * below is neutral, so the accent is the only tint.
+ * Elbo's restrained studio indigo accent (Radix/Linear scale): primary CTAs, focus rings,
+ * active indicators. Change it here and in apps/web/index.html's boot copy (themeBoot.test.ts
+ * keeps them in sync). Every grey below is clean neutral-slate so surfaces never feel washed out.
  */
-const ELBO_ACCENT = { light: "#21b0c0", dark: "#21b0c0" } as const;
+const ELBO_ACCENT = { light: "#4f46e5", dark: "#6366f1" } as const;
 /**
- * Links and colored text. Cyan on white is 2.6:1, so light mode uses the icon's navy (12:1); navy
- * on dark is 1.4:1, so dark mode keeps the cyan (6.5:1 on the canvas). CSS reads it as
- * update-foreground (elbo.css).
+ * Links and accented text: high-contrast indigo in both modes (8.0:1 on white light canvas;
+ * 6.8:1 on obsidian dark canvas). CSS reads it as update-foreground (elbo.css).
  */
-const ELBO_ACCENT_TEXT = { light: "#15355b", dark: "#21b0c0" } as const;
+const ELBO_ACCENT_TEXT = { light: "#4338ca", dark: "#818cf8" } as const;
 
 const channels = (hex: string) =>
   [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
@@ -75,7 +74,7 @@ function accentColors(accent: string, text: string, canvas: string) {
   };
 }
 
-// Light: a cool grey window under the still map (look/navy.css), white panels and chat column.
+// Light: crisp studio neutral surfaces with hairline borders (Linear / Claude Light inspired).
 const LIGHT_CANVAS = "#ffffff";
 const LIGHT: ThemeColors = {
   ...accentColors(ELBO_ACCENT.light, ELBO_ACCENT_TEXT.light, LIGHT_CANVAS),
@@ -84,53 +83,52 @@ const LIGHT: ThemeColors = {
   searchMatchActiveBackground: "#eea52b",
   searchMatchActiveForeground: "#21180a",
   canvas: LIGHT_CANVAS,
-  chrome: "#eef2f7",
+  chrome: "#f5f6f8",
   toolbar: "#ffffff",
-  toolbarForeground: "#1f1f1f",
-  toolbarBorder: "#e3e8ef",
+  toolbarForeground: "#111318",
+  toolbarBorder: "#e5e7ec",
   toolbarControl: "#ffffff",
-  toolbarControlForeground: "#1f1f1f",
-  toolbarControlHover: "#f2f2f2",
+  toolbarControlForeground: "#111318",
+  toolbarControlHover: "#f1f3f6",
   surface: "#ffffff",
-  surfaceRaised: "#fbfbfb",
+  surfaceRaised: "#f9fafb",
   surfaceOverlay: "#ffffff",
-  text: "#1f1f1f",
-  textMuted: "#666666",
-  border: "#e3e8ef",
-  input: "#d6d6d6",
-  secondary: "#f4f4f4",
-  secondaryForeground: "#1f1f1f",
-  muted: "#f4f4f4",
-  mutedForeground: "#666666",
-  placeholder: "#7a7a7a",
-  secondaryLabel: "#666666",
-  iconMuted: "#6e6e6e",
-  error: "#e5383b",
+  text: "#111318",
+  textMuted: "#5a6070",
+  border: "#e5e7ec",
+  input: "#d5d9e2",
+  secondary: "#f1f3f6",
+  secondaryForeground: "#111318",
+  muted: "#f1f3f6",
+  mutedForeground: "#5a6070",
+  placeholder: "#777e8f",
+  secondaryLabel: "#5a6070",
+  iconMuted: "#646b7c",
+  error: "#dc2626",
   errorForeground: "#b91c1c",
-  errorSurface: "#fcebec",
-  warning: "#f59e0b",
+  errorSurface: "#fef2f2",
+  warning: "#d97706",
   warningForeground: "#b45309",
-  warningSurface: "#fdf3e1",
-  messageForeground: "#1f1f1f",
-  codeBackground: "#ffffff",
-  codeForeground: "#1f1f1f",
-  sidebar: "#ffffff",
-  sidebarForeground: "#1f1f1f",
-  sidebarMutedForeground: "#666666",
-  sidebarControlSurface: "#eef2f7",
-  sidebarRowHover: "#f2f5f9",
-  sidebarRowActive: "#e9eff7",
-  sidebarRowSelected: "#e9eff7",
-  sidebarBorder: "#dde4ee",
-  terminalBackground: "#ffffff",
-  terminalForeground: "#1f1f1f",
-  terminalScrollbar: "#d6d6d6",
-  terminalScrollbarHover: "#bdbdbd",
+  warningSurface: "#fffbeb",
+  messageForeground: "#111318",
+  codeBackground: "#f7f8fa",
+  codeForeground: "#111318",
+  sidebar: "#f7f8fa",
+  sidebarForeground: "#111318",
+  sidebarMutedForeground: "#5a6070",
+  sidebarControlSurface: "#eceff4",
+  sidebarRowHover: "#eceff4",
+  sidebarRowActive: "#e6e9f0",
+  sidebarRowSelected: "#e6e9f0",
+  sidebarBorder: "#e5e7ec",
+  terminalBackground: "#f7f8fa",
+  terminalForeground: "#111318",
+  terminalScrollbar: "#d5d9e2",
+  terminalScrollbarHover: "#bcc2cf",
 };
 
-// Navy ("navy map" look, 2026-12-07): window and chat area share the canvas, so the still map
-// (look/navy.css) fades into it; panels are one step lighter with soft borders.
-const DARK_CANVAS = "#0a1426";
+// Dark: precision obsidian/graphite surfaces with crisp hairlines (Linear / Antigravity inspired).
+const DARK_CANVAS = "#111216";
 const DARK: ThemeColors = {
   ...accentColors(ELBO_ACCENT.dark, ELBO_ACCENT_TEXT.dark, DARK_CANVAS),
   searchMatchBackground: "#8c6c1f",
@@ -138,48 +136,48 @@ const DARK: ThemeColors = {
   searchMatchActiveBackground: "#eea52b",
   searchMatchActiveForeground: "#21180a",
   canvas: DARK_CANVAS,
-  chrome: DARK_CANVAS,
+  chrome: "#0c0d10",
   toolbar: DARK_CANVAS,
-  toolbarForeground: "#e6eef8",
-  toolbarBorder: "#1e2c47",
-  toolbarControl: "#14233f",
-  toolbarControlForeground: "#e6eef8",
-  toolbarControlHover: "#1a2a49",
-  surface: "#101d35",
-  surfaceRaised: "#14233f",
-  surfaceOverlay: "#14233f",
-  text: "#e6eef8",
-  textMuted: "#93a6c1",
-  border: "#1e2c47",
-  input: "#2a3b5c",
-  secondary: "#14233f",
-  secondaryForeground: "#e6eef8",
-  muted: "#14233f",
-  mutedForeground: "#93a6c1",
-  placeholder: "#7387a6",
-  secondaryLabel: "#93a6c1",
-  iconMuted: "#8397b4",
-  error: "#fb414a",
-  errorForeground: "#ff6467",
-  errorSurface: "#2b1322",
+  toolbarForeground: "#edeff5",
+  toolbarBorder: "#23262f",
+  toolbarControl: "#191b22",
+  toolbarControlForeground: "#edeff5",
+  toolbarControlHover: "#22252e",
+  surface: "#16181d",
+  surfaceRaised: "#1c1f26",
+  surfaceOverlay: "#1c1f26",
+  text: "#edeff5",
+  textMuted: "#8e95a6",
+  border: "#23262f",
+  input: "#2c303b",
+  secondary: "#1b1d24",
+  secondaryForeground: "#edeff5",
+  muted: "#1b1d24",
+  mutedForeground: "#8e95a6",
+  placeholder: "#6d7485",
+  secondaryLabel: "#8e95a6",
+  iconMuted: "#7f8698",
+  error: "#ef4444",
+  errorForeground: "#f87171",
+  errorSurface: "#2a1418",
   warning: "#f59e0b",
   warningForeground: "#fbbf24",
-  warningSurface: "#2a2416",
-  messageForeground: "#e6eef8",
-  codeBackground: "#0d1a30",
-  codeForeground: "#e6eef8",
-  sidebar: "#101d35",
-  sidebarForeground: "#e6eef8",
-  sidebarMutedForeground: "#93a6c1",
-  sidebarControlSurface: "#14233f",
-  sidebarRowHover: "#14233f",
-  sidebarRowActive: "#1a2a49",
-  sidebarRowSelected: "#1a2a49",
-  sidebarBorder: "#1e2c47",
-  terminalBackground: "#0d1a30",
-  terminalForeground: "#e6eef8",
-  terminalScrollbar: "#22324f",
-  terminalScrollbarHover: "#2d4064",
+  warningSurface: "#282012",
+  messageForeground: "#edeff5",
+  codeBackground: "#0c0d10",
+  codeForeground: "#edeff5",
+  sidebar: "#0e0f13",
+  sidebarForeground: "#edeff5",
+  sidebarMutedForeground: "#8e95a6",
+  sidebarControlSurface: "#191b22",
+  sidebarRowHover: "#171920",
+  sidebarRowActive: "#1d2029",
+  sidebarRowSelected: "#1d2029",
+  sidebarBorder: "#1e2028",
+  terminalBackground: "#0c0d10",
+  terminalForeground: "#edeff5",
+  terminalScrollbar: "#262a34",
+  terminalScrollbarHover: "#353a47",
 };
 
 export const ELBO_THEME: ThemeDefinition = {

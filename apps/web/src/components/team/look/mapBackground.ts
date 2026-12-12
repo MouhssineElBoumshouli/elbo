@@ -1,13 +1,12 @@
-// team-layer: Settings → Appearance → Map background, per device and per appearance: on by default
-// in dark, off in light. Both choices sit on <html data-team-map-dark|light="on|off">, so navy.css
-// follows a theme switch with no listener here; off paints plain navy without the map's cost.
+// team-layer: Settings → Appearance → Map background, per device and per appearance: off by default
+// for a clean studio workspace; users can still opt in per appearance in Settings → Appearance.
 import type { ThemeAppearance } from "@t3tools/shared/themePalettes";
 
 import { deviceFlag } from "../deviceFlag";
 
 const flags = {
-  dark: deviceFlag("elbo:map-background:dark:v1", () => true),
-  light: deviceFlag("elbo:map-background:light:v1", () => false),
+  dark: deviceFlag("elbo:map-background:dark:v2", () => false),
+  light: deviceFlag("elbo:map-background:light:v2", () => false),
 } satisfies Record<ThemeAppearance, ReturnType<typeof deviceFlag>>;
 
 export const setTeamMapBackground = (appearance: ThemeAppearance, on: boolean): void =>

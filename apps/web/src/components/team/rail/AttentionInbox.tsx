@@ -55,7 +55,7 @@ export function AttentionInbox({
         <span
           className={
             pending.length
-              ? "ms-auto rounded-full bg-primary px-2 py-0.5 text-2xs leading-none font-semibold text-primary-foreground tabular-nums"
+              ? "ms-auto rounded-md bg-foreground/10 px-1.5 py-0.5 text-2xs leading-none font-semibold text-foreground tabular-nums"
               : "ms-auto text-xs text-muted-foreground"
           }
         >
@@ -104,7 +104,7 @@ export function AttentionInbox({
                 </span>
                 <span
                   data-elbo-inbox-reason=""
-                  className="ms-auto shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-2xs leading-none font-medium text-primary"
+                  className="ms-auto shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-2xs leading-none font-medium text-muted-foreground"
                 >
                   {reason}
                 </span>

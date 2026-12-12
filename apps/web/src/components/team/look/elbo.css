@@ -38,7 +38,7 @@
 
 html[data-theme-id="elbo"] {
   --font-sans: "Figtree Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --radius: 0.75rem;
+  --radius: 0.5rem;
 }
 
 /* Elbo's accent stands in for upstream's blue and teal; green, red and amber keep their meaning.
@@ -193,7 +193,7 @@ html[data-window-material] [data-app-sidebar] .surface-grain {
     transform: translateX(var(--team-rail-width));
   }
 
-  /* The chat sits on a white card over the soft background. */
+  /* Flush architectural shell by default (Linear / Antigravity / Claude Desktop layout). */
   html[data-theme-id="elbo"] [data-slot="sidebar-wrapper"][data-team-rail-room] {
     background-color: var(--app-chrome-background);
   }
@@ -201,16 +201,32 @@ html[data-window-material] [data-app-sidebar] .surface-grain {
   html[data-theme-id="elbo"]
     [data-slot="sidebar-wrapper"][data-team-rail-room]
     > main[data-slot="sidebar-inset"] {
+    height: 100dvh;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 0;
+    border-inline-start: 1px solid var(--border);
+    box-shadow: none;
+  }
+
+  /* Opt-in Map background restores floating inset panels. */
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    [data-slot="sidebar-wrapper"][data-team-rail-room]
+    > main[data-slot="sidebar-inset"] {
     height: calc(100dvh - 1rem);
     margin: 0.5rem 0.5rem 0.5rem 0;
-    overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
     box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.22);
   }
 
-  /* Windows draws its window buttons at the top right: the card stays flush there. */
-  html.wco[data-theme-id="elbo"]
+  html.wco[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
     [data-slot="sidebar-wrapper"][data-team-rail-room]
     > main[data-slot="sidebar-inset"] {
     height: calc(100dvh - 0.5rem);

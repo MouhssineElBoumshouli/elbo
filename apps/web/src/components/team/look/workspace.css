@@ -1,156 +1,178 @@
-/* Elbo only. Keep native window materials and custom themes intact. */
+/*
+ * Elbo Studio Precision Design System (Linear / Antigravity / Claude Desktop / Radix hierarchy).
+ * Scoped to html[data-theme-id="elbo"] so custom themes and native Windows materials stay intact.
+ */
 html[data-theme-id="elbo"] {
-  --elbo-ink: var(--update-foreground);
-  --elbo-tint: color-mix(in srgb, var(--elbo-ink) 9%, transparent);
-  --elbo-tint-strong: color-mix(in srgb, var(--elbo-ink) 15%, transparent);
-  --elbo-line: color-mix(in srgb, var(--foreground) 11%, transparent);
-  --elbo-line-strong: color-mix(in srgb, var(--foreground) 18%, transparent);
-  --elbo-paper: color-mix(in srgb, var(--background) 96%, var(--foreground));
-  --elbo-card: color-mix(in srgb, var(--background) 98%, var(--foreground));
-  --elbo-shadow: 0 1px 2px #09192708, 0 8px 24px #0919270a;
-  --elbo-card-shadow: 0 1px 2px #09192706;
+  --elbo-r-sm: 6px;
+  --elbo-r-md: 10px;
+  --elbo-r-lg: 14px;
+  --elbo-accent: var(--primary);
+  --elbo-accent-text: var(--update-foreground);
+  --elbo-accent-ring: color-mix(in srgb, var(--primary) 28%, transparent);
+  --elbo-hairline: var(--border);
+  --elbo-hairline-strong: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --elbo-surface-subtle: color-mix(in srgb, var(--foreground) 3%, var(--background));
+  --elbo-surface-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --elbo-surface-active: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --elbo-composer-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.08);
+  --elbo-card-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+
   &[class~="dark"] {
-    --elbo-shadow: 0 2px 6px #0003, 0 12px 28px #0004;
-    --elbo-card-shadow: 0 1px 3px #0003;
+    --elbo-hairline-strong: color-mix(in srgb, var(--foreground) 15%, transparent);
+    --elbo-surface-subtle: color-mix(in srgb, var(--foreground) 3.5%, var(--background));
+    --elbo-surface-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
+    --elbo-surface-active: color-mix(in srgb, var(--foreground) 9%, transparent);
+    --elbo-composer-shadow: 0 2px 6px rgb(0 0 0 / 0.28), 0 16px 32px -16px rgb(0 0 0 / 0.45);
+    --elbo-card-shadow: 0 1px 2px rgb(0 0 0 / 0.22);
   }
 
-  /* Left rail & sidebar */
+  /* Left rail & sidebar: clean neutral surfaces, hairline dividers, restrained active states */
   [data-team-rail] {
-    border-inline-end: 1px solid var(--elbo-line);
+    background-color: var(--app-chrome-background);
+    border-inline-end: 1px solid var(--sidebar-border);
   }
   [data-team-rail-entry] {
-    border-radius: 12px;
+    border-radius: var(--elbo-r-sm);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  [data-team-rail-entry][aria-current="page"] {
+    background-color: var(--elbo-surface-active);
+    color: var(--foreground);
+  }
+  [data-sidebar-row],
+  [data-settings-section] {
+    border-radius: var(--elbo-r-sm);
+    font-weight: 450;
+  }
+  [data-sidebar-row][aria-current]:not([aria-current="false"]),
+  [data-settings-section][aria-current="page"] {
+    background-color: var(--elbo-surface-active);
+    color: var(--foreground);
     font-weight: 550;
   }
-  [data-team-rail-entry][aria-current="page"],
-  [data-settings-section][aria-current="page"],
-  [data-sidebar-row][aria-current]:not([aria-current="false"]) {
-    background-color: var(--elbo-tint);
-    color: var(--elbo-ink);
-    box-shadow: inset 3px 0 var(--elbo-ink);
-  }
-  [data-sidebar-row] {
-    border-radius: 10px;
-  }
   [data-testid="sidebar-project-folder"] > button[data-sidebar-row] {
-    font-weight: 650;
-    letter-spacing: -0.015em;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
   [data-sidebar-row][data-sidebar-parent]:not([aria-current]) {
-    border-inline-start: 1px solid var(--elbo-line);
+    border-inline-start: 1px solid var(--elbo-hairline);
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
 
-  /* Attention inbox */
+  /* Attention inbox: quiet recessed neutral panel (Linear Inbox craft, zero color flooding) */
   [data-elbo-inbox] {
-    background: var(--elbo-tint);
-    border: 1px solid var(--elbo-line);
-    border-radius: 14px;
-    padding: 6px;
-    margin-block: 4px 14px;
-    box-shadow: var(--elbo-card-shadow);
+    background-color: var(--elbo-surface-subtle);
+    border: 1px solid var(--elbo-hairline);
+    border-radius: var(--elbo-r-md);
+    padding: 4px;
+    margin-block: 4px 12px;
   }
   [data-elbo-inbox] > button:first-child {
-    color: var(--elbo-ink);
-    font-weight: 650;
+    color: var(--foreground);
+    font-weight: 550;
+    border-radius: var(--elbo-r-sm);
   }
   [data-elbo-inbox-item] {
+    border-radius: var(--elbo-r-sm);
     border: 1px solid transparent;
   }
   [data-elbo-inbox-item]:hover {
-    background-color: var(--elbo-card);
-    border-color: var(--elbo-line);
+    background-color: var(--elbo-surface-hover);
   }
 
-  /* Chat timeline & queued steering controls */
+  /* Chat timeline: clean editorial measure, crisp code frames, calm user bubbles */
   [data-user-message-bubble] {
-    border-radius: 18px 18px 6px;
-    box-shadow: inset 0 0 0 1px var(--elbo-line);
+    border-radius: 12px;
+    background-color: var(--secondary);
+    box-shadow: inset 0 0 0 1px var(--elbo-hairline);
   }
   [data-message-role="assistant"] {
     text-wrap: pretty;
+    line-height: 1.6;
   }
   [data-message-role] pre {
-    border-radius: 12px;
-    border: 1px solid var(--elbo-line);
+    border-radius: var(--elbo-r-md);
+    border: 1px solid var(--elbo-hairline);
   }
   [data-timeline-row-kind="work"] [data-work-entry-id] {
-    border-inline-start: 2px solid var(--elbo-line);
-    padding-inline-start: 10px;
+    border-inline-start: 1.5px solid var(--elbo-hairline-strong);
+    padding-inline-start: 12px;
   }
   [data-elbo-steer-button] {
-    background-color: var(--elbo-card);
-    border-color: var(--elbo-line-strong);
+    border-radius: var(--elbo-r-sm);
+    background-color: var(--background);
+    border-color: var(--elbo-hairline-strong);
     color: var(--foreground);
     box-shadow: var(--elbo-card-shadow);
   }
   [data-elbo-steer-button]:not(:disabled):hover {
-    background-color: var(--elbo-tint);
-    border-color: color-mix(in srgb, var(--elbo-ink) 40%, transparent);
-    color: var(--elbo-ink);
+    background-color: var(--elbo-surface-active);
+    border-color: var(--elbo-accent);
+    color: var(--elbo-accent-text);
   }
   [data-elbo-turn-permissions] {
-    background-color: var(--elbo-card);
-    border-color: var(--elbo-line-strong);
-    box-shadow: var(--elbo-card-shadow);
+    border-radius: var(--elbo-r-md);
+    background-color: var(--elbo-surface-subtle);
+    border-color: var(--elbo-hairline);
   }
 
-  /* Composer */
+  /* Composer: grounded elevated studio surface with restrained focus precision */
   [data-chat-composer-surface="true"] {
-    border-radius: 20px;
+    border-radius: var(--elbo-r-lg);
+    background-color: var(--card);
     box-shadow:
-      var(--elbo-shadow),
-      0 0 0 1px var(--elbo-line);
+      var(--elbo-composer-shadow),
+      0 0 0 1px var(--elbo-hairline-strong);
   }
   [data-chat-composer-surface="true"]:focus-within {
     box-shadow:
-      var(--elbo-shadow),
-      0 0 0 2px color-mix(in srgb, var(--elbo-ink) 48%, transparent);
+      var(--elbo-composer-shadow),
+      0 0 0 1px var(--elbo-accent),
+      0 0 0 3px var(--elbo-accent-ring);
   }
   [data-chat-composer-footer="true"] {
-    border-top: 1px solid var(--elbo-line);
+    border-top: 1px solid var(--elbo-hairline);
     padding-top: 6px;
   }
 
   /* Settings */
-  [data-settings-section] {
-    border-radius: 10px;
-    font-weight: 520;
-  }
   [data-slot="settings-row"] {
-    border-radius: 10px;
+    border-radius: var(--elbo-r-sm);
   }
   [data-slot="settings-row"]:focus-within {
-    background-color: var(--elbo-tint);
+    background-color: var(--elbo-surface-hover);
   }
 
-  /* Usage & Limits dashboard */
-  [data-elbo-quota],
-  [data-elbo-balance] {
-    background-color: var(--elbo-paper);
-    border: 1px solid var(--elbo-line);
-    border-radius: 16px;
-    padding: clamp(12px, 2vw, 20px);
-    box-shadow: var(--elbo-card-shadow);
+  /* Usage & Limits: Stripe / Linear billing-grade neutral cards with strict tabular numerals */
+  [data-elbo-quota] {
+    background-color: var(--elbo-surface-subtle);
+    border: 1px solid var(--elbo-hairline);
+    border-radius: var(--elbo-r-md);
+    padding: clamp(14px, 2vw, 20px);
     font-variant-numeric: tabular-nums;
   }
   [data-elbo-quota] h2 {
-    font-size: 1rem;
-    font-weight: 650;
-    letter-spacing: -0.02em;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
   [data-elbo-quota-card] {
-    background-color: var(--elbo-card);
-    border-color: var(--elbo-line);
+    border-radius: var(--elbo-r-sm);
+    background-color: var(--background);
+    border-color: var(--elbo-hairline);
   }
   [data-elbo-quota-card]:hover {
-    border-color: var(--elbo-line-strong);
+    border-color: var(--elbo-hairline-strong);
   }
   [data-elbo-balance] {
-    background: var(--elbo-tint);
-    border-color: color-mix(in srgb, var(--elbo-ink) 24%, transparent);
-    color: var(--elbo-ink);
+    background-color: var(--elbo-surface-subtle);
+    border: 1px solid var(--elbo-hairline-strong);
+    border-radius: var(--elbo-r-md);
+    padding: 10px 14px;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -160,13 +182,14 @@ html[data-theme-id="elbo"] {
       [data-settings-section],
       [data-elbo-inbox-item],
       [data-elbo-steer-button],
-      [data-elbo-quota-card]
+      [data-elbo-quota-card],
+      [data-chat-composer-surface="true"]
     ) {
       transition:
-        background-color 140ms ease,
-        border-color 140ms ease,
-        color 140ms ease,
-        box-shadow 140ms ease;
+        background-color 140ms cubic-bezier(0.2, 0, 0, 1),
+        border-color 140ms cubic-bezier(0.2, 0, 0, 1),
+        color 140ms cubic-bezier(0.2, 0, 0, 1),
+        box-shadow 140ms cubic-bezier(0.2, 0, 0, 1);
     }
   }
 }

@@ -31,8 +31,8 @@ describe("Elbo theme", () => {
   it("colors links and text with a shade that reads on the canvas", () => {
     const light = ELBO_THEME.colors;
     const dark = ELBO_THEME.variants!.dark!;
-    expect(light.updateForeground).toBe("#15355b");
-    expect(dark.updateForeground).toBe("#21b0c0");
+    expect(light.updateForeground).toBe("#4338ca");
+    expect(dark.updateForeground).toBe("#818cf8");
     for (const colors of [light, dark]) {
       expect(contrastRatio(colors.updateForeground, colors.canvas)).toBeGreaterThanOrEqual(4.5);
       expect(

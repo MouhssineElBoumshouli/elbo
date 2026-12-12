@@ -20,10 +20,13 @@ export const requireModelConsent = Effect.fn("Elbo.requireModelConsent")(functio
   input: OrchestratorMcpDelegateTaskInput,
 ) {
   if (current.instanceId === next.instanceId && current.model === next.model) return;
+  const sameProvider = current.instanceId === next.instanceId;
   const answer = yield* askApproval({
     key: "delegate-model",
     state: yield* Effect.promise(() => approvalState([runId, current, next, input])),
-    message: `Allow one subagent to use ${next.model} (${next.instanceId}) instead of ${current.model} (${current.instanceId})? This uses the other model's quota. Task: ${input.task.slice(0, 240)}`,
+    message: sameProvider
+      ? `Allow one subagent to use ${next.model} on your current ${next.instanceId} provider instead of ${current.model}? Task: ${input.task.slice(0, 240)}`
+      : `Allow one subagent to switch providers to ${next.model} (${next.instanceId}) instead of ${current.model} (${current.instanceId})? This uses your separate ${next.instanceId} quota. Task: ${input.task.slice(0, 240)}`,
   });
   if (answer !== "accepted") {
     return yield* new OrchestratorMcpFailure({

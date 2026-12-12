@@ -9,12 +9,12 @@
 
 html[data-theme-id="elbo"] {
   --team-band: 430px;
-  --team-glow: rgb(33 176 192 / 0.07);
+  --team-glow: rgb(79 70 229 / 0.05);
   --team-map: url("./map-light.webp");
 }
 
 html.dark[data-theme-id="elbo"] {
-  --team-glow: rgb(33 176 192 / 0.12);
+  --team-glow: rgb(99 102 241 / 0.09);
   --team-map: url("./map-dark.webp");
 }
 
@@ -92,34 +92,47 @@ html.dark[data-theme-id="elbo"] {
     background: var(--team-column-fade);
   }
 
-  /* Panels float with a soft border and a gap the map shows through, without moving the layout:
-     the rail draws its panel inset, and the sidebar's inner box keeps a margin. */
-  html[data-theme-id="elbo"]:not([data-window-material]) [data-team-rail] {
+  /* Floating panel margins apply only when the optional Map background is turned on. */
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    [data-team-rail] {
     position: sticky;
     background: transparent;
     border-inline-end: 0;
   }
 
-  html[data-theme-id="elbo"]:not([data-window-material]) [data-team-rail]::before {
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    [data-team-rail]::before {
     content: "";
     position: absolute;
     inset: 0.5rem 0.25rem 0.5rem 0.5rem;
     z-index: -1;
     border: 1px solid var(--sidebar-border);
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
     background: var(--sidebar);
   }
 
-  html[data-theme-id="elbo"]:not([data-window-material])
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
     [data-app-sidebar]
     [data-slot="sidebar-inner"] {
     margin: 0.5rem 0.25rem;
     border: 1px solid var(--sidebar-border);
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
     overflow: hidden;
   }
 
-  html[data-theme-id="elbo"]:not([data-window-material])
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
     [data-app-sidebar]
     [data-slot="sidebar-container"] {
     border-inline-end: 0;
