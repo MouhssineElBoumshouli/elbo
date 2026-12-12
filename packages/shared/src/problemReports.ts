@@ -58,10 +58,7 @@ export function scrubText(text: string): string {
     .replace(/\b[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[^\s"'<>|]+/gu, "<url>")
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu, "<email>")
     .replace(/\\\\[^\r\n"'<>|:*?]+/gu, "<path>")
-    .replace(
-      /\b[A-Za-z]:[\\/][^\r\n"'<>|:*?]+(?:(?:\.[A-Za-z0-9_-]+)|(?=[\r\n"'<>|:*?]|$))/gu,
-      "<path>",
-    )
+    .replace(/\b[A-Za-z]:(?:[\\/][^\r\n"'<>|:*?\\/]+)*(?:[\\/][^\s"'<>|:*?\\/]+)/gu, "<path>")
     .replace(/\b[A-Za-z]:[\\/][^\s"'<>|:]*/gu, "<path>")
     .replace(
       /(^|[\s("'=:])(?:~\/|\/(?:Users|home|var|tmp|mnt|opt|etc|srv|root|Applications)\/)[^\r\n"'<>)]+/gu,

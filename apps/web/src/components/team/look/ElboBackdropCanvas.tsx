@@ -1,12 +1,14 @@
 // team-layer: Lightweight ambient canvas backdrops (Pixel Sharks & ASCII Drift).
-// Runs smoothly at ~30fps whenever active and Animate backdrop is enabled, pauses automatically
-// when the window is hidden, and renders nothing in Clean or World Map modes.
+// Pixel Sharks renders smooth anatomically sculpted hammerhead sharks and a dappled koi
+// along articulated 36-joint swimming spines onto a compact offscreen buffer, then quantizes
+// them into crisp mosaic tiles with subtle water-wake stippling — matching a pixelated overhead
+// ocean film aesthetic while staying under ~1ms/frame.
 import { useEffect, useRef } from "react";
 import { useTheme } from "~/hooks/useTheme";
 import { observeResize } from "~/lib/observeResize";
 import { type ElboBackdropMode, useElboBackdrop, useElboBackdropAnimate } from "./backdropStyle";
 
-type CreatureKind = "hammerhead" | "reef" | "koi";
+type CreatureKind = "hammerhead" | "koi";
 
 interface SpinePoint {
   x: number;
@@ -28,30 +30,10 @@ interface SeaCreature {
   pts: SpinePoint[];
 }
 
-const SPINE_JOINTS = 28;
+const SPINE_JOINTS = 36;
 const ASCII_GLYPHS = ["·", ":", "~", "+", "░", "▒"] as const;
 
-// 4x4 ordered Bayer matrix normalized to 0..1 for crisp studio mosaic edge dithering.
-const BAYER_4X4 = [
-  0,
-  8 / 16,
-  2 / 16,
-  10 / 16,
-  12 / 16,
-  4 / 16,
-  14 / 16,
-  6 / 16,
-  3 / 16,
-  11 / 16,
-  1 / 16,
-  9 / 16,
-  15 / 16,
-  7 / 16,
-  13 / 16,
-  5 / 16,
-] as const;
-
-function buildSpine(
+function buildCurvedSpine(
   headX: number,
   headY: number,
   heading: number,
@@ -64,16 +46,16 @@ function buildSpine(
   let angle = heading;
   for (let i = 0; i < SPINE_JOINTS; i += 1) {
     pts.push({ x, y });
-    angle -= curveBias * 0.025;
+    angle -= curveBias * 0.022;
     x -= Math.cos(angle) * segLen;
     y -= Math.sin(angle) * segLen;
   }
   return pts;
 }
 
-function createCreatureSchool(width: number, height: number, compact: boolean): SeaCreature[] {
-  const baseScale = compact ? 0.56 : 1.08;
-  const speedScale = compact ? 0.55 : 1;
+function createCreatureSchool(cols: number, rows: number, compact: boolean): SeaCreature[] {
+  const scaleUnit = compact ? 0.54 : 1;
+  const speedUnit = compact ? 0.65 : 1;
   const specs: ReadonlyArray<{
     kind: CreatureKind;
     rx: number;
@@ -89,80 +71,64 @@ function createCreatureSchool(width: number, height: number, compact: boolean): 
   }> = [
     {
       kind: "hammerhead",
-      rx: 0.68,
-      ry: 0.34,
-      heading: 2.35,
-      speed: 58,
-      scale: 1.16,
-      swimFreq: 3.4,
-      wanderFreq: 0.28,
-      wanderAmp: 0.34,
-      turnBias: -0.05,
-      seed: 0.8,
+      rx: 0.74,
+      ry: 0.26,
+      heading: -0.68,
+      speed: 8.6,
+      scale: 1.08,
+      swimFreq: 2.9,
+      wanderFreq: 0.22,
+      wanderAmp: 0.24,
+      turnBias: -0.04,
+      seed: 0.9,
     },
     {
       kind: "hammerhead",
-      rx: 0.28,
-      ry: 0.7,
-      heading: -0.52,
-      speed: 52,
-      scale: 1.0,
-      swimFreq: 3.8,
-      wanderFreq: 0.31,
-      wanderAmp: 0.38,
-      turnBias: 0.04,
-      seed: 2.6,
+      rx: 0.48,
+      ry: 0.72,
+      heading: -1.38,
+      speed: 7.4,
+      scale: 0.96,
+      swimFreq: 3.3,
+      wanderFreq: 0.26,
+      wanderAmp: 0.28,
+      turnBias: 0.045,
+      seed: 2.7,
     },
     {
       kind: "koi",
-      rx: 0.24,
-      ry: 0.28,
-      heading: 0.35,
-      speed: 46,
+      rx: 0.2,
+      ry: 0.26,
+      heading: 0.46,
+      speed: 6.4,
       scale: 0.84,
-      swimFreq: 4.3,
-      wanderFreq: 0.36,
-      wanderAmp: 0.44,
-      turnBias: 0.07,
-      seed: 4.4,
+      swimFreq: 4.0,
+      wanderFreq: 0.34,
+      wanderAmp: 0.36,
+      turnBias: 0.065,
+      seed: 4.3,
     },
-    ...(compact
-      ? []
-      : [
-          {
-            kind: "reef" as const,
-            rx: 0.82,
-            ry: 0.78,
-            heading: -2.42,
-            speed: 62,
-            scale: 0.94,
-            swimFreq: 3.9,
-            wanderFreq: 0.25,
-            wanderAmp: 0.32,
-            turnBias: -0.06,
-            seed: 5.9,
-          },
-        ]),
   ];
 
   return specs.map((spec) => {
-    const scale = spec.scale * baseScale;
-    const segLen = (compact ? 4.4 : 8.8) * scale;
-    const headX = width * spec.rx;
-    const headY = height * spec.ry;
+    const scale = spec.scale * scaleUnit;
+    // Sleek, realistic proportions: ~60 mosaic cells long for hammerheads, ~40 for koi.
+    const segLen = (spec.kind === "hammerhead" ? 1.65 : 1.18) * scale;
+    const headX = cols * spec.rx;
+    const headY = rows * spec.ry;
     return {
       kind: spec.kind,
       heading: spec.heading,
-      speed: spec.speed * speedScale,
+      speed: spec.speed * speedUnit,
       scale,
       segLen,
-      swimPhase: spec.seed * 1.7,
+      swimPhase: spec.seed * 1.9,
       swimFreq: spec.swimFreq,
       wanderFreq: spec.wanderFreq,
       wanderAmp: spec.wanderAmp,
       turnBias: spec.turnBias,
       seed: spec.seed,
-      pts: buildSpine(headX, headY, spec.heading, segLen, Math.sign(spec.turnBias) || 1),
+      pts: buildCurvedSpine(headX, headY, spec.heading, segLen, Math.sign(spec.turnBias) || 1),
     };
   });
 }
@@ -171,13 +137,13 @@ function stepCreature(
   creature: SeaCreature,
   dt: number,
   elapsed: number,
-  width: number,
-  height: number,
+  cols: number,
+  rows: number,
 ): void {
   creature.swimPhase += dt * creature.swimFreq;
   const wander =
     Math.sin(elapsed * creature.wanderFreq + creature.seed) * creature.wanderAmp +
-    Math.cos(elapsed * creature.wanderFreq * 0.53 + creature.seed * 1.9) *
+    Math.cos(elapsed * creature.wanderFreq * 0.57 + creature.seed * 1.7) *
       (creature.wanderAmp * 0.45);
   creature.heading += (wander + creature.turnBias) * dt;
 
@@ -186,7 +152,6 @@ function stepCreature(
   head.x += Math.cos(creature.heading) * creature.speed * dt;
   head.y += Math.sin(creature.heading) * creature.speed * dt;
 
-  // Follow kinematics along the spine so turns bend naturally through the full body.
   for (let i = 1; i < creature.pts.length; i += 1) {
     const prev = creature.pts[i - 1]!;
     const cur = creature.pts[i]!;
@@ -199,14 +164,14 @@ function stepCreature(
     }
   }
 
-  // Wrap smoothly only after the entire creature exits an edge so it glides back in whole.
-  const pad = creature.segLen * SPINE_JOINTS * 0.95;
+  // Wrap cleanly only once the entire body has swum past the viewport boundary.
+  const pad = creature.segLen * SPINE_JOINTS * 1.05;
   let shiftX = 0;
   let shiftY = 0;
-  if (head.x < -pad) shiftX = width + pad * 2;
-  else if (head.x > width + pad) shiftX = -(width + pad * 2);
-  if (head.y < -pad) shiftY = height + pad * 2;
-  else if (head.y > height + pad) shiftY = -(height + pad * 2);
+  if (head.x < -pad) shiftX = cols + pad * 2;
+  else if (head.x > cols + pad) shiftX = -(cols + pad * 2);
+  if (head.y < -pad) shiftY = rows + pad * 2;
+  else if (head.y > rows + pad) shiftY = -(rows + pad * 2);
 
   if (shiftX !== 0 || shiftY !== 0) {
     for (const pt of creature.pts) {
@@ -216,73 +181,24 @@ function stepCreature(
   }
 }
 
-interface MosaicGrid {
-  cols: number;
-  rows: number;
-  density: Float32Array;
-  palette: Uint8Array;
+interface DeformedSpine {
+  readonly x: Float32Array;
+  readonly y: Float32Array;
+  readonly tx: Float32Array;
+  readonly ty: Float32Array;
+  readonly px: Float32Array;
+  readonly py: Float32Array;
 }
 
-function stampDisk(
-  grid: MosaicGrid,
-  cx: number,
-  cy: number,
-  radius: number,
-  strength: number,
-  pal: number,
-): void {
-  const span = Math.ceil(radius) + 1;
-  const minX = Math.max(0, Math.floor(cx - span));
-  const maxX = Math.min(grid.cols - 1, Math.ceil(cx + span));
-  const minY = Math.max(0, Math.floor(cy - span));
-  const maxY = Math.min(grid.rows - 1, Math.ceil(cy + span));
-  const invR = 1 / Math.max(0.45, radius + 0.35);
-
-  for (let gy = minY; gy <= maxY; gy += 1) {
-    const rowOff = gy * grid.cols;
-    for (let gx = minX; gx <= maxX; gx += 1) {
-      const d = Math.hypot(gx + 0.5 - cx, gy + 0.5 - cy);
-      if (d > radius + 0.35) continue;
-      const v = (1 - d * invR) * strength;
-      const idx = rowOff + gx;
-      if (v > (grid.density[idx] ?? 0)) {
-        grid.density[idx] = v;
-        grid.palette[idx] = pal;
-      }
-    }
-  }
-}
-
-function stampSweptFin(
-  grid: MosaicGrid,
-  baseX: number,
-  baseY: number,
-  dirX: number,
-  dirY: number,
-  length: number,
-  baseWidth: number,
-  pal: number,
-): void {
-  const steps = Math.max(4, Math.ceil(length * 2.2));
-  for (let i = 0; i <= steps; i += 1) {
-    const f = i / steps;
-    const px = baseX + dirX * (length * f);
-    const py = baseY + dirY * (length * f);
-    const rad = Math.max(0.42, baseWidth * (1 - f * 0.78));
-    stampDisk(grid, px, py, rad, 0.86 - f * 0.34, pal);
-  }
-}
-
-function rasterizeCreature(grid: MosaicGrid, creature: SeaCreature, cell: number): void {
-  const pal = creature.kind === "koi" ? 2 : 1;
-  const s = creature.scale;
+function computeDeformedSpine(creature: SeaCreature): DeformedSpine {
   const n = creature.pts.length;
-  const renderedX = new Float32Array(n);
-  const renderedY = new Float32Array(n);
-  const tanX = new Float32Array(n);
-  const tanY = new Float32Array(n);
+  const x = new Float32Array(n);
+  const y = new Float32Array(n);
+  const tx = new Float32Array(n);
+  const ty = new Float32Array(n);
+  const px = new Float32Array(n);
+  const py = new Float32Array(n);
 
-  // Compute local tangents and apply traveling sinusoidal swim undulation along the spine.
   for (let i = 0; i < n; i += 1) {
     const cur = creature.pts[i]!;
     const prev = creature.pts[Math.max(0, i - 1)]!;
@@ -297,150 +213,406 @@ function rasterizeCreature(grid: MosaicGrid, creature: SeaCreature, cell: number
       dx /= len;
       dy /= len;
     }
-    tanX[i] = dx;
-    tanY[i] = dy;
-
-    const ratio = i / (n - 1);
-    const swayAmp = (creature.kind === "koi" ? 1.85 : 1.55) * s * cell * Math.pow(ratio, 1.32);
-    const sway = Math.sin(creature.swimPhase - i * 0.34) * swayAmp;
-    const perpX = -dy;
-    const perpY = dx;
-    renderedX[i] = (cur.x + perpX * sway) / cell;
-    renderedY[i] = (cur.y + perpY * sway) / cell;
+    const u = i / (n - 1);
+    // Real sharks hold their head steady while a traveling sine wave whips the rear torso & tail.
+    const swayAmp = (creature.kind === "koi" ? 3.2 : 2.9) * creature.scale * Math.pow(u, 1.52);
+    const sway = Math.sin(creature.swimPhase - u * 5.4) * swayAmp;
+    const nx = -dy;
+    const ny = dx;
+    x[i] = cur.x + nx * sway;
+    y[i] = cur.y + ny * sway;
   }
 
-  // 1) Hammerhead cephalofoil (iconic wide T-shaped head with slightly swept tips).
-  if (creature.kind === "hammerhead") {
-    const hx = renderedX[0]!;
-    const hy = renderedY[0]!;
-    const fx = tanX[0]!;
-    const fy = tanY[0]!;
-    const px = -fy;
-    const py = fx;
-    const halfSpan = 3.7 * s;
-    const steps = Math.max(8, Math.ceil(halfSpan * 4));
-    for (let k = -steps; k <= steps; k += 1) {
-      const f = k / steps;
-      const along = f * halfSpan;
-      const sweepBack = Math.abs(f) * 0.85 * s;
-      const gx = hx + px * along - fx * sweepBack;
-      const gy = hy + py * along - fy * sweepBack;
-      const tipBulge = Math.abs(f) > 0.72 ? 1.15 : 0.92;
-      stampDisk(grid, gx, gy, 0.88 * s * tipBulge, 0.96, pal);
-    }
-  }
-
-  // 2) Swept-back pectoral fins (broad triangular wings behind the shoulders).
-  const pecIdx = creature.kind === "koi" ? 6 : 7;
-  if (pecIdx < n) {
-    const bx = renderedX[pecIdx]!;
-    const by = renderedY[pecIdx]!;
-    const fx = tanX[pecIdx]!;
-    const fy = tanY[pecIdx]!;
-    const px = -fy;
-    const py = fx;
-    const finLen = (creature.kind === "koi" ? 3.2 : 4.7) * s;
-    const finW = (creature.kind === "koi" ? 1.05 : 1.32) * s;
-    for (const side of [-1, 1] as const) {
-      const dirX = -fx * 0.62 + px * side * 0.78;
-      const dirY = -fy * 0.62 + py * side * 0.78;
-      stampSweptFin(
-        grid,
-        bx + px * side * 0.8 * s,
-        by + py * side * 0.8 * s,
-        dirX,
-        dirY,
-        finLen,
-        finW,
-        pal,
-      );
-    }
-  }
-
-  // 3) Smaller pelvic fins further back along the torso.
-  const pelIdx = 16;
-  if (pelIdx < n) {
-    const bx = renderedX[pelIdx]!;
-    const by = renderedY[pelIdx]!;
-    const fx = tanX[pelIdx]!;
-    const fy = tanY[pelIdx]!;
-    const px = -fy;
-    const py = fx;
-    const finLen = 2.05 * s;
-    const finW = 0.78 * s;
-    for (const side of [-1, 1] as const) {
-      const dirX = -fx * 0.74 + px * side * 0.67;
-      const dirY = -fy * 0.74 + py * side * 0.67;
-      stampSweptFin(
-        grid,
-        bx + px * side * 0.45 * s,
-        by + py * side * 0.45 * s,
-        dirX,
-        dirY,
-        finLen,
-        finW,
-        pal,
-      );
-    }
-  }
-
-  // 4) Muscular tapering torso along the spine.
-  for (let i = 0; i < n - 2; i += 1) {
-    const ratio = i / (n - 1);
-    let radius: number;
-    if (creature.kind === "hammerhead") {
-      if (ratio < 0.1) {
-        radius = (0.9 + ratio * 3.5) * s;
-      } else {
-        radius = Math.max(0.42 * s, Math.sin(Math.pow(1 - ratio, 0.76) * Math.PI) * 2.25 * s);
-      }
-    } else if (creature.kind === "koi") {
-      radius = Math.max(0.4 * s, Math.sin(Math.pow(1 - ratio, 0.66) * Math.PI) * 2.15 * s);
+  // Recompute tangents and perpendiculars along the deformed centerline so fins align naturally.
+  for (let i = 0; i < n; i += 1) {
+    const iPrev = Math.max(0, i - 1);
+    const iNext = Math.min(n - 1, i + 1);
+    let dx = x[iPrev]! - x[iNext]!;
+    let dy = y[iPrev]! - y[iNext]!;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.0001) {
+      dx = Math.cos(creature.heading);
+      dy = Math.sin(creature.heading);
     } else {
-      radius = Math.max(0.42 * s, Math.sin(Math.pow(1 - ratio, 0.72) * Math.PI) * 2.1 * s);
+      dx /= len;
+      dy /= len;
     }
-    const coreWeight = 1.02 - ratio * 0.22;
-    stampDisk(grid, renderedX[i]!, renderedY[i]!, radius, coreWeight, pal);
+    tx[i] = dx;
+    ty[i] = dy;
+    px[i] = -dy;
+    py[i] = dx;
   }
 
-  // 5) Forked crescent caudal (tail) fin sweeping organically behind the peduncle.
-  const tailIdx = n - 3;
-  const tx = renderedX[tailIdx]!;
-  const ty = renderedY[tailIdx]!;
-  const tfx = tanX[tailIdx]!;
-  const tfy = tanY[tailIdx]!;
-  const tpx = -tfy;
-  const tpy = tfx;
-  const upperLen = (creature.kind === "koi" ? 3.2 : 4.2) * s;
-  const lowerLen = (creature.kind === "koi" ? 2.7 : 2.9) * s;
-  stampSweptFin(
-    grid,
-    tx,
-    ty,
-    -tfx * 0.76 + tpx * 0.65,
-    -tfy * 0.76 + tpy * 0.65,
-    upperLen,
-    0.9 * s,
-    pal,
+  return { x, y, tx, ty, px, py };
+}
+
+function hammerheadHalfWidth(u: number, scale: number): number {
+  // Slender neck behind the cephalofoil -> streamlined torso -> long slender whip-like tail.
+  if (u < 0.1) return (1.3 + u * 5.0) * scale;
+  if (u < 0.26) {
+    const f = (u - 0.1) / 0.16;
+    return (1.8 + Math.sin(f * Math.PI * 0.5) * 1.45) * scale;
+  }
+  const f = (u - 0.26) / 0.74;
+  return Math.max(0.24 * scale, 3.25 * Math.pow(1 - f, 1.65) * scale);
+}
+
+function koiHalfWidth(u: number, scale: number): number {
+  if (u < 0.16) {
+    const f = u / 0.16;
+    return Math.sin(f * Math.PI * 0.5) * 2.75 * scale;
+  }
+  const f = (u - 0.16) / 0.84;
+  return Math.max(0.22 * scale, 2.75 * Math.pow(1 - f, 1.55) * scale);
+}
+
+function traceHammerheadSilhouette(
+  ctx: CanvasRenderingContext2D,
+  sp: DeformedSpine,
+  scale: number,
+  ox: number,
+  oy: number,
+): void {
+  const n = sp.x.length;
+  const pt = (idx: number, forwardOff: number, sideOff: number): [number, number] => [
+    sp.x[idx]! + ox + sp.tx[idx]! * forwardOff + sp.px[idx]! * sideOff,
+    sp.y[idx]! + oy + sp.ty[idx]! * forwardOff + sp.py[idx]! * sideOff,
+  ];
+
+  // 1) Sleek sculpted hammerhead cephalofoil (slim arched bow with clean neck separation).
+  ctx.beginPath();
+  const [noseX, noseY] = pt(0, 1.1 * scale, 0);
+  const [lFrontX, lFrontY] = pt(0, 0.85 * scale, 4.4 * scale);
+  const [lTipX, lTipY] = pt(0, -0.35 * scale, 6.9 * scale);
+  const [lBackX, lBackY] = pt(0, -2.0 * scale, 6.2 * scale);
+  const [lNeckX, lNeckY] = pt(2, -0.1 * scale, 1.5 * scale);
+  const [rNeckX, rNeckY] = pt(2, -0.1 * scale, -1.5 * scale);
+  const [rBackX, rBackY] = pt(0, -2.0 * scale, -6.2 * scale);
+  const [rTipX, rTipY] = pt(0, -0.35 * scale, -6.9 * scale);
+  const [rFrontX, rFrontY] = pt(0, 0.85 * scale, -4.4 * scale);
+
+  ctx.moveTo(noseX, noseY);
+  ctx.quadraticCurveTo(lFrontX, lFrontY, lTipX, lTipY);
+  ctx.quadraticCurveTo(
+    lTipX + (lBackX - lTipX) * 0.6,
+    lTipY + (lBackY - lTipY) * 0.6,
+    lBackX,
+    lBackY,
   );
-  stampSweptFin(
-    grid,
-    tx,
-    ty,
-    -tfx * 0.76 - tpx * 0.65,
-    -tfy * 0.76 - tpy * 0.65,
-    lowerLen,
-    0.75 * s,
-    pal,
+  ctx.quadraticCurveTo(
+    pt(1, -1.2 * scale, 3.0 * scale)[0],
+    pt(1, -1.2 * scale, 3.0 * scale)[1],
+    lNeckX,
+    lNeckY,
   );
+  ctx.lineTo(rNeckX, rNeckY);
+  ctx.quadraticCurveTo(
+    pt(1, -1.2 * scale, -3.0 * scale)[0],
+    pt(1, -1.2 * scale, -3.0 * scale)[1],
+    rBackX,
+    rBackY,
+  );
+  ctx.quadraticCurveTo(
+    rTipX + (rBackX - rTipX) * 0.6,
+    rTipY + (rBackY - rTipY) * 0.6,
+    rTipX,
+    rTipY,
+  );
+  ctx.quadraticCurveTo(rFrontX, rFrontY, noseX, noseY);
+  ctx.closePath();
+  ctx.fill();
+
+  // 2) Slender swept-back scythe pectoral fins.
+  const pecFront = 6;
+  const pecMid = 10;
+  const pecBack = 11;
+  for (const side of [-1, 1] as const) {
+    const [rootFX, rootFY] = pt(pecFront, 0.4 * scale, side * 1.9 * scale);
+    const [leadCX, leadCY] = pt(pecFront, -2.6 * scale, side * 6.8 * scale);
+    const [tipX, tipY] = pt(pecMid, -4.2 * scale, side * 10.6 * scale);
+    const [trailCX, trailCY] = pt(pecBack, -0.8 * scale, side * 4.8 * scale);
+    const [rootBX, rootBY] = pt(pecBack, 0, side * 2.0 * scale);
+    ctx.beginPath();
+    ctx.moveTo(rootFX, rootFY);
+    ctx.quadraticCurveTo(leadCX, leadCY, tipX, tipY);
+    ctx.quadraticCurveTo(trailCX, trailCY, rootBX, rootBY);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 3) Small swept pelvic fins.
+  const pelFront = 18;
+  const pelBack = 21;
+  for (const side of [-1, 1] as const) {
+    const [rootFX, rootFY] = pt(pelFront, 0, side * 1.15 * scale);
+    const [tipX, tipY] = pt(pelBack, -1.8 * scale, side * 4.1 * scale);
+    const [rootBX, rootBY] = pt(pelBack, 0, side * 0.85 * scale);
+    ctx.beginPath();
+    ctx.moveTo(rootFX, rootFY);
+    ctx.quadraticCurveTo(
+      pt(pelFront + 1, -1.1 * scale, side * 3.0 * scale)[0],
+      pt(pelFront + 1, -1.1 * scale, side * 3.0 * scale)[1],
+      tipX,
+      tipY,
+    );
+    ctx.quadraticCurveTo(
+      pt(pelBack, -0.4 * scale, side * 2.1 * scale)[0],
+      pt(pelBack, -0.4 * scale, side * 2.1 * scale)[1],
+      rootBX,
+      rootBY,
+    );
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 4) Continuous streamlined torso polygon from neck to caudal peduncle.
+  ctx.beginPath();
+  for (let i = 0; i < n; i += 1) {
+    const u = i / (n - 1);
+    const w = hammerheadHalfWidth(u, scale);
+    const lx = sp.x[i]! + ox + sp.px[i]! * w;
+    const ly = sp.y[i]! + oy + sp.py[i]! * w;
+    if (i === 0) ctx.moveTo(lx, ly);
+    else ctx.lineTo(lx, ly);
+  }
+  for (let i = n - 1; i >= 0; i -= 1) {
+    const u = i / (n - 1);
+    const w = hammerheadHalfWidth(u, scale);
+    const rx = sp.x[i]! + ox - sp.px[i]! * w;
+    const ry = sp.y[i]! + oy - sp.py[i]! * w;
+    ctx.lineTo(rx, ry);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // 5) Long, graceful asymmetric whip-crescent caudal (tail) fin.
+  const tailBase = n - 3;
+  const tailTip = n - 1;
+  const [tbX, tbY] = pt(tailBase, 0.3 * scale, 0);
+  const [upperTipX, upperTipY] = pt(tailTip, -9.2 * scale, 5.2 * scale);
+  const [upperCtrlX, upperCtrlY] = pt(tailBase, -4.0 * scale, 3.6 * scale);
+  const [notchX, notchY] = pt(tailTip, -2.0 * scale, 0.1 * scale);
+  const [lowerTipX, lowerTipY] = pt(tailTip, -4.6 * scale, -3.4 * scale);
+  const [lowerCtrlX, lowerCtrlY] = pt(tailBase, -2.2 * scale, -2.5 * scale);
+
+  ctx.beginPath();
+  ctx.moveTo(tbX, tbY);
+  ctx.quadraticCurveTo(upperCtrlX, upperCtrlY, upperTipX, upperTipY);
+  ctx.quadraticCurveTo(
+    pt(tailTip, -4.0 * scale, 1.8 * scale)[0],
+    pt(tailTip, -4.0 * scale, 1.8 * scale)[1],
+    notchX,
+    notchY,
+  );
+  ctx.quadraticCurveTo(
+    pt(tailTip, -2.6 * scale, -1.5 * scale)[0],
+    pt(tailTip, -2.6 * scale, -1.5 * scale)[1],
+    lowerTipX,
+    lowerTipY,
+  );
+  ctx.quadraticCurveTo(lowerCtrlX, lowerCtrlY, tbX, tbY);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function traceKoiSilhouette(
+  ctx: CanvasRenderingContext2D,
+  sp: DeformedSpine,
+  scale: number,
+  ox: number,
+  oy: number,
+): void {
+  const n = sp.x.length;
+  const pt = (idx: number, forwardOff: number, sideOff: number): [number, number] => [
+    sp.x[idx]! + ox + sp.tx[idx]! * forwardOff + sp.px[idx]! * sideOff,
+    sp.y[idx]! + oy + sp.ty[idx]! * forwardOff + sp.py[idx]! * sideOff,
+  ];
+
+  // Delicate rounded fan pectoral fins.
+  const pecFront = 6;
+  const pecBack = 12;
+  for (const side of [-1, 1] as const) {
+    const [rootFX, rootFY] = pt(pecFront, 0.2 * scale, side * 2.2 * scale);
+    const [outerX, outerY] = pt(pecFront + 2, -1.6 * scale, side * 7.2 * scale);
+    const [backX, backY] = pt(pecBack, -1.8 * scale, side * 5.2 * scale);
+    const [rootBX, rootBY] = pt(pecBack, 0, side * 1.9 * scale);
+    ctx.beginPath();
+    ctx.moveTo(rootFX, rootFY);
+    ctx.bezierCurveTo(
+      pt(pecFront, -0.4 * scale, side * 6.0 * scale)[0],
+      pt(pecFront, -0.4 * scale, side * 6.0 * scale)[1],
+      outerX,
+      outerY,
+      backX,
+      backY,
+    );
+    ctx.quadraticCurveTo(
+      pt(pecBack, -0.6 * scale, side * 3.4 * scale)[0],
+      pt(pecBack, -0.6 * scale, side * 3.4 * scale)[1],
+      rootBX,
+      rootBY,
+    );
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Sleek organic teardrop koi torso.
+  ctx.beginPath();
+  const [snoutX, snoutY] = pt(0, 1.6 * scale, 0);
+  ctx.moveTo(snoutX, snoutY);
+  for (let i = 1; i < n; i += 1) {
+    const u = i / (n - 1);
+    const w = koiHalfWidth(u, scale);
+    ctx.lineTo(sp.x[i]! + ox + sp.px[i]! * w, sp.y[i]! + oy + sp.py[i]! * w);
+  }
+  for (let i = n - 1; i >= 1; i -= 1) {
+    const u = i / (n - 1);
+    const w = koiHalfWidth(u, scale);
+    ctx.lineTo(sp.x[i]! + ox - sp.px[i]! * w, sp.y[i]! + oy - sp.py[i]! * w);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Flowing twin-lobe translucent koi tail.
+  const tb = n - 3;
+  const tt = n - 1;
+  const [tbX, tbY] = pt(tb, 0.3 * scale, 0);
+  const [lTailX, lTailY] = pt(tt, -5.8 * scale, 4.1 * scale);
+  const [rTailX, rTailY] = pt(tt, -5.4 * scale, -3.9 * scale);
+  const [midX, midY] = pt(tt, -2.4 * scale, 0);
+  ctx.beginPath();
+  ctx.moveTo(tbX, tbY);
+  ctx.quadraticCurveTo(
+    pt(tb, -2.5 * scale, 3.2 * scale)[0],
+    pt(tb, -2.5 * scale, 3.2 * scale)[1],
+    lTailX,
+    lTailY,
+  );
+  ctx.quadraticCurveTo(
+    pt(tt, -3.4 * scale, 1.4 * scale)[0],
+    pt(tt, -3.4 * scale, 1.4 * scale)[1],
+    midX,
+    midY,
+  );
+  ctx.quadraticCurveTo(
+    pt(tt, -3.2 * scale, -1.4 * scale)[0],
+    pt(tt, -3.2 * scale, -1.4 * scale)[1],
+    rTailX,
+    rTailY,
+  );
+  ctx.quadraticCurveTo(
+    pt(tb, -2.4 * scale, -3.1 * scale)[0],
+    pt(tb, -2.4 * scale, -3.1 * scale)[1],
+    tbX,
+    tbY,
+  );
+  ctx.closePath();
+  ctx.fill();
+}
+
+function paintCreatureToBuffer(
+  offCtx: CanvasRenderingContext2D,
+  creature: SeaCreature,
+  isDark: boolean,
+): void {
+  const sp = computeDeformedSpine(creature);
+  const s = creature.scale;
+  const n = sp.x.length;
+
+  // Layer 1: Soft underwater depth shadow slightly offset beneath the body.
+  offCtx.fillStyle = isDark ? "rgba(124, 140, 174, 0.22)" : "rgba(96, 108, 128, 0.18)";
+  if (creature.kind === "hammerhead") {
+    traceHammerheadSilhouette(offCtx, sp, s * 1.01, 1.8 * s, 2.2 * s);
+  } else {
+    traceKoiSilhouette(offCtx, sp, s * 1.01, 1.4 * s, 1.8 * s);
+  }
+
+  // Layer 2: Base body & sculpted fins.
+  if (creature.kind === "hammerhead") {
+    offCtx.fillStyle = isDark ? "rgba(162, 176, 206, 0.72)" : "rgba(104, 114, 132, 0.72)";
+    traceHammerheadSilhouette(offCtx, sp, s, 0, 0);
+
+    // Layer 3: Sculpted darker dorsal core & shoulder ridge for realistic 3D depth.
+    offCtx.lineCap = "round";
+    offCtx.lineJoin = "round";
+    offCtx.strokeStyle = isDark ? "rgba(210, 220, 240, 0.56)" : "rgba(44, 54, 70, 0.58)";
+    offCtx.lineWidth = 3.2 * s;
+    offCtx.beginPath();
+    for (let i = 2; i < Math.floor(n * 0.78); i += 1) {
+      if (i === 2) offCtx.moveTo(sp.x[i]!, sp.y[i]!);
+      else offCtx.lineTo(sp.x[i]!, sp.y[i]!);
+    }
+    offCtx.stroke();
+
+    // Subtle bright metallic highlight along the center dorsal crest & hammerhead front.
+    offCtx.strokeStyle = isDark ? "rgba(236, 242, 255, 0.48)" : "rgba(182, 192, 208, 0.42)";
+    offCtx.lineWidth = 1.45 * s;
+    offCtx.beginPath();
+    for (let i = 4; i < Math.floor(n * 0.62); i += 1) {
+      if (i === 4) offCtx.moveTo(sp.x[i]!, sp.y[i]!);
+      else offCtx.lineTo(sp.x[i]!, sp.y[i]!);
+    }
+    offCtx.stroke();
+
+    // Darker dorsal fin silhouette crest right between the shoulders.
+    offCtx.fillStyle = isDark ? "rgba(128, 144, 182, 0.65)" : "rgba(34, 42, 56, 0.62)";
+    offCtx.beginPath();
+    offCtx.ellipse(
+      sp.x[10]!,
+      sp.y[10]!,
+      3.4 * s,
+      1.15 * s,
+      Math.atan2(sp.ty[10]!, sp.tx[10]!),
+      0,
+      Math.PI * 2,
+    );
+    offCtx.fill();
+  } else {
+    // Warm sand / olive-gold spotted koi body (matches the warm koi in the reference video).
+    offCtx.fillStyle = isDark ? "rgba(196, 184, 152, 0.72)" : "rgba(154, 142, 114, 0.68)";
+    traceKoiSilhouette(offCtx, sp, s, 0, 0);
+
+    // Organic dark charcoal-olive koi saddle patches along the spine & flanks.
+    const spots: ReadonlyArray<{
+      idx: number;
+      side: number;
+      rx: number;
+      ry: number;
+      dark: boolean;
+    }> = [
+      { idx: 4, side: 0.2, rx: 2.3, ry: 1.9, dark: true },
+      { idx: 9, side: -0.7, rx: 2.6, ry: 1.8, dark: true },
+      { idx: 13, side: 0.75, rx: 2.2, ry: 1.6, dark: false },
+      { idx: 18, side: -0.25, rx: 2.1, ry: 1.4, dark: true },
+      { idx: 24, side: 0.3, rx: 1.6, ry: 1.1, dark: true },
+    ];
+    for (const spot of spots) {
+      const idx = Math.min(n - 1, spot.idx);
+      const sx = sp.x[idx]! + sp.px[idx]! * spot.side * s;
+      const sy = sp.y[idx]! + sp.py[idx]! * spot.side * s;
+      const angle = Math.atan2(sp.ty[idx]!, sp.tx[idx]!);
+      offCtx.fillStyle = spot.dark
+        ? isDark
+          ? "rgba(232, 218, 182, 0.62)"
+          : "rgba(58, 54, 42, 0.74)"
+        : isDark
+          ? "rgba(168, 152, 118, 0.52)"
+          : "rgba(108, 96, 66, 0.65)";
+      offCtx.beginPath();
+      offCtx.ellipse(sx, sy, spot.rx * s, spot.ry * s, angle, 0, Math.PI * 2);
+      offCtx.fill();
+    }
+  }
 }
 
 function drawPixelSharksFrame(
   ctx: CanvasRenderingContext2D,
+  offCtx: CanvasRenderingContext2D,
+  cols: number,
+  rows: number,
   width: number,
   height: number,
   school: SeaCreature[],
-  grid: MosaicGrid,
   cell: number,
   elapsed: number,
   isDark: boolean,
@@ -449,71 +621,58 @@ function drawPixelSharksFrame(
 ): void {
   ctx.clearRect(0, 0, width, height);
 
-  // Subtle ambient stippled pixel mist drifting gently across the water.
-  const dotAlpha = isDark ? (isHero ? 0.24 : 0.14) : isHero ? 0.2 : 0.12;
-  ctx.fillStyle = isDark ? `rgba(176, 190, 214, ${dotAlpha})` : `rgba(82, 96, 116, ${dotAlpha})`;
-  const particleCount = compact ? 28 : isHero ? 74 : 42;
-  for (let i = 0; i < particleCount; i += 1) {
-    const px =
-      Math.floor(((((i * 131 + elapsed * (8 + (i % 7) * 2.2)) % width) + width) % width) / cell) *
-      cell;
-    const py =
-      Math.floor(
-        ((((i * 73 + Math.sin(elapsed * 0.55 + i * 0.9) * 22) % height) + height) % height) / cell,
-      ) * cell;
-    ctx.fillRect(px + 2, py + 2, 2, 2);
+  // Subtle sparse halftone water-ripple speckles drifting gently across the studio canvas.
+  const dotAlpha = isDark ? (isHero ? 0.18 : 0.1) : isHero ? 0.16 : 0.09;
+  ctx.fillStyle = isDark ? `rgba(182, 196, 220, ${dotAlpha})` : `rgba(88, 98, 116, ${dotAlpha})`;
+  const dotStep = compact ? 3 : 4;
+  for (let gy = 1; gy < rows; gy += dotStep) {
+    for (let gx = 1; gx < cols; gx += dotStep) {
+      const hash = ((gx * 374761393 + gy * 668265263) >>> 18) & 255;
+      if (hash > 42) continue;
+      const ripple = Math.sin(gx * 0.11 + gy * 0.08 - elapsed * 0.9 + hash * 0.05);
+      if (ripple < 0.25) continue;
+      ctx.fillRect(gx * cell + 1, gy * cell + 1, 1.5, 1.5);
+    }
   }
 
-  grid.density.fill(0);
-  grid.palette.fill(0);
+  // Paint all smooth anatomical creatures into the low-res mosaic buffer.
+  offCtx.clearRect(0, 0, cols, rows);
   for (const creature of school) {
-    rasterizeCreature(grid, creature, cell);
+    paintCreatureToBuffer(offCtx, creature, isDark);
   }
 
-  const strength = isHero ? 1 : 0.54;
-  const tile = Math.max(2, cell - 1);
+  // Downsample the offscreen buffer into flush mosaic squares with authentic pixelated-video tones.
+  const img = offCtx.getImageData(0, 0, cols, rows).data;
+  const strength = isHero ? 1 : 0.52;
+  const tile = cell;
 
-  for (let gy = 0; gy < grid.rows; gy += 1) {
-    const rowOff = gy * grid.cols;
-    for (let gx = 0; gx < grid.cols; gx += 1) {
-      const idx = rowOff + gx;
-      const d = grid.density[idx] ?? 0;
-      if (d <= 0.04) continue;
+  for (let gy = 0; gy < rows; gy += 1) {
+    const rowBase = gy * cols * 4;
+    for (let gx = 0; gx < cols; gx += 1) {
+      const idx = rowBase + gx * 4;
+      const rawAlpha = img[idx + 3] ?? 0;
+      if (rawAlpha < 14) continue;
 
-      // 4x4 ordered Bayer dithering turns silhouettes into crisp stippled mosaic pixels.
-      const bayer = BAYER_4X4[((gy & 3) << 2) | (gx & 3)] ?? 0;
-      if (d < bayer * 0.52) continue;
+      // Subtle quantized per-cell luminance variation so tiles read cleanly like pixelated film.
+      const grain = ((((gx * 2654435761) ^ (gy * 2246822519)) >>> 24) & 31) - 15;
+      const r = Math.max(0, Math.min(255, (img[idx] ?? 0) + grain));
+      const g = Math.max(0, Math.min(255, (img[idx + 1] ?? 0) + grain));
+      const b = Math.max(0, Math.min(255, (img[idx + 2] ?? 0) + grain));
+      const a = Math.min(0.92, (rawAlpha / 255) * strength);
 
-      const grain = (((gx * 374761393 + gy * 668265263) >>> 16) & 15) / 15;
-      const pal = grid.palette[idx] ?? 1;
-      const alpha = Math.min(0.88, (0.18 + d * 0.64 + grain * 0.08) * strength);
-
-      if (pal === 2) {
-        // Warm dappled olive/bronze koi spots.
-        const spot = (gx * 3 + gy * 5) % 7 === 0 || (grain > 0.72 && d > 0.35);
-        if (isDark) {
-          ctx.fillStyle = spot
-            ? `rgba(216, 198, 162, ${alpha})`
-            : `rgba(176, 186, 206, ${alpha * 0.86})`;
-        } else {
-          ctx.fillStyle = spot
-            ? `rgba(116, 102, 72, ${alpha})`
-            : `rgba(62, 68, 76, ${alpha * 0.85})`;
-        }
-      } else {
-        // Cool studio slate / silver-indigo hammerhead & reef sharks.
-        const core = d > 0.62;
-        if (isDark) {
-          ctx.fillStyle = core
-            ? `rgba(214, 224, 242, ${alpha})`
-            : `rgba(164, 178, 208, ${alpha * 0.9})`;
-        } else {
-          ctx.fillStyle = core
-            ? `rgba(42, 52, 68, ${alpha})`
-            : `rgba(92, 104, 124, ${alpha * 0.88})`;
-        }
+      // Soft outer halo pixels get delicate sub-pixel scatter like the video's trailing wake.
+      if (rawAlpha < 48 && ((gx + gy) & 1) === 1) {
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a * 0.85})`;
+        ctx.fillRect(
+          gx * cell + cell * 0.25,
+          gy * cell + cell * 0.25,
+          Math.max(2, cell * 0.5),
+          Math.max(2, cell * 0.5),
+        );
+        continue;
       }
 
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a})`;
       ctx.fillRect(gx * cell, gy * cell, tile, tile);
     }
   }
@@ -588,18 +747,18 @@ export function ElboBackdropCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const offscreen = document.createElement("canvas");
+    const offCtx = offscreen.getContext("2d", { willReadFrequently: true });
+    if (!offCtx) return;
+
     const isDark = resolvedTheme === "dark";
     const frameIntervalMs = backdrop === "pixel-koi" ? 32 : 36;
-    const cell = compact ? 5 : 8;
+    const cell = compact ? 4 : 6;
     let width = 0;
     let height = 0;
+    let cols = 1;
+    let rows = 1;
     let school: SeaCreature[] = [];
-    let grid: MosaicGrid = {
-      cols: 1,
-      rows: 1,
-      density: new Float32Array(1),
-      palette: new Uint8Array(1),
-    };
     const start = performance.now();
     let lastStep = start;
 
@@ -611,15 +770,17 @@ export function ElboBackdropCanvas({
           const dt = Math.min(0.05, Math.max(0.008, (now - lastStep) / 1000));
           lastStep = now;
           for (const creature of school) {
-            stepCreature(creature, dt, elapsed, width, height);
+            stepCreature(creature, dt, elapsed, cols, rows);
           }
         }
         drawPixelSharksFrame(
           ctx,
+          offCtx,
+          cols,
+          rows,
           width,
           height,
           school,
-          grid,
           cell,
           elapsed,
           isDark,
@@ -643,18 +804,14 @@ export function ElboBackdropCanvas({
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const cols = Math.max(12, Math.ceil(width / cell));
-      const rows = Math.max(10, Math.ceil(height / cell));
-      if (grid.cols !== cols || grid.rows !== rows) {
-        grid = {
-          cols,
-          rows,
-          density: new Float32Array(cols * rows),
-          palette: new Uint8Array(cols * rows),
-        };
+      cols = Math.max(16, Math.ceil(width / cell));
+      rows = Math.max(12, Math.ceil(height / cell));
+      if (offscreen.width !== cols || offscreen.height !== rows) {
+        offscreen.width = cols;
+        offscreen.height = rows;
       }
       if (!initialized) {
-        school = createCreatureSchool(width, height, compact);
+        school = createCreatureSchool(cols, rows, compact);
       }
       paint(performance.now(), false);
     };
@@ -691,6 +848,7 @@ export function ElboBackdropCanvas({
       aria-hidden="true"
       data-elbo-backdrop-canvas={backdrop}
       className="pointer-events-none absolute inset-0 z-0 size-full select-none"
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
     />
   );
 }
