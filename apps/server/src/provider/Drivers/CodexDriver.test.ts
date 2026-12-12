@@ -552,6 +552,7 @@ it.layer(layerTest)("CodexDriver", (it) => {
               "-g",
               "--prefix",
               installPath,
+              "--prefer-online",
               "--allow-scripts=@openai/codex",
               "@openai/codex@latest",
             ],

@@ -1072,6 +1072,8 @@ export const resolvePackageManagedProviderMaintenance = Effect.fn(
     npmProviderPackageNames.add(packageName);
     const services = yield* Effect.context<ProviderMaintenanceResolverServices>();
     // npm 12 requires script approval to install native binaries; older npm only warns about the flag.
+    // --prefer-online avoids getting stuck on a stale cached packument when a release publishes
+    // platform optionalDependencies (such as @openai/codex-win32-x64) minutes after the wrapper.
     const capabilities = makeProviderMaintenanceCapabilities({
       provider: definition.provider,
       packageName,
@@ -1081,6 +1083,7 @@ export const resolvePackageManagedProviderMaintenance = Effect.fn(
         "-g",
         "--prefix",
         npmPrefix,
+        "--prefer-online",
         `--allow-scripts=${packageName}`,
         `${packageName}@latest`,
       ],

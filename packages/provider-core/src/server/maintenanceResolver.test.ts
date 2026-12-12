@@ -474,13 +474,14 @@ it.layer(
           lookupLatestVersion: expect.anything(),
           latestVersionCacheKey: expect.any(String),
           update: {
-            command: `npm install -g --prefix ${tempDir} --allow-scripts=@example/package-tool @example/package-tool@latest`,
+            command: `npm install -g --prefix ${tempDir} --prefer-online --allow-scripts=@example/package-tool @example/package-tool@latest`,
             executable: "npm",
             args: [
               "install",
               "-g",
               "--prefix",
               tempDir,
+              "--prefer-online",
               "--allow-scripts=@example/package-tool",
               "@example/package-tool@latest",
             ],
@@ -617,7 +618,15 @@ it.layer(
 
       expect(capabilities.update).toMatchObject({
         executable: "npm",
-        args: ["install", "-g", "--prefix", tempDir, expect.any(String), expect.any(String)],
+        args: [
+          "install",
+          "-g",
+          "--prefix",
+          tempDir,
+          "--prefer-online",
+          expect.any(String),
+          expect.any(String),
+        ],
       });
 
       const script = NodePath.join(tempDir, "package-tool");
@@ -1220,6 +1229,7 @@ it.layer(
           "-g",
           "--prefix",
           NodeFS.realpathSync(nodePrefix),
+          "--prefer-online",
           "--allow-scripts=@example/package-tool",
           "@example/package-tool@latest",
         ]);
