@@ -75,6 +75,6 @@ vp run typecheck
 
 For contributor workflow and release notes, see [team/WORKING_RULES.md](./team/WORKING_RULES.md), [team/PROGRESS.md](./team/PROGRESS.md), and [team/RELEASING.md](./team/RELEASING.md).
 
-## License & Attribution
+## License
 
-Released under the [MIT License](./LICENSE). Elbo builds upon MIT-licensed open-source foundations including [T3 Code](https://github.com/pingdotgg/t3code); all original copyright and third-party license notices are preserved in [LICENSE](./LICENSE), [TRADEMARK.md](./TRADEMARK.md), and `Settings → About → Open source licenses`.
+Released under the [MIT License](./LICENSE). Third-party open-source notices are included in [LICENSE](./LICENSE) and inside the app under `Settings → About → Open source licenses`.

@@ -1,9 +1,10 @@
 // team-layer: Settings -> Appearance -> Workspace backdrop & Frosted surfaces.
 // Lets users pick Clean Studio (default), Pixel Koi, ASCII Drift, or World Map, plus
-// glossy frosted glass surfaces without sacrificing performance.
+// glossy frosted glass surfaces with a live interactive preview right in Settings.
 import { useGT } from "gt-react";
 import { SettingsRow } from "../../settings/settingsLayout";
 import { Switch } from "../../ui/switch";
+import { ElboBackdropCanvas } from "./ElboBackdropCanvas";
 import {
   type ElboBackdropMode,
   setElboBackdrop,
@@ -75,6 +76,34 @@ export function TeamMapRow() {
           </div>
         }
       />
+      {!glassShown ? (
+        <div
+          aria-hidden="true"
+          data-elbo-backdrop-preview={backdrop}
+          className="relative mx-3 mb-2 flex h-36 items-center justify-center overflow-hidden rounded-xl border border-border bg-background"
+        >
+          <ElboBackdropCanvas isHero compact modeOverride={backdrop} />
+          <div
+            data-elbo-preview-composer=""
+            className={
+              frosted
+                ? "relative z-10 flex w-64 max-w-[85%] flex-col gap-1.5 rounded-xl border border-border/80 bg-card/70 px-3.5 py-2.5 shadow-sm backdrop-blur-md"
+                : "relative z-10 flex w-64 max-w-[85%] flex-col gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-sm"
+            }
+          >
+            <span className="text-xs font-medium text-foreground">{gt`What's on your mind?`}</span>
+            <span className="text-2xs text-muted-foreground">
+              {backdrop === "pixel-koi"
+                ? gt`Pixel Koi backdrop active`
+                : backdrop === "ascii-drift"
+                  ? gt`ASCII Drift backdrop active`
+                  : backdrop === "world-map"
+                    ? gt`World Map backdrop active`
+                    : gt`Clean studio canvas`}
+            </span>
+          </div>
+        </div>
+      ) : null}
       <SettingsRow
         title={gt`Frosted surfaces`}
         description={gt`Adds subtle translucent blur and glass highlights to the composer, model picker, and floating menus.`}

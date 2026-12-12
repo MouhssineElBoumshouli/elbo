@@ -1221,9 +1221,12 @@ function UserMessageIntentMarker({
       }
     >
       <Redo2Icon aria-hidden="true" className="size-3" />
+      {/* team-layer: use past tense so this read-only status badge does not look like a broken button. */}
       {unread
-        ? gt`Steer · waiting to be read`
-        : gt({ context: "noun, a message that steers the running turn" })`Steer`}
+        ? gt`Steered · waiting for agent`
+        : gt({
+            context: "past tense status badge, a message that already steered the active turn",
+          })`Steered`}
     </SharedTooltipTrigger>
   );
 }
