@@ -1,6 +1,6 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 import { type ProviderInstanceId } from "@t3tools/contracts";
-import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useState } from "react";
+import { memo, type Dispatch, type SetStateAction, useState } from "react";
 import { msg, T, useMessages } from "gt-react";
 import { StarIcon } from "lucide-react";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
@@ -44,8 +44,8 @@ function describeUnavailableInstance(
   );
 }
 
-const PICKER_TOOLTIP_SIDE = "left" as const;
-const PICKER_TOOLTIP_SIDE_OFFSET = 8;
+const PICKER_TOOLTIP_SIDE = "top" as const;
+const PICKER_TOOLTIP_SIDE_OFFSET = 6;
 
 const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
   entry: ProviderInstanceEntry;
@@ -74,8 +74,12 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
   const button = (
     <Toolbar.Button
       className={cn(
-        "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none",
-        isDisabled && "opacity-50 cursor-not-allowed hover:bg-transparent",
+        // team-layer: Elbo horizontal provider pill tabs with readable names.
+        "relative isolate inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:outline-none",
+        props.selected &&
+          "bg-background text-foreground shadow-xs ring-1 ring-border/80 ring-inset hover:bg-background",
+        isDisabled &&
+          "cursor-not-allowed opacity-45 hover:bg-transparent hover:text-muted-foreground",
       )}
       data-provider-accent-color={props.entry.accentColor}
       onClick={() => !isDisabled && props.onSelectInstance(props.entry.instanceId)}
@@ -104,8 +108,8 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
         acpRegistryAgentId={props.entry.acpRegistryAgentId}
         acpRegistryIconUrl={props.entry.acpRegistryIconUrl}
         showBadge={showInstanceBadge}
-        className="size-6 z-30"
-        iconClassName="size-5"
+        className="z-30 size-4 shrink-0"
+        iconClassName="size-3.5"
         indicatorBackground={
           props.hovered && !isDisabled
             ? "var(--muted)"
@@ -113,15 +117,20 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
               ? "var(--background)"
               : "color-mix(in oklab, var(--muted) 30%, transparent)"
         }
-        {...(props.entry.accentColor ? { badgeClassName: "h-3 min-w-3 px-0.5 text-5xs" } : {})}
+        {...(props.entry.accentColor ? { badgeClassName: "h-2.5 min-w-2.5 px-0.5 text-5xs" } : {})}
       />
+      <span className="max-w-24 truncate">{props.entry.displayName}</span>
     </Toolbar.Button>
   );
 
-  const trigger = isDisabled ? <span className="relative block w-full">{button}</span> : button;
+  const trigger = isDisabled ? (
+    <span className="relative inline-flex shrink-0">{button}</span>
+  ) : (
+    button
+  );
 
   return (
-    <div className="relative w-full" data-model-picker-provider={props.entry.instanceId}>
+    <div className="relative shrink-0" data-model-picker-provider={props.entry.instanceId}>
       <Tooltip>
         <TooltipTrigger render={trigger} />
         <TooltipPopup
@@ -149,69 +158,41 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
   const m = useMessages();
   const showFavorites = props.showFavorites ?? true;
   const [hoveredInstanceId, setHoveredInstanceId] = useState<ProviderInstanceId | null>(null);
-  const sidebarContentRef = useRef<HTMLDivElement>(null);
-  const [selectedIndicatorTop, setSelectedIndicatorTop] = useState<number | null>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the selected provider item's DOM offset to position the selection indicator
-  useLayoutEffect(() => {
-    const content = sidebarContentRef.current;
-    if (!content) {
-      return;
-    }
-    const selectedItem = Array.from(
-      content.querySelectorAll<HTMLElement>("[data-model-picker-provider]"),
-    ).find((item) => item.dataset.modelPickerProvider === props.selectedInstanceId);
-    if (!selectedItem) {
-      setSelectedIndicatorTop(null);
-      return;
-    }
-    setSelectedIndicatorTop(selectedItem.offsetTop + selectedItem.offsetHeight / 2 - 10);
-  }, [
-    // Adding, removing or reordering providers moves the selected item, so the indicator re-measures.
-    props.instanceEntries,
-    props.selectedInstanceId,
-    showFavorites,
-  ]);
 
   return (
     <Toolbar.Root
-      className="w-11 shrink-0 overflow-hidden bg-muted/30"
+      className="w-full shrink-0 overflow-hidden bg-muted/45"
       data-model-picker-sidebar="true"
       aria-label={m(msg("Providers"))}
-      orientation="vertical"
+      orientation="horizontal"
       onKeyDown={(event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        if (event.key === "ArrowRight") {
+        if (event.key === "ArrowDown") {
           event.preventDefault();
           props.onFocusSearch();
-          return;
         }
       }}
     >
-      <div className="h-full overflow-y-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div ref={sidebarContentRef} className="relative flex min-h-full flex-col gap-1 p-1">
-          {selectedIndicatorTop !== null ? (
-            <div
-              data-model-picker-selected-indicator="true"
-              className="pointer-events-none absolute right-1 z-10 h-5 w-0.75 rounded-full bg-primary transition-[top] duration-200 ease-out"
-              style={{ top: selectedIndicatorTop }}
-            />
-          ) : null}
+      <div className="w-full overflow-x-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-1 p-1.5">
           {showFavorites ? (
             <>
-              <div className="relative w-full" data-model-picker-provider="favorites">
+              <div className="relative shrink-0" data-model-picker-provider="favorites">
                 <Tooltip>
                   <TooltipTrigger
                     render={
                       <Toolbar.Button
                         className={cn(
-                          "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none",
+                          "relative isolate inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground focus-visible:bg-foreground/10 focus-visible:outline-none",
+                          props.selectedInstanceId === "favorites" &&
+                            "bg-background text-foreground shadow-xs ring-1 ring-border/80 ring-inset hover:bg-background",
                         )}
                         onClick={() => props.onSelectInstance("favorites")}
                         type="button"
                         aria-label={m(msg("Favorites"))}
                         aria-pressed={props.selectedInstanceId === "favorites"}
                       >
-                        <StarIcon className="size-5 fill-current shrink-0" aria-hidden />
+                        <StarIcon className="size-3.5 shrink-0 fill-current" aria-hidden />
                       </Toolbar.Button>
                     }
                   />
@@ -224,7 +205,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
                   </TooltipPopup>
                 </Tooltip>
               </div>
-              <div className="border-b border-border/70" aria-hidden="true" />
+              <div className="mx-0.5 h-4 w-px shrink-0 bg-border/70" aria-hidden="true" />
             </>
           ) : null}
 

@@ -962,8 +962,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       <div
         ref={pickerContentRef}
         className={cn(
-          "relative flex w-screen max-w-90 flex-row overflow-hidden",
-          props.docked ? "max-sm:h-56 max-sm:w-full max-sm:max-w-none" : "max-h-86.5",
+          // team-layer: Elbo horizontal-header model picker layout.
+          "relative flex w-screen max-w-96 flex-col overflow-hidden",
+          props.docked ? "max-sm:h-56 max-sm:w-full max-sm:max-w-none" : "max-h-96",
         )}
         // Docked, the popup sets the height; a minimum here would overflow short windows.
         style={
@@ -1043,8 +1044,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         >
           <div
             className={cn(
-              "flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/40",
-              showSidebar && "border-l border-border/70",
+              "flex min-h-0 flex-1 flex-col overflow-hidden bg-background/60",
+              showSidebar && "border-t border-border/70",
             )}
           >
             <ComboboxSearchInput

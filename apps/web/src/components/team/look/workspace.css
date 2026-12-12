@@ -137,6 +137,46 @@ html[data-theme-id="elbo"] {
     padding-top: 6px;
   }
 
+  /* Opt-in glossy frosted surfaces (pairs seamlessly with Pixel Koi & ASCII Drift backdrops). */
+  &[data-elbo-frosted="on"] [data-chat-composer-surface="true"] {
+    background-color: color-mix(in srgb, var(--card) 74%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    backdrop-filter: blur(18px) saturate(155%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      var(--elbo-composer-shadow),
+      0 0 0 1px var(--elbo-hairline-strong);
+  }
+  &[data-elbo-frosted="on"][class~="dark"] [data-chat-composer-surface="true"] {
+    background-color: color-mix(in srgb, var(--card) 68%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      var(--elbo-composer-shadow),
+      0 0 0 1px color-mix(in srgb, var(--foreground) 16%, transparent);
+  }
+  &[data-elbo-frosted="on"]
+    :is([data-model-picker-content="true"], .dropdown-glass, .surface-glass) {
+    background-color: color-mix(in srgb, var(--popover) 78%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+  /* Let the living backdrop show softly behind the floating composer overlay on empty hero chats. */
+  &[data-elbo-backdrop="pixel-koi"] [data-chat-composer-overlay="true"],
+  &[data-elbo-backdrop="ascii-drift"] [data-chat-composer-overlay="true"] {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--background) 88%, transparent) 0%,
+      color-mix(in srgb, var(--background) 45%, transparent) 65%,
+      transparent 100%
+    );
+  }
+  &[data-elbo-backdrop="pixel-koi"]
+    [data-chat-composer-overlay="true"][data-chat-composer-hero="true"],
+  &[data-elbo-backdrop="ascii-drift"]
+    [data-chat-composer-overlay="true"][data-chat-composer-hero="true"] {
+    background: transparent;
+  }
+
   /* Settings */
   [data-slot="settings-row"] {
     border-radius: var(--elbo-r-sm);

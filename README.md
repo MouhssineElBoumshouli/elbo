@@ -1,53 +1,80 @@
 <p align="center">
-  <img src="./assets/team/elbo-symbol-transparent.png" width="96" height="96" alt="Elbo logo" />
+  <img src="./assets/team/elbo-symbol-transparent.png" width="88" height="88" alt="Elbo logo" />
 </p>
 
 <h1 align="center">Elbo</h1>
 
-<p align="center">One app for your AI coding agents, made for working as a team.</p>
+<p align="center">
+  <strong>A fast, multi-agent desktop coding workspace built for solo developers and teams.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MouhssineElBoumshouli/elbo/releases">
+    <img src="https://img.shields.io/github/v/release/MouhssineElBoumshouli/elbo?include_prereleases&label=Windows%20Release&color=4f46e5&style=flat-square" alt="Latest Release" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-111318?style=flat-square" alt="MIT License" />
+  </a>
+  <img src="https://img.shields.io/badge/platform-Windows%20x64%20%7C%20WSL-262932?style=flat-square" alt="Platform: Windows x64 and WSL" />
+</p>
 
 <p align="center">
   <a href="https://github.com/MouhssineElBoumshouli/elbo/releases"><strong>Download for Windows</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="./docs/user/README.md">User Guide</a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/MouhssineElBoumshouli/elbo/issues">Report an Issue</a>
 </p>
 
-Elbo runs the AI coding agents you already use, such as Claude Code and Codex, in one simple window. It is made for students and small teams: several people, each with their own AI, working on the same project without getting in each other's way.
+---
 
-## What you get
+## Overview
 
-- **Your own subscriptions.** Elbo does not sell tokens. It drives the agents you are already signed in to.
-- **Team memory.** Every agent knows the project's rules, who is working on what, and its own task. A brand new chat can answer questions about the project without hints.
-- **No clashes.** Before an agent edits a file, it claims it. If a teammate's agent is already on that file, you are warned first.
-- **Handoffs and notes.** Leave a note for a teammate or for future you. Notes say when the files they talk about have changed since.
-- **Team home and Today.** See who is working on what, what changed and what needs you.
-- **Merge help.** Elbo checks your chats against the main branch and helps when they clash.
-- **Simple by default.** Plain words, fewer buttons. Advanced settings are one switch away.
+**Elbo** brings your AI coding harnesses—**Claude Code**, **Codex**, **Antigravity (Gemini & bundled Claude)**, and **OpenCode**—together in one calm, precision-engineered desktop app. Bring your own subscriptions, run multiple agents across projects in parallel, and coordinate safely with teammates without stepping on each other's files.
 
-## Install
+## Key Features
 
-1. Download the newest `Elbo-…-x64.exe` from [Releases](https://github.com/MouhssineElBoumshouli/elbo/releases).
-2. Open it. Windows shows "Windows protected your PC" because Elbo is not code-signed yet. Click **More info**, then **Run anyway**.
-3. Elbo installs for your user only (no admin needed). Pick a project folder, connect one AI, and start a chat.
+- **Unified Multi-Agent Workspace** — Switch seamlessly across Claude, Codex, Antigravity, and OpenCode from a clean top-bar model switcher using the subscriptions you already pay for.
+- **Smart Auto-Organized Sidebar** — Stay oriented across dozens of chats with built-in **Needs You**, **Active**, and **Timeline** views (`Today`, `Yesterday`, `This week`, `Earlier`), project grouping, and instant search.
+- **Built-in Team Coordination** — Shared project rules, automatic file-claim conflict warnings before edits collide, handoff notes that track file drift, and assisted branch merge checks.
+- **Studio Design & Living Backdrops** — Crisp Obsidian Dark & Studio Light themes by default, with opt-in **Pixel Koi**, **ASCII Drift**, and **World Map** ambient backdrops plus **Frosted Glass** surfaces in `Settings → Appearance`.
+- **Usage & Limits Dashboard** — Unified quota tracking across providers and accounts, live reset countdowns, and safe reset-credit redemption.
+- **Privacy First** — Zero telemetry by default. Anonymous problem reports are strictly opt-in and scrub local paths, emails, and credentials before anything leaves your computer.
 
-Elbo needs one AI agent that is installed and signed in. For example, install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`. Settings → Check my setup shows what is missing.
+## Supported AI Harnesses
 
-Updates arrive through the update button in the app. Settings → About → Update track picks Stable or Beta.
+| Harness         | Supported Models                                                | Setup                                            |
+| --------------- | --------------------------------------------------------------- | ------------------------------------------------ |
+| **Antigravity** | Gemini 4 Neon / Carbon / Hydrogen, bundled Claude Opus & Sonnet | Sign in via Google account in Setup              |
+| **Claude Code** | Claude Opus, Sonnet, Haiku                                      | Install `claude` and run `claude auth login`     |
+| **Codex**       | GPT-6 / Codex series                                            | Install `codex` and run `codex login`            |
+| **OpenCode**    | Free & custom API models (DeepSeek, Moonshot, local)            | One-click install in `Settings → Check my setup` |
 
-More in the [user guide](./docs/user/README.md).
+## Installation (Windows)
 
-## Privacy
+1. Download the latest `Elbo-*-x64.exe` installer from [GitHub Releases](https://github.com/MouhssineElBoumshouli/elbo/releases).
+2. Run the installer. _(Because Elbo is currently unsigned, Windows SmartScreen may show a prompt — select **More info → Run anyway**.)_
+3. Elbo installs per-user with no administrator privileges required. Open a project folder, connect your preferred AI harness in `Settings → Check my setup`, and start building.
 
-Elbo collects no usage data. Only if you turn on anonymous problem reports does it send short reports about where setup or a chat went wrong, never your messages, code or names. The AI tools you connect have their own privacy policies.
+Automatic updates are built in (`Settings → About → Update track` to choose between **Stable** and **Beta**).
 
-## For contributors
+## Building from Source
 
-- How we work: [team/WORKING_RULES.md](./team/WORKING_RULES.md). Progress: [team/PROGRESS.md](./team/PROGRESS.md).
-- Releasing: [team/RELEASING.md](./team/RELEASING.md).
-- Build from source: [development runbook](./docs/operations/development.md#first-checkout).
+Elbo is a TypeScript + Electron + Vite+ monorepo. See the [development runbook](./docs/operations/development.md#first-checkout) for full prerequisites.
 
-## License
+```bash
+# Install dependencies
+vp install
 
-[MIT](./LICENSE). The license and the notices of the open source projects Elbo uses are in the app under Settings → About → Open source licenses.
+# Start desktop dev mode
+vp run dev:desktop
 
-## Not T3 Code
+# Run typecheck and changed-file checks
+vp run typecheck
+```
 
-Elbo is an unofficial fork based on the [T3 Code](https://github.com/pingdotgg/t3code) source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. The MIT license covers only the source code; the T3 Code name, wordmark, logos and icons belong to T3 Tools, Inc. (see [TRADEMARK.md](./TRADEMARK.md)), and Elbo uses its own name and icon.
+For contributor workflow and release notes, see [team/WORKING_RULES.md](./team/WORKING_RULES.md), [team/PROGRESS.md](./team/PROGRESS.md), and [team/RELEASING.md](./team/RELEASING.md).
+
+## License & Attribution
+
+Released under the [MIT License](./LICENSE). Elbo builds upon MIT-licensed open-source foundations including [T3 Code](https://github.com/pingdotgg/t3code); all original copyright and third-party license notices are preserved in [LICENSE](./LICENSE), [TRADEMARK.md](./TRADEMARK.md), and `Settings → About → Open source licenses`.
