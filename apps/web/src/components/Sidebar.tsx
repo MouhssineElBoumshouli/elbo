@@ -3562,8 +3562,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         }
       >
         <SidebarGroup className="flex-1" role="presentation">
-          {/* team-layer: requests stay reachable even inside collapsed projects. */}
-          {!isSearchingThreads && boringSidebarEnabled ? (
+          {/* team-layer: smart auto-organized Inbox / Active / Timeline hub stays reachable in every sidebar mode. */}
+          {!isSearchingThreads ? (
             <AttentionInbox
               threads={listedThreads}
               projectTitle={searchProjectTitleOf}

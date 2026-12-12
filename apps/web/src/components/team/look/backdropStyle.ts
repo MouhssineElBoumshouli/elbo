@@ -1,5 +1,5 @@
 // team-layer: Settings -> Appearance -> Workspace backdrop & Frosted surfaces (per device).
-// Keeps Clean Studio as the fast default while offering living Pixel Koi, ASCII Drift,
+// Keeps Clean Studio as the fast default while offering living Pixel Sharks, ASCII Drift,
 // World Map, and glossy frosted glass surfaces inspired by modern studio harnesses.
 import { useSyncExternalStore } from "react";
 
@@ -7,6 +7,7 @@ export type ElboBackdropMode = "clean" | "pixel-koi" | "ascii-drift" | "world-ma
 
 const BACKDROP_KEY = "elbo:backdrop:v1";
 const FROSTED_KEY = "elbo:frosted-surfaces:v1";
+const ANIMATE_KEY = "elbo:backdrop-animate:v1";
 
 const VALID_BACKDROPS = new Set<ElboBackdropMode>([
   "clean",
@@ -44,6 +45,14 @@ function readElboFrosted(): boolean {
     return window.localStorage.getItem(FROSTED_KEY) === "on";
   } catch {
     return false;
+  }
+}
+
+function readElboBackdropAnimate(): boolean {
+  try {
+    return window.localStorage.getItem(ANIMATE_KEY) !== "off";
+  } catch {
+    return true;
   }
 }
 
@@ -85,12 +94,25 @@ export function setElboFrosted(on: boolean): void {
   notify();
 }
 
+export function setElboBackdropAnimate(on: boolean): void {
+  try {
+    window.localStorage.setItem(ANIMATE_KEY, on ? "on" : "off");
+  } catch {
+    // Ignore storage unavailability.
+  }
+  notify();
+}
+
 export function useElboBackdrop(): ElboBackdropMode {
   return useSyncExternalStore(subscribe, readElboBackdrop, () => "clean");
 }
 
 export function useElboFrosted(): boolean {
   return useSyncExternalStore(subscribe, readElboFrosted, () => false);
+}
+
+export function useElboBackdropAnimate(): boolean {
+  return useSyncExternalStore(subscribe, readElboBackdropAnimate, () => true);
 }
 
 export function startElboBackdrop(): void {

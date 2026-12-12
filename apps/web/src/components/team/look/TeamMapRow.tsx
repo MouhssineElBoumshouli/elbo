@@ -1,6 +1,6 @@
 // team-layer: Settings -> Appearance -> Workspace backdrop & Frosted surfaces.
-// Lets users pick Clean Studio (default), Pixel Koi, ASCII Drift, or World Map, plus
-// glossy frosted glass surfaces with a live interactive preview right in Settings.
+// Lets users pick Clean Studio (default), Pixel Sharks, ASCII Drift, or World Map, plus
+// glossy frosted glass surfaces and live motion controls with an interactive preview.
 import { useGT } from "gt-react";
 import { SettingsRow } from "../../settings/settingsLayout";
 import { Switch } from "../../ui/switch";
@@ -8,8 +8,10 @@ import { ElboBackdropCanvas } from "./ElboBackdropCanvas";
 import {
   type ElboBackdropMode,
   setElboBackdrop,
+  setElboBackdropAnimate,
   setElboFrosted,
   useElboBackdrop,
+  useElboBackdropAnimate,
   useElboFrosted,
 } from "./backdropStyle";
 import { setTeamGlass, useTeamGlassShown } from "./windowGlass";
@@ -18,11 +20,13 @@ export function TeamMapRow() {
   const gt = useGT();
   const backdrop = useElboBackdrop();
   const frosted = useElboFrosted();
+  const animate = useElboBackdropAnimate();
   const glassShown = useTeamGlassShown();
+  const hasAnimatedCanvas = backdrop === "pixel-koi" || backdrop === "ascii-drift";
 
   const options: ReadonlyArray<{ readonly id: ElboBackdropMode; readonly label: string }> = [
     { id: "clean", label: gt`Clean` },
-    { id: "pixel-koi", label: gt`Pixel Koi` },
+    { id: "pixel-koi", label: gt`Pixel Sharks` },
     { id: "ascii-drift", label: gt`ASCII Drift` },
     { id: "world-map", label: gt`World Map` },
   ];
@@ -44,7 +48,7 @@ export function TeamMapRow() {
               </button>
             </>
           ) : (
-            gt`Choose a clean studio canvas or a lightweight ambient backdrop (Pixel Koi, ASCII Drift, or World Map). Pauses automatically when hidden.`
+            gt`Choose a clean studio canvas or a lightweight animated backdrop (Pixel Sharks, ASCII Drift, or World Map). Pauses automatically when hidden.`
           )
         }
         control={
@@ -94,7 +98,7 @@ export function TeamMapRow() {
             <span className="text-xs font-medium text-foreground">{gt`What's on your mind?`}</span>
             <span className="text-2xs text-muted-foreground">
               {backdrop === "pixel-koi"
-                ? gt`Pixel Koi backdrop active`
+                ? gt`Pixel Sharks backdrop active`
                 : backdrop === "ascii-drift"
                   ? gt`ASCII Drift backdrop active`
                   : backdrop === "world-map"
@@ -103,6 +107,19 @@ export function TeamMapRow() {
             </span>
           </div>
         </div>
+      ) : null}
+      {hasAnimatedCanvas && !glassShown ? (
+        <SettingsRow
+          title={gt`Animate backdrop`}
+          description={gt`Keep Pixel Sharks and ASCII Drift smoothly animated even if your OS disables system animations.`}
+          control={
+            <Switch
+              checked={animate}
+              onCheckedChange={(checked) => setElboBackdropAnimate(checked)}
+              aria-label={gt`Animate backdrop`}
+            />
+          }
+        />
       ) : null}
       <SettingsRow
         title={gt`Frosted surfaces`}
