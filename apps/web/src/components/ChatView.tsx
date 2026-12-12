@@ -6,6 +6,7 @@ import {
   draftRuntimeModeLimitsInstance,
   draftSupportedRuntimeModes,
 } from "./chat/runtimeModeConfig";
+import { ElboBackdropCanvas } from "./team/look/ElboBackdropCanvas"; // team-layer
 import { TurnPermissions } from "./team/simple/TurnPermissions"; // team-layer
 import { useLimitCard } from "./team/limits/useLimitCard"; // team-layer
 import type { OrchestrationV2LimitRecoveryUpdate } from "@t3tools/contracts"; // team-layer
@@ -4021,6 +4022,7 @@ export default function ChatView(props: ChatViewProps) {
               {...conversationArea}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
+              <ElboBackdropCanvas isHero={isDraftHeroState} /> {/* team-layer */}
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
                   pendingApprovals={pendingApprovals}
@@ -4139,7 +4141,6 @@ export default function ChatView(props: ChatViewProps) {
                     : { historyControls: threadHistoryControls })}
                 />
               </WorkspaceMutationIdContext>
-
               {showScrollToBottom && !isThreadFindActive && (
                 <ScrollToEndButton
                   bottom={scrollToEndClearance + 4}
