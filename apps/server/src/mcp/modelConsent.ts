@@ -1,0 +1,39 @@
+import {
+  OrchestratorMcpFailure,
+  type ModelSelection,
+  type OrchestratorMcpDelegateTaskInput,
+} from "@t3tools/contracts";
+import * as Effect from "effect/Effect";
+import { askApproval } from "./McpClientInput.ts";
+
+type Selection = Pick<ModelSelection, "instanceId" | "model">;
+
+const approvalState = async (values: readonly unknown[]) => {
+  const bytes = new TextEncoder().encode(JSON.stringify(values));
+  return Buffer.from(await crypto.subtle.digest("SHA-256", bytes)).toString("hex");
+};
+
+export const requireModelConsent = Effect.fn("Elbo.requireModelConsent")(function* (
+  current: Selection,
+  next: Selection,
+  runId: string,
+  input: OrchestratorMcpDelegateTaskInput,
+) {
+  if (current.instanceId === next.instanceId && current.model === next.model) return;
+  const answer = yield* askApproval({
+    key: "delegate-model",
+    state: yield* Effect.promise(() => approvalState([runId, current, next, input])),
+    message: `Allow one subagent to use ${next.model} (${next.instanceId}) instead of ${current.model} (${current.instanceId})? This uses the other model's quota. Task: ${input.task.slice(0, 240)}`,
+  });
+  if (answer !== "accepted") {
+    return yield* new OrchestratorMcpFailure({
+      code: "invalid_request",
+      message:
+        answer === "asked"
+          ? "Waiting for your approval to use a different model."
+          : answer === "unavailable"
+            ? "Using a different model requires your approval, and this client cannot prompt you. No subagent was started. Continue with the current model."
+            : "Using a different model requires your approval. No subagent was started. Continue with the current model.",
+    });
+  }
+});

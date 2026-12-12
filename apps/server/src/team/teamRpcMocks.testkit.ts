@@ -1,0 +1,28 @@
+import * as Layer from "effect/Layer";
+
+import * as TeamChoices from "./TeamChoices.ts";
+import * as TeamFeed from "./TeamFeed.ts";
+import * as TeamMergeFix from "./TeamMergeFix.ts";
+import * as TeamNotes from "./TeamNotes.ts";
+import * as TeamQuestions from "./TeamQuestions.ts";
+import * as TeamLatest from "./onboarding/TeamLatest.ts";
+import * as TeamOnboarding from "./onboarding/TeamOnboarding.ts";
+import * as TeamFinishLine from "./planning/TeamFinishLine.ts";
+import * as TeamPlanning from "./planning/TeamPlanning.ts";
+import * as TeamPlanShared from "./planning/TeamPlanShared.ts";
+import * as TeamSetup from "./setup/TeamSetup.ts";
+
+/** Empty stand-ins for the services the team RPC handlers in `ws.ts` need. */
+export const layerTeamRpcMocks = Layer.mergeAll(
+  Layer.mock(TeamFeed.TeamFeed)({}),
+  Layer.mock(TeamChoices.TeamChoices)({}),
+  Layer.mock(TeamQuestions.TeamQuestions)({}),
+  Layer.mock(TeamNotes.TeamNotes)({}),
+  Layer.mock(TeamMergeFix.TeamMergeFix)({}),
+  Layer.mock(TeamSetup.TeamSetup)({}),
+  Layer.mock(TeamPlanning.TeamPlanning)({}),
+  Layer.mock(TeamPlanShared.TeamPlanShared)({}),
+  Layer.mock(TeamFinishLine.TeamFinishLine)({}),
+  Layer.mock(TeamOnboarding.TeamOnboarding)({}),
+  Layer.mock(TeamLatest.TeamLatest)({}),
+);

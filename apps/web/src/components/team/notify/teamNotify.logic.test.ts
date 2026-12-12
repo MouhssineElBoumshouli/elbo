@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import { teamNotifyAdoption, teamShowsNotification } from "./teamNotify.logic";
+
+describe("teamNotify", () => {
+  it("always shows a chat that needs you, and a finished one only when asked", () => {
+    expect(teamShowsNotification("input", false)).toBe(true);
+    expect(teamShowsNotification("completion", false)).toBe(false);
+    expect(teamShowsNotification("completion", true)).toBe(true);
+  });
+
+  it("turns alerts on once; whoever had them on keeps finished chats too", () => {
+    expect(
+      teamNotifyAdoption({ notificationMode: "off", inAppNotificationsEnabled: false }),
+    ).toEqual({
+      patch: { notificationMode: "notifications", inAppNotificationsEnabled: true },
+      finishedOn: false,
+    });
+    expect(
+      teamNotifyAdoption({ notificationMode: "sound", inAppNotificationsEnabled: false }),
+    ).toEqual({ patch: null, finishedOn: true });
+  });
+});

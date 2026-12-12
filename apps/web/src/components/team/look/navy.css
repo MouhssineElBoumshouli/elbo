@@ -1,0 +1,155 @@
+/*
+ * team-layer: the "navy map" look (test-screenshots 2026-12-08-navy-app). A still dotted world map
+ * behind the window, faded out behind the chat column, with a soft glow in the middle: one image
+ * (team/scripts/make-map.mjs) and three gradients, painted once, with no animation, blur or filter.
+ * Panels stay opaque so no dot sits under text. Settings → Appearance → Map background
+ * (mapBackground.ts; on in dark, off in light by default) decides per appearance; off keeps only
+ * the theme colors and the floating panels.
+ */
+
+html[data-theme-id="elbo"] {
+  --team-band: 430px;
+  --team-glow: rgb(33 176 192 / 0.07);
+  --team-map: url("./map-light.webp");
+}
+
+html.dark[data-theme-id="elbo"] {
+  --team-glow: rgb(33 176 192 / 0.12);
+  --team-map: url("./map-dark.webp");
+}
+
+@media (min-width: 768px) {
+  /* The window: the map, at a fixed size so a 2× screen copies it unscaled (scaling it to the
+     window, or promoting it to its own layer, measured slower in client-metrics). */
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    [data-slot="sidebar-wrapper"][data-team-rail-room] {
+    background:
+      var(--team-map) center / 1920px 1040px no-repeat,
+      var(--app-chrome-background);
+  }
+
+  /* The chat's conversation and Elbo's own pages: the same map, pinned to the window so it lines
+     up with the one around the panels, faded into the canvas under the column, with the glow on
+     top. One opaque stack, so upstream's other pages and containers keep their own backgrounds. */
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    :is(
+      [data-workspace-area="conversation"],
+      [data-team-map],
+      [data-chat-composer-overlay="true"]
+    ) {
+    --team-column-fade: linear-gradient(
+      90deg,
+      transparent calc(50% - var(--team-band) - 130px),
+      var(--background) calc(50% - var(--team-band)),
+      var(--background) calc(50% + var(--team-band)),
+      transparent calc(50% + var(--team-band) + 130px)
+    );
+  }
+
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    :is([data-workspace-area="conversation"], [data-team-map]) {
+    background:
+      radial-gradient(ellipse 40% 44% at 50% 40%, var(--team-glow), transparent 72%),
+      var(--team-column-fade),
+      var(--team-map) center / 1920px 1040px no-repeat fixed,
+      var(--background);
+  }
+
+  /* Team home and the plan page are wider than the chat column. */
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    [data-team-map] {
+    --team-band: 540px;
+  }
+
+  /* Their title bar stays solid like the chat's, so no dot sits under the title. */
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    [data-team-map]
+    > header {
+    background: var(--background);
+  }
+
+  /* Nothing scrolls under the message box (elbo.css): solid under the column, open at the sides. */
+  html[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    [data-chat-composer-overlay="true"]:not([data-chat-composer-hero]) {
+    background: var(--team-column-fade);
+  }
+
+  /* Panels float with a soft border and a gap the map shows through, without moving the layout:
+     the rail draws its panel inset, and the sidebar's inner box keeps a margin. */
+  html[data-theme-id="elbo"]:not([data-window-material]) [data-team-rail] {
+    position: sticky;
+    background: transparent;
+    border-inline-end: 0;
+  }
+
+  html[data-theme-id="elbo"]:not([data-window-material]) [data-team-rail]::before {
+    content: "";
+    position: absolute;
+    inset: 0.5rem 0.25rem 0.5rem 0.5rem;
+    z-index: -1;
+    border: 1px solid var(--sidebar-border);
+    border-radius: 0.875rem;
+    background: var(--sidebar);
+  }
+
+  html[data-theme-id="elbo"]:not([data-window-material])
+    [data-app-sidebar]
+    [data-slot="sidebar-inner"] {
+    margin: 0.5rem 0.25rem;
+    border: 1px solid var(--sidebar-border);
+    border-radius: 0.875rem;
+    overflow: hidden;
+  }
+
+  html[data-theme-id="elbo"]:not([data-window-material])
+    [data-app-sidebar]
+    [data-slot="sidebar-container"] {
+    border-inline-end: 0;
+  }
+}
+
+/* Floating surfaces stay solid with no backdrop blur: blurring over the map cost frames while
+   typing in the palette (client-metrics), and a see-through menu would put dots under its text.
+   They keep their own layer, as the blur gave them, so repainting them leaves the map alone. */
+html[data-theme-id="elbo"]:not([data-window-material]) :is(.surface-glass, .dialog-glass) {
+  will-change: transform;
+  background: var(--background);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-theme-id="elbo"]:not([data-window-material]) .dropdown-glass {
+  will-change: transform;
+  background: var(--popover);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-theme-id="elbo"]:not([data-window-material]) .dialog-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-theme-id="elbo"]:not([data-window-material]) .alert-glass {
+  background: color-mix(in srgb, var(--alert-glass-tint) 4%, var(--background)) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

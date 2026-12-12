@@ -1,0 +1,230 @@
+/*
+ * team-layer: Elbo's look (team/mockups/slice3/README.md, "B's solid base with A's touches").
+ * Loaded after index.css and unlayered, so it wins over upstream's layered utilities. Colors come
+ * from the Elbo theme (packages/shared/src/teamTheme.ts); type, corners and the chat card are
+ * scoped to it, so other themes keep upstream's look. The rail's room is not: the rail shows in
+ * every theme. No backdrop blur and nothing that repaints while idle; glass is the OS's material.
+ */
+
+@import "./navy.css";
+
+/* Figtree, bundled so it works offline (SIL Open Font License, fonts/Figtree-OFL.txt). */
+@font-face {
+  font-family: "Figtree Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./fonts/figtree-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Figtree Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./fonts/figtree-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --team-rail-width: 4.5rem;
+}
+
+html[data-theme-id="elbo"] {
+  --font-sans: "Figtree Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --radius: 0.75rem;
+}
+
+/* Elbo's accent stands in for upstream's blue and teal; green, red and amber keep their meaning.
+   Colored text takes the theme's text shade (navy in light mode), carried as update-foreground.
+   `.dark` matches upstream's dark block (`:root` under the dark variant), which sets its own blue. */
+html[data-theme-id="elbo"],
+html.dark[data-theme-id="elbo"] {
+  --info: var(--app-theme-accent);
+  --info-foreground: var(--app-theme-update-foreground);
+}
+
+/* Upstream's `text-primary` is the button color; as text it takes the text shade too. */
+html[data-theme-id="elbo"] :is(.text-primary, .hover\:text-primary:hover) {
+  color: var(--app-theme-update-foreground);
+}
+
+/* The icon (ElboIcon.tsx) in every theme. Its navy lines vanish on dark, so dark sets it on a tile. */
+[data-elbo-icon] > img {
+  width: 100%;
+  height: 100%;
+}
+
+.dark [data-elbo-icon] {
+  border-radius: 22%;
+  background-color: #ffffff;
+}
+
+.dark [data-elbo-icon] > img {
+  width: 88%;
+  height: 88%;
+}
+
+/* The chat ends above the message box: nothing scrolls under or below it. */
+html[data-theme-id="elbo"] [data-chat-composer-overlay="true"]:not([data-chat-composer-hero]) {
+  background-color: var(--background);
+}
+
+/* Upstream's hard-coded sky, teal and indigo status colors, marked `team-*` where they are used. */
+html[data-theme-id="elbo"] .team-accent-text {
+  color: var(--info-foreground);
+}
+
+html[data-theme-id="elbo"] .team-accent-bg {
+  background-color: var(--info);
+}
+
+html[data-theme-id="elbo"] .team-accent-border {
+  border-color: color-mix(in srgb, var(--info) 60%, transparent);
+}
+
+html[data-theme-id="elbo"] .team-needs-you-text {
+  color: var(--warning-foreground);
+}
+
+html[data-theme-id="elbo"] .team-needs-you-bg {
+  background-color: var(--warning);
+}
+
+/* White on the info color would vanish on dark mode's light accent. */
+html[data-theme-id="elbo"] .bg-info.text-white {
+  color: var(--app-theme-accent-foreground);
+}
+
+/* Links in messages no longer differ by color, so they keep a quiet underline. */
+html[data-theme-id="elbo"]
+  .chat-markdown
+  a:not(.chat-markdown-file-link, [data-slot="context-chip"], [data-markdown-image-link]) {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+/*
+ * Glass (Settings → Appearance, Windows 11 only; team/DESIGN_DIRECTION.md section 3). Windows draws
+ * Mica or Acrylic behind a transparent window and the page sets this attribute; the page only turns
+ * its window background and sidebar colors translucent. The chat column stays opaque, nothing blurs
+ * here. Both selectors match the specificity of index.css's theme blocks, which this file follows.
+ */
+html[data-window-material]:not([data-theme-id=""]),
+html[data-window-material] [data-app-sidebar] {
+  --app-chrome-background: transparent;
+  --sidebar: color-mix(
+    in srgb,
+    var(--app-theme-sidebar, var(--color-zinc-50)) var(--team-glass-sidebar),
+    transparent
+  );
+  --sidebar-stage-fade: transparent;
+}
+
+/* How much of the sidebar color stays over the material; Windows adds its own tint on top. */
+html[data-window-material="mica"] {
+  --team-glass-sidebar: 30%;
+}
+
+html[data-window-material="acrylic"] {
+  --team-glass-sidebar: 45%;
+}
+
+/* useTheme's syncBrowserChromeTheme and the boot script paint html and body inline. */
+html[data-window-material],
+html[data-window-material] body {
+  background-color: transparent !important;
+}
+
+/* Upstream's sidebar art and grain are opaque pictures; on glass they read as the desktop. */
+html[data-window-material] .sidebar-stage-backdrop {
+  display: none;
+}
+
+/* Controls drawn for that art are white; without it they take the theme's text colors. */
+html[data-window-material] .sidebar-stage-backdrop ~ * :is(a, a *, button),
+html[data-window-material] [data-sidebar-control] button {
+  color: var(--foreground);
+  --tw-ring-color: var(--ring);
+}
+
+html[data-window-material] .sidebar-stage-backdrop ~ * button:hover:not(:disabled),
+html[data-window-material] [data-sidebar-control] button:hover {
+  background-color: var(--accent);
+}
+
+/* Back and forward in the title bar: full text color, muted when there is nowhere to go. */
+[data-team-history-nav="plain"] button,
+html[data-window-material] [data-team-history-nav] button {
+  color: var(--foreground);
+  --control-icon-color: currentColor;
+}
+
+[data-team-history-nav="plain"] button:disabled,
+html[data-window-material] [data-team-history-nav] button:disabled {
+  color: var(--muted-foreground);
+}
+
+html[data-window-material] [data-app-sidebar] .surface-grain {
+  background-image: none;
+}
+
+/* The rail is a column in the sidebar wrapper; the fixed sidebar and its toggle move past it.
+   AppSidebarLayout marks the wrapper: a :has() there re-checked styles on every streamed word. */
+@media (min-width: 768px) {
+  [data-slot="sidebar-wrapper"][data-team-rail-room] [data-slot="sidebar-container"] {
+    left: var(--team-rail-width);
+  }
+
+  [data-slot="sidebar-wrapper"][data-team-rail-room]
+    [data-collapsible="offcanvas"]
+    [data-slot="sidebar-container"] {
+    left: calc(var(--team-rail-width) - var(--sidebar-width));
+  }
+
+  [data-slot="sidebar-wrapper"][data-team-rail-room] [data-sidebar-control] {
+    transform: translateX(var(--team-rail-width));
+  }
+
+  /* The chat sits on a white card over the soft background. */
+  html[data-theme-id="elbo"] [data-slot="sidebar-wrapper"][data-team-rail-room] {
+    background-color: var(--app-chrome-background);
+  }
+
+  html[data-theme-id="elbo"]
+    [data-slot="sidebar-wrapper"][data-team-rail-room]
+    > main[data-slot="sidebar-inset"] {
+    height: calc(100dvh - 1rem);
+    margin: 0.5rem 0.5rem 0.5rem 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.22);
+  }
+
+  /* Windows draws its window buttons at the top right: the card stays flush there. */
+  html.wco[data-theme-id="elbo"]
+    [data-slot="sidebar-wrapper"][data-team-rail-room]
+    > main[data-slot="sidebar-inset"] {
+    height: calc(100dvh - 0.5rem);
+    margin-top: 0;
+    margin-right: 0;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  html.dark[data-theme-id="elbo"]
+    [data-slot="sidebar-wrapper"][data-team-rail-room]
+    > main[data-slot="sidebar-inset"] {
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,98 @@
+# team-layer: the Windows first-run proof (team/FINISH_LINE.md). On a clean windows-latest
+# machine, one process runs Elbo's own checks, installs Claude Code, Codex and Antigravity with
+# the commands the Install buttons use, re-reads the PATH and checks again: each must be found
+# "installed, signed out" without a restart. A second job times install to first answer.
+# By hand and after each release, not on every push.
+#
+#   gh workflow run team-first-run.yml -R MouhssineElBoumshouli/elbo --ref main
+name: Team first run (Windows)
+
+on:
+  workflow_dispatch:
+  # After each release. Not `release: published`: the release is made with the workflow's own
+  # token, and GitHub starts no workflows from events that token makes.
+  workflow_run:
+    workflows: ["Team release"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  first-run:
+    name: First run on a clean Windows
+    runs-on: windows-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          # The released commit, not whatever main has moved to since.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Install
+        run: vp install
+
+      - name: Check, install with the Install buttons' commands, check again
+        shell: pwsh
+        run: node apps/server/scripts/team-first-run-check.ts
+
+  # Install to first answer, timed: the newest release's installer, upstream's Set up for Claude,
+  # a stubbed sign-in, the real folder dialog and a first message (scripts/team-first-answer.ts).
+  first-answer:
+    name: Install to first answer, timed (${{ matrix.ai }})
+    runs-on: windows-latest
+    # claude: a paid plan, sign-in stubbed. opencode: no plan at all, a real free model answers.
+    strategy:
+      fail-fast: false
+      matrix:
+        ai: [claude, opencode]
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Install
+        run: vp install
+
+      - name: Install Elbo, set up an AI, pick a folder, get the first answer
+        shell: pwsh
+        run: |
+          $tag = gh release list -R "${{ github.repository }}" --limit 1 --json tagName --jq '.[0].tagName'
+          node scripts/team-first-answer.ts --tag $tag --repo "${{ github.repository }}" --ai ${{ matrix.ai }}
+
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: first-answer-shots-${{ matrix.ai }}
+          path: C:\elbo-first-answer\shots
+          if-no-files-found: ignore
