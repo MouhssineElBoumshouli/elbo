@@ -2,6 +2,7 @@ import * as Layer from "effect/Layer";
 
 import * as TeamChoices from "./TeamChoices.ts";
 import * as TeamFeed from "./TeamFeed.ts";
+import * as TeamReview from "./review/TeamReview.ts"; // team-layer
 import * as TeamMergeFix from "./TeamMergeFix.ts";
 import * as TeamNotes from "./TeamNotes.ts";
 import * as TeamQuestions from "./TeamQuestions.ts";
@@ -18,6 +19,7 @@ export const layerTeamRpcMocks = Layer.mergeAll(
   Layer.mock(TeamChoices.TeamChoices)({}),
   Layer.mock(TeamQuestions.TeamQuestions)({}),
   Layer.mock(TeamNotes.TeamNotes)({}),
+  Layer.mock(TeamReview.TeamReview)({}),
   Layer.mock(TeamMergeFix.TeamMergeFix)({}),
   Layer.mock(TeamSetup.TeamSetup)({}),
   Layer.mock(TeamPlanning.TeamPlanning)({}),

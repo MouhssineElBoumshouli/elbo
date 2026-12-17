@@ -1,4 +1,5 @@
-import type { EnvironmentId, UsageLimitsReport } from "@t3tools/contracts";
+import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentId, ThreadId, UsageLimitsReport } from "@t3tools/contracts";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
@@ -10,9 +11,12 @@ import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { Button } from "../ui/button";
 import { providerClients } from "../settings/providerDriverMeta";
 import { RedactedSensitiveText } from "../settings/RedactedSensitiveText";
+import { EMPTY_SERVER_PROVIDERS, serverEnvironment } from "../../state/server";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { LimitWindows, ResetCredits } from "../usage/UsageLimits";
 import { ComposerBanner } from "./ComposerBanner";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
+import { ThreadSpendList, useFormatTokens, useThreadSpend } from "./ThreadTokenSpend";
 import { oldestLimitsCheck, TeamLimitsChecked } from "../team/limits/TeamLimitsChecked"; // team-layer
 
 function accountLabel(account: UsageLimitsReport["accounts"][number]): string {
@@ -199,5 +203,52 @@ function UsageLimitsBannerBody({
         />
       </ComposerBanner.Body>
     </ComposerBanner.Scroll>
+  );
+}
+
+/** The thread's total token spend; its tooltip splits it by agent and model across switches. */
+export function ComposerThreadSpendBadge({
+  environmentId,
+  threadId,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+}) {
+  const gt = useGT();
+  const format = useFormatTokens();
+  const spend = useThreadSpend(environmentId, threadId);
+  const providers =
+    useAtomValue(serverEnvironment.providersValueAtom(environmentId)) ?? EMPTY_SERVER_PROVIDERS;
+  if (spend.totalTokens === 0) return null;
+  const total = format(spend.totalTokens);
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            tabIndex={0}
+            data-composer-thread-spend
+            aria-label={
+              spend.partial
+                ? gt`Thread token spend: at least ${{ total }} tokens`
+                : gt`Thread token spend: ${{ total }} tokens`
+            }
+            className="inline-flex h-6 shrink-0 cursor-default items-center rounded-full px-2 text-2xs text-muted-foreground tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          />
+        }
+      >
+        {spend.partial ? gt`${{ total }}+ tok` : gt`${{ total }} tok`}
+      </TooltipTrigger>
+      <TooltipPopup side="top" className="max-w-96">
+        <div className="flex min-w-56 flex-col gap-1 py-0.5">
+          <span className="px-2.5 font-medium text-foreground">
+            {spend.partial
+              ? gt`Thread token spend · ${{ total }}+ tokens`
+              : gt`Thread token spend · ${{ total }} tokens`}
+          </span>
+          <ThreadSpendList environmentId={environmentId} spend={spend} providers={providers} />
+        </div>
+      </TooltipPopup>
+    </Tooltip>
   );
 }

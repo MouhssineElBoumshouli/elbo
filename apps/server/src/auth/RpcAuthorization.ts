@@ -273,6 +273,9 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.teamAnswer]: AuthOrchestrationOperateScope,
   // team-layer: notes can steer agents ("Agents should know this").
   [WS_METHODS.teamNote]: AuthOrchestrationOperateScope,
+  [WS_METHODS.teamReviewStart]: AuthOrchestrationOperateScope, // team-layer
+  [WS_METHODS.teamReviewGet]: AuthOrchestrationOperateScope, // team-layer
+  [WS_METHODS.teamReviewCancel]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamMergeFix]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamSetupFacts]: AuthOrchestrationReadScope, // team-layer
   [WS_METHODS.teamSetupChoose]: AuthProvidersManageScope, // team-layer

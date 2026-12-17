@@ -1,6 +1,9 @@
 import {
   ProviderDriverKind,
   ProviderInstanceId,
+  ProviderThreadId,
+  ProviderTurnId,
+  type TurnTokenUsage,
   type ServerProvider,
   type ServerProviderUsageLimits,
   type UsageLimitSourceSnapshot,
@@ -8,7 +11,12 @@ import {
 } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { poolSources, resolveThreadDetailsLimits } from "./ThreadDetailsUsage.logic";
+import {
+  isActiveSpendRow,
+  poolSources,
+  resolveThreadDetailsLimits,
+  summarizeThreadSpend,
+} from "./ThreadDetailsUsage.logic";
 
 const now = Date.parse("2026-10-30T12:00:00.000Z");
 const checkedAt = "2026-10-30T11:59:00.000Z";
@@ -123,5 +131,197 @@ describe("resolveThreadDetailsLimits", () => {
       kind: "pool",
       rows: [{ label: "Session", left: 70, accounts: 1, from: { hubs: ["Hub"], signedIn: false } }],
     });
+  });
+});
+
+const codexThread = ProviderThreadId.make("provider-thread:codex");
+const claudeThread = ProviderThreadId.make("provider-thread:claude");
+const spendThreads = [
+  { id: codexThread, providerInstanceId: ProviderInstanceId.make("codex") },
+  { id: claudeThread, providerInstanceId: instanceId },
+];
+
+function usage(
+  inputTokens: number,
+  outputTokens: number,
+  extra: Partial<TurnTokenUsage> = {},
+): TurnTokenUsage {
+  return {
+    usageScope: "main_agent",
+    usageStatus: "complete",
+    hasSubagents: false,
+    inputTokens,
+    outputTokens,
+    ...extra,
+  } as TurnTokenUsage;
+}
+
+function spendTurn(
+  id: string,
+  providerThreadId: ProviderThreadId,
+  turnTokenUsage: TurnTokenUsage | undefined,
+  model?: string,
+) {
+  return {
+    id: ProviderTurnId.make(id),
+    providerThreadId,
+    ...(model === undefined ? {} : { model }),
+    ...(turnTokenUsage === undefined ? {} : { turnTokenUsage }),
+  };
+}
+
+describe("summarizeThreadSpend", () => {
+  it("sums per-turn usage by agent and model, largest first", () => {
+    const spend = summarizeThreadSpend(
+      [
+        spendTurn("t1", codexThread, usage(1_000, 200, { cachedInputTokens: 600 }), "gpt-5.5"),
+        spendTurn("t2", claudeThread, usage(20_000, 4_000, { reasoningTokens: 1_500 }), "opus"),
+        spendTurn("t3", codexThread, usage(3_000, 800, { cachedInputTokens: 2_000 }), "gpt-5.5"),
+      ],
+      spendThreads,
+    );
+    expect(spend).toEqual({
+      rows: [
+        {
+          key: JSON.stringify(["claudeAgent", "opus"]),
+          providerInstanceId: instanceId,
+          model: "opus",
+          turns: 1,
+          inputTokens: 20_000,
+          cachedInputTokens: 0,
+          outputTokens: 4_000,
+          reasoningTokens: 1_500,
+          totalTokens: 24_000,
+          partial: false,
+        },
+        {
+          key: JSON.stringify(["codex", "gpt-5.5"]),
+          providerInstanceId: ProviderInstanceId.make("codex"),
+          model: "gpt-5.5",
+          turns: 2,
+          inputTokens: 4_000,
+          cachedInputTokens: 2_600,
+          outputTokens: 1_000,
+          reasoningTokens: 0,
+          totalTokens: 5_000,
+          partial: false,
+        },
+      ],
+      totalTokens: 29_000,
+      unmeasuredTurns: 0,
+      partial: false,
+    });
+  });
+
+  it("never adds cached or reasoning tokens on top of input and output", () => {
+    const spend = summarizeThreadSpend(
+      [
+        spendTurn(
+          "t1",
+          codexThread,
+          usage(10_000, 2_000, { cachedInputTokens: 9_000, reasoningTokens: 1_800 }),
+          "gpt-5.5",
+        ),
+      ],
+      spendThreads,
+    );
+    expect(spend.totalTokens).toBe(12_000);
+  });
+
+  it("splits one agent's turns by model across a model switch", () => {
+    const spend = summarizeThreadSpend(
+      [
+        spendTurn("t1", codexThread, usage(100, 10), "gpt-5.5"),
+        spendTurn("t2", codexThread, usage(300, 30), "gpt-5.6"),
+      ],
+      spendThreads,
+    );
+    expect(spend.rows.map((row) => [row.model, row.totalTokens])).toEqual([
+      ["gpt-5.6", 330],
+      ["gpt-5.5", 110],
+    ]);
+  });
+
+  it("groups turns with no model under unknown, falling back to a single reported model", () => {
+    const spend = summarizeThreadSpend(
+      [
+        spendTurn("t1", codexThread, usage(100, 10)),
+        spendTurn("t2", codexThread, usage(200, 20, { models: ["gpt-5.5"] })),
+        spendTurn("t3", codexThread, usage(400, 40, { models: ["gpt-5.5", "gpt-5.5-mini"] })),
+      ],
+      spendThreads,
+    );
+    expect(spend.rows.map((row) => [row.model, row.turns, row.totalTokens])).toEqual([
+      [null, 2, 550],
+      ["gpt-5.5", 1, 220],
+    ]);
+  });
+
+  it("counts turns without usage once and preserves turns whose provider metadata is missing", () => {
+    const missing = spendTurn("t1", codexThread, undefined, "gpt-5.5");
+    const unavailable = spendTurn(
+      "t2",
+      codexThread,
+      { usageScope: "main_agent", usageStatus: "unavailable", hasSubagents: false },
+      "gpt-5.5",
+    );
+    const orphan = spendTurn("t3", ProviderThreadId.make("gone"), usage(5, 5), "gpt-5.5");
+    const spend = summarizeThreadSpend([missing, unavailable, orphan], spendThreads);
+    expect(spend.unmeasuredTurns).toBe(2);
+    expect(spend.totalTokens).toBe(10);
+    expect(spend.partial).toBe(true);
+    expect(spend.rows).toEqual([
+      {
+        key: JSON.stringify(["unknown", "gpt-5.5"]),
+        providerInstanceId: null,
+        model: "gpt-5.5",
+        turns: 1,
+        inputTokens: 5,
+        cachedInputTokens: 0,
+        outputTokens: 5,
+        reasoningTokens: 0,
+        totalTokens: 10,
+        partial: false,
+      },
+    ]);
+  });
+
+  it("marks partial counts as a floor and ignores local commands and repeated turns", () => {
+    const measured = spendTurn("t1", codexThread, usage(100, 10), "gpt-5.5");
+    const complete = summarizeThreadSpend([measured], spendThreads);
+    expect(complete.partial).toBe(false);
+    const spend = summarizeThreadSpend(
+      [
+        measured,
+        measured,
+        spendTurn(
+          "t2",
+          codexThread,
+          {
+            usageScope: "main_agent",
+            usageStatus: "partial",
+            hasSubagents: false,
+            inputTokens: 50,
+          },
+          "gpt-5.5",
+        ),
+        spendTurn("t3", codexThread, usage(9_999, 9_999, { localCommand: true }), "gpt-5.5"),
+      ],
+      spendThreads,
+    );
+    expect(spend.rows).toHaveLength(1);
+    expect(spend.rows[0]).toMatchObject({ turns: 2, totalTokens: 160, partial: true });
+    expect(spend.unmeasuredTurns).toBe(0);
+    expect(spend.partial).toBe(true);
+  });
+
+  it("matches the active row by agent and model", () => {
+    const [row] = summarizeThreadSpend(
+      [spendTurn("t1", codexThread, usage(1, 1), "gpt-5.5")],
+      spendThreads,
+    ).rows;
+    expect(isActiveSpendRow(row!, ProviderInstanceId.make("codex"), "gpt-5.5")).toBe(true);
+    expect(isActiveSpendRow(row!, ProviderInstanceId.make("codex"), "gpt-5.6")).toBe(false);
+    expect(isActiveSpendRow(row!, instanceId, "gpt-5.5")).toBe(false);
   });
 });

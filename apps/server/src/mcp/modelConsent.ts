@@ -45,3 +45,26 @@ export const requireModelConsent = Effect.fn("Elbo.requireModelConsent")(functio
     });
   }
 });
+
+export const requireDesktopConsent = Effect.fn("Elbo.requireDesktopConsent")(function* (
+  runId: string,
+  input: OrchestratorMcpDelegateTaskInput,
+  runtimeMode: RuntimeMode,
+) {
+  // Full access is the user's standing approval; every narrower mode asks each time.
+  if (runtimeMode === "full-access") return;
+  const answer = yield* askApproval({
+    key: "delegate-desktop",
+    state: yield* Effect.promise(() => approvalState([runId, "desktop", input])),
+    message: `Allow one subagent to see your screen and use your mouse and keyboard? Task: ${input.task.slice(0, 240)}`,
+  });
+  if (answer !== "accepted") {
+    return yield* new OrchestratorMcpFailure({
+      code: "invalid_request",
+      message:
+        answer === "asked"
+          ? "Waiting for your approval to control the desktop."
+          : "Controlling the desktop requires your approval. No subagent was started.",
+    });
+  }
+});

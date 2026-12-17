@@ -71,6 +71,7 @@ import { TimelineSystemDivider } from "./TimelineSystemDivider";
 import { subagentResumedSince } from "./V2LifecycleRow.logic";
 import { Button, InlineButton } from "../ui/button";
 import { T3Wordmark } from "../T3Wordmark";
+import { handoffEndpointNames, TimelineContextHandoff } from "./ContextHandoffCard";
 
 export type { HandoffTimelineRun } from "@t3tools/client-runtime/handoff";
 
@@ -110,10 +111,10 @@ export function V2LifecycleRow(props: {
   }
   if (item.type === "handoff") {
     return (
-      <EnvironmentHandoffRow
+      <TimelineContextHandoff
         environmentId={props.environmentId}
+        item={item}
         endpoints={resolveHandoffEndpoints(item, props.runs)}
-        failed={item.status === "failed"}
       />
     );
   }
@@ -643,19 +644,6 @@ function SubagentTimelineTooltip(
   );
 }
 
-function EnvironmentHandoffRow({
-  environmentId,
-  ...props
-}: {
-  readonly environmentId: EnvironmentId;
-  readonly endpoints: HandoffEndpoints;
-  readonly failed: boolean;
-}) {
-  const providers =
-    useAtomValue(serverEnvironment.providersValueAtom(environmentId)) ?? EMPTY_SERVER_PROVIDERS;
-  return <HandoffRow {...props} environmentId={environmentId} providers={providers} />;
-}
-
 /** Marks where `/clear` or an automation started a new provider session in this thread. */
 export function FreshSessionRow() {
   const gt = useGT();
@@ -740,17 +728,8 @@ function HandoffEndpoint(props: {
 }) {
   const entry = props.entries.find((candidate) => candidate.instanceId === props.instanceId);
   const showBadge = entry !== undefined && shouldShowInstanceBadge(entry, props.entries);
-  const model = props.model?.trim();
-  const providerModel =
-    model === undefined || model.length === 0
-      ? undefined
-      : entry?.models.find((candidate) => candidate.slug === model);
-  const label =
-    providerModel !== undefined
-      ? getTriggerDisplayModelName(providerModel, entry?.driverKind)
-      : model !== undefined && model.length > 0
-        ? model
-        : (entry?.displayName ?? props.instanceId);
+  const names = handoffEndpointNames(props.entries, props.instanceId, props.model);
+  const label = names.model ?? names.agent;
   const labelColor = providerTextColor(
     entry?.driverKind ?? ProviderDriverKind.make(props.instanceId),
   );

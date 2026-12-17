@@ -31,6 +31,7 @@ import { useV2ItemSupport } from "../../state/v2ItemSupport";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { SaveAsSkillButton } from "../skills/SaveAsSkillButton"; // team-layer
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -260,6 +261,10 @@ function AssistantMessageMeta({
       {!copyStreaming && message.text?.trim() && (
         <ReadAloudButton id={`${ctx.routeThreadKey}:${message.id}`} text={message.text} />
       )}
+      {/* team-layer: save a response as a portable SKILL.md */}
+      {!message.streaming && ctx.threadRef && message.text?.trim() ? (
+        <SaveAsSkillButton threadRef={ctx.threadRef} text={message.text} />
+      ) : null}
       {!message.streaming && (
         <SharedTooltipTrigger
           render={<p className="text-muted-foreground text-xs tabular-nums" />}

@@ -119,6 +119,11 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.teamAnswer]: AuthOrchestrationOperateScope,
   // team-layer: notes can steer agents ("Agents should know this").
   [WS_METHODS.teamNote]: AuthOrchestrationOperateScope,
+  [WS_METHODS.teamReviewStart]: AuthOrchestrationOperateScope, // team-layer
+  [WS_METHODS.teamReviewGet]: AuthOrchestrationOperateScope, // team-layer
+  [WS_METHODS.teamReviewCancel]: AuthOrchestrationOperateScope, // team-layer
+  [WS_METHODS.skillsList]: AuthOrchestrationReadScope, // team-layer
+  [WS_METHODS.skillsSave]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamMergeFix]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamSetupFacts]: AuthOrchestrationReadScope, // team-layer
   [WS_METHODS.teamSetupChoose]: AuthProvidersManageScope, // team-layer
@@ -160,6 +165,7 @@ export function clientRpcRequiredScopes(
       return [AuthOrchestrationOperateScope, AuthSourceControlWriteScope];
     case WS_METHODS.teamSaveForLater:
     case WS_METHODS.teamSetShipped:
+    case WS_METHODS.skillsSave:
       return [AuthOrchestrationOperateScope, AuthFilesystemWriteScope];
     case WS_METHODS.teamPlanSave:
     case WS_METHODS.teamPlanDecide:

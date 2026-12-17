@@ -5,6 +5,7 @@ import {
   type ServerProvider,
   type ServerProviderUsageLimits,
   type ServerProviderUsageWindow,
+  type ThreadId,
   type UsageLimitSourceSnapshots,
 } from "@t3tools/contracts";
 import {
@@ -32,6 +33,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { UsageAccessDialog } from "../usage/UsageAccessDialog";
 import { formatContextWindowCompactionMessage } from "./compaction.logic";
 import { ThreadDetailsSection } from "./ThreadDetailsSection";
+import { ThreadDetailsSpend } from "./ThreadTokenSpend";
 import {
   nextPoolReset,
   poolSources,
@@ -61,48 +63,67 @@ function limitTone(left: number): UsageTone {
   return null;
 }
 
-/** The selected provider's limit windows. Each row reads as room left and opens the usage page. */
+/**
+ * The selected provider's limit windows, then the thread's token spend. Each limit row reads as
+ * room left and opens the usage page.
+ */
 export function ThreadDetailsUsage({
   environmentId,
+  threadId,
   providerInstanceId,
   model,
   providers,
   sources,
-}: Omit<ThreadDetailsUsageInput, "contextWindow"> & { readonly environmentId: EnvironmentId }) {
+}: Omit<ThreadDetailsUsageInput, "contextWindow"> & {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+}) {
   const gt = useGT();
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
   const resolved = resolveThreadDetailsLimits(providerInstanceId, model, providers, sources, now);
   const quotas = resolveThreadHttpQuotas(providerInstanceId, sources);
-  if (!resolved && quotas.length === 0) return null;
+  const spend = (
+    <ThreadDetailsSpend
+      environmentId={environmentId}
+      threadId={threadId}
+      providerInstanceId={providerInstanceId}
+      model={model}
+      providers={providers}
+    />
+  );
+  if (!resolved && quotas.length === 0) return spend;
 
   return (
-    <ThreadDetailsSection
-      headingId="thread-details-usage-heading"
-      title={gt`Usage limits`}
-      showHeading={false}
-      data-thread-details-compact-rows
-    >
-      <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3 text-xs">
-        {resolved?.kind === "pool" ? (
-          resolved.windows.map((window) => <PoolRow key={window.id} window={window} now={now} />)
-        ) : resolved?.limits.needsUsageAccess && providerInstanceId !== null ? (
-          <UsageAccessRow
-            environmentId={environmentId}
-            instanceId={providerInstanceId}
-            providers={providers}
-          />
-        ) : (
-          resolved &&
-          (quotas.length === 0 || limitsNotice(resolved.limits) === null) && (
-            <InstanceRows limits={resolved.limits} now={now} />
-          )
-        )}
-        {quotas.map(({ key, accountLabel, window }) => (
-          <LimitRow key={key} window={window} now={now} accountLabel={accountLabel} />
-        ))}
-      </div>
-    </ThreadDetailsSection>
+    <>
+      <ThreadDetailsSection
+        headingId="thread-details-usage-heading"
+        title={gt`Usage limits`}
+        showHeading={false}
+        data-thread-details-compact-rows
+      >
+        <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3 text-xs">
+          {resolved?.kind === "pool" ? (
+            resolved.windows.map((window) => <PoolRow key={window.id} window={window} now={now} />)
+          ) : resolved?.limits.needsUsageAccess && providerInstanceId !== null ? (
+            <UsageAccessRow
+              environmentId={environmentId}
+              instanceId={providerInstanceId}
+              providers={providers}
+            />
+          ) : (
+            resolved &&
+            (quotas.length === 0 || limitsNotice(resolved.limits) === null) && (
+              <InstanceRows limits={resolved.limits} now={now} />
+            )
+          )}
+          {quotas.map(({ key, accountLabel, window }) => (
+            <LimitRow key={key} window={window} now={now} accountLabel={accountLabel} />
+          ))}
+        </div>
+      </ThreadDetailsSection>
+      {spend}
+    </>
   );
 }
 

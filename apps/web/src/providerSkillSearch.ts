@@ -10,12 +10,15 @@ import {
   scoreQueryMatch,
 } from "@t3tools/shared/searchRanking";
 
+const TEAM_SKILL_BOOST = 0.5;
+
 export function scoreProviderSkill(skill: ServerProviderSkill, query: string): number | null {
   const normalizedName = skill.name.toLowerCase();
   const normalizedLabel = formatProviderSkillDisplayName(skill).toLowerCase();
   const normalizedShortDescription = skill.shortDescription?.toLowerCase() ?? "";
   const normalizedDescription = skill.description?.toLowerCase() ?? "";
   const normalizedScope = skill.scope?.toLowerCase() ?? "";
+  const normalizedOrigin = skill.origin ?? "";
 
   const scores = [
     scoreQueryMatch({
@@ -60,13 +63,21 @@ export function scoreProviderSkill(skill: ServerProviderSkill, query: string): n
       prefixBase: 42,
       includesBase: 44,
     }),
+    // team-layer: "team" or "personal" finds the portable skills of that kind.
+    scoreQueryMatch({
+      value: normalizedOrigin,
+      query,
+      exactBase: 40,
+      prefixBase: 42,
+    }),
   ].filter((score): score is number => score !== null);
 
   if (scores.length === 0) {
     return null;
   }
 
-  return Math.min(...scores);
+  // team-layer: a team skill wins a tie, never a better match.
+  return Math.min(...scores) - (skill.origin === "team" ? TEAM_SKILL_BOOST : 0);
 }
 
 export function searchProviderSkills(

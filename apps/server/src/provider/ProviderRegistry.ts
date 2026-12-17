@@ -56,6 +56,7 @@ import {
   latestProviderVersionCacheKeys,
 } from "@t3tools/provider-core/server/maintenanceResolver";
 import type { ProviderSnapshotSource } from "./builtInProviderCatalog.ts";
+import { withPortableSkills } from "../skills/PortableSkills.ts"; // team-layer
 
 export type ProviderMaintenanceActionKind = "update";
 
@@ -101,6 +102,7 @@ export class ProviderRegistry extends Context.Service<
       readonly cwd: string;
       /** Directory the driver scans; the snapshot stays keyed by `cwd`. Defaults to `cwd`. */
       readonly scanCwd?: string;
+      readonly skillsChanged?: boolean;
       readonly fresh?: boolean;
     }) => Effect.Effect<ReadonlyArray<ServerProvider>>;
 
@@ -1271,6 +1273,7 @@ export const layer = Layer.effect(
       readonly instanceId: ProviderInstanceId;
       readonly cwd: string;
       readonly scanCwd?: string;
+      readonly skillsChanged?: boolean;
       readonly fresh?: boolean;
       // Set by an instance's own report that its workspace skills changed.
       readonly rescan?: ProviderInstance;
@@ -1309,6 +1312,7 @@ export const layer = Layer.effect(
         !provider.enabled ||
         (!input.fresh &&
           !input.rescan &&
+          !input.skillsChanged &&
           scannedFrom &&
           !isProviderWorkspaceSnapshotPending(scannedFrom) &&
           isProviderWorkspaceSnapshotCurrent(scannedFrom, DateTime.toEpochMillis(now)))
@@ -1339,10 +1343,16 @@ export const layer = Layer.effect(
         : Effect.succeed(scannedFrom);
       const runScan = refreshMachineSnapshot.pipe(
         Effect.flatMap((scanBase) =>
-          Effect.map(snapshotForCwd(input.scanCwd ?? input.cwd), (scopedSnapshot) => ({
-            scanBase,
-            scopedSnapshot,
-          })),
+          snapshotForCwd(input.scanCwd ?? input.cwd).pipe(
+            // team-layer: portable `.team/skills` and `~/.elbo/skills` join every provider's list.
+            Effect.flatMap((scopedSnapshot) =>
+              withPortableSkills(scopedSnapshot, input.scanCwd ?? input.cwd).pipe(
+                Effect.provideService(FileSystem.FileSystem, fileSystem),
+                Effect.provideService(Path.Path, path),
+              ),
+            ),
+            Effect.map((scopedSnapshot) => ({ scanBase, scopedSnapshot })),
+          ),
         ),
         // Scans fail on error; returned inventory remains valid even when provider health reports an error.
         Effect.flatMap(({ scanBase, scopedSnapshot }) =>
@@ -1404,7 +1414,8 @@ export const layer = Layer.effect(
           const inFlight = yield* Ref.modify(workspaceRefreshesRef, (refreshes) => {
             const current = refreshes.get(instance);
             const running = current?.get(input.cwd);
-            if (!input.fresh && running) return [running, refreshes] as const;
+            if (!input.fresh && !input.skillsChanged && running)
+              return [running, refreshes] as const;
             const next = new Map(refreshes);
             next.set(instance, new Map(current).set(input.cwd, token));
             return [undefined, next] as const;

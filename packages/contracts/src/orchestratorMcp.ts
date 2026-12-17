@@ -194,6 +194,9 @@ export const OrchestratorMcpDelegateTaskInput = Schema.Struct({
     description: "Mode 'wait' only. At most 45 s. A timeout does not cancel the child.",
   }),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
+  desktop: Schema.optional(Schema.Boolean).annotate({
+    description: "true only for a requested desktop GUI step. Needs consent; one at a time.",
+  }),
   runtimeMode: Schema.optional(
     OrchestratorMcpRuntimeMode.annotate({
       description:
@@ -802,6 +805,16 @@ export type OrchestratorMcpEnvironmentLinksResult =
   typeof OrchestratorMcpEnvironmentLinksResult.Type;
 
 export const OrchestratorMcpCapabilitiesResult = Schema.Struct({
+  // team-layer: older servers omit desktop discovery.
+  desktop: Schema.optional(
+    Schema.Struct({
+      available: Schema.Boolean,
+      providerInstanceId: Schema.optional(ProviderInstanceId),
+      model: Schema.optional(Schema.String),
+      reason: Schema.String,
+      requiresConsent: Schema.Boolean,
+    }),
+  ),
   parentThreadId: Schema.NullOr(ThreadId),
   inheritedProviderInstanceId: Schema.NullOr(ProviderInstanceId),
   inheritedModel: Schema.NullOr(Schema.String),

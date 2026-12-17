@@ -14,6 +14,7 @@ import * as VcsStatusBroadcaster from "../vcs/VcsStatusBroadcaster.ts";
 import * as WorkspaceEntries from "../workspace/WorkspaceEntries.ts";
 import * as CheckpointCapture from "./CheckpointCaptureService.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
+import { makeScratchRepoAssignment } from "./ScratchRepoAssignment.ts";
 
 const REPOSITORY_REFRESH_CONCURRENCY = 4;
 
@@ -64,7 +65,13 @@ export class RunFinalizationService extends Context.Service<
   }
 >()("t3/orchestration-v2/RunFinalizationService") {}
 
+// team-layer: Production supplies workspace services separately from replay harnesses.
+class AssignmentObserver extends Context.Reference<
+  Effect.Success<typeof makeScratchRepoAssignment>
+>("t3/orchestration-v2/AssignmentObserver", { defaultValue: () => () => Effect.void }) {}
 const make = Effect.gen(function* () {
+  const assignScratchThreadToRepo = yield* AssignmentObserver;
+  const assignments = yield* FiberMap.make<ThreadId>();
   const checkpointCapture = yield* CheckpointCapture.CheckpointCaptureServiceV2;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
   const observer = yield* RunFinalizationObserver;
@@ -104,11 +111,15 @@ const make = Effect.gen(function* () {
     }
     const cwds = refresh.scopes.flatMap((scope) => (scope.hasCheckpointForRun ? [scope.cwd] : []));
     if (cwds.length > 0) yield* observer.refreshRepositories({ threadId: input.threadId, cwds });
+    // Scratch checkpoints are excluded roots, so a run without checkpoints can still have
+    // edited an outside repository; the assignment reads those edits from the run's items.
+    yield* FiberMap.run(assignments, input.threadId, assignScratchThreadToRepo({ ...input, cwds }));
   });
   return RunFinalizationService.of({ finalize });
 });
 
 export const layer = Layer.effect(RunFinalizationService, make);
+export const layerAssignment = Layer.effect(AssignmentObserver, makeScratchRepoAssignment);
 
 export const layerObserver = Layer.effect(
   RunFinalizationObserver,

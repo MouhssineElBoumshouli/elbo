@@ -1387,6 +1387,20 @@ export const OrchestrationV2HistoricalMessage = Schema.Struct({
 });
 export type OrchestrationV2HistoricalMessage = typeof OrchestrationV2HistoricalMessage.Type;
 
+/** What a handoff carried to the target agent, recorded when it was prepared. */
+export const OrchestrationV2ContextHandoffStats = Schema.Struct({
+  fromProviderInstanceId: ProviderInstanceId,
+  toProviderInstanceId: ProviderInstanceId,
+  fromModel: Schema.optional(TrimmedNonEmptyString),
+  toModel: Schema.optional(TrimmedNonEmptyString),
+  selectedItems: NonNegativeInt,
+  omittedItems: NonNegativeInt,
+  summaryBytes: NonNegativeInt,
+  estimatedTokens: NonNegativeInt,
+  budgetTokens: Schema.optional(NonNegativeInt),
+});
+export type OrchestrationV2ContextHandoffStats = typeof OrchestrationV2ContextHandoffStats.Type;
+
 export const OrchestrationV2ContextHandoff = Schema.Struct({
   id: ContextHandoffId,
   transferId: Schema.optional(Schema.NullOr(ContextTransferId)),
@@ -1426,6 +1440,8 @@ export const OrchestrationV2ContextHandoff = Schema.Struct({
     }),
   ),
   detailInTurnItem: Schema.optional(Schema.Literal(true)),
+  /** Absent on handoffs stored before stats were recorded. */
+  stats: Schema.optional(OrchestrationV2ContextHandoffStats),
   createdByProviderInstanceId: Schema.NullOr(ProviderInstanceId),
   createdAt: Schema.DateTimeUtc,
   updatedAt: Schema.DateTimeUtc,

@@ -50,6 +50,7 @@ import type {
 import { useNavigate } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useState } from "react";
 
+import { TeamReviewAction } from "./TeamReviewAction";
 import { Button } from "~/components/ui/button";
 import { toastManager } from "~/components/ui/toast";
 import { cn } from "~/lib/utils";
@@ -478,6 +479,11 @@ export function MergePairList(props: {
               {...(afterConflict === undefined ? {} : { afterConflict })}
             />
             <CheckNowButton environmentId={props.environmentId} pair={pair} />
+            <TeamReviewAction
+              key={JSON.stringify([pair.mine.commit, pair.other.commit])}
+              environmentId={props.environmentId}
+              pair={pair}
+            />
             {offer !== null && afterConflict === undefined ? (
               <UpdateButton
                 environmentId={props.environmentId}

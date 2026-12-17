@@ -284,6 +284,14 @@
       "types": "./src/state/teamNotes.ts",
       "default": "./src/state/teamNotes.ts"
     },
+    "./state/teamReview": {
+      "types": "./src/state/teamReview.ts",
+      "default": "./src/state/teamReview.ts"
+    },
+    "./state/portableSkills": {
+      "types": "./src/state/portableSkills.ts",
+      "default": "./src/state/portableSkills.ts"
+    },
     "./state/teamMerging": {
       "types": "./src/state/teamMerging.ts",
       "default": "./src/state/teamMerging.ts"

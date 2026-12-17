@@ -143,6 +143,10 @@ export const ServerProviderSkill = Schema.Struct({
   userInvocationOnly: Schema.optional(Schema.Boolean),
   /** Claude user-invocable:false: only agents can invoke; composers must hide the slash command. */
   userInvocable: Schema.optional(Schema.Boolean),
+  // team-layer: portable SKILL.md skills; absent origin means the provider found it.
+  origin: Schema.optional(Schema.Literals(["provider", "team", "personal"])),
+  locked: Schema.optional(Schema.Boolean),
+  contentHash: Schema.optional(Schema.String),
 });
 export type ServerProviderSkill = typeof ServerProviderSkill.Type;
 

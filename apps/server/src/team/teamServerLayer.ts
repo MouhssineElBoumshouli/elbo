@@ -22,6 +22,7 @@ import { TeamClaimAutoReleaseLive } from "./TeamClaimAutoRelease.ts";
 import * as TeamFeed from "./TeamFeed.ts";
 import * as TeamCombineCheck from "./TeamCombineCheck.ts";
 import * as TeamMergeCheck from "./TeamMergeCheck.ts";
+import * as TeamReview from "./review/TeamReview.ts"; // team-layer
 import * as TeamMergeFix from "./TeamMergeFix.ts";
 import { TeamGuardLive } from "./TeamGuard.ts";
 import { TeamPushedBranchesLive } from "./TeamPushedBranches.ts";
@@ -55,6 +56,7 @@ export const layer = Layer.mergeAll(
   ProblemReportEventsLive,
 ).pipe(
   Layer.provideMerge(TeamSetup.layer),
+  Layer.provideMerge(TeamReview.layer),
   Layer.provideMerge(TeamMergeFix.layer),
   Layer.provideMerge(TeamCombineCheck.layer),
   Layer.provideMerge(TeamMergeCheck.layer),

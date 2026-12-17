@@ -349,6 +349,8 @@ import * as TeamQuestions from "./team/TeamQuestions.ts"; // team-layer
 import { elboProjectsRoot } from "./team/newProjectFolder.ts"; // team-layer
 import { refreshWindowsPath } from "./team/setup/windowsPath.ts"; // team-layer
 import * as TeamNotes from "./team/TeamNotes.ts"; // team-layer
+import * as TeamReview from "./team/review/TeamReview.ts"; // team-layer
+import { makeSkillsRpcHandlers } from "./skills/skillsRpc.ts"; // team-layer
 import * as TeamMergeFix from "./team/TeamMergeFix.ts"; // team-layer
 import * as TeamSetup from "./team/setup/TeamSetup.ts"; // team-layer
 import * as TeamPlanning from "./team/planning/TeamPlanning.ts"; // team-layer
@@ -2191,6 +2193,8 @@ export const layerWsRpc = (
       const teamChoices = yield* TeamChoices.TeamChoices; // team-layer: the warning card
       const teamQuestions = yield* TeamQuestions.TeamQuestions; // team-layer: "Ask"
       const teamNotes = yield* TeamNotes.TeamNotes; // team-layer: notes
+      const teamReview = yield* TeamReview.TeamReview; // team-layer
+      const skillsRpc = yield* makeSkillsRpcHandlers(); // team-layer: portable skills
       const teamMergeFix = yield* TeamMergeFix.TeamMergeFix; // team-layer: "Fix it"
       const teamSetup = yield* TeamSetup.TeamSetup; // team-layer: Check my setup
       const teamPlanning = yield* TeamPlanning.TeamPlanning; // team-layer: planning
@@ -4712,6 +4716,11 @@ export const layerWsRpc = (
         [WS_METHODS.teamChoose]: (input) => teamChoices.choose(input),
         [WS_METHODS.teamAnswer]: (input) => teamQuestions.answer(input),
         [WS_METHODS.teamNote]: (input) => teamNotes.act(input), // team-layer
+        [WS_METHODS.teamReviewStart]: (input) => teamReview.start(input), // team-layer
+        [WS_METHODS.teamReviewGet]: (input) => teamReview.get(input), // team-layer
+        [WS_METHODS.teamReviewCancel]: (input) => teamReview.cancel(input), // team-layer
+        [WS_METHODS.skillsList]: skillsRpc.list, // team-layer
+        [WS_METHODS.skillsSave]: skillsRpc.save, // team-layer
         [WS_METHODS.teamMergeFix]: (input) => teamMergeFix.act(input), // team-layer
         [WS_METHODS.teamSetupFacts]: (input) => teamSetup.facts(input), // team-layer
         [WS_METHODS.teamSetupChoose]: (input) => teamSetup.choose(input), // team-layer

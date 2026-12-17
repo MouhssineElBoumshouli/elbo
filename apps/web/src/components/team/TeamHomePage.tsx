@@ -33,6 +33,7 @@ import {
   ActivityIcon,
   ArrowUpRightIcon,
   BellDotIcon,
+  BookMarkedIcon,
   FolderGit2Icon,
   HouseIcon,
   MessageSquareIcon,
@@ -58,6 +59,7 @@ import { ScrollArea } from "../ui/scroll-area";
 import { SidebarInset } from "../ui/sidebar";
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
+import { SkillsManagerDialog } from "../skills/SkillsManagerDialog";
 import { TeamFace } from "./TeamHolderMarks";
 import { TeamMergingList } from "./TeamMerging";
 import { TeamNotes } from "./TeamNotes";
@@ -206,6 +208,7 @@ export function TeamHomePage(props: {
   );
   const realProjects = envProjects.filter((entry) => !isScratchProject(entry, scratchRoot));
   const currentIsScratch = project !== null && isScratchProject(project, scratchRoot);
+  const [skillsOpen, setSkillsOpen] = useState(false);
 
   const teams = useTeamFeed(environmentId);
   const projectTeam = findProjectTeam(teams, projectId);
@@ -271,6 +274,10 @@ export function TeamHomePage(props: {
               {title}
             </span>
             <span className="grow" />
+            <Button size="compact" variant="ghost" onClick={() => setSkillsOpen(true)}>
+              <BookMarkedIcon className="size-3.5" />
+              Skills
+            </Button>
             <Button size="compact" variant="ghost" onClick={() => void navigate({ to: "/join" })}>
               <UserPlusIcon className="size-3.5" />
               Join a team
@@ -281,6 +288,12 @@ export function TeamHomePage(props: {
             </Button>
           </div>
         </WorkspacePageHeader>
+        <SkillsManagerDialog
+          open={skillsOpen}
+          onOpenChange={setSkillsOpen}
+          environmentId={environmentId}
+          projectId={currentIsScratch ? null : projectId}
+        />
 
         <ScrollArea className="min-h-0 flex-1">
           <WorkspacePageContainer width="wide" data-team-home={solo ? "solo" : "team"}>

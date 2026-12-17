@@ -96,6 +96,15 @@ it.layer(layerTest)("ContextHandoffService legacy import", (it) => {
       assert.deepStrictEqual(handoff.fromProviderThreadIds, []);
       assert.include(handoff.summaryText, "What did we decide?");
       assert.include(handoff.summaryText, "keep the migration lightweight");
+      assert.deepStrictEqual(handoff.stats, {
+        fromProviderInstanceId: ProviderInstanceId.make("legacy"),
+        toProviderInstanceId: ProviderInstanceId.make("codex"),
+        selectedItems: 2,
+        omittedItems: 0,
+        summaryBytes: Buffer.byteLength(handoff.summaryText, "utf8"),
+        estimatedTokens: Math.ceil(Buffer.byteLength(handoff.summaryText, "utf8") / 4),
+      });
+      assert.notProperty(handoff.stats, "budgetTokens");
     }),
   );
 
@@ -121,6 +130,8 @@ it.layer(layerTest)("ContextHandoffService legacy import", (it) => {
 
       assert.include(handoff.summaryText, "Assistant:\n... final words");
       assert.notInclude(handoff.summaryText, "OLDER_TURN");
+      assert.equal(handoff.stats?.selectedItems, handoff.history?.messages.length);
+      assert.equal(handoff.stats?.omittedItems, handoff.history?.omittedItems);
     }),
   );
 });
@@ -151,6 +162,12 @@ it.layer(layerTest)("ContextHandoffService token cap", (it) => {
         ["Write a plan", replyText],
       );
       assert.equal(handoff.history?.omittedItems, 0);
+      assert.equal(handoff.stats?.fromProviderInstanceId, ProviderInstanceId.make("codex"));
+      assert.equal(handoff.stats?.toProviderInstanceId, ProviderInstanceId.make("claude"));
+      assert.equal(handoff.stats?.selectedItems, 2);
+      assert.equal(handoff.stats?.omittedItems, 0);
+      assert.equal(handoff.stats?.summaryBytes, Buffer.byteLength(handoff.summaryText, "utf8"));
+      assert.isAbove(handoff.stats?.budgetTokens ?? 0, 0);
     }),
   );
 });
@@ -186,6 +203,17 @@ it.effect("caps the side chat context block without summarizing discarded parent
     });
     const context = handoff.summaryText;
     assert.isBelow(summarizedItems, parentItems.length);
+    const carriedLines = context
+      .split("\n")
+      .filter((line) => line.startsWith("- Assistant: ") || line.startsWith("- User: ")).length;
+    assert.equal(handoff.stats?.selectedItems, carriedLines);
+    assert.equal(
+      (handoff.stats?.selectedItems ?? 0) + (handoff.stats?.omittedItems ?? 0),
+      parentItems.length,
+    );
+    assert.isAbove(handoff.stats?.omittedItems ?? 0, 0);
+    // A side chat context is not budgeted history, so it records no budget.
+    assert.isUndefined(handoff.stats?.budgetTokens);
 
     assert.include(context, "- Earlier items truncated.");
     assert.notInclude(context, "item-0 ");
@@ -418,3 +446,31 @@ it.effect("portable fork history stops at /clear (freshContext) and drops ancest
     assert.deepEqual(texts, ["after clear"]);
   }),
 );
+
+it("sizes handoff stats in UTF-8 bytes with the budget's token estimate", () => {
+  const stats = ContextHandoffService.contextHandoffStats({
+    fromProviderInstanceId: ProviderInstanceId.make("antigravity"),
+    toProviderInstanceId: ProviderInstanceId.make("codex"),
+    selectedItems: 14,
+    omittedItems: 6,
+    summaryText: "héllo 😀",
+    budgetTokens: 32_000,
+  });
+  assert.deepStrictEqual(stats, {
+    fromProviderInstanceId: ProviderInstanceId.make("antigravity"),
+    toProviderInstanceId: ProviderInstanceId.make("codex"),
+    selectedItems: 14,
+    omittedItems: 6,
+    summaryBytes: 11,
+    estimatedTokens: 3,
+    budgetTokens: 32_000,
+  });
+  assert.notProperty(
+    ContextHandoffService.contextHandoffStats({
+      ...stats,
+      summaryText: "",
+      budgetTokens: undefined,
+    }),
+    "budgetTokens",
+  );
+});

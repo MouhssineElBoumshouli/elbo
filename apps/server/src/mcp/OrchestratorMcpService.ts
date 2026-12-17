@@ -1,4 +1,6 @@
-import { requireModelConsent } from "../mcp/modelConsent.ts"; // team-layer
+import { discoverDesktopCapability } from "./DesktopCapability.ts";
+import { requireDesktopConsent, requireModelConsent } from "../mcp/modelConsent.ts"; // team-layer
+import { claimDesktop, DesktopLease, holdDesktop } from "./DesktopLease.ts";
 import {
   CommandId,
   ProviderDriverKind,
@@ -1472,6 +1474,8 @@ const make = Effect.gen(function* () {
   const gitDriver = yield* GitVcsDriver.GitVcsDriver;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const remoteDelegation = yield* RemoteDelegation.RemoteDelegation;
+  const desktopLease = yield* DesktopLease;
+  const serviceScope = yield* Effect.scope;
 
   const requireProject = (projectId: ProjectId) =>
     projects.getById(projectId).pipe(
@@ -3001,7 +3005,7 @@ const make = Effect.gen(function* () {
       const inherited = parent?.thread.modelSelection;
       const searchTerms =
         input.search?.normalize("NFD").toLowerCase().split(/\s+/).filter(Boolean) ?? [];
-      return {
+      const result = {
         parentThreadId: parent?.thread.id ?? null,
         inheritedProviderInstanceId: inherited?.instanceId ?? null,
         inheritedModel: inherited?.model ?? null,
@@ -3077,7 +3081,10 @@ const make = Effect.gen(function* () {
           scheduledTasks: true,
           maxBatchThreads: 20,
         },
-      };
+      } satisfies OrchestratorMcpCapabilitiesResult;
+      // team-layer: use the same project restrictions as delegate_task.
+      const desktop = yield* discoverDesktopCapability(result.providers, limits.runtimeMode);
+      return { ...result, desktop };
     }),
     delegateTask: Effect.fn("OrchestratorMcpService.delegateTask")(function* (callerScope, input) {
       const title = firstLineTitle(input.title);
@@ -3086,6 +3093,11 @@ const make = Effect.gen(function* () {
           ? undefined
           : PeerForwarding.remoteTarget(callerScope, input.target.environmentId);
       if (input.target !== undefined && environmentId !== undefined) {
+        if (input.desktop === true)
+          return yield* failure(
+            "invalid_request",
+            "Desktop tasks run on this machine. Omit target.environmentId.",
+          );
         yield* requireCapability(callerScope);
         const scope = yield* requireThreadScope(callerScope, "delegate_task");
         // The task's child runs as an ordinary thread there; this thread keeps the task.
@@ -3155,6 +3167,22 @@ const make = Effect.gen(function* () {
           input,
           parent.thread.runtimeMode,
         );
+      }
+      // team-layer: the desktop is one shared device, so a GUI child needs consent and the lease.
+      const wantsDesktop = input.desktop === true && !isRetryOfAcceptedDelegation;
+      if (wantsDesktop) {
+        const desktop = yield* discoverDesktopCapability(
+          providers
+            .filter((provider) => provider.instanceId === target.modelSelection.instanceId)
+            .map((provider) => ({
+              driverKind: provider.driver,
+              providerInstanceId: provider.instanceId,
+              canRunChildTask: true,
+            })),
+          parent.thread.runtimeMode,
+        );
+        if (!desktop.available) return yield* failure("invalid_request", desktop.reason);
+        yield* requireDesktopConsent(parentRun.id, input, parent.thread.runtimeMode);
       }
       let workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy | undefined;
       if (
@@ -3227,10 +3255,13 @@ const make = Effect.gen(function* () {
         };
       }
       const parentNodeId = parentRun.rootNodeId;
+      let desktopLeaseId: string | undefined;
+      let desktopHeld = false;
       // The command commits the child's preparing run, which only this call
       // prepares, so a caller that goes away must not stop it in between.
       return yield* Effect.uninterruptibleMask((restore) =>
         Effect.gen(function* () {
+          if (wantsDesktop) desktopLeaseId = yield* claimDesktop(desktopLease, commandId);
           // ThreadManagementService.dispatch is the chokepoint for this command
           // type's own enablement check, using the same command id and its
           // receipt-replay exemption, so no separate assert runs here.
@@ -3292,10 +3323,26 @@ const make = Effect.gen(function* () {
               runId: childRunEvent.event.payload.id,
             });
           }
+          if (desktopLeaseId !== undefined) {
+            const finished = readTask(scope, taskId).pipe(
+              Effect.map((task) => isTerminalTaskStatus(task.status)),
+              // A task that can no longer be read cannot be using the desktop.
+              Effect.orElseSucceed(() => true),
+            );
+            yield* holdDesktop(desktopLease, desktopLeaseId, finished, serviceScope);
+            desktopHeld = true;
+          }
           return yield* input.mode === "wait"
             ? awaitTask(scope, taskId, key, input.timeoutMs, restore)
             : restore(readTask(scope, taskId, false, true));
         }),
+      ).pipe(
+        // Until the holder runs, a failed or cancelled launch must free the desktop itself.
+        Effect.onExit(() =>
+          desktopHeld || desktopLeaseId === undefined
+            ? Effect.void
+            : desktopLease.release(desktopLeaseId),
+        ),
       );
     }),
     taskStatus: Effect.fn("OrchestratorMcpService.taskStatus")(function* (callerScope, taskId) {
@@ -4205,4 +4252,4 @@ export const layer: Layer.Layer<
   | SecretRequests.SecretRequests
   | ServerSettings.ServerSettingsService
   | RemoteDelegation.RemoteDelegation
-> = Layer.effect(OrchestratorMcpService, make);
+> = Layer.effect(OrchestratorMcpService, make).pipe(Layer.provide(DesktopLease.layer));

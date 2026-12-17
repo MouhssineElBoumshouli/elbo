@@ -1,6 +1,7 @@
 import {
   type OrchestrationV2AppThread,
   OrchestrationV2ContextHandoff,
+  type OrchestrationV2ContextHandoffStats,
   type OrchestrationV2TurnItem,
   type OrchestrationV2Run,
   type OrchestrationV2ThreadProjection,
@@ -17,6 +18,7 @@ import * as Schema from "effect/Schema";
 
 import {
   DEFAULT_HANDOFF_TOKEN_CAP,
+  estimateTextTokens,
   handoffTokenCapConfig,
   handoffByteCap,
   handoffCoverage,
@@ -232,6 +234,16 @@ export const readForkHistoryItems = Effect.fn(
   return [...(yield* readInheritedHandoffItems(projectionStore, source.thread)), ...own.items];
 });
 
+// The item types summarizeDeltaItem writes a line for; counting omissions reads only the type.
+const SUMMARIZED_DELTA_ITEM_TYPES: ReadonlySet<OrchestrationV2TurnItem["type"]> = new Set([
+  "user_message",
+  "assistant_message",
+  "command_execution",
+  "file_change",
+  "checkpoint",
+  "handoff",
+]);
+
 function summarizeDeltaItem(item: OrchestrationV2TurnItem): string | null {
   switch (item.type) {
     case "user_message":
@@ -279,6 +291,13 @@ export function makeSideChatContext(input: {
   readonly parentThreadId: ThreadId;
   readonly digest: ReadonlyArray<string | OrchestrationV2TurnItem>;
 }): string {
+  return buildSideChatContext(input).text;
+}
+
+function buildSideChatContext(input: {
+  readonly parentThreadId: ThreadId;
+  readonly digest: ReadonlyArray<string | OrchestrationV2TurnItem>;
+}): { readonly text: string; readonly keptItems: number; readonly omittedItems: number } {
   const framing =
     "You are in a side chat beside the main thread. The main thread may still be running in the same worktree. Answer the user's questions; do not continue or redo the main thread's task.";
   const header = "Main thread activity since this side chat's starting point:";
@@ -286,6 +305,7 @@ export function makeSideChatContext(input: {
   const footer = `Use t3_thread_read on thread ${input.parentThreadId} to see the main thread's live state.`;
   const kept: Array<string> = [];
   let omitted = false;
+  let omittedItems = 0;
   // The cap covers the whole block, so the fixed lines are reserved before any digest line.
   let remaining =
     SIDE_CHAT_CONTEXT_MAX_CHARS - [framing, "", header, truncated, "", footer].join("\n").length;
@@ -295,17 +315,49 @@ export function makeSideChatContext(input: {
     if (line === null) continue;
     if (line.length + 1 > remaining) {
       omitted = true;
+      // Discarded history is counted by type, never summarized.
+      omittedItems = input.digest
+        .slice(0, index + 1)
+        .filter(
+          (candidate) =>
+            typeof candidate === "string" || SUMMARIZED_DELTA_ITEM_TYPES.has(candidate.type),
+        ).length;
       break;
     }
     kept.unshift(line);
     remaining -= line.length + 1;
   }
-  return [
-    framing,
-    ...(kept.length === 0 ? [] : ["", header, ...(omitted ? [truncated] : []), ...kept]),
-    "",
-    footer,
-  ].join("\n");
+  return {
+    text: [
+      framing,
+      ...(kept.length === 0 ? [] : ["", header, ...(omitted ? [truncated] : []), ...kept]),
+      "",
+      footer,
+    ].join("\n"),
+    keptItems: kept.length,
+    omittedItems,
+  };
+}
+
+/** Sizes what a handoff carries, with the same token estimate the budget uses. */
+export function contextHandoffStats(input: {
+  readonly fromProviderInstanceId: ProviderInstanceId;
+  readonly toProviderInstanceId: ProviderInstanceId;
+  readonly selectedItems: number;
+  readonly omittedItems: number;
+  readonly summaryText: string;
+  readonly budgetTokens?: number | undefined;
+}): OrchestrationV2ContextHandoffStats {
+  const summaryBytes = Buffer.byteLength(input.summaryText, "utf8");
+  return {
+    fromProviderInstanceId: input.fromProviderInstanceId,
+    toProviderInstanceId: input.toProviderInstanceId,
+    selectedItems: input.selectedItems,
+    omittedItems: input.omittedItems,
+    summaryBytes,
+    estimatedTokens: estimateTextTokens(input.summaryText),
+    ...(input.budgetTokens === undefined ? {} : { budgetTokens: input.budgetTokens }),
+  };
 }
 
 /** Side chat context is prepended to the provider prompt, never replayed as budgeted history. */
@@ -376,6 +428,8 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
     const historyBudget = handoffByteCap(
       yield* handoffTokenCapConfig.pipe(Effect.orElseSucceed(() => DEFAULT_HANDOFF_TOKEN_CAP)),
     );
+    // The history byte cap in tokens, at the four bytes per token the selection assumes.
+    const historyBudgetTokens = Math.floor(historyBudget / 4);
 
     const prepareLegacyImport = Effect.fn("orchestrationV2.contextHandoff.prepareLegacyImport")(
       function* (input: {
@@ -413,6 +467,7 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
           coverage,
           budget: historyBudget,
         });
+        const summaryText = makeLegacyImportSummary(input.items);
         return {
           id: handoffId,
           transferId: null,
@@ -424,13 +479,20 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
           strategy: "manual_context",
           status: "ready",
           summaryMessageId: null,
-          summaryText: makeLegacyImportSummary(input.items),
+          summaryText,
           history: {
             messages: selected.messages,
             coverage,
             omittedItems: selected.omittedItems,
             omittedItemIds: selected.omittedItemIds,
           },
+          stats: contextHandoffStats({
+            fromProviderInstanceId: ProviderInstanceId.make("legacy"),
+            toProviderInstanceId: input.toProviderInstanceId,
+            selectedItems: selected.messages.length,
+            omittedItems: selected.omittedItems,
+            summaryText,
+          }),
           createdByProviderInstanceId: null,
           createdAt: input.createdAt,
           updatedAt: input.createdAt,
@@ -483,6 +545,7 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
           coverage,
           budget: historyBudget,
         });
+        const summaryText = makeForkDeltaSummary(input);
         return {
           id: handoffId,
           transferId: input.transferId,
@@ -494,13 +557,20 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
           strategy: "fork_delta_summary",
           status: "ready",
           summaryMessageId: null,
-          summaryText: makeForkDeltaSummary(input),
+          summaryText,
           history: {
             messages: selected.messages,
             coverage,
             omittedItems: selected.omittedItems,
             omittedItemIds: selected.omittedItemIds,
           },
+          stats: contextHandoffStats({
+            fromProviderInstanceId: input.fromProviderInstanceId,
+            toProviderInstanceId: input.toProviderInstanceId,
+            selectedItems: selected.messages.length,
+            omittedItems: selected.omittedItems,
+            summaryText,
+          }),
           createdByProviderInstanceId: null,
           createdAt: input.createdAt,
           updatedAt: input.createdAt,
@@ -567,6 +637,7 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
         coverage,
         budget: historyBudget,
       });
+      const summaryText = renderHistory(selected.messages, selected.context);
       return {
         id: handoffId,
         transferId: input.transferId,
@@ -578,13 +649,21 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
         strategy: input.strategy,
         status: "ready",
         summaryMessageId: null,
-        summaryText: renderHistory(selected.messages, selected.context),
+        summaryText,
         history: {
           messages: selected.messages,
           coverage,
           omittedItems: selected.omittedItems,
           omittedItemIds: selected.omittedItemIds,
         },
+        stats: contextHandoffStats({
+          fromProviderInstanceId: input.fromProviderInstanceId,
+          toProviderInstanceId: input.toProviderInstanceId,
+          selectedItems: selected.messages.length,
+          omittedItems: selected.omittedItems,
+          summaryText,
+          budgetTokens: historyBudgetTokens,
+        }),
         createdByProviderInstanceId: null,
         createdAt: input.createdAt,
         updatedAt: input.createdAt,
@@ -612,6 +691,10 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
               }),
           ),
         );
+      const context = buildSideChatContext({
+        parentThreadId: input.parentThreadId,
+        digest: input.parentItems,
+      });
       return {
         id: handoffId,
         transferId: input.transferId,
@@ -623,9 +706,13 @@ const makeContextHandoffService = Effect.fn("orchestrationV2.ContextHandoffServi
         strategy: "manual_context",
         status: "ready",
         summaryMessageId: null,
-        summaryText: makeSideChatContext({
-          parentThreadId: input.parentThreadId,
-          digest: input.parentItems,
+        summaryText: context.text,
+        stats: contextHandoffStats({
+          fromProviderInstanceId: input.fromProviderInstanceId,
+          toProviderInstanceId: input.toProviderInstanceId,
+          selectedItems: context.keptItems,
+          omittedItems: context.omittedItems,
+          summaryText: context.text,
         }),
         createdByProviderInstanceId: null,
         createdAt: input.createdAt,

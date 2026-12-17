@@ -10646,7 +10646,58 @@
   "5050d02bde9c371f": "Показать/скрыть имя аккаунта",
   "5c40f1cc9782862d": "Нажмите, чтобы показать аккаунт",
   "e8077c880effb48e": "Нажмите, чтобы скрыть аккаунт",
+  "4c6030f2a3a9892f": ["Thread token spend: at least ", ["total"], " tokens"],
+  "471be16a55d5d352": ["Thread token spend: ", ["total"], " tokens"],
+  "3efc0c253b8a6ed2": [["total"], "+ tok"],
+  "6805d60a269f2843": [["total"], " tok"],
+  "c780c6dc750563e7": ["Thread token spend · ", ["total"], "+ tokens"],
+  "e1878312a2941d06": ["Thread token spend · ", ["total"], " tokens"],
   "6df4c22a9ae17336": "Управление использованием",
+  "c2632582a9fb74dd": "What changed since this agent last saw the thread",
+  "a8d45b9daebac8e1": "The thread's history",
+  "f6bb7aeab608a052": "What changed in the fork",
+  "292fef163ad751b4": "A checkpoint summary",
+  "a719108fb2a19a75": "Context from the parent thread",
+  "85786c740bc1ef12": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " item carried, ", ["omitted"], " omitted"],
+        "other": [["count"], " items carried, ", ["omitted"], " omitted"]
+      }
+    ]
+  ],
+  "5ff752d312b17337": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " item carried"],
+        "other": [["count"], " items carried"]
+      }
+    ]
+  ],
+  "58ed2a6c24c4725b": ["≈", ["tokens"], " tokens"],
+  "29bb51c0edcdcbf8": "Context handoff failed",
+  "50f167ba2a9765f4": "Передача контекста",
+  "d4808389748aa5b3": "Context handoff details",
+  "58ed033cca5d7eb0": "From",
+  "9d535c6fa32633a9": "Imported history",
+  "31391221849533b5": "To",
+  "62a74778dee0f388": "Coverage",
+  "f18caa9f0b99c432": "Imported thread history",
+  "ebcf75b5fc5a8567": ["turn ", ["turn"]],
+  "045395f5f8a2170b": ["turns ", ["from"], " to ", ["to"]],
+  "3df41a55960a8424": "Handoff details are not available for this handoff.",
+  "eb7268008024350c": "Items",
+  "69f65b45a699f767": [["carried"], " carried · ", ["omitted"], " omitted"],
+  "f22f04439026c7a9": "Токены",
+  "87d71a372d9ab5e1": ["≈", ["tokens"]],
+  "71b4f808405bae49": ["≈", ["tokens"], " of ", ["budget"], " budget"],
+  "628207e563364b7d": "Handoff text is not available in this view.",
+  "610d8a85765a4d1d": "Hide handoff text",
+  "9503da8e0a9aa398": "Show handoff text",
   "afdcf9a76edcdcff": ["Добавлено строк: ", ["additions"], ", удалено: ", ["deletions"]],
   "4c363d865e9f082e": "Выберите проект",
   "348af08b0abfeedd": "Добавьте проект",
@@ -11793,6 +11844,35 @@
   ],
   "92347683e33e9f02": "Перенаправить на этот компьютер для любых приложений",
   "3c7763243445b28d": "Остановить сервер",
+  "cafa73502ce09dbd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " turn"],
+        "other": [["count"], " turns"]
+      }
+    ]
+  ],
+  "cd129a45da03a194": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " more turn reported no token counts."],
+        "other": [["count"], " more turns reported no token counts."]
+      }
+    ]
+  ],
+  "9d1db2c11ec75749": "Unknown agent",
+  "61106e0c22d44619": [["tokens"], " in"],
+  "f9f9091232bda2d5": [["tokens"], " cached"],
+  "efba05e6f85449e0": [["tokens"], " out"],
+  "c12fbabdbeb41efb": [["tokens"], " reasoning"],
+  "18262e60019c83c0": [["agent"], " · Unknown model"],
+  "5d2f96d85c84c93e": [["tokens"], "+ tok"],
+  "9cd33d920806403f": [["tokens"], " tok"],
+  "9e5bfad8b1f43b37": "Thread token spend",
   "98221e86b713e652": "Проверка…",
   "82bae19370780d87": "Проверить снова",
   "16a8dea865f34121": "Целевой проект",
@@ -12068,7 +12148,6 @@
   "1e18736c5a0b0c8f": ["на ", ["environment"]],
   "173bb3a942561a0e": "Новый сеанс",
   "e068ab7312d3a55a": "Ожидается передача контекста",
-  "50f167ba2a9765f4": "Передача контекста",
   "37c5c772522019f5": [
     "Тред создан · ",
     {
@@ -23513,6 +23592,28 @@
     " снова с помощью кнопки обновления."
   ],
   "9e415f0ae5ad30e1": "Обновление провайдера прервано",
+  "de289b93408bc7f1": "Save as skill",
+  "a1cb1e346242ae42": "Save as skill",
+  "86a440274b24a324": "Who can use it",
+  "b178615046eaaa47": "When to use this skill",
+  "e821a9bdafdd1096": "Steps the agent should follow, in Markdown",
+  "1594f3b1c0fb8dbe": "Type $name to use a skill. If names overlap, use $team:name or $personal:name.",
+  "df95ae6669b0cbd2": "Who can use it",
+  "aeb3e97bdc42aa73": "Team",
+  "5e4095ed991b1696": "Just me",
+  "8eaff83590c43772": "Lowercase letters, digits and dashes, up to 64 characters. Include at least one letter.",
+  "d4b3fe97dd0501a8": "Instructions",
+  "0780e8ad44b0ed3a": "Lock it so saves from Elbo cannot change it",
+  "f542b03573fb0a55": "Save skill",
+  "56b74515b80d312a": "Search skills",
+  "4ebad3a0708124a9": "Skills",
+  "a48ecd0c95f82237": "Team skills live in this project's .team/skills folder and travel with git. Personal skills live in ~/.elbo/skills on this computer.",
+  "188008e0210539e9": "New skill",
+  "48c9f7a8987e8cc2": "Loading skills…",
+  "1a50722cb96c1a90": "Could not load skills. Close this and try again.",
+  "53aa9d1471a982c5": "Personal",
+  "20a8c344e41a892a": "No skills here yet.",
+  "814aeb3be245e800": "Locked",
   "aed147971ae54e39": "Не удалось скопировать",
   "6f1987ad33d55517": ["Насыщенность и яркость ", ["label"]],
   "7370efcc114209eb": ["Насыщенность ", ["label"]],
@@ -23620,7 +23721,6 @@
   "87f5d0c61b335f38": "Смотрите использование в ChatGPT через подключённый аккаунт.",
   "d57eef71f53204b9": "Стоимость",
   "794c799ae95f95cd": "Без цены",
-  "f22f04439026c7a9": "Токены",
   "ccc3d1ee721610e0": "За 1 млн токенов",
   "d2ab31a194e6bdba": "Попадания в кеш",
   "b8edb943bfbbf168": [["share"], " стоимости"],

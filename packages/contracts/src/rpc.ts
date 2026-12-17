@@ -519,6 +519,14 @@ import { TeamFeedEvent } from "./teamFeed.ts"; // team-layer
 import { TeamChoiceError, TeamChooseInput, TeamChooseResult } from "./teamChoice.ts"; // team-layer
 import { TeamAnswerError, TeamAnswerInput, TeamAnswerResult } from "./teamAsk.ts"; // team-layer
 import { TeamNoteError, TeamNoteInput, TeamNoteResult } from "./teamNotes.ts"; // team-layer
+import { TeamReviewResult, TeamReviewStart, TeamReviewId } from "./teamReview.ts"; // team-layer
+import {
+  PortableSkillError,
+  PortableSkillListInput,
+  PortableSkillListResult,
+  PortableSkillSaveInput,
+  PortableSkillSaveResult,
+} from "./portableSkills.ts"; // team-layer
 import { TeamMergeFixError, TeamMergeFixInput, TeamMergeFixResult } from "./teamMerging.ts"; // team-layer
 import {
   TeamSetupChooseInput,
@@ -840,6 +848,11 @@ export const WS_METHODS = {
   // team-layer: notes on Team home / Today (UI_PLAN.md slice 4).
   teamNote: "team.note",
   // team-layer: "Fix it" on a merge clash, then approve or undo (MERGE_HELP_PLAN.md section 5).
+  teamReviewStart: "team.review.start", // team-layer
+  teamReviewGet: "team.review.get", // team-layer
+  teamReviewCancel: "team.review.cancel", // team-layer
+  skillsList: "skills.list", // team-layer
+  skillsSave: "skills.save", // team-layer
   teamMergeFix: "team.mergeFix",
   // team-layer: Check my setup (WINDOWS_RELEASE_PLAN.md section 4a).
   teamSetupFacts: "team.setupFacts",
@@ -3173,6 +3186,31 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamChooseRpc, // team-layer
   WsTeamAnswerRpc, // team-layer
   WsTeamNoteRpc, // team-layer
+  Rpc.make(WS_METHODS.teamReviewStart, {
+    payload: TeamReviewStart,
+    success: TeamReviewResult,
+    error: EnvironmentAuthorizationError,
+  }), // team-layer
+  Rpc.make(WS_METHODS.teamReviewGet, {
+    payload: TeamReviewId,
+    success: Schema.NullOr(TeamReviewResult),
+    error: EnvironmentAuthorizationError,
+  }), // team-layer
+  Rpc.make(WS_METHODS.teamReviewCancel, {
+    payload: TeamReviewId,
+    success: Schema.Struct({ cancelled: Schema.Boolean }),
+    error: EnvironmentAuthorizationError,
+  }), // team-layer
+  Rpc.make(WS_METHODS.skillsList, {
+    payload: PortableSkillListInput,
+    success: PortableSkillListResult,
+    error: Schema.Union([PortableSkillError, EnvironmentAuthorizationError]),
+  }), // team-layer
+  Rpc.make(WS_METHODS.skillsSave, {
+    payload: PortableSkillSaveInput,
+    success: PortableSkillSaveResult,
+    error: Schema.Union([PortableSkillError, EnvironmentAuthorizationError]),
+  }), // team-layer
   WsTeamMergeFixRpc, // team-layer
   WsTeamSetupFactsRpc, // team-layer
   WsTeamSetupChooseRpc, // team-layer

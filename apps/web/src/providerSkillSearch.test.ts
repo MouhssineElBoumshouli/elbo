@@ -28,4 +28,18 @@ describe("searchProviderSkills", () => {
 
     expect(searchProviderSkills(skills, "gfc").map((skill) => skill.name)).toEqual(["gh-fix-ci"]);
   });
+
+  it("finds portable skills by origin and ranks a team skill first on a tie", () => {
+    const skills = [
+      makeSkill({ name: "deploy-docs" }),
+      makeSkill({ name: "deploy-app", origin: "team" }),
+      makeSkill({ name: "notes", origin: "personal" }),
+    ];
+
+    expect(searchProviderSkills(skills, "deploy").map((skill) => skill.name)).toEqual([
+      "deploy-app",
+      "deploy-docs",
+    ]);
+    expect(searchProviderSkills(skills, "personal").map((skill) => skill.name)).toEqual(["notes"]);
+  });
 });

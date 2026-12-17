@@ -291,6 +291,11 @@ const RPC_AGGREGATES = {
   [WS_METHODS.teamChoose]: "team",
   [WS_METHODS.teamAnswer]: "team",
   [WS_METHODS.teamNote]: "team",
+  [WS_METHODS.teamReviewStart]: "team", // team-layer
+  [WS_METHODS.teamReviewGet]: "team", // team-layer
+  [WS_METHODS.teamReviewCancel]: "team", // team-layer
+  [WS_METHODS.skillsList]: "team", // team-layer
+  [WS_METHODS.skillsSave]: "team", // team-layer
   [WS_METHODS.teamMergeFix]: "team", // team-layer
   [WS_METHODS.teamSetupFacts]: "team", // team-layer
   [WS_METHODS.teamSetupChoose]: "team", // team-layer
