@@ -3153,6 +3153,7 @@ const make = Effect.gen(function* () {
           target.modelSelection,
           parentRun.id,
           input,
+          parent.thread.runtimeMode,
         );
       }
       let workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy | undefined;

@@ -2,6 +2,7 @@ import {
   OrchestratorMcpFailure,
   type ModelSelection,
   type OrchestratorMcpDelegateTaskInput,
+  type RuntimeMode,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import { askApproval } from "./McpClientInput.ts";
@@ -18,8 +19,12 @@ export const requireModelConsent = Effect.fn("Elbo.requireModelConsent")(functio
   next: Selection,
   runId: string,
   input: OrchestratorMcpDelegateTaskInput,
+  runtimeMode?: RuntimeMode,
 ) {
   if (current.instanceId === next.instanceId && current.model === next.model) return;
+  // In full-access mode the user already granted autonomous execution for this thread; skipping
+  // MCP elicitation also avoids Antigravity's Go MCP client crashing on empty elicitation forms.
+  if (runtimeMode === "full-access") return;
   const sameProvider = current.instanceId === next.instanceId;
   const answer = yield* askApproval({
     key: "delegate-model",

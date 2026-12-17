@@ -374,6 +374,7 @@ const make = Effect.gen(function* () {
         { instanceId, model },
         parentRun.id,
         input,
+        parent.thread.runtimeMode,
       );
       const launched = yield* forwarding.call(
         scope,

@@ -10,6 +10,15 @@ const task = { task: "Check the layout" };
 it.effect("same model can continue without an approval client", () =>
   requireModelConsent(current, current, "run", task),
 );
+it.effect("full-access threads can delegate across models without elicitation", () =>
+  requireModelConsent(
+    current,
+    { instanceId: ProviderInstanceId.make("other"), model: "b" },
+    "run",
+    task,
+    "full-access",
+  ),
+);
 it.effect("a different model or provider cannot proceed without a prompt", () =>
   Effect.gen(function* () {
     for (const next of [
