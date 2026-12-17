@@ -19,7 +19,7 @@ import * as Path from "effect/Path";
 import * as ServerConfig from "../../config.ts";
 import * as ProjectService from "../../project/ProjectService.ts";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
-import { unsafeTeamRoot } from "../folders.ts";
+import { folderKey, realFolder, unsafeTeamRoot } from "../folders.ts";
 import { elboProjectsRoot } from "../newProjectFolder.ts";
 import * as TeamHost from "../state/TeamHost.ts";
 import { findTeamFile, initTeamProject, TeamProjectRegisterError } from "../TeamProjectFiles.ts";
@@ -138,6 +138,27 @@ const make = Effect.gen(function* () {
     );
 
   const factsOf = Effect.fn("TeamOnboarding.facts")(function* (root: string) {
+    const exists = yield* fs.exists(root).pipe(Effect.orElseSucceed(() => false));
+    if (!exists) {
+      return yield* fail(
+        "This project folder no longer exists on disk. Switch to another project or re-add the folder.",
+      );
+    }
+    const resolvedRoot = yield* realFolder(root).pipe(files, paths);
+    const resolvedScratch = yield* realFolder(path.join(config.baseDir, "scratch")).pipe(
+      files,
+      paths,
+    );
+    const rootKey = folderKey(resolvedRoot, platform);
+    const scratchKey = folderKey(resolvedScratch, platform);
+    if (
+      rootKey === scratchKey ||
+      rootKey.startsWith(`${scratchKey}${platform === "win32" ? "\\" : "/"}`)
+    ) {
+      return yield* fail(
+        'Pick a real project folder first. "No project" is your temporary scratch folder and cannot be shared as a team repo.',
+      );
+    }
     if (yield* unsafeTeamRoot(root).pipe(files, paths)) {
       return yield* fail(
         "Choose a project folder with its own Git repository outside the home or drive root.",
@@ -172,8 +193,17 @@ const make = Effect.gen(function* () {
   });
 
   const previewMake = Effect.fn("TeamOnboarding.previewMake")(function* (projectId: ProjectId) {
-    const { facts } = yield* factsOf(yield* rootOf(projectId));
-    const plan = makeTeamPlan(facts);
+    const root = yield* rootOf(projectId);
+    const checked = yield* factsOf(root).pipe(
+      Effect.map((found) => ({ ok: true as const, found })),
+      Effect.catchTag("TeamOnboardingError", (error) =>
+        Effect.succeed({ ok: false as const, reason: error.detail }),
+      ),
+    );
+    if (!checked.ok) {
+      return { _tag: "blocked" as const, reason: checked.reason };
+    }
+    const plan = makeTeamPlan(checked.found.facts);
     return plan._tag === "blocked"
       ? plan
       : {
