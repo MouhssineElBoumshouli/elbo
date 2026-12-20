@@ -1038,8 +1038,10 @@ describe("sidebar thread card layout", () => {
       await userEvent.click(workingToggle);
     }
 
-    await expect.element(screen.getByText(workingWithSubagents.title)).toBeVisible();
-    await expect.element(screen.getByText(workingWithoutSubagents.title)).toBeVisible();
+    // team-layer: the Inbox above the list shows running chats too, so look for the rows.
+    await expect
+      .poll(() => screen.container.querySelectorAll('[data-thread-item*="thread-working-"]').length)
+      .toBe(2);
 
     const withBadgeRow = screen.container.querySelector<HTMLElement>(
       '[data-thread-item$="thread-working-subagents"]',

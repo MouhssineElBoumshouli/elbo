@@ -8,7 +8,7 @@ Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 - **Joining a fork:** `gh` treats the original repository as the default after cloning a fork, so its pull requests were listed. Joining now sets the team's own repository (`TeamGitHub.ts`).
 - **Checked:** web and server typecheck, lint, i18n, onboarding and web team/pull request tests; `gh repo set-default` on a real fork (before: the original repository, after: the fork).
 - **Not checked:** the teammate's own computer; the cause is read from the code and the repository's state.
-- **Known:** one `Sidebar.browser.test.tsx` test (running subagents badge) fails with and without this change.
+- **Test fixed:** the running subagents badge test in `Sidebar.browser.test.tsx` failed before this change too: the Inbox also lists running chats, so the title appeared twice.
 
 ## 2026-12-20: "No project" chats kept apart, abandoned Git locks, claims that fade, CI unblocked
 
