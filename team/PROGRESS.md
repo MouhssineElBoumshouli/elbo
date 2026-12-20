@@ -1,3 +1,8 @@
+## 2026-12-20: Redesign, step 4: profiles in Ctrl K
+
+- The command palette offers "Switch to <profile>" (and Everything) and "Move this chat to <profile>"; a chat in a project folder moves with its project ("Move this chat's project to…"). Logic in `profilePalette.logic.ts` (tested), rows in `profilePaletteItems.tsx`.
+- `CommandPalette.composition.browser.test.tsx`'s fake `useClientSettings` now applies the selector it is given.
+
 ## 2026-12-20: Redesign, step 3: the open chat in the profile's color
 
 - With a profile open, the open chat's row takes a soft wash of that profile's color (`profileTint` in `profileLook.tsx`, set on the sidebar wrapper; `SidebarFolderDrop` takes a `style`). It overrides `--contrast-sidebar-row-active`, the variable the row's class reads (`@theme inline`). Everything keeps the theme's color.

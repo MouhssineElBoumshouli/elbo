@@ -311,6 +311,7 @@ import { readIssueListPreferences } from "~/components/issue/issueListPreference
 import { IssueGlyph } from "~/components/issue/issuePresentation";
 import { teamHomeTarget } from "~/components/team/teamHomeTarget"; // team-layer
 import { useLimitActions } from "~/components/team/limits/limitStore"; // team-layer
+import { profilePaletteItems } from "~/components/team/profiles/profilePaletteItems"; // team-layer
 import { useThreadRouteTarget } from "../hooks/useThreadRouteTarget";
 import { threadRecentUse } from "@t3tools/shared/paletteSearch";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
@@ -884,6 +885,7 @@ function OpenCommandPaletteDialog(props: {
     ? scopedThreadKey(scopeThreadRef(activeThread.environmentId, activeThread.id))
     : null;
   const limitActions = useLimitActions(activeThreadKey); // team-layer
+  const profileState = useClientSettings((settings) => settings.sidebarProfiles); // team-layer
   const previewPanelThreadRef = activeThread
     ? scopeThreadRef(activeThread.environmentId, activeThread.id)
     : activeDraftThread
@@ -2008,6 +2010,31 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  // team-layer: switching profile, and moving this chat to another one.
+  const activeChatProject = activeThread
+    ? projects.find(
+        (project) =>
+          project.environmentId === activeThread.environmentId &&
+          project.id === activeThread.projectId,
+      )
+    : undefined;
+  actionItems.push(
+    ...profilePaletteItems(
+      profileState,
+      activeThread
+        ? {
+            thread: activeThread,
+            isScratch:
+              activeChatProject !== undefined &&
+              isScratchProject(
+                activeChatProject,
+                scratchWorkspaceRootFor(activeChatProject.environmentId),
+              ),
+          }
+        : null,
+    ),
+  );
 
   // team-layer: the Team home page, "Today" when solo (team/UI_PLAN.md slice 4).
   actionItems.push({
