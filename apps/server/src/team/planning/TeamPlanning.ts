@@ -93,7 +93,9 @@ const make = Effect.gen(function* () {
   const publish = yield* TeamPlanPublish;
   const config = yield* ServerConfig.ServerConfig;
   const path = yield* Path.Path;
-  const fileContext = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
+  const fileContext = yield* Effect.context<
+    FileSystem.FileSystem | Path.Path | ServerConfig.ServerConfig
+  >();
   const turns = yield* makePlanTurns;
   const { runs, persist, setState, remember } = yield* makePlanRuns(
     path.join(config.stateDir, "planning"),

@@ -445,6 +445,13 @@ it.effect.each(["root", "nested", "worktree"] as const)(
       assert.isFalse(yield* fs.exists(runsPath));
       assert.isTrue(yield* fs.exists(lockPath));
 
+      // team-layer: the lock of a Git that died long ago no longer ends status, and is left alone.
+      NodeFS.utimesSync(lockPath, 1, 1);
+      yield* TestClock.adjust("1 hour");
+      assert.isFalse((yield* driver.statusDetailsLocal(statusCwd)).hasWorkingTreeChanges);
+      assert.isTrue(yield* fs.exists(lockPath));
+      yield* fs.remove(runsPath, { force: true });
+
       yield* fs.remove(lockPath);
       const status = yield* driver.statusDetailsLocal(statusCwd);
       assert.isFalse(status.hasWorkingTreeChanges);

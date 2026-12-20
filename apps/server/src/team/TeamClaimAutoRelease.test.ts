@@ -26,6 +26,7 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
+import { IDLE_CLAIM_MS } from "./idleClaims.ts";
 import { RELEASE_REASONS, TeamClaimAutoReleaseLive } from "./TeamClaimAutoRelease.ts";
 import * as TeamOrchestrator from "./teamOrchestrator.testkit.ts";
 import * as TeamService from "./TeamService.ts";
@@ -349,6 +350,27 @@ describe("TeamClaimAutoRelease", () => {
         { threadId: THREAD_B, reason: RELEASE_REASONS.inactive, paths: ["src/gone.ts"] },
       ]);
       assert.deepEqual(yield* harness.activePaths(THREAD_A), ["src/login.ts"]);
+    }),
+  );
+
+  it.effect("releases claims of a chat quiet for a week, unless its pull request is open", () =>
+    Effect.gen(function* () {
+      const harness = yield* makeHarness([THREAD_A, THREAD_B]);
+      yield* harness.syncPullRequests(THREAD_B, [link(2, "open")]);
+      yield* harness.claim(THREAD_A, ["src/login.ts"]);
+      yield* harness.claim(THREAD_B, ["src/api.ts"]);
+      yield* harness.start;
+
+      yield* TestClock.adjust(IDLE_CLAIM_MS - 2 * 60 * 60_000);
+      assert.deepEqual(yield* harness.settle, []);
+
+      yield* TestClock.adjust("3 hours");
+      assert.deepEqual(yield* Queue.take(harness.releases), {
+        threadId: THREAD_A,
+        reason: RELEASE_REASONS.idle,
+        paths: ["src/login.ts"],
+      });
+      assert.deepEqual(yield* harness.activePaths(THREAD_B), ["src/api.ts"]);
     }),
   );
 });

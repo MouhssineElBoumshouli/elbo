@@ -116,6 +116,8 @@ interface HarnessOptions {
   readonly worktrees?: Partial<Record<ThreadId, string | null>>;
   /** Run real Git for the tools instead of the mock (`gitCalls` stays empty). */
   readonly realGit?: boolean;
+  /** Elbo's data folder; "No project" chats live in its `scratch` folder. */
+  readonly baseDir?: string;
   /** Start the team state on `origin` with this server as owner, as `t3 team init` will. Default true. */
   readonly startsTeam?: boolean;
   /** Default: {@link ME}, signed in with push access. */
@@ -190,6 +192,13 @@ const makeHarness = Effect.fn("makeTeamToolkitHarness")(
           capabilities: { repositoryIdentity: true },
         }),
       }),
+      ...(options.baseDir === undefined
+        ? []
+        : [
+            ServerConfig.layerTest(process.cwd(), options.baseDir).pipe(
+              Layer.provide(NodeServices.layer),
+            ),
+          ]),
     ).pipe(Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
     const context = yield* Layer.build(
       Layer.mergeAll(
@@ -1089,6 +1098,33 @@ describe("team toolkit", () => {
           "Planned and claimed 1 file; the user sees the plan. No overlaps.",
         );
       }),
+  );
+
+  it.effect("plans files in No project: another chat's file of the same name is not held", () =>
+    Effect.gen(function* () {
+      const baseDir = yield* makeProjectFolder(false);
+      const scratch = NodePath.join(baseDir, "scratch");
+      const folders = { [THREAD_A]: "chat-a", [THREAD_B]: "chat-b" };
+      const worktrees = Object.fromEntries(
+        Object.entries(folders).map(([threadId, name]) => [threadId, NodePath.join(scratch, name)]),
+      );
+      for (const folder of Object.values(worktrees)) NodeFS.mkdirSync(folder, { recursive: true });
+      const { call, teams } = yield* makeHarness({
+        workspaceRoot: scratch,
+        worktrees,
+        baseDir,
+        startsTeam: false,
+        host: fakeTeamHost(null),
+      });
+      inTeam(yield* call("team_plan", { files: ["index.html"] }, THREAD_B));
+      const plan = inTeam(yield* call("team_plan", { files: ["index.html"] }));
+      assert.notProperty(plan, "choice");
+      const solo = (yield* teams.listTeams())[0]!;
+      assert.deepEqual(
+        (yield* teams.listActiveClaims(solo.teamId)).flatMap((claim) => claim.paths).toSorted(),
+        ["chat-a/index.html", "chat-b/index.html"],
+      );
+    }),
   );
 
   it.effect(

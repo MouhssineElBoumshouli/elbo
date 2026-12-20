@@ -54,6 +54,7 @@ import { resolveProjectFileBackedSetting } from "@t3tools/shared/projectSettings
 import { gitCommandDuration, gitCommandsTotal, withMetrics } from "../observability/Metrics.ts";
 import { branchNameFromHeadRef } from "./gitRefs.ts";
 import * as GitVcsDriver from "./GitVcsDriver.ts";
+import { isAbandonedIndexLock } from "./indexLock.ts";
 import { removeEmptyDirectory, type RemoveEmptyDirectoryError } from "./removeEmptyDirectory.ts";
 import { VcsAutomaticFetchInterval } from "./VcsAutomaticFetchInterval.ts";
 import { CHECKPOINT_REFS_PREFIX } from "./VcsDriver.ts";
@@ -4025,20 +4026,22 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         cwd,
         detail: "Git index is locked. Status will resume when the index lock is removed.",
       });
+      const lockCheckFailed = (cause: unknown) =>
+        new GitCommandError({
+          ...lockError,
+          detail: "Failed to check the Git index lock.",
+          cause,
+        });
       // Status can succeed while locked, repeatedly running LFS clean filters without caching.
-      if (
-        yield* fileSystem.exists(lockPath).pipe(
-          Effect.mapError(
-            (cause) =>
-              new GitCommandError({
-                ...lockError,
-                detail: "Failed to check the Git index lock.",
-                cause,
-              }),
-          ),
-        )
-      ) {
-        return yield* lockError;
+      if (yield* fileSystem.exists(lockPath).pipe(Effect.mapError(lockCheckFailed))) {
+        // team-layer: a Git killed mid-command leaves its lock forever; that must not end status.
+        const modifiedAt = yield* fileSystem.stat(lockPath).pipe(
+          Effect.map((info) => Option.getOrUndefined(info.mtime)?.getTime()),
+          Effect.orElseSucceed(() => undefined),
+        );
+        if (!isAbandonedIndexLock(modifiedAt, yield* Clock.currentTimeMillis)) {
+          return yield* lockError;
+        }
       }
     }
     const repositoryPaths =

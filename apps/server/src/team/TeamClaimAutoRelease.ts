@@ -18,6 +18,8 @@
  * Not detected: a pull request T3 only found from the thread's branch, merged
  * outside T3. T3 stores no state for those, so there is no event to react to.
  *
+ * - the thread has been quiet for a week with no open pull request (./idleClaims.ts).
+ *
  * At startup, claims of threads that are no longer active (archived or
  * deleted while this layer was not listening) are released too.
  *
@@ -31,9 +33,11 @@ import type {
   ThreadPullRequestLink,
 } from "@t3tools/contracts";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
+import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Schedule from "effect/Schedule";
 import * as Stream from "effect/Stream";
 
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
@@ -41,13 +45,17 @@ import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
 import { forkParked } from "../serverActivation.ts";
+import { IDLE_CLAIM_MS, isIdleThread } from "./idleClaims.ts";
 import * as TeamService from "./TeamService.ts";
+
+const IDLE_CHECK_INTERVAL = "1 hour";
 
 export const RELEASE_REASONS = {
   merged: "its pull request merged",
   archived: "its thread was archived",
   deleted: "its thread was deleted",
   inactive: "its thread was archived or deleted",
+  idle: "its chat was quiet for a week",
 } as const;
 
 const isOpen = (link: ThreadPullRequestLink) =>
@@ -165,6 +173,18 @@ const make = Effect.gen(function* () {
     }
   });
 
+  const releaseIdle = Effect.gen(function* () {
+    const now = yield* Clock.currentTimeMillis;
+    const claimedBefore = DateTime.formatIso(DateTime.makeUnsafe(now - IDLE_CLAIM_MS));
+    for (const threadId of yield* teams.listClaimedThreads(environmentId)) {
+      const status = yield* threadStatus(threadId);
+      if (status._tag === "active" && isIdleThread(status.shell, now)) {
+        yield* release(threadId, RELEASE_REASONS.idle, claimedBefore);
+      }
+    }
+  });
+
+  yield* forkParked(releaseIdle.pipe(Effect.repeat(Schedule.spaced(IDLE_CHECK_INTERVAL))));
   yield* forkParked(releaseInactive.pipe(Effect.andThen(Stream.runForEach(events, onEvent))));
   yield* forkParked(Stream.runForEach(merges, onMerge));
 });

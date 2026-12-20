@@ -2,6 +2,16 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-20: "No project" chats kept apart, abandoned Git locks, claims that fade, CI unblocked
+
+- **Abandoned index lock:** a Git killed mid-command left `index.lock` in the real install's `scratch` folder for six days, so status failed in every "No project" chat (21 warnings in one day's log). Status now reads past a lock older than 10 minutes and leaves the file alone (`vcs/indexLock.ts`, `GitVcsDriverCore.ts`).
+- **"No project" chats:** they share one solo team but have unrelated folders, so two chats' `index.html` counted as the same file and raised a false "held" card. Their claims and notes are now relative to the shared folder (`team/soloTeamRoot.ts`, `resolve.ts`); a saved plan still goes in the chat's own folder (`savePlan.ts`).
+- **Claims fade:** a chat quiet for 7 days with no open pull request releases its claims, checked at startup and hourly (`team/idleClaims.ts`, `TeamClaimAutoRelease.ts`). Before, work pushed without a pull request was held forever.
+- **CI:** run 50126811293 (72c87d0c) failed on a peer range between two newly published docs packages, and the Team tests after it were skipped. The unused-patches check no longer fails on peer ranges (`scripts/check-changed.ts`).
+- **Checked:** server typecheck; server team and MCP team tests (382), Git driver, CLI, web, client-runtime, contracts and release-script team tests; the patch check run for real before (fails) and after (passes).
+- **Not checked:** the packaged Windows app. Each computer releases only its own chats' claims, so those of a teammate whose computer stays off remain until it is back on.
+- **Left:** tasks cannot be added or assigned in the UI (agents only); the two-person test has still not been run.
+
 ## 2026-12-12: Reliability hardening, core UX fixes, regression tests and Elbo UI polish
 
 - **Core UX & reliability fixes:**

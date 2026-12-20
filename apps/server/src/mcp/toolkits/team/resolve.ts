@@ -10,7 +10,7 @@
  *
  * A project with no `.team/team.json` gets its solo team, kept on this
  * computer (team/state/SoloTeam.ts): the same tools, between the person's own
- * chats. Its root is the thread's working folder.
+ * chats. Its root is the thread's working folder (see team/soloTeamRoot.ts for "No project").
  */
 import type {
   EnvironmentId,
@@ -23,12 +23,14 @@ import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
-import type * as Path from "effect/Path";
+import * as Path from "effect/Path";
 
+import * as ServerConfig from "../../../config.ts";
 import * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import type { TeamServiceError } from "../../../team/TeamErrors.ts";
 import { findTeamFile as findTeamFileIn } from "../../../team/TeamProjectFiles.ts";
+import { soloTeamRoot } from "../../../team/soloTeamRoot.ts";
 import * as TeamService from "../../../team/TeamService.ts";
 import { type NotInTeamResult, TeamToolError, TeamToolFailedError } from "./tools.ts";
 
@@ -110,12 +112,14 @@ export const openProjectTeam = (input: {
         .openSolo({ projectRoot: input.projectRoot, name: input.projectName })
         .pipe(Effect.mapError(fromService("lookup")));
       if (solo.status !== "member") return notInTeam(NOT_IN_TEAM);
+      const path = yield* Path.Path;
+      const { baseDir } = yield* ServerConfig.ServerConfig;
       return inTeamWith({
         teamFile: { teamId: solo.team.teamId, name: solo.team.name },
         solo: yield* teams.isSolo(solo.team.teamId),
         member: solo.member,
         thread: input.thread,
-        teamRoot: input.workingFolder,
+        teamRoot: soloTeamRoot({ ...input, scratchRoot: path.resolve(baseDir, "scratch") }, path),
         workingFolder: input.workingFolder,
       });
     }
@@ -146,7 +150,9 @@ export const makeTeamResolver = Effect.gen(function* () {
   const teams = yield* TeamService.TeamService;
   const orchestrator = yield* Orchestrator.OrchestratorV2;
   const projects = yield* ProjectService.ProjectService;
-  const fileContext = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
+  const fileContext = yield* Effect.context<
+    FileSystem.FileSystem | Path.Path | ServerConfig.ServerConfig
+  >();
 
   const lookupFailed = (operation: string) => (cause: unknown) =>
     new TeamToolFailedError({ operation, cause });

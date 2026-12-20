@@ -42,7 +42,8 @@ export const savePlanFor =
       ),
       Effect.flatMap((plan) =>
         (apply ? planSave.save : planSave.preview)({
-          teamRoot: context.teamRoot,
+          // A "No project" chat's team root is the folder all such chats share.
+          teamRoot: context.solo ? context.workingFolder : context.teamRoot,
           teamId: context.teamFile.teamId,
           member: context.member,
           plan,
