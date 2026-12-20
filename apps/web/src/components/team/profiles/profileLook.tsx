@@ -12,6 +12,7 @@ import {
   VideoIcon,
 } from "lucide-react";
 import type { SidebarProfile } from "@t3tools/contracts";
+import type { CSSProperties } from "react";
 
 import { cn } from "~/lib/utils";
 
@@ -38,6 +39,16 @@ export const PROFILE_COLORS: Readonly<Record<string, { label: string; value: str
 
 export const profileColor = (profile: Pick<SidebarProfile, "color">) =>
   (PROFILE_COLORS[profile.color] ?? PROFILE_COLORS.blue!).value;
+
+/** The open chat's row takes a soft wash of the profile's color, so each profile feels its own. */
+export const profileTint = (
+  profile: Pick<SidebarProfile, "color"> | null,
+): CSSProperties | undefined =>
+  profile === null
+    ? undefined
+    : ({
+        "--contrast-sidebar-row-active": `color-mix(in oklab, ${profileColor(profile)} 17%, transparent)`,
+      } as CSSProperties);
 
 export function ProfileIcon(props: {
   readonly profile: Pick<SidebarProfile, "icon" | "color">;

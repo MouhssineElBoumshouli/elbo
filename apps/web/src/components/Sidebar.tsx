@@ -79,6 +79,7 @@ import {
 } from "./team/profiles/ProfileSidebarParts"; // team-layer
 import { rememberStartedFrom } from "./team/profiles/profileStore"; // team-layer
 import { ProfileSwitcher } from "./team/profiles/ProfileSwitcher"; // team-layer
+import { profileTint } from "./team/profiles/profileLook"; // team-layer
 import { type SidebarProfilesView, useSidebarProfiles } from "./team/profiles/useSidebarProfiles"; // team-layer
 import { findForMessageMatch, openThreadFindOnQuery } from "./chat/threadFindStore";
 import {
@@ -3380,7 +3381,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
   const commandPaletteShortcutLabel = shortcutLabelForCommand(keybindings, "commandPalette.toggle"); // team-layer
   return (
-    <SidebarFolderDrop>
+    <SidebarFolderDrop
+      style={profiles.on ? profileTint(profiles.current) : undefined /* team-layer */}
+    >
       <SidebarChromeHeader isElectron={isElectron} />
       <SidebarContent
         ref={sidebarContentRef}

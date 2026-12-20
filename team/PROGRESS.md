@@ -1,3 +1,7 @@
+## 2026-12-20: Redesign, step 3: the open chat in the profile's color
+
+- With a profile open, the open chat's row takes a soft wash of that profile's color (`profileTint` in `profileLook.tsx`, set on the sidebar wrapper; `SidebarFolderDrop` takes a `style`). It overrides `--contrast-sidebar-row-active`, the variable the row's class reads (`@theme inline`). Everything keeps the theme's color.
+
 ## 2026-12-20: Redesign, step 2: "Needs you" and "Running", Ctrl K in the search field
 
 - The chats on top of a profile are split under **Needs you** (orange count) and **Running** (blue count) instead of one "Now" list (`waitingCount` from `useSidebarProfiles.arrange`).

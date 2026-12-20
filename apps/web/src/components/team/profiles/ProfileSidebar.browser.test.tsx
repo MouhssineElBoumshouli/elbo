@@ -14,6 +14,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { render } from "../../../../test/render";
+import { PROFILE_COLORS } from "./profileLook";
 import { __setClientSettingsForTests, getClientSettings } from "~/hooks/useSettings";
 import { useHandleNewThread } from "~/hooks/useHandleNewThread";
 import { useThreadRouteTarget } from "~/hooks/useThreadRouteTarget";
@@ -166,6 +167,8 @@ it("shows one profile at a time, and leads to a chat that waits in another", asy
   expect(screen.getByText("Edit Blender Pot Object").elements()).toHaveLength(1);
   expect(profiles().current).toBe("p");
   await expect.element(screen.getByText("Needs you", { exact: true })).toBeVisible();
+  const tinted = document.querySelector('[style*="--contrast-sidebar-row-active"]');
+  expect(tinted?.getAttribute("style")).toContain(PROFILE_COLORS.orange!.value);
   look("dark");
 
   await userEvent.click(screen.getByRole("button", { name: /^Profile:/ }));
