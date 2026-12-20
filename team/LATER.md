@@ -48,3 +48,5 @@ Measured on the v0.1.13 sync (523 conflict spots in 197 files).
 4. **`AnalyticsService.ts`** (Elbo's problem reports): rebuilt from upstream's file this sync.
 5. **The prompt-text fix in `ProviderTurnStartService`**: upstream rewrote that code path this sync.
 6. **`elbo.css`** relies on upstream's `data-slot` attributes and layout; a renamed slot silently drops the look.
+
+- Redesign step 5 (2026-12-20), left out on purpose: a "+124 −18" count on the header's Changes button needs the totals `GitActionsControl` computes from Git status plus a branch-range diff preview; showing them in the header means a second Git query per open chat or lifting state out of a large upstream file. The newest-step "live line" means reshaping the work log in the timeline, which upstream changes most releases. Both are one click away today (the Changes panel, "Working for…").
