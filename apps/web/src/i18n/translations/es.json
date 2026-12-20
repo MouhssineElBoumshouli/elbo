@@ -13445,6 +13445,9 @@
   "7f5a37821edc1814": "Permitido",
   "86a2917f997a6e61": "Permitir",
   "7293917d0331ceb3": "No se pudieron comprobar los permisos. Lo volveremos a intentar automáticamente.",
+  "e55602ab5065b1b5": "Google rechaza el inicio de sesión dentro de aplicaciones. Inicia sesión en Google en Firefox y luego trae esa sesión aquí: Añadir perfil y después Importar de.",
+  "afa9ad339c491da8": "Google rechaza el inicio de sesión dentro de aplicaciones. Inicia sesión en Google en tu navegador habitual y luego trae esa sesión aquí: Añadir perfil y después Importar de.",
+  "ba309cd08fd8b676": "Traer mi sesión",
   "7bf72c5da65c0021": "No se pudo actualizar la entrada de voz de la anotación",
   "78c2fb198de6b9b1": "Navegación",
   "7a48cfcf7874524b": "Atrás",
@@ -13463,8 +13466,6 @@
   "7ad96f31631500a0": "Atrás",
   "7b997d0cd8ace5ec": "Adelante",
   "ceb444e5e6a5e6f0": "Abrir en el navegador del sistema",
-  "859f131a1002ded2": "Google blocks sign-in in embedded browsers. Open in your system browser instead.",
-  "ac2b8c939e6cb51b": "Abrir en el navegador",
   "880ccf5aa9af9214": "Aún no hay vista previa",
   "3131370acd047db2": "Escribe una URL arriba o ejecuta un script de desarrollo. Los servidores locales que inicie este hilo aparecerán aquí automáticamente.",
   "b40c8b13dee08ca5": "Usados recientemente",
@@ -13517,6 +13518,7 @@
     },
     " se descargó en su lugar."
   ],
+  "ac2b8c939e6cb51b": "Abrir en el navegador",
   "193d5c0bdab38589": "Descargar",
   "b1343b62b1b140cc": "No se puede acceder a este sitio",
   "931f5dd977eb31b5": [

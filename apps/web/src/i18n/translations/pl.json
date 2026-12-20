@@ -14562,6 +14562,9 @@
   "7f5a37821edc1814": "Dozwolone",
   "86a2917f997a6e61": "Zezwól",
   "7293917d0331ceb3": "Nie udało się sprawdzić uprawnień. Spróbujemy ponownie automatycznie.",
+  "e55602ab5065b1b5": "Google odmawia logowania w aplikacjach. Zaloguj się do Google w Firefoksie, a potem przenieś to logowanie tutaj: Dodaj profil, następnie Importuj z.",
+  "afa9ad339c491da8": "Google odmawia logowania w aplikacjach. Zaloguj się do Google w swojej zwykłej przeglądarce, a potem przenieś to logowanie tutaj: Dodaj profil, następnie Importuj z.",
+  "ba309cd08fd8b676": "Przenieś moje logowanie",
   "7bf72c5da65c0021": "Nie udało się zaktualizować wprowadzania głosowego adnotacji",
   "78c2fb198de6b9b1": "Nawigacja",
   "7a48cfcf7874524b": "Wstecz",
@@ -14580,8 +14583,6 @@
   "7ad96f31631500a0": "Wstecz",
   "7b997d0cd8ace5ec": "Dalej",
   "ceb444e5e6a5e6f0": "Otwórz w przeglądarce systemowej",
-  "859f131a1002ded2": "Google blocks sign-in in embedded browsers. Open in your system browser instead.",
-  "ac2b8c939e6cb51b": "Otwórz w przeglądarce",
   "880ccf5aa9af9214": "Brak podglądu",
   "3131370acd047db2": "Wpisz powyżej adres URL lub uruchom skrypt deweloperski. Lokalne serwery uruchomione przez ten wątek pojawią się tutaj automatycznie.",
   "b40c8b13dee08ca5": "Ostatnio używane",
@@ -14634,6 +14635,7 @@
     },
     " pobrano zamiast tego."
   ],
+  "ac2b8c939e6cb51b": "Otwórz w przeglądarce",
   "193d5c0bdab38589": "Pobierz",
   "b1343b62b1b140cc": "Nie można połączyć się z tą witryną",
   "931f5dd977eb31b5": [

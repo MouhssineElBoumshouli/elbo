@@ -13381,6 +13381,9 @@
   "7f5a37821edc1814": "Tillåten",
   "86a2917f997a6e61": "Tillåt",
   "7293917d0331ceb3": "Kunde inte kontrollera behörigheter. Vi försöker igen automatiskt.",
+  "e55602ab5065b1b5": "Google nekar inloggning i appar. Logga in på Google i Firefox och hämta sedan inloggningen hit: Lägg till profil, sedan Importera från.",
+  "afa9ad339c491da8": "Google nekar inloggning i appar. Logga in på Google i din vanliga webbläsare och hämta sedan inloggningen hit: Lägg till profil, sedan Importera från.",
+  "ba309cd08fd8b676": "Hämta min inloggning",
   "7bf72c5da65c0021": "Kunde inte uppdatera röstinmatning för anteckningar",
   "78c2fb198de6b9b1": "Navigering",
   "7a48cfcf7874524b": "Bakåt",
@@ -13399,8 +13402,6 @@
   "7ad96f31631500a0": "Bakåt",
   "7b997d0cd8ace5ec": "Framåt",
   "ceb444e5e6a5e6f0": "Öppna i systemets webbläsare",
-  "859f131a1002ded2": "Google blocks sign-in in embedded browsers. Open in your system browser instead.",
-  "ac2b8c939e6cb51b": "Öppna i webbläsaren",
   "880ccf5aa9af9214": "Ingen förhandsvisning än",
   "3131370acd047db2": "Skriv en URL ovan eller kör ett utvecklingsskript. Lokala servrar som den här tråden startar visas här automatiskt.",
   "b40c8b13dee08ca5": "Senast använda",
@@ -13453,6 +13454,7 @@
     },
     " laddades ned i stället."
   ],
+  "ac2b8c939e6cb51b": "Öppna i webbläsaren",
   "193d5c0bdab38589": "Ladda ned",
   "b1343b62b1b140cc": "Den här webbplatsen kan inte nås",
   "931f5dd977eb31b5": [

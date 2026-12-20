@@ -13479,6 +13479,9 @@
   "7f5a37821edc1814": "Permitido",
   "86a2917f997a6e61": "Permitir",
   "7293917d0331ceb3": "Não foi possível verificar as permissões. Vamos tentar novamente automaticamente.",
+  "e55602ab5065b1b5": "O Google recusa login dentro de aplicativos. Entre no Google pelo Firefox e depois traga esse login para cá: Adicionar perfil e depois Importar de.",
+  "afa9ad339c491da8": "O Google recusa login dentro de aplicativos. Entre no Google pelo seu navegador habitual e depois traga esse login para cá: Adicionar perfil e depois Importar de.",
+  "ba309cd08fd8b676": "Trazer meu login",
   "7bf72c5da65c0021": "Não foi possível atualizar a entrada de voz da anotação",
   "78c2fb198de6b9b1": "Navegação",
   "7a48cfcf7874524b": "Voltar",
@@ -13497,8 +13500,6 @@
   "7ad96f31631500a0": "Voltar",
   "7b997d0cd8ace5ec": "Avançar",
   "ceb444e5e6a5e6f0": "Abrir no navegador do sistema",
-  "859f131a1002ded2": "Google blocks sign-in in embedded browsers. Open in your system browser instead.",
-  "ac2b8c939e6cb51b": "Abrir no navegador",
   "880ccf5aa9af9214": "Nenhuma pré-visualização ainda",
   "3131370acd047db2": "Digite uma URL acima ou execute um script de desenvolvimento. Os servidores locais iniciados por esta thread aparecem aqui automaticamente.",
   "b40c8b13dee08ca5": "Usados recentemente",
@@ -13551,6 +13552,7 @@
     },
     " foi baixado."
   ],
+  "ac2b8c939e6cb51b": "Abrir no navegador",
   "193d5c0bdab38589": "Baixar",
   "b1343b62b1b140cc": "Não é possível acessar este site",
   "931f5dd977eb31b5": [

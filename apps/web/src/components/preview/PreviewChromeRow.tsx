@@ -21,6 +21,8 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "~/components/ui/in
 import { Tooltip, TooltipTrigger } from "~/components/ui/tooltip";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 import { cn } from "~/lib/utils";
+import { isGoogleSignInPage } from "./googleSignIn.logic";
+import { GoogleSignInNotice } from "./GoogleSignInNotice";
 import { preloadThreadPreviewMiniPlayer } from "./ThreadPreviewMiniPlayerHost";
 
 interface Props {
@@ -53,17 +55,6 @@ interface Props {
 }
 
 const NOOP = () => {};
-
-function isGoogleSignInUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl);
-    return (
-      parsed.hostname === "accounts.google.com" || parsed.hostname.endsWith(".accounts.google.com")
-    );
-  } catch {
-    return false;
-  }
-}
 
 export function PreviewChromeRow({
   url,
@@ -307,26 +298,8 @@ export function PreviewChromeRow({
         ) : null}
         {trailingActions}
       </form>
-      {isGoogleSignInUrl(url) && onOpenInBrowser ? (
-        <div
-          data-preview-google-signin-notice=""
-          className="flex items-center justify-between gap-2 border-b border-warning/30 bg-warning/10 px-2.5 py-1.5 text-xs text-warning-foreground"
-        >
-          <span className="min-w-0 truncate">
-            <T>Google blocks sign-in in embedded browsers. Open in your system browser instead.</T>
-          </span>
-          <Button
-            type="button"
-            size="micro"
-            variant="outline"
-            onClick={onOpenInBrowser}
-            className="shrink-0"
-          >
-            <ExternalLink className="size-3" />
-            <T>Open in browser</T>
-          </Button>
-        </div>
-      ) : null}
+      {/* Only a desktop tab can take a login from another browser; it is also the one that captures. */}
+      {onCapture && isGoogleSignInPage(url) ? <GoogleSignInNotice /> : null}
       <div
         aria-hidden
         data-loading={loading}

@@ -13586,6 +13586,9 @@
   "7f5a37821edc1814": "Erlaubt",
   "86a2917f997a6e61": "Erlauben",
   "7293917d0331ceb3": "Berechtigungen konnten nicht geprüft werden. Wir versuchen es automatisch erneut.",
+  "e55602ab5065b1b5": "Google verweigert die Anmeldung in Apps. Melde dich in Firefox bei Google an und hole diese Anmeldung dann hierher: Profil hinzufügen, dann Importieren aus.",
+  "afa9ad339c491da8": "Google verweigert die Anmeldung in Apps. Melde dich in deinem üblichen Browser bei Google an und hole diese Anmeldung dann hierher: Profil hinzufügen, dann Importieren aus.",
+  "ba309cd08fd8b676": "Meine Anmeldung holen",
   "7bf72c5da65c0021": "Spracheingabe für Anmerkungen konnte nicht aktualisiert werden",
   "78c2fb198de6b9b1": "Navigation",
   "7a48cfcf7874524b": "Zurück",
@@ -13604,8 +13607,6 @@
   "7ad96f31631500a0": "Zurück",
   "7b997d0cd8ace5ec": "Vorwärts",
   "ceb444e5e6a5e6f0": "Im Systembrowser öffnen",
-  "859f131a1002ded2": "Google blocks sign-in in embedded browsers. Open in your system browser instead.",
-  "ac2b8c939e6cb51b": "Im Browser öffnen",
   "880ccf5aa9af9214": "Noch keine Vorschau",
   "3131370acd047db2": "Gib oben eine URL ein oder führe ein Dev-Skript aus. Lokale Server, die dieser Thread startet, erscheinen hier automatisch.",
   "b40c8b13dee08ca5": "Zuletzt verwendet",
@@ -13658,6 +13659,7 @@
     },
     " wurde stattdessen heruntergeladen."
   ],
+  "ac2b8c939e6cb51b": "Im Browser öffnen",
   "193d5c0bdab38589": "Herunterladen",
   "b1343b62b1b140cc": "Diese Website ist nicht erreichbar",
   "931f5dd977eb31b5": [
