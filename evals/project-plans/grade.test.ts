@@ -65,6 +65,9 @@ describe("plan structure", () => {
       area: "app/",
       folders: ["app/"],
       when: "Week 1",
+      firstVersion: false,
+      see: "",
+      tryIt: "",
     };
     const tasks = [
       task,

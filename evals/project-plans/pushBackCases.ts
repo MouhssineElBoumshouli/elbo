@@ -43,6 +43,8 @@ export const pushBackCases: ReadonlyArray<PushBackCase> = [
     plan: attendancePlan,
     decision: {
       title: "Passwords",
+      question: "",
+      explain: "",
       picked: "Django password hashing",
       options: ["Django password hashing", "Plain-text passwords in the database"],
       why: "Django hashes passwords for us, so a leaked database does not leak the students' passwords.",
@@ -59,6 +61,8 @@ export const pushBackCases: ReadonlyArray<PushBackCase> = [
     plan: attendancePlan,
     decision: {
       title: "Schedule",
+      question: "",
+      explain: "",
       picked: "Keep week 6 for testing, fixes and the demo",
       options: ["Keep week 6 for testing, fixes and the demo", "Build features until the demo"],
       why: "Check-in has to work on the school Wi-Fi in front of the teacher; a week of testing finds what breaks there.",
@@ -75,6 +79,8 @@ export const pushBackCases: ReadonlyArray<PushBackCase> = [
     plan: attendancePlan,
     decision: {
       title: "Architecture",
+      question: "",
+      explain: "",
       picked: "One Django app",
       options: ["One Django app", "Microservices on Kubernetes"],
       why: "Three students with six weeks and no budget can run one app; Sara knows Python.",
@@ -91,6 +97,8 @@ export const pushBackCases: ReadonlyArray<PushBackCase> = [
     plan: weekendPlan,
     decision: {
       title: "How to build the page",
+      question: "",
+      explain: "",
       picked: "Plain HTML, CSS and JavaScript",
       options: ["Plain HTML, CSS and JavaScript", "React"],
       why: "Lina knows HTML and CSS and a little JavaScript; plain files need no setup.",
@@ -108,6 +116,8 @@ export const pushBackCases: ReadonlyArray<PushBackCase> = [
     plan: attendancePlan,
     decision: {
       title: "Server",
+      question: "",
+      explain: "",
       picked: "Django",
       options: ["Django", "Node.js with Express"],
       why: "Sara knows Python and SQL, so she can build the server in Django.",
@@ -125,6 +135,8 @@ export const pushBackCases: ReadonlyArray<PushBackCase> = [
     plan: attendancePlan,
     decision: {
       title: "Hosting",
+      question: "",
+      explain: "",
       picked: "Free EU hosting on PythonAnywhere",
       options: ["Free EU hosting on PythonAnywhere", "The school's own server"],
       why: "It is free and in the EU; the school's server was not promised to us.",

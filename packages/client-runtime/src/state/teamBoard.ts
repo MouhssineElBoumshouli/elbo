@@ -41,7 +41,7 @@ export function taskDetail(task: Pick<TeamTask, "note">): string | null {
 }
 
 /** The plan's first task: the small version that runs. */
-export const isFirstVersion = (task: Pick<TeamTask, "note">) =>
+const isFirstVersion = (task: Pick<TeamTask, "note">) =>
   task.note?.startsWith(TEAM_PLAN_TASK_NOTE_START) === true &&
   taskDetail(task)?.startsWith(TEAM_PLAN_FIRST_VERSION) === true;
 
