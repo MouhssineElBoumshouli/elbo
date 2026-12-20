@@ -2,6 +2,20 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-20: Sidebar profiles
+
+Asked for by Mouhssine: too many chats in one list. Design picked by him from a picture; he asked for it calm enough to fit the app, and for profiles that only organize.
+
+- **Profiles** (School, Personal, ...): tabs on top of the sidebar, each with its own projects and chats. "Now" lists the chats that wait or work; a waiting chat in another profile shows as a dot on its tab and a line that leads there. "Everything" lists all, under each profile's name. Search looks through all profiles and names the one each result is in.
+- **Projects:** folders as before, plus projects made of chats without a folder. Right-click moves a chat or project.
+- **Filing:** a chat started in a profile stays there; opening a chat from anywhere shows its profile (`useSidebarProfiles.ts`).
+- **Sorting:** "Suggest a sorting" sends the titles (no messages) to the model already used for chat titles (RPC `team.sortChats`, `team/sorting/`). Nothing moves until the person uses it.
+- **Without profiles** the sidebar is unchanged, with an offer from 8 chats on. Settings, Appearance, Profiles leads back to it once hidden. Kept in this device's client settings (`sidebarProfiles`).
+- **Files:** `components/team/profiles/`, marked edits in `Sidebar.tsx`, `SidebarThreadHeader.tsx`, `SidebarProjectFolderHeader.tsx`, `SidebarThreadRow.tsx`, `AppearanceSettingsPanel.tsx`; `contracts/sidebarProfiles.ts`.
+- **Checked:** all typechecks, lint, unused exports, i18n; server team (185), contracts, desktop settings, web unit (971) and sidebar browser tests; looked at in Chromium in Elbo's theme, light and dark; the sorting prompt run once on 29 titles with Claude Haiku 5.5 (16 s, all placed).
+- **Not checked:** the packaged Windows app with a real chat list, the right-click menus by hand, the sorting through the app with a real AI, other devices.
+- **Left:** profiles do not follow the person to another computer; in one profile the count of done chats covers only the loaded ones.
+
 ## 2026-12-20: Plans a leader who can't judge code can still lead
 
 Asked for by Mouhssine: the person leading a student group starts and decides, but nobody in the group can judge the technical choices, so they followed the AI blindly.

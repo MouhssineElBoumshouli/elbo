@@ -12,6 +12,7 @@ import * as TeamOnboarding from "./onboarding/TeamOnboarding.ts";
 import * as TeamFinishLine from "./planning/TeamFinishLine.ts";
 import * as TeamPlanning from "./planning/TeamPlanning.ts";
 import * as TeamPlanShared from "./planning/TeamPlanShared.ts";
+import * as TeamSortChats from "./sorting/TeamSortChats.ts";
 import * as TeamSetup from "./setup/TeamSetup.ts";
 
 /** Empty stand-ins for the services the team RPC handlers in `ws.ts` need. */
@@ -25,6 +26,7 @@ export const layerTeamRpcMocks = Layer.mergeAll(
   Layer.mock(TeamMergeFix.TeamMergeFix)({}),
   Layer.mock(TeamSetup.TeamSetup)({}),
   Layer.mock(TeamPlanning.TeamPlanning)({}),
+  Layer.mock(TeamSortChats.TeamSortChats)({}),
   Layer.mock(TeamPlanShared.TeamPlanShared)({}),
   Layer.mock(TeamFinishLine.TeamFinishLine)({}),
   Layer.mock(TeamOnboarding.TeamOnboarding)({}),

@@ -15,6 +15,11 @@ export function createTeamPlanningAtoms<R, E>(
   runtime: Atom.AtomRuntime<EnvironmentRegistry | R, E>,
 ) {
   return {
+    /** Where each chat would go in the sidebar's profiles; saves nothing. */
+    sortChats: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:sort-chats",
+      tag: WS_METHODS.teamSortChats,
+    }),
     /** The next question before a plan, or null once the AI knows enough. */
     ask: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:plan-ask",

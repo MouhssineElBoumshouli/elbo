@@ -22,12 +22,13 @@ import { answerDecision } from "./planPushBack.ts";
 import type { PlanSeat } from "./planRun.ts";
 import type { DecisionRecord, PlanResult } from "./planSchemas.ts";
 
-const hasRunner = (
-  generation: unknown,
-): generation is { readonly run: TextGenerationOperations.Runner } =>
-  typeof generation === "object" &&
-  generation !== null &&
-  typeof (generation as { run?: unknown }).run === "function";
+/** The instance's structured-output runner, or null when its driver has none. */
+export const runnerOf = (
+  instance: { readonly textGeneration: unknown } | undefined,
+): TextGenerationOperations.Runner | null => {
+  const run = (instance?.textGeneration as { readonly run?: unknown } | null | undefined)?.run;
+  return typeof run === "function" ? (run as TextGenerationOperations.Runner) : null;
+};
 
 export const makePlanTurns = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
@@ -41,13 +42,13 @@ export const makePlanTurns = Effect.gen(function* () {
   );
 
   const askFor = Effect.fn("TeamPlanning.askFor")(function* (seat: PlanSeat, cwd: string) {
-    const instance = yield* instances.getInstance(seat.instanceId);
-    if (instance === undefined || !hasRunner(instance.textGeneration)) {
+    const run = runnerOf(yield* instances.getInstance(seat.instanceId));
+    if (run === null) {
       return yield* new TeamPlanningError({
         detail: `${seat.agent.name} cannot write plans here.`,
       });
     }
-    return askFromRunner({ ...seat, run: instance.textGeneration.run, cwd });
+    return askFromRunner({ ...seat, run, cwd });
   });
 
   // Outside any repo, so the provider reads no project's CLAUDE.md or AGENTS.md.

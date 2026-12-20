@@ -1,9 +1,10 @@
 import { useTeamWords } from "../team/simple/teamWords"; // team-layer
+import { isChatFolder } from "../team/profiles/profiles.logic"; // team-layer
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import type { ContextMenuSource } from "@t3tools/contracts";
-import { ChevronDownIcon, PlusIcon } from "lucide-react";
+import { ChevronDownIcon, MessagesSquareIcon, PlusIcon } from "lucide-react";
 import { msg, useMessages } from "gt-react";
 import { memo } from "react";
 
@@ -92,11 +93,16 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         }}
         className="flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-(--sidebar-row-content-inset) text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <ProjectFavicon
-          project={group}
-          fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
-          className="size-4 shrink-0"
-        />
+        {/* team-layer: a profile's project made of chats has no folder, so no icon of its own. */}
+        {isChatFolder(group.projectKey) ? (
+          <MessagesSquareIcon aria-hidden className="size-4 shrink-0 text-(--sidebar-icon-color)" />
+        ) : (
+          <ProjectFavicon
+            project={group}
+            fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
+            className="size-4 shrink-0"
+          />
+        )}
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground/90">
           {group.displayName}
         </span>

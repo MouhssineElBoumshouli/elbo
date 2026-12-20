@@ -2189,6 +2189,8 @@ const scrollHighlightedResultIntoView = (node: HTMLLIElement | null) => {
 };
 
 export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props: {
+  /** team-layer: the sidebar profile the chat is in. */
+  profileName?: string | null;
   isSettled: boolean;
   thread: SidebarThreadSummary;
   project: EnvironmentProject | null;
@@ -2393,6 +2395,12 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
                 settled={props.isSettled}
               />
             </span>
+            {/* team-layer */}
+            {props.profileName ? (
+              <span className="max-w-20 shrink-0 truncate text-xs text-muted-foreground">
+                {props.profileName}
+              </span>
+            ) : null}
             <span className="min-w-8 shrink-0 text-right text-xs text-muted-foreground/55 tabular-nums">
               <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
             </span>

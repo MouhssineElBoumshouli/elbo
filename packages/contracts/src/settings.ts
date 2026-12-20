@@ -1,3 +1,4 @@
+import { NO_SIDEBAR_PROFILES, SidebarProfiles } from "./sidebarProfiles.ts"; // team-layer
 import { ReadAloudPreference, ReadAloudSettings } from "./readAloud.ts";
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
 import {
@@ -591,6 +592,10 @@ export const ClientSettingsSchema = Schema.Struct({
   // every line use the client's default line, so new items appear and unknown ids survive a downgrade.
   sidebarRowLayout: Schema.Record(Schema.String, Schema.Array(Schema.String)).pipe(
     Schema.withDecodingDefault(Effect.succeed({})),
+  ),
+  // team-layer: the person's own profiles, such as School and Work; none keeps the plain list.
+  sidebarProfiles: SidebarProfiles.pipe(
+    Schema.withDecodingDefault(Effect.succeed(NO_SIDEBAR_PROFILES)),
   ),
   sidebarWorkingShelfEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   sidebarProjectGroupingMode: SidebarProjectGroupingMode.pipe(
@@ -2506,6 +2511,7 @@ export const ClientSettingsPatch = Schema.Struct({
   threadDetailsItems: Schema.optionalKey(Schema.Record(Schema.String, Schema.Boolean)),
   threadDetailsOrder: Schema.optionalKey(Schema.Array(Schema.String)),
   sidebarRowLayout: Schema.optionalKey(Schema.Record(Schema.String, Schema.Array(Schema.String))),
+  sidebarProfiles: Schema.optionalKey(SidebarProfiles), // team-layer
   sidebarWorkingShelfEnabled: Schema.optionalKey(Schema.Boolean),
   sidebarProjectGroupingMode: Schema.optionalKey(SidebarProjectGroupingMode),
   sidebarProjectGroupingOverrides: Schema.optionalKey(

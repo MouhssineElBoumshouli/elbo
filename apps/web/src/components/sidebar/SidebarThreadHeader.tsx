@@ -21,6 +21,8 @@ export interface SidebarThreadHeaderProps {
   projectScope: ReactNode;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
+  /** team-layer: a button with words instead of the pencil icon (profiles). */
+  newThreadInWords?: boolean;
   newThreadShortcutLabel: string | null | undefined;
   newThreadInProjectShortcutLabel: string | null | undefined;
   showNewThreadInProjectHint: boolean;
@@ -39,6 +41,7 @@ export function SidebarThreadHeader({
   projectScope,
   onNewThread,
   newThreadDisabled,
+  newThreadInWords = false,
   newThreadShortcutLabel,
   newThreadInProjectShortcutLabel,
   showNewThreadInProjectHint,
@@ -130,28 +133,43 @@ export function SidebarThreadHeader({
       </div>
       <div className="flex shrink-0 items-center">
         {hasProjects ? projectScope : null}
-        <SidebarHeaderIconButton
-          label={words.newChat}
-          tooltip={
-            showNewThreadInProjectHint ? (
-              <span className="flex flex-col gap-0.5">
-                <span>{newThreadLabel}</span>
-                <span className="text-muted-foreground">
-                  {words.newChatIn}{" "}
-                  {/* oxlint-disable-next-line t3code/no-untranslated-copy -- team-layer: English-only */}
-                  current project: Shift+click
-                  {newThreadInProjectShortcutLabel ? ` (${newThreadInProjectShortcutLabel})` : ""}
+        {/* team-layer: the plain button the profile sidebar leads with. */}
+        {newThreadInWords ? (
+          <Button
+            size="sm"
+            variant="outline"
+            className="ms-1"
+            title={newThreadLabel}
+            disabled={newThreadDisabled}
+            onClick={onNewThread}
+          >
+            <SquarePenIcon />
+            {words.newChat}
+          </Button>
+        ) : (
+          <SidebarHeaderIconButton
+            label={words.newChat}
+            tooltip={
+              showNewThreadInProjectHint ? (
+                <span className="flex flex-col gap-0.5">
+                  <span>{newThreadLabel}</span>
+                  <span className="text-muted-foreground">
+                    {words.newChatIn}{" "}
+                    {/* oxlint-disable-next-line t3code/no-untranslated-copy -- team-layer: English-only */}
+                    current project: Shift+click
+                    {newThreadInProjectShortcutLabel ? ` (${newThreadInProjectShortcutLabel})` : ""}
+                  </span>
                 </span>
-              </span>
-            ) : (
-              newThreadLabel
-            )
-          }
-          disabled={newThreadDisabled}
-          onClick={onNewThread}
-        >
-          <SquarePenIcon />
-        </SidebarHeaderIconButton>
+              ) : (
+                newThreadLabel
+              )
+            }
+            disabled={newThreadDisabled}
+            onClick={onNewThread}
+          >
+            <SquarePenIcon />
+          </SidebarHeaderIconButton>
+        )}
       </div>
     </div>
   );

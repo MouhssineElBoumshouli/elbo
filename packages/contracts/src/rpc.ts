@@ -570,6 +570,7 @@ import {
   TeamPlanStartInput,
   TeamPlanStartResult,
 } from "./teamPlanning.ts"; // team-layer
+import { TeamSortChatsError, TeamSortChatsInput, TeamSortChatsResult } from "./sidebarProfiles.ts"; // team-layer
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -862,6 +863,7 @@ export const WS_METHODS = {
   teamSetupFacts: "team.setupFacts",
   teamSetupChoose: "team.setupChoose",
   // team-layer: planning a project (PLANNING_FEATURE_PLAN.md slice 4).
+  teamSortChats: "team.sortChats",
   teamPlanAsk: "team.planAsk",
   teamPlanStart: "team.planStart",
   subscribeTeamPlan: "team.subscribePlan",
@@ -2827,6 +2829,12 @@ const WsTeamMergeFixRpc = Rpc.make(WS_METHODS.teamMergeFix, {
 });
 
 // team-layer: planning a project (fork-only, see team/PLANNING_FEATURE_PLAN.md slice 4).
+// team-layer: "Suggest a sorting" for sidebar profiles.
+const WsTeamSortChatsRpc = Rpc.make(WS_METHODS.teamSortChats, {
+  payload: TeamSortChatsInput,
+  success: TeamSortChatsResult,
+  error: Schema.Union([TeamSortChatsError, EnvironmentAuthorizationError]),
+});
 const WsTeamPlanAskRpc = Rpc.make(WS_METHODS.teamPlanAsk, {
   payload: TeamPlanAskInput,
   success: TeamPlanAskResult,
@@ -3232,6 +3240,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamMergeFixRpc, // team-layer
   WsTeamSetupFactsRpc, // team-layer
   WsTeamSetupChooseRpc, // team-layer
+  WsTeamSortChatsRpc, // team-layer
   WsTeamPlanAskRpc, // team-layer
   WsTeamPlanStartRpc, // team-layer
   WsSubscribeTeamPlanRpc, // team-layer

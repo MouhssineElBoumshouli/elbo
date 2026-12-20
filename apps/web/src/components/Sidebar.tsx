@@ -60,6 +60,26 @@ import {
 } from "@t3tools/client-runtime/state/thread-search";
 import { foldSearchQuery, rankMessageMatches } from "@t3tools/shared/paletteSearch";
 import { AttentionInbox } from "./team/rail/AttentionInbox"; // team-layer
+import { ProfileDialogs } from "./team/profiles/ProfileDialogs"; // team-layer
+import {
+  chatMoveItems,
+  isProfileMenuId,
+  projectMoveItems,
+  runChatMove,
+  runProjectMove,
+  showChatGroupMenu,
+} from "./team/profiles/profileMenus"; // team-layer
+import { groupProfileId, isChatFolder } from "./team/profiles/profiles.logic"; // team-layer
+import {
+  NowSection,
+  ProfileSection,
+  ProjectsSection,
+  ProfilesInvite,
+  WaitingElsewhere,
+} from "./team/profiles/ProfileSidebarParts"; // team-layer
+import { rememberStartedFrom } from "./team/profiles/profileStore"; // team-layer
+import { ProfileTabs } from "./team/profiles/ProfileTabs"; // team-layer
+import { type SidebarProfilesView, useSidebarProfiles } from "./team/profiles/useSidebarProfiles"; // team-layer
 import { findForMessageMatch, openThreadFindOnQuery } from "./chat/threadFindStore";
 import {
   threadRuntimeCanArchive,
@@ -452,6 +472,9 @@ function useSidebarThreads(input: {
   readonly folderGroups: readonly SidebarProjectSnapshot[] | null;
   // Keeps folders with no active threads, so a project the user filtered to or pinned can start one.
   readonly keepEmptyFolders: (group: SidebarProjectSnapshot) => boolean;
+  // team-layer: set while the person has profiles; it splits active threads into "Now" and folders.
+  readonly countsUnloaded: boolean;
+  readonly arrangeProfiles: SidebarProfilesView["arrange"] | null;
 }) {
   const {
     projectScopeKey,
@@ -465,6 +488,7 @@ function useSidebarThreads(input: {
     departingThreadKey,
     folderGroups,
     keepEmptyFolders: keepEmpty,
+    arrangeProfiles,
   } = input;
   const shelfRouteThreadKey = routeRowThreadKey === departingThreadKey ? null : routeRowThreadKey;
   // Folders already separate the work, so boring mode has no Working shelf.
@@ -542,7 +566,11 @@ function useSidebarThreads(input: {
     parkedRouteThreadKey: shelfRouteThreadKey,
     settledLimit: settledVisibleCount,
     isListedSettled: olderSettledShelf.isListed,
-    unloadedSettledCount: olderSettledShelf.unloadedCount(partition.visibleThreads),
+    // team-layer: the server counts older chats of every profile, so in one profile only the
+    // loaded ones are counted.
+    unloadedSettledCount: input.countsUnloaded
+      ? olderSettledShelf.unloadedCount(partition.visibleThreads)
+      : 0,
   });
   useOlderSettledShelfGrowth(olderSettledShelf, shelves.listedSettledThreads);
   const {
@@ -552,10 +580,21 @@ function useSidebarThreads(input: {
     visibleSnoozedThreads,
     visibleWorkingThreads,
   } = shelves;
+  const arranged =
+    folderGroups === null || arrangeProfiles === null
+      ? null
+      : arrangeProfiles(folderGroups, activeThreads); // team-layer
+  const nowThreads = arranged?.now ?? EMPTY_THREADS; // team-layer
   const projectFolders =
     folderGroups === null
       ? null
-      : groupSidebarThreadsByProject(folderGroups, activeThreads, keepEmpty).map((folder) => {
+      : (
+          arranged?.folders ??
+          groupSidebarThreadsByProject(folderGroups, activeThreads, keepEmpty).map((folder) => ({
+            ...folder,
+            heading: null,
+          }))
+        ).map((folder) => {
           const collapsed = !resolveProjectExpanded(
             projectExpandedById,
             sidebarFolderExpansionKeys(folder.group),
@@ -568,6 +607,7 @@ function useSidebarThreads(input: {
           const listsAll = showAll || hidden.length === 0;
           return {
             group: folder.group,
+            heading: folder.heading, // team-layer
             collapsed,
             threads: listsAll
               ? folder.threads
@@ -580,6 +620,7 @@ function useSidebarThreads(input: {
           };
         });
   const orderedThreads = [
+    ...nowThreads, // team-layer
     ...pinnedThreads,
     ...(projectFolders === null
       ? activeThreads
@@ -623,6 +664,7 @@ function useSidebarThreads(input: {
     toggleSnoozedShelf: () => setSnoozedShelfExpanded((value) => !value),
     workingShelfExpanded,
     toggleWorkingShelf: () => setWorkingShelfExpanded((value) => !value),
+    nowThreads, // team-layer
     projectFolders,
     toggleProjectFolder: (group: SidebarProjectSnapshot) => {
       const keys = sidebarFolderExpansionKeys(group);
@@ -1023,7 +1065,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       );
     },
   });
-  const boringSidebarEnabled = useClientSettings((settings) => settings.boringSidebarEnabled);
+  // team-layer: profiles always list projects as folders.
+  const profilesOn = useClientSettings((settings) => settings.sidebarProfiles.profiles.length > 0);
+  const boringSidebarEnabled =
+    useClientSettings((settings) => settings.boringSidebarEnabled) || profilesOn;
   const folderRowsMultiline = useClientSettings((settings) => settings.boringSidebarMultilineRows);
   const storedRowLayout = useClientSettings((settings) => settings.sidebarRowLayout);
   const newThreadContext = useHandleNewThread();
@@ -1140,7 +1185,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
   const chosenProjectScopeKeys = resolveSidebarProjectScopeKeys({
     groups: projectGroups,
-    keys: persistedProjectScopeKeys,
+    keys: profilesOn ? [] : persistedProjectScopeKeys, // team-layer: a profile is the filter
     settings: projectGroupingSettings,
     canClearMissingScope: allProjectSnapshotsReady && allProjectConfigsReady,
   }).filter((key) => !archivedProjectKeys.has(key));
@@ -1172,6 +1217,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     routeThreadRef === null
       ? null
       : scopedThreadKey(resolveListedAncestorThreadRef(routeThreadRef, threads));
+  // team-layer: profiles (School, Work); a search looks through all of them.
+  const profiles = useSidebarProfiles({
+    threads: listedThreads,
+    delegatedUnderParent,
+    projectOf: (thread) => projectByKey.get(`${thread.environmentId}:${thread.projectId}`),
+    routeThreadKey: routeRowThreadKey,
+  });
+  const inOneProfile = profiles.current !== null && !isSearchingThreads;
   // The open draft's first send names its thread in place; a finalized draft reached by
   // navigation resolves through its redirect instead, and still reveals.
   const routeKeyInPlace = routeDraftThread?.promotedTo != null;
@@ -1308,15 +1361,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
   const startThreadInProjectFolder = useStableCallback((group: SidebarProjectSnapshot) => {
     if (isMobile) setOpenMobile(false);
+    // team-layer: a project made of chats starts a chat without a folder, and remembers where.
+    const source = isChatFolder(group.projectKey)
+      ? (projectGroups.find((candidate) => candidate.isScratch) ?? group)
+      : group;
     const [entry] = buildSidebarProjectPickerEntries({
-      groups: [group],
+      groups: [source],
       preferredProjectRef: resolveThreadActionProjectRef({
         ...newThreadContext,
         activeThread: newThreadContext.activeThread ?? undefined,
       }),
     });
-    const target = entry?.targetProject ?? group;
-    void handleNewThread(scopeProjectRef(target.environmentId, target.id));
+    const target = entry?.targetProject ?? source;
+    void handleNewThread(scopeProjectRef(target.environmentId, target.id)).then((started) => {
+      if (started === null || source === group) return;
+      rememberStartedFrom(`${target.environmentId}:${started.threadId}`, group.projectKey); // team-layer
+    });
   });
   const handleProjectFolderContextMenu = useStableCallback(
     (
@@ -1326,11 +1386,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     ) => {
       const api = readLocalApi();
       if (!api) return;
+      // team-layer
+      if (isChatFolder(group.projectKey)) {
+        void showChatGroupMenu(profiles.state, group, (items) =>
+          api.contextMenu.show(items, position, source),
+        );
+        return;
+      }
       void (async () => {
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
             [
               { id: "new-thread", label: gt`New thread` },
+              ...projectMoveItems(profiles.state, groupProfileId(profiles.state, group)), // team-layer
               { id: "copy-path", label: gt`Copy path` },
               ...(canPinProject(group)
                 ? [
@@ -1346,6 +1414,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ),
         );
         if (clicked._tag === "Failure") return;
+        // team-layer
+        if (isProfileMenuId(clicked.value)) {
+          runProjectMove(clicked.value, group);
+          return;
+        }
         switch (clicked.value) {
           case "new-thread":
             startThreadInProjectFolder(group);
@@ -1385,6 +1458,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleSnoozedShelf,
     workingShelfExpanded,
     toggleWorkingShelf,
+    nowThreads, // team-layer
     projectFolders,
     toggleProjectFolder,
     toggleProjectFolderShowAll,
@@ -1406,7 +1480,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     serverConfigs,
     connectedEnvironmentIds,
     optimisticDrop,
-    threads: listedThreads,
+    threads: inOneProfile ? profiles.own(listedThreads) : listedThreads, // team-layer
+    arrangeProfiles: profiles.on ? profiles.arrange : null, // team-layer
+    countsUnloaded: !inOneProfile, // team-layer
     delegatedUnderParent,
     routeRowThreadKey,
     departingThreadKey,
@@ -2214,6 +2290,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       )
       .join("\n") ?? "",
     draftIds.join("\n"),
+    nowThreads.map(threadShellKey).join("\n"), // team-layer
   ].join("\0");
   const listMotionAnimate = dragState === null && sidebarListItems.length + draftIds.length > 0;
   // Cache on both fields so layout-key changes trigger the effect even when animate is unchanged.
@@ -2223,6 +2300,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     snoozedShelfExpanded,
     settledShelfExpanded,
     showEmptyState,
+    profiles.current?.id, // team-layer: another profile is another list, so its rows do not slide
   ].join(":");
   const previousShelfLayoutKeyRef = useRef(shelfLayoutKey);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records moved rows and updates list motion after each layout-affecting commit
@@ -2892,55 +2970,67 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) ?? null;
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
-            buildThreadActionMenuItems({
-              canOperate: readEnvironmentScope(
-                threadRef.environmentId,
-                AuthOrchestrationOperateScope,
-              ),
-              canTriage: threadTriagePermitted(threadRef.environmentId),
-              branch: thread.branch ?? null,
-              // An archived project is not a filter choice.
-              projectFilter:
-                threadProjectGroup && !threadProjectGroup.archived
-                  ? {
-                      label: threadProjectGroup.displayName,
-                      isActive: projectScopeKeys.includes(threadProjectGroup.projectKey),
-                    }
-                  : null,
-              isPinned,
-              isSettled,
-              autoSettleEnabled: thread.autoSettleDisabledAt == null,
-              isSnoozed,
-              canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
-              isRegeneratingTitle,
-              isRunning: !threadRuntimeCanArchive(thread.runtime),
-              hasCompletedRun: canMarkLatestRunUnread(thread.latestRun),
-              canShareWithGuest: appAtomRegistry.get(
-                canShareWithGuestAtom(threadRef.environmentId),
-              ),
-              canMoveWorkspace:
-                thread.lineage.relationshipToParent !== "subagent" &&
-                threadCanStartHandoff(thread.handoff) &&
-                readCanMoveThreadWorkspace(threadRef.environmentId),
-              canContinueElsewhere:
-                threadCanStartHandoff(thread.handoff) &&
-                readCanMoveThreads(threadRef.environmentId),
-              canTurnIntoProject: canTurnThreadIntoProject(threadRef),
-              canRename: !fromSearch,
-              supports: {
-                settlement: configLoaded,
-                autoSettleOptOut: supportsAutoSettleOptOut,
-                snooze: configLoaded,
-                pinning: configLoaded,
-                titleRegeneration: configLoaded,
-              },
-              snoozePresets,
-            }),
+            [
+              ...chatMoveItems(
+                profiles.state,
+                thread,
+                projectByKey.get(`${thread.environmentId}:${thread.projectId}`)?.isScratch === true,
+              ), // team-layer
+              ...buildThreadActionMenuItems({
+                canOperate: readEnvironmentScope(
+                  threadRef.environmentId,
+                  AuthOrchestrationOperateScope,
+                ),
+                canTriage: threadTriagePermitted(threadRef.environmentId),
+                branch: thread.branch ?? null,
+                // An archived project is not a filter choice.
+                projectFilter:
+                  threadProjectGroup && !threadProjectGroup.archived && !profilesOn // team-layer
+                    ? {
+                        label: threadProjectGroup.displayName,
+                        isActive: projectScopeKeys.includes(threadProjectGroup.projectKey),
+                      }
+                    : null,
+                isPinned,
+                isSettled,
+                autoSettleEnabled: thread.autoSettleDisabledAt == null,
+                isSnoozed,
+                canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
+                isRegeneratingTitle,
+                isRunning: !threadRuntimeCanArchive(thread.runtime),
+                hasCompletedRun: canMarkLatestRunUnread(thread.latestRun),
+                canShareWithGuest: appAtomRegistry.get(
+                  canShareWithGuestAtom(threadRef.environmentId),
+                ),
+                canMoveWorkspace:
+                  thread.lineage.relationshipToParent !== "subagent" &&
+                  threadCanStartHandoff(thread.handoff) &&
+                  readCanMoveThreadWorkspace(threadRef.environmentId),
+                canContinueElsewhere:
+                  threadCanStartHandoff(thread.handoff) &&
+                  readCanMoveThreads(threadRef.environmentId),
+                canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+                canRename: !fromSearch,
+                supports: {
+                  settlement: configLoaded,
+                  autoSettleOptOut: supportsAutoSettleOptOut,
+                  snooze: configLoaded,
+                  pinning: configLoaded,
+                  titleRegeneration: configLoaded,
+                },
+                snoozePresets,
+              }),
+            ],
             position,
             source,
           ),
         );
         if (clicked._tag === "Failure" || clicked.value === null) return;
+        // team-layer
+        if (isProfileMenuId(clicked.value)) {
+          runChatMove(clicked.value, threadKey);
+          return;
+        }
         if (
           threadActionRequiresOperate(clicked.value) &&
           !checkThreadOperations([thread], isThreadTriageAction(clicked.value))
@@ -3293,8 +3383,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         className="min-h-full"
         fixedHeader={
           <SidebarGroup className="z-[1]">
+            {profiles.on ? <ProfileTabs view={profiles} /> : null /* team-layer */}
             <SidebarThreadHeader
-              hasProjects={projectGroups.length > 0}
+              newThreadInWords={profiles.on} // team-layer
+              hasProjects={projectGroups.length > 0 && !profiles.on}
               projectScope={
                 <Combobox
                   items={projectScopeItems}
@@ -3563,7 +3655,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       >
         <SidebarGroup className="flex-1" role="presentation">
           {/* team-layer: smart auto-organized Inbox / Active / Timeline hub stays reachable in every sidebar mode. */}
-          {!isSearchingThreads ? (
+          {!isSearchingThreads && !profiles.on ? (
             <AttentionInbox
               threads={listedThreads}
               projectTitle={searchProjectTitleOf}
@@ -3572,6 +3664,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               }
             />
           ) : null}
+          {isSearchingThreads ? null : <ProfilesInvite view={profiles} /> /* team-layer */}
           {isSearchingThreads ? (
             threadSearchResults.length > 0 ? (
               <DndContext
@@ -3617,6 +3710,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           providerEntriesByEnvironment.get(thread.environmentId) ??
                           EMPTY_PROVIDER_ENTRIES
                         }
+                        profileName={profiles.nameFor(thread)} // team-layer
                         isHighlighted={isHighlighted}
                         scrollIntoView={isHighlighted && scrollActiveSearchResult}
                         isRouteActive={routeRowThreadKey === threadKey}
@@ -3715,6 +3809,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   role="presentation"
                   className={cn(
                     "relative flex flex-col gap-px",
+                    // team-layer: "Now" has no folder above it to line up with.
+                    "[&_[data-sidebar-parent='profile:now']]:ps-(--sidebar-row-content-inset)",
                     sidebarListItems.length > 0 && "flex-1",
                     actionSweep !== null && "**:pointer-events-none",
                     // Projected rows (two boundary labels, two hints) extend the scroll range; a range that
@@ -3854,6 +3950,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         onDraftContextMenu={handleDraftContextMenu}
                       />,
                     ];
+                    // team-layer: chats that wait or work come first, in every profile.
+                    if (profiles.on) {
+                      if (nowThreads.length > 0) {
+                        items.push(<NowSection key="profile-now" />);
+                        for (const thread of nowThreads) {
+                          items.push(renderThreadRow(thread, "active", "profile:now"));
+                        }
+                      }
+                      items.push(<WaitingElsewhere key="profile-waiting" view={profiles} />);
+                    }
                     for (const item of sidebarListItems) {
                       if (item.kind === "thread") {
                         // Folders draw active rows in their own place below.
@@ -3862,7 +3968,25 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         continue;
                       }
                       if (projectFolders !== null && item.marker === "active-placeholder") {
+                        if (profiles.current !== null) {
+                          items.push(
+                            <ProjectsSection
+                              key="profile-projects"
+                              profileId={profiles.current.id}
+                              onAddFolder={openAddProjectCommandPalette}
+                            />,
+                          ); // team-layer
+                        }
                         for (const folder of projectFolders) {
+                          // team-layer: "Everything" names each profile above its folders.
+                          if (folder.heading !== null) {
+                            items.push(
+                              <ProfileSection
+                                key={`profile-heading:${folder.group.projectKey}`}
+                                label={folder.heading}
+                              />,
+                            );
+                          }
                           const folderRow = sidebarFolderRowId(folder.group.projectKey);
                           const showMore = !folder.collapsed && folder.hiddenThreads.length > 0;
                           items.push(
@@ -4071,6 +4195,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         </SidebarGroup>
       </SidebarContent>
       <SidebarChromeFooter />
+      <ProfileDialogs view={profiles} projects={scopeGroups} /> {/* team-layer */}
     </SidebarFolderDrop>
   );
 }
