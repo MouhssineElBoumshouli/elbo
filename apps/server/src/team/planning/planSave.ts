@@ -5,6 +5,7 @@ import type { TeamMember, TeamMemberId, TeamTask, TeamTaskId } from "@t3tools/co
 import {
   normalizeTeamPath,
   TEAM_DIRECTORY_NAME,
+  TEAM_PLAN_FIRST_VERSION,
   TEAM_PLAN_TASK_NOTE_START,
   TEAM_RULEBOOK_FILE_NAME,
   teamPathProblem,
@@ -51,8 +52,8 @@ export interface PlanSaveInput {
   /** AGENTS.md and CLAUDE.md as they are, when the save tells AI tools about the plan; else null. */
   readonly agentFiles: { readonly agents: string | null; readonly claude: string | null } | null;
   /**
-   * Shared with the team (planning slice 6): decisions are written "proposed" with no rule until
-   * the decider decides, and `.team/plan.json` (this JSON) lets teammates push back on their AI.
+   * Shared with the team (planning slice 6): decisions the lead left open are written "proposed"
+   * with no rule until the decider decides, and `.team/plan.json` (this JSON) lets teammates push back on their AI.
    */
   readonly shared: { readonly json: string; readonly existing: string | null } | null;
 }
@@ -114,6 +115,12 @@ function ownerOf(name: string, members: ReadonlyArray<TeamMember>): TeamMember |
   );
 }
 
+/** One line, short enough that a note stays under the task's limit. */
+const cutLine = (text: string) => {
+  const line = text.trim().replace(/\s*\n\s*/gu, " ");
+  return line.length <= 350 ? line : `${line.slice(0, 349)}…`;
+};
+
 /** One team task per plan task, in plan order; a task saved before is kept or updated, never doubled. */
 function planTasks(input: PlanSaveInput): ReadonlyArray<TaskChange> {
   return input.plan.plan.tasks.map((task) => {
@@ -129,13 +136,19 @@ function planTasks(input: PlanSaveInput): ReadonlyArray<TaskChange> {
           .filter((folder) => folder !== "" && folder !== "."),
       ),
     ];
-    const note = [
+    const summary = [
       TASK_NOTE_START,
+      ...(task.firstVersion ? [TEAM_PLAN_FIRST_VERSION] : []),
       task.when,
       `${task.hours} h`,
       ...(member === undefined && task.owner.trim() ? [`for ${task.owner.trim()}`] : []),
       ...(task.area.trim() ? [task.area.trim()] : []),
     ].join(" · ");
+    const note = [
+      summary,
+      ...(task.see.trim() ? [`You should see: ${cutLine(task.see)}`] : []),
+      ...(task.tryIt.trim() ? [`Try it: ${cutLine(task.tryIt)}`] : []),
+    ].join("\n");
     const existing = input.tasks.find(
       (saved) =>
         saved.note?.startsWith(TASK_NOTE_START) === true && sameText(saved.title, task.title),
@@ -167,7 +180,7 @@ export function previewPlanSave(input: PlanSaveInput): PlanSavePreview {
     author: input.author,
     date: input.date,
     commit: input.commit,
-    status: input.shared === null ? "active" : "proposed",
+    shared: input.shared !== null,
   });
   const links = decisions.active
     .map(
@@ -187,9 +200,9 @@ export function previewPlanSave(input: PlanSaveInput): PlanSavePreview {
   const held: Array<{ readonly number: string; readonly rule: string; readonly line: string }> = [];
   const rules = [
     ...ownedBefore.filter((item) => keptNumbers.has(RULE_MARK.exec(item)?.[1] ?? "")),
-    ...decisions.active.flatMap(({ number, decision }) => {
+    ...decisions.active.flatMap(({ number, decision, proposed }) => {
       const rule = decision.rule.trim();
-      if (!rule || input.shared !== null) return [];
+      if (!rule || proposed) return [];
       const line = ruleConflict(rule, ownLines);
       if (line !== null) {
         held.push({ number, rule, line });

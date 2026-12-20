@@ -9,7 +9,7 @@ import * as Path from "effect/Path";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { TeamStorageError } from "../TeamErrors.ts";
 import { TeamService } from "../TeamService.ts";
-import { decision, written } from "./planFixtures.testkit.ts";
+import { decision, planTask, written } from "./planFixtures.testkit.ts";
 import { numberDecisions } from "./planReview.ts";
 import * as PlanSaveService from "./planSaveService.ts";
 import type { PlanResult } from "./planSchemas.ts";
@@ -23,14 +23,7 @@ const member: TeamMember = {
   lastSeenAt: "2026-11-23T08:00:00.000Z",
 };
 
-const task = (title: string) => ({
-  title,
-  owner: "Sara",
-  hours: 2,
-  area: "Pages",
-  folders: ["app/"],
-  when: "Week 1",
-});
+const task = (title: string) => planTask({ title, area: "Pages", folders: ["app/"] });
 
 const plan = (): PlanResult => {
   const text = written("## Steps\n\nWeek 1: pages.", {

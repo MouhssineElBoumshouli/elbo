@@ -24,97 +24,56 @@ export interface PlanPersonAnswer {
   readonly hours: string;
 }
 
-/** A question the person answered "Not sure, suggest something". */
-export type PlanQuestionId =
-  | "what"
-  | "users"
-  | "mustHaves"
-  | "niceToHaves"
-  | "deadline"
-  | "budget"
-  | "outsideRules"
-  | "ai"
-  | "feel";
+/** One of the AI's questions, with what the person answered. */
+export interface PlanAnswered {
+  readonly question: string;
+  readonly answer: string;
+}
+
+/** What "I don't know" sends: the AI then goes with its own suggestion. */
+export const YOU_CHOOSE = "I don't know, you choose";
 
 export interface PlanAnswers {
   readonly what: string;
-  readonly users: ReadonlyArray<string>;
-  readonly mustHaves: ReadonlyArray<string>;
-  readonly niceToHaves: string;
   readonly deadlineAmount: string;
   readonly deadlineUnit: DeadlineUnit;
   readonly people: ReadonlyArray<PlanPersonAnswer>;
-  readonly budget: string;
-  readonly outsideRules: string;
-  readonly ai: string;
-  readonly feel: string;
-  readonly notes: string;
-  readonly notSure: ReadonlyArray<PlanQuestionId>;
+  readonly answered: ReadonlyArray<PlanAnswered>;
 }
 
-const MUST_HAVE_LINES = 5;
-export const USER_CHOICES = ["Classmates", "A teacher", "The public", "Just me"] as const;
-export const BUDGET_CHOICES = ["Free only", "A few euros a month", "More"] as const;
-export const AI_CHOICES = ["No AI", "Yes, AI is part of it"] as const;
-export const FEEL_CHOICES = ["Calm", "Playful", "Professional"] as const;
-/** When the deadline is "not sure", plans assume this. */
+/** When no deadline is given, plans assume this. */
 const DEFAULT_DEADLINE_DAYS = 42;
 const UNIT_DAYS: Record<DeadlineUnit, number> = { days: 1, weeks: 7, months: 30 };
 
-export function emptyAnswers(people: ReadonlyArray<PlanPersonAnswer>): PlanAnswers {
-  return {
-    what: "",
-    users: [],
-    mustHaves: Array.from({ length: MUST_HAVE_LINES }, () => ""),
-    niceToHaves: "",
-    deadlineAmount: "",
-    deadlineUnit: "weeks",
-    people,
-    budget: "",
-    outsideRules: "",
-    ai: "",
-    feel: "",
-    notes: "",
-    notSure: [],
-  };
-}
+export const emptyAnswers = (people: ReadonlyArray<PlanPersonAnswer>): PlanAnswers => ({
+  what: "",
+  deadlineAmount: "",
+  deadlineUnit: "weeks",
+  people,
+  answered: [],
+});
 
-const lines = (text: string) =>
-  text
-    .split(/\r?\n/u)
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-function deadlineDays(answers: PlanAnswers): number {
+function deadlineDays(answers: PlanAnswers): number | null {
   const amount = Number(answers.deadlineAmount);
-  if (answers.notSure.includes("deadline") || !Number.isFinite(amount) || amount <= 0) {
-    return DEFAULT_DEADLINE_DAYS;
-  }
-  return Math.round(amount * UNIT_DAYS[answers.deadlineUnit]);
+  return Number.isFinite(amount) && amount > 0
+    ? Math.round(amount * UNIT_DAYS[answers.deadlineUnit])
+    : null;
 }
 
 /** Hours are per week, unless the whole project is under a week. */
-export const hoursPerWeek = (answers: PlanAnswers) => deadlineDays(answers) >= 7;
+export const hoursPerWeek = (answers: PlanAnswers) =>
+  (deadlineDays(answers) ?? DEFAULT_DEADLINE_DAYS) >= 7;
 
-/** The brief every planning turn reads. An empty answer means "not sure, suggest something". */
-export function briefFromAnswers(answers: PlanAnswers): TeamPlanBrief {
-  const sure = (id: PlanQuestionId, value: string) =>
-    answers.notSure.includes(id) ? "" : value.trim();
-  const days = deadlineDays(answers);
-  const weeks = days / 7;
+/** The brief every planning turn reads. An empty field means "not sure, suggest something". */
+export function briefFromAnswers(answers: PlanAnswers, lead: string | null): TeamPlanBrief {
+  const given = deadlineDays(answers);
+  const days = given ?? DEFAULT_DEADLINE_DAYS;
   return {
-    what: sure("what", answers.what),
-    users: sure("users", answers.users.join(", ")),
-    mustHaves: answers.notSure.includes("mustHaves")
-      ? []
-      : answers.mustHaves
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .slice(0, MUST_HAVE_LINES),
-    niceToHaves: answers.notSure.includes("niceToHaves") ? [] : lines(answers.niceToHaves),
-    deadline: answers.notSure.includes("deadline")
-      ? ""
-      : `${answers.deadlineAmount.trim()} ${answers.deadlineUnit}`,
+    what: answers.what.trim(),
+    users: "",
+    mustHaves: [],
+    niceToHaves: [],
+    deadline: given === null ? "" : `${answers.deadlineAmount.trim()} ${answers.deadlineUnit}`,
     deadlineDays: days,
     people: answers.people
       .filter((person) => person.name.trim().length > 0)
@@ -126,14 +85,16 @@ export function briefFromAnswers(answers: PlanAnswers): TeamPlanBrief {
             .split(",")
             .map((skill) => skill.trim())
             .filter(Boolean),
-          hours: Math.round(hoursPerWeek(answers) ? hours * weeks : hours),
+          hours: Math.round(hoursPerWeek(answers) ? hours * (days / 7) : hours),
         };
       }),
-    budget: sure("budget", answers.budget),
-    outsideRules: answers.notSure.includes("outsideRules") ? [] : lines(answers.outsideRules),
-    ai: sure("ai", answers.ai),
-    feel: sure("feel", answers.feel),
-    notes: answers.notes.trim(),
+    budget: "",
+    outsideRules: [],
+    ai: "",
+    feel: "",
+    notes: "",
+    ...(lead === null ? {} : { lead }),
+    answered: answers.answered,
   };
 }
 
@@ -166,6 +127,8 @@ export function progressText(state: TeamPlanRunState): string {
   if (state.status === "stopped") return "Stopped. Nothing was saved.";
   if (state.status === "failed") return "The plan could not be finished.";
   switch (state.step) {
+    case "designing":
+      return `${reviewer} is sketching another way to build it, to compare`;
     case "reviewing":
       return state.round > 1 ? `${reviewer} is checking the fixes` : `${reviewer} is reviewing it`;
     case "fixing":
@@ -173,7 +136,7 @@ export function progressText(state: TeamPlanRunState): string {
     case "shortening":
       return `${writer} is making it shorter`;
     default:
-      return `${writer} is writing the plan`;
+      return `${writer} is working out the plan`;
   }
 }
 
@@ -215,20 +178,11 @@ export function planErrorWords(
 }
 
 const VALID_UNITS = new Set<DeadlineUnit>(["days", "weeks", "months"]);
-const VALID_QUESTIONS = new Set<PlanQuestionId>([
-  "what",
-  "users",
-  "mustHaves",
-  "niceToHaves",
-  "deadline",
-  "budget",
-  "outsideRules",
-  "ai",
-  "feel",
-]);
-
-const isStringArray = (value: unknown): value is ReadonlyArray<string> =>
-  Array.isArray(value) && value.every((item) => typeof item === "string");
+const isAnswered = (value: unknown): value is PlanAnswered => {
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return typeof candidate.question === "string" && typeof candidate.answer === "string";
+};
 
 const isPersonAnswer = (value: unknown): value is PlanPersonAnswer => {
   if (typeof value !== "object" || value === null) return false;
@@ -254,13 +208,10 @@ export function answersFromJson(text: string | null, fallback: PlanAnswers): Pla
   }
   if (typeof parsed !== "object" || parsed === null) return fallback;
   const saved = parsed as Record<string, unknown>;
-  const str = (key: keyof PlanAnswers): string =>
-    typeof saved[key] === "string" ? saved[key] : (fallback[key] as string);
+  const str = (key: "what" | "deadlineAmount") =>
+    typeof saved[key] === "string" ? saved[key] : fallback[key];
   return {
     what: str("what"),
-    users: isStringArray(saved.users) ? saved.users : fallback.users,
-    mustHaves: isStringArray(saved.mustHaves) ? saved.mustHaves : fallback.mustHaves,
-    niceToHaves: str("niceToHaves"),
     deadlineAmount: str("deadlineAmount"),
     deadlineUnit:
       typeof saved.deadlineUnit === "string" && VALID_UNITS.has(saved.deadlineUnit as DeadlineUnit)
@@ -270,15 +221,9 @@ export function answersFromJson(text: string | null, fallback: PlanAnswers): Pla
       Array.isArray(saved.people) && saved.people.every(isPersonAnswer)
         ? saved.people
         : fallback.people,
-    budget: str("budget"),
-    outsideRules: str("outsideRules"),
-    ai: str("ai"),
-    feel: str("feel"),
-    notes: str("notes"),
-    notSure:
-      isStringArray(saved.notSure) &&
-      saved.notSure.every((item) => VALID_QUESTIONS.has(item as PlanQuestionId))
-        ? (saved.notSure as ReadonlyArray<PlanQuestionId>)
-        : fallback.notSure,
+    answered:
+      Array.isArray(saved.answered) && saved.answered.every(isAnswered)
+        ? saved.answered
+        : fallback.answered,
   };
 }

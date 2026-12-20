@@ -3,7 +3,13 @@ import type * as Schema from "effect/Schema";
 
 import { type PlanBrief, totalHours } from "./planBrief.ts";
 import { overWordLimit, type PlanSize, suggestSize, wordCount } from "./planLimits.ts";
-import { fixPrompt, reviewPrompt, shortenPrompt, writerPrompt } from "./planPrompts.ts";
+import {
+  designPrompt,
+  fixPrompt,
+  reviewPrompt,
+  shortenPrompt,
+  writerPrompt,
+} from "./planPrompts.ts";
 import { renderPlan } from "./planRender.ts";
 import {
   checkProblems,
@@ -14,6 +20,7 @@ import {
   toFix,
 } from "./planReview.ts";
 import {
+  DesignReply,
   FixReply,
   type LogEntry,
   type PlanResult,
@@ -56,9 +63,16 @@ export const runMethod = Effect.fn("planning.runMethod")(function* <E, F>(input:
   const page = (written: WrittenPlan) =>
     renderPlan(written, numberDecisions(written.decisions, size));
 
+  // A second design from the other AI costs a turn, so only a large project gets one; a medium one
+  // is compared inside the writer's own turn.
+  const rival =
+    size === "large"
+      ? (yield* input.review({ step: "design", prompt: designPrompt(brief), schema: DesignReply }))
+          .design
+      : null;
   let written = yield* input.write({
     step: "write",
-    prompt: writerPrompt(brief, size),
+    prompt: writerPrompt(brief, size, rival),
     schema: WrittenPlan,
   });
   const rounds: ReviewRound[] = [];

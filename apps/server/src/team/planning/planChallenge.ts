@@ -1,5 +1,7 @@
 // team-layer: the challenge loop's rules (team/PLANNING_FEATURE_PLAN.md section 2, slice 5), as
 // data: which plan parts a decision touches, how an answer changes the plan, and the decision states.
+import { teamPlanNeedsAnswer } from "@t3tools/contracts";
+
 import type {
   Decision,
   DecisionRecord,
@@ -133,7 +135,7 @@ function sameOption(a: string, b: string): boolean {
 }
 
 /** The pick first, then every other option once: "Also looked at" never repeats the pick. */
-function optionsAround(picked: string, ...lists: ReadonlyArray<ReadonlyArray<string>>) {
+export function optionsAround(picked: string, ...lists: ReadonlyArray<ReadonlyArray<string>>) {
   const options = [picked];
   for (const option of lists.flat()) {
     if (!options.some((kept) => sameOption(kept, option))) options.push(option);
@@ -155,7 +157,8 @@ export function answered(input: {
 }): DecisionRecord {
   const { record, ask, reply } = input;
   // The decision keeps its title, so a saved decision file is found again by it.
-  const decision = { ...reply.decision, title: record.decision.title };
+  const { title, question } = record.decision;
+  const decision = { ...reply.decision, title, question };
   const options = (picked: string) =>
     optionsAround(picked, record.decision.options, reply.decision.options);
   if (ask.kind === "push-back") {
@@ -200,9 +203,12 @@ export function answered(input: {
   };
 }
 
-/** A plan saves only when none is left: every decision is agreed to, answered or picked. */
+const needsAnswer = ({ decision, status }: DecisionRecord) =>
+  teamPlanNeedsAnswer({ question: decision.question, status });
+
+/** A plan saves only when none is left: every question for the lead is agreed to, answered or picked. */
 export const openDecisions = (decisions: ReadonlyArray<DecisionRecord>) =>
-  decisions.filter((record) => record.status === "open");
+  decisions.filter(needsAnswer);
 
 /** The run with one decision replaced and the plan text or tasks an answer rewrote. */
 export const withDecision = (
@@ -216,3 +222,15 @@ export const withDecision = (
     candidate.number === record.number ? record : candidate,
   ),
 });
+
+/** One answered decision put into the newest run, so an "agree" clicked meanwhile is kept. */
+export function mergeAnswered(
+  latest: PlanResult | null,
+  answeredRun: PlanResult,
+  number: string,
+): PlanResult {
+  const record = answeredRun.decisions.find((candidate) => candidate.number === number);
+  return latest === null || record === undefined
+    ? answeredRun
+    : withDecision({ ...answeredRun, decisions: latest.decisions }, record);
+}

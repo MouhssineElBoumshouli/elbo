@@ -3,7 +3,7 @@ import type * as Schema from "effect/Schema";
 
 import type { PlanBrief } from "./planBrief.ts";
 import type { Ask, StepRequest } from "./planMethod.ts";
-import type { Decision, ReviewProblem, WrittenPlan } from "./planSchemas.ts";
+import type { Decision, PlanTask, ReviewProblem, WrittenPlan } from "./planSchemas.ts";
 
 export const weekendBrief: PlanBrief = {
   what: "A to-do list for myself in the browser.",
@@ -34,10 +34,25 @@ export const teamBrief: PlanBrief = {
 
 export const decision = (title: string, picked = "Plain pages"): Decision => ({
   title,
+  question: "Is this fine for you?",
+  explain: "",
   picked,
   options: ["Plain pages", "React"],
   why: "The team knows HTML.",
   rule: "",
+});
+
+/** A plan task with nothing for the board to show; a test adds what it is about. */
+export const planTask = (fields: Pick<PlanTask, "title"> & Partial<PlanTask>): PlanTask => ({
+  owner: "Sara",
+  hours: 4,
+  area: "App",
+  folders: [],
+  when: "Week 1",
+  firstVersion: false,
+  see: "",
+  tryIt: "",
+  ...fields,
 });
 
 export function written(text: string, overrides: Partial<WrittenPlan> = {}): WrittenPlan {
@@ -53,6 +68,9 @@ export function written(text: string, overrides: Partial<WrittenPlan> = {}): Wri
         area: "List page",
         folders: ["app/"],
         when: "Week 1",
+        firstVersion: true,
+        see: "",
+        tryIt: "",
       },
     ],
     doneChecks: [{ mustHave: "add a task", done: "A task appears after Enter." }],

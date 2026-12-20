@@ -7,6 +7,7 @@ import {
   taskDetail,
   tasksToCheck,
   taskStartMessage,
+  waitsForFirstVersion,
 } from "./teamBoard.ts";
 
 const ME = TeamMemberId.make("me");
@@ -66,5 +67,22 @@ describe("the task board", () => {
     assert.isTrue(message.startsWith("Our task: Login\nDetails: Week 1\nStay in: app/users\n"));
     assert.include(message, "open a pull request");
     assert.notInclude(taskStartMessage(planned, true), "pull request");
+    assert.include(message, "run the whole project");
+  });
+
+  it("holds the plan's code tasks until the first version runs", () => {
+    const first = task("A list you can add to", {
+      note: "From the plan · First version · Week 1\nYou should see: a list",
+      paths: ["app"],
+    });
+    const login = task("Login", { note: "From the plan · Week 2", paths: ["app/users"] });
+    const poster = task("Poster", { note: "From the plan · Week 2" });
+    const byHand = task("Fix the logo", { paths: ["app/logo.svg"] });
+    const board = team({ tasks: [first, login, poster, byHand] });
+    assert.deepEqual(titles(board.tasks.filter((entry) => waitsForFirstVersion(board, entry))), [
+      "Login",
+    ]);
+    assert.isFalse(waitsForFirstVersion(team({ tasks: [login] }), login));
+    assert.include(taskStartMessage(first, false), "Let's build the first version");
   });
 });

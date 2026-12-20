@@ -4,16 +4,18 @@ import { describe, expect, it } from "vite-plus/test";
 import { newestState, saveBlocked } from "./planDecisions.logic";
 
 const decision = (title: string, status: TeamPlanDecision["status"]) =>
-  ({ title, status }) as TeamPlanDecision;
+  ({ title, question: `${title}?`, status }) as TeamPlanDecision;
 
 describe("plan decisions", () => {
   it("blocks saving until no decision is open, naming the open ones", () => {
     expect(saveBlocked([decision("Database", "open"), decision("Hosting", "agreed")])).toBe(
-      "1 decision still needs you: Database.",
+      "1 question still needs you: Database.",
     );
     expect(
       saveBlocked([decision("Database", "answered"), decision("Server", "against-advice")]),
     ).toBeNull();
+    // A technical choice the AI made itself never waits for anyone.
+    expect(saveBlocked([{ ...decision("Database", "open"), question: "" }])).toBeNull();
   });
 
   it("keeps the newest copy of a run", () => {

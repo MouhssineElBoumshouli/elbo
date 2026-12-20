@@ -36,6 +36,12 @@ export const TeamPlanBrief = Schema.Struct({
   notes: Schema.String,
   /** The project's own AGENTS.md / CLAUDE.md lines; the server adds them, and the plan follows them. */
   projectRules: Schema.optionalKey(Schema.Array(Schema.String)),
+  /** Who starts and decides the project, by the name used in `people`. */
+  lead: Schema.optionalKey(Schema.String),
+  /** The questions the AI asked before planning, oldest first, with the lead's answers. */
+  answered: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ question: Schema.String, answer: Schema.String })),
+  ),
 });
 export type TeamPlanBrief = typeof TeamPlanBrief.Type;
 
@@ -51,6 +57,28 @@ export function suggestTeamPlanSize(people: number, hours: number, days: number)
   if (people >= 3 && days >= 70) return "large";
   return "medium";
 }
+
+/** Asks the AI for the next question before a plan is written. */
+export const TeamPlanAskInput = Schema.Struct({ projectId: ProjectId, brief: TeamPlanBrief });
+export type TeamPlanAskInput = typeof TeamPlanAskInput.Type;
+
+export const TeamPlanQuestion = Schema.Struct({
+  question: Schema.String,
+  /** What the answer changes, in one sentence. */
+  why: Schema.String,
+  suggestion: Schema.String,
+  /** The suggestion first. */
+  options: Schema.Array(Schema.String),
+});
+export type TeamPlanQuestion = typeof TeamPlanQuestion.Type;
+
+/** `next` is null when the AI knows enough to write the plan. */
+export const TeamPlanAskResult = Schema.Struct({
+  next: Schema.NullOr(TeamPlanQuestion),
+  /** How many questions there can still be, this one included. */
+  left: Schema.Number,
+});
+export type TeamPlanAskResult = typeof TeamPlanAskResult.Type;
 
 export const TeamPlanStartInput = Schema.Struct({
   projectId: ProjectId,
@@ -90,7 +118,13 @@ export const TeamPlanAgent = Schema.Struct({
 });
 export type TeamPlanAgent = typeof TeamPlanAgent.Type;
 
-export const TeamPlanStep = Schema.Literals(["writing", "reviewing", "fixing", "shortening"]);
+export const TeamPlanStep = Schema.Literals([
+  "designing",
+  "writing",
+  "reviewing",
+  "fixing",
+  "shortening",
+]);
 export type TeamPlanStep = typeof TeamPlanStep.Type;
 
 /** A blocker or should the review raised, and what the writer did with it. */
@@ -124,9 +158,16 @@ export const TeamPlanDecisionStep = Schema.Struct({
 });
 export type TeamPlanDecisionStep = typeof TeamPlanDecisionStep.Type;
 
+/** Plans written before the AI settled technical choices itself asked about every decision. */
+export const TEAM_PLAN_OLD_QUESTION = "Do you agree with this choice?";
+
 export const TeamPlanDecision = Schema.Struct({
   number: Schema.String,
   title: Schema.String,
+  /** What the lead is asked, in everyday words; "" for a technical choice the AI made itself. */
+  question: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(TEAM_PLAN_OLD_QUESTION))),
+  /** The choice explained to someone who has never written code. */
+  explain: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   picked: Schema.String,
   options: Schema.Array(Schema.String),
   why: Schema.String,
@@ -140,6 +181,10 @@ export const TeamPlanDecision = Schema.Struct({
   history: Schema.Array(TeamPlanDecisionStep),
 });
 export type TeamPlanDecision = typeof TeamPlanDecision.Type;
+
+/** Only a question for the lead waits for an answer; the AI's own technical choices never do. */
+export const teamPlanNeedsAnswer = (decision: Pick<TeamPlanDecision, "question" | "status">) =>
+  decision.question.trim() !== "" && decision.status === "open";
 
 /** A finished plan as the plan page shows it. */
 export const TeamPlanView = Schema.Struct({

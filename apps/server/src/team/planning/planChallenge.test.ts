@@ -1,17 +1,11 @@
 import { assert, describe, it } from "@effect/vitest";
 
 import { agreed, answered, applyAnswer, openDecisions, touchedBy } from "./planChallenge.ts";
-import { decision, written } from "./planFixtures.testkit.ts";
+import { decision, planTask, written } from "./planFixtures.testkit.ts";
 import type { DecisionRecord, PlanTask, PushBackReply } from "./planSchemas.ts";
 
-const task = (title: string, area: string, folders: ReadonlyArray<string> = []): PlanTask => ({
-  title,
-  owner: "Sara",
-  hours: 2,
-  area,
-  folders,
-  when: "Week 1",
-});
+const task = (title: string, area: string, folders: ReadonlyArray<string> = []): PlanTask =>
+  planTask({ title, area, folders });
 
 const plan = written(
   [

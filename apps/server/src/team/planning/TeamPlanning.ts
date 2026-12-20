@@ -5,6 +5,8 @@
 import {
   EnvironmentId,
   type ProjectId,
+  type TeamPlanAskInput,
+  type TeamPlanAskResult,
   type TeamPlanDecideInput,
   type TeamPlanLatestInput,
   type TeamPlanRunInput,
@@ -39,8 +41,15 @@ import {
   ownInstructionLines,
   projectRulesForBrief,
 } from "./planAgentFiles.ts";
-import { agreed, type DecisionAsk, openDecisions, withDecision } from "./planChallenge.ts";
-import { pickPlanSeats, planView, savePreviewView, stepOf } from "./planRun.ts";
+import {
+  agreed,
+  type DecisionAsk,
+  mergeAnswered,
+  openDecisions,
+  withDecision,
+} from "./planChallenge.ts";
+import { NO_MORE_QUESTIONS, nextQuestion, questionsLeft } from "./planInterview.ts";
+import { pickPlanSeats, planView, savePreviewView, startedState, stepOf } from "./planRun.ts";
 import { KEPT_RUNS, makePlanRuns, type Run } from "./planRuns.ts";
 import { TeamPlanSave } from "./planSaveService.ts";
 import { encodeSharedPlan, TeamPlanShared } from "./TeamPlanShared.ts";
@@ -51,6 +60,8 @@ import { makePlanTurns } from "./planTurns.ts";
 export class TeamPlanning extends Context.Service<
   TeamPlanning,
   {
+    /** The next question for the lead before a plan is written, or null once enough is known. */
+    readonly ask: (input: TeamPlanAskInput) => Effect.Effect<TeamPlanAskResult, TeamPlanningError>;
     readonly start: (
       input: TeamPlanStartInput,
     ) => Effect.Effect<TeamPlanRunInput, TeamPlanningError>;
@@ -168,7 +179,8 @@ const make = Effect.gen(function* () {
     );
   }, Effect.provide(fileContext));
 
-  const start = Effect.fn("TeamPlanning.start")(function* (input: TeamPlanStartInput) {
+  /** The brief with the project's own rules, and the AIs that work on it. */
+  const prepare = Effect.fn("TeamPlanning.prepare")(function* (input: TeamPlanAskInput) {
     const project = yield* projectOf(input.projectId);
     const projectRules = yield* projectRulesOf(project.workspaceRoot);
     const brief = projectRules.length > 0 ? { ...input.brief, projectRules } : input.brief;
@@ -176,6 +188,21 @@ const make = Effect.gen(function* () {
     if (seats === null) {
       return yield* fail("Connect Codex or Claude first: open Setup and sign in to one of them.");
     }
+    return { brief, seats };
+  });
+
+  const ask = Effect.fn("TeamPlanning.ask")(function* (input: TeamPlanAskInput) {
+    const left = questionsLeft(input.brief);
+    if (left === 0) return NO_MORE_QUESTIONS;
+    const { brief, seats } = yield* prepare(input);
+    const reply = yield* turns
+      .question(brief, seats.writer)
+      .pipe(Effect.mapError((error) => fail(errorText(error))));
+    return { next: nextQuestion(reply), left };
+  });
+
+  const start = Effect.fn("TeamPlanning.start")(function* (input: TeamPlanStartInput) {
+    const { brief, seats } = yield* prepare(input);
     const runId = yield* random.uuidV4();
     const run: Run = {
       runId,
@@ -183,23 +210,7 @@ const make = Effect.gen(function* () {
       size: input.size,
       writer: seats.writer,
       reviewer: seats.reviewer,
-      state: yield* SubscriptionRef.make<TeamPlanRunState>({
-        runId,
-        projectId: input.projectId,
-        status: "running",
-        step: "writing",
-        round: 0,
-        points: 0,
-        writer: seats.writer.agent,
-        reviewer: seats.reviewer.agent,
-        sameProvider: seats.sameProvider,
-        view: null,
-        error: null,
-        answering: null,
-        version: 0,
-        interrupted: null,
-        answers: input.answers,
-      }),
+      state: yield* SubscriptionRef.make(startedState(runId, input, seats)),
       result: null,
       pending: null,
       saved: false,
@@ -303,7 +314,8 @@ const make = Effect.gen(function* () {
       yield* planShared.share({
         teamId: target.teamId,
         member: target.member,
-        decisions: target.plan.decisions,
+        // Only what the lead left open goes to the team's votes; nobody is asked to judge the rest.
+        decisions: openDecisions(target.plan.decisions),
         numbers: outcome.preview.numbers,
       });
     }
@@ -347,21 +359,7 @@ const make = Effect.gen(function* () {
           if (Exit.isFailure(exit) && Exit.hasInterrupts(exit)) return Effect.void;
           run.pending = null;
           if (Exit.isFailure(exit)) return setState(run, () => ({ answering: null }));
-          // Merge the answered decision onto the latest run.result so concurrent "agree" clicks
-          // on other decisions are never clobbered by a stale snapshot.
-          const updatedRecord = exit.value.result.decisions.find(
-            (candidate) => candidate.number === number,
-          );
-          const merged =
-            run.result !== null && updatedRecord !== undefined
-              ? withDecision(
-                  {
-                    ...exit.value.result,
-                    decisions: run.result.decisions,
-                  },
-                  updatedRecord,
-                )
-              : exit.value.result;
+          const merged = mergeAnswered(run.result, exit.value.result, number);
           run.result = merged;
           return setState(run, () => ({ view: planView(merged), answering: null }));
         }),
@@ -427,7 +425,7 @@ const make = Effect.gen(function* () {
     return { runId: newest?.runId ?? null };
   });
 
-  return TeamPlanning.of({ start, subscribe, stop, previewSave, save, decide, retry, latest });
+  return TeamPlanning.of({ ask, start, subscribe, stop, previewSave, save, decide, retry, latest });
 });
 
 export const layer = Layer.effect(TeamPlanning, make);

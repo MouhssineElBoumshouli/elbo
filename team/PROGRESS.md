@@ -2,6 +2,20 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-20: Plans a leader who can't judge code can still lead
+
+Asked for by Mouhssine: the person leading a student group starts and decides, but nobody in the group can judge the technical choices, so they followed the AI blindly.
+
+- **Questions:** the form with 11 questions is now three things (what, when, who). The AI then asks one question at a time from the last answer, each with a suggestion and "I don't know" (`planInterview.ts`, `PlanInterview.tsx`, RPC `team.planAsk`; at most 3, 5 or 7 by size, on the writer at low effort).
+- **Decisions:** the AI makes technical ones itself and the reviewer is the check on them. Only what a leader can judge (time, money, what people can do, who sees data) is a question, at most 3. Every choice has "Explain this to me". A shared plan puts to the vote only what the leader left open; the rest is written as decided, with its rule.
+- **First version:** every plan starts with the smallest version that runs, owned by the leader. The board holds the plan's other code tasks behind it ("after the first version"; "Start anyway" stays). Each task says what you should see and how to try it, and its chat is told to run the whole project and say in plain words whether it still works.
+- **Method, by size:** small: none of it; medium: the writer compares two designs in its own turn; large: the other AI sketches a rival design first.
+- **Older saved plans still open:** new fields have defaults on disk only (`StoredPlan`), since Codex needs every field required.
+- **Google sign-in:** tested with a made-up address: Google does refuse Elbo's browser ("This browser or app may not be secure"). The notice's "Open in browser" never helped, as that login stays there. It now leads to bringing the login in from another browser (on Windows only Firefox and Zen can be read), and shows only on the pages where Google refuses.
+- **Checked:** web, server, client-runtime and mobile typecheck, lint, i18n; team, MCP team, contracts and board tests; the questions and decisions clicked through in Chromium with fixed data; one real plan and one real question written by Claude Sonnet 5.5 with these prompts (a 5-week class project for three). That plan's "try it" steps used terminal commands; the prompt was changed after it and not run again.
+- **Not checked:** the whole flow in the packaged app, Codex as the writer, a large project, two real computers, a Google login brought in from Firefox.
+- **Left:** after each merge the app should run the whole project by itself and tell the leader; now each task's own chat does it before its pull request.
+
 ## 2026-12-20: The task board, and plans whose parts fit together
 
 - **Board** (design picked by Mouhssine today): Team home and Today show To do, Being done, To check and Done. Anyone can add a task, take it, give it to someone or move it (`team.task` RPC, `team/TeamTasks.ts`, `components/team/board/`). "Start" opens a chat whose first message has the task, its folders and "read the plan first".

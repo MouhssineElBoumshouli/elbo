@@ -8,6 +8,7 @@ import {
 } from "@t3tools/contracts";
 
 import { readFrontMatter } from "../../mcp/toolkits/team/memory.ts";
+import { openDecisions } from "./planChallenge.ts";
 import type { Decision, DecisionRecord } from "./planSchemas.ts";
 
 export const DECISIONS = `${TEAM_DIRECTORY_NAME}/${TEAM_DECISIONS_DIRECTORY_NAME}`;
@@ -32,8 +33,8 @@ export interface DecisionFileInput {
   readonly author: string;
   readonly date: string;
   readonly commit: string;
-  /** "proposed" when the plan is shared for the team's votes; its rules wait for the decider. */
-  readonly status: "active" | "proposed";
+  /** Shared with the team: what the lead left open is "proposed" for their votes, without its rule. */
+  readonly shared: boolean;
 }
 
 const slug = (text: string) =>
@@ -101,7 +102,7 @@ files: []
 commit: ${input.commit}
 options: ${yamlList(record.decision.options)}
 decided_by: ${decidedBy}
-status: ${input.status}
+status: ${input.shared && openDecisions([record]).length > 0 ? "proposed" : "active"}
 from: plan
 ---
 
@@ -173,16 +174,21 @@ export function planDecisionFiles(input: DecisionFileInput) {
     Math.max(0, ...input.existing.map((file) => Number(/^(\d+)/u.exec(file.fileName)?.[1] ?? 0))) +
     1;
   const files: DecisionFileChange[] = [];
-  const active: Array<{ readonly number: string; readonly decision: Decision }> = [];
+  const active: Array<{
+    readonly number: string;
+    readonly decision: Decision;
+    readonly proposed: boolean;
+  }> = [];
   const matched = new Set<string>();
   for (const record of input.decisions) {
     const { decision } = record;
+    const proposed = input.shared && openDecisions([record]).length > 0;
     const current = saved.find(
       (entry) => isLive(entry.status) && sameText(entry.title, decision.title),
     );
     if (current !== undefined) matched.add(current.fileName);
     if (current !== undefined && coreOf(current.body) === decisionCore(decision).trim()) {
-      active.push({ number: numberLabel(current.number), decision });
+      active.push({ number: numberLabel(current.number), decision, proposed });
       const body = decisionBody(record).trim();
       files.push(
         current.body === body
@@ -202,7 +208,7 @@ export function planDecisionFiles(input: DecisionFileInput) {
       continue;
     }
     const number = numberLabel(next++);
-    active.push({ number, decision });
+    active.push({ number, decision, proposed });
     files.push({
       path: `${DECISIONS}/${number}-${slug(decision.title)}.md`,
       status: "new",

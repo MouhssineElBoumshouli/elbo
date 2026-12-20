@@ -15,6 +15,11 @@ export function createTeamPlanningAtoms<R, E>(
   runtime: Atom.AtomRuntime<EnvironmentRegistry | R, E>,
 ) {
   return {
+    /** The next question before a plan, or null once the AI knows enough. */
+    ask: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:plan-ask",
+      tag: WS_METHODS.teamPlanAsk,
+    }),
     start: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:plan-start",
       tag: WS_METHODS.teamPlanStart,

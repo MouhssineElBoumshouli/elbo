@@ -4727,6 +4727,7 @@ export const layerWsRpc = (
         [WS_METHODS.teamMergeFix]: (input) => teamMergeFix.act(input), // team-layer
         [WS_METHODS.teamSetupFacts]: (input) => teamSetup.facts(input), // team-layer
         [WS_METHODS.teamSetupChoose]: (input) => teamSetup.choose(input), // team-layer
+        [WS_METHODS.teamPlanAsk]: (input) => teamPlanning.ask(input), // team-layer
         [WS_METHODS.teamPlanStart]: (input) => teamPlanning.start(input), // team-layer
         [WS_METHODS.subscribeTeamPlan]: (input) => teamPlanning.subscribe(input), // team-layer
         [WS_METHODS.teamPlanStop]: (input) => teamPlanning.stop(input), // team-layer

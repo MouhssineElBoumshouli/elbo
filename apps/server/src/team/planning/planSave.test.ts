@@ -7,7 +7,7 @@ import {
   type TeamTask,
 } from "@t3tools/contracts";
 
-import { decision, written } from "./planFixtures.testkit.ts";
+import { decision, planTask, written } from "./planFixtures.testkit.ts";
 import { renderPlan } from "./planRender.ts";
 import { numberDecisions } from "./planReview.ts";
 import {
@@ -32,38 +32,41 @@ const planWith = (decisions: PlanResult["plan"]["decisions"]): PlanResult => {
   const plan = written("## Steps\n\nWeek 1: list page.", {
     decisions,
     tasks: [
-      {
+      planTask({
         title: "Build the list page",
         owner: "Sara",
         hours: 4,
         area: "List page",
         folders: ["app/web/"],
         when: "Week 1",
-      },
-      {
+        firstVersion: true,
+        see: "An empty list",
+        tryIt: "Open the page",
+      }),
+      planTask({
         title: "Write the pitch",
         owner: "Yassine",
         hours: 2,
         area: "Pitch",
         folders: [],
         when: "Week 2",
-      },
-      {
+      }),
+      planTask({
         title: "Deploy",
         owner: "Sara",
         hours: 3,
         area: "Hosting",
         folders: ["deployment/", "app/", "./"],
         when: "Week 3",
-      },
-      {
+      }),
+      planTask({
         title: "Test on the school Wi-Fi",
         owner: "Sara",
         hours: 1,
         area: "planning/acceptance",
         folders: ["school Wi-Fi"],
         when: "Week 3",
-      },
+      }),
     ],
   });
   return {
@@ -187,7 +190,7 @@ describe("previewPlanSave", () => {
           "Build the list page",
           "sara",
           ["app/web"],
-          "From the plan · Week 1 · 4 h · List page",
+          "From the plan · First version · Week 1 · 4 h · List page\nYou should see: An empty list\nTry it: Open the page",
         ],
         [
           "create",
@@ -375,6 +378,17 @@ describe("previewPlanSave", () => {
       { number: "0002", title: "Server" },
       { number: "0003", title: "Storage" },
     ]);
+    // What the AI chose itself, or the lead already answered, is not put to a vote.
+    const settled = previewPlanSave({
+      ...inputFor(empty, planWith([{ ...stack, question: "" }, storage])),
+      shared: { json: '{"plan":1}', existing: null },
+    });
+    assert.include(settled.files[1]!.content, "status: active");
+    assert.include(
+      settled.files.find((file) => file.path.includes("storage"))!.content,
+      "proposed",
+    );
+    assert.strictEqual(settled.rules.added.length, 1);
     const shared = apply(empty, preview);
     const again = previewPlanSave({
       ...inputFor(shared, planWith([stack, storage])),

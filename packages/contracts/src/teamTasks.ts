@@ -11,6 +11,8 @@ export const TEAM_TASK_LIMITS = { title: 160, note: 1000 } as const;
 
 /** How the note of a task saved from a plan begins. */
 export const TEAM_PLAN_TASK_NOTE_START = "From the plan";
+/** Follows it on the plan's first task: the small version that runs, before anyone else starts. */
+export const TEAM_PLAN_FIRST_VERSION = "First version";
 
 export const TeamTaskInput = Schema.Union([
   Schema.TaggedStruct("add", {

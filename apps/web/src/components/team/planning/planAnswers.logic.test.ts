@@ -19,38 +19,25 @@ const team: PlanAnswers = {
     { name: "Sara", memberId: null, skills: "Python,SQL", hours: "8" },
     { name: "", memberId: null, skills: "", hours: "" },
   ]),
-  what: "An app that takes attendance in class.",
-  users: ["A teacher", "Classmates"],
-  mustHaves: ["Students check in", " ", "Teacher sees who is there", "", ""],
-  niceToHaves: "Statistics\n\nEmails",
+  what: " An app that takes attendance in class. ",
   deadlineAmount: "6",
   deadlineUnit: "weeks",
-  budget: "Free only",
-  outsideRules: "Data stays in the EU",
-  notSure: ["ai", "feel"],
-  ai: "Yes, AI is part of it",
-  feel: "Calm",
+  answered: [{ question: "Does it cost money?", answer: "Free only" }],
 };
 
 describe("briefFromAnswers", () => {
   it("turns the answers into the brief, with hours for the whole project", () => {
-    const brief = briefFromAnswers(team);
-    expect(brief).toEqual({
+    const brief = briefFromAnswers(team, "adam-k");
+    expect(brief).toMatchObject({
       what: "An app that takes attendance in class.",
-      users: "A teacher, Classmates",
-      mustHaves: ["Students check in", "Teacher sees who is there"],
-      niceToHaves: ["Statistics", "Emails"],
       deadline: "6 weeks",
       deadlineDays: 42,
+      lead: "adam-k",
       people: [
         { name: "adam-k", skills: ["JavaScript", "some React"], hours: 48 },
         { name: "Sara", skills: ["Python", "SQL"], hours: 48 },
       ],
-      budget: "Free only",
-      outsideRules: ["Data stays in the EU"],
-      ai: "",
-      feel: "",
-      notes: "",
+      answered: [{ question: "Does it cost money?", answer: "Free only" }],
     });
     expect(suggestedSize(brief)).toBe("medium");
     expect(sizeSentence(brief, "medium")).toBe(
@@ -58,18 +45,21 @@ describe("briefFromAnswers", () => {
     );
   });
 
-  it("takes hours in total for a project under a week, and a default when the deadline is not sure", () => {
-    const weekend = briefFromAnswers({
-      ...emptyAnswers([{ name: "You", memberId: "me", skills: "HTML", hours: "10" }]),
-      deadlineAmount: "2",
-      deadlineUnit: "days",
-    });
+  it("takes hours in total for a project under a week, and a default without a deadline", () => {
+    const weekend = briefFromAnswers(
+      {
+        ...emptyAnswers([{ name: "You", memberId: "me", skills: "HTML", hours: "10" }]),
+        deadlineAmount: "2",
+        deadlineUnit: "days",
+      },
+      null,
+    );
     expect([weekend.deadlineDays, weekend.people[0]?.hours]).toEqual([2, 10]);
     expect(suggestedSize(weekend)).toBe("small");
     expect(sizeSentence(weekend, "small")).toBe(
       "This looks like a small project: 1 person, 2 days.",
     );
-    const unsure = briefFromAnswers({ ...team, notSure: ["deadline"] });
+    const unsure = briefFromAnswers({ ...team, deadlineAmount: "" }, null);
     expect([unsure.deadline, unsure.deadlineDays]).toEqual(["", 42]);
   });
 });
@@ -105,7 +95,7 @@ describe("progress and errors", () => {
         running({ status: "stopped", step: null }),
       ].map(progressText),
     ).toEqual([
-      "Codex is writing the plan",
+      "Codex is working out the plan",
       "Claude is reviewing it",
       "Codex is fixing 2 points",
       "Claude is checking the fixes",
@@ -154,10 +144,16 @@ describe("progress and errors", () => {
 describe("answers kept as JSON", () => {
   it("reads them back, keeping the fallback for anything missing or of the wrong shape", () => {
     const fallback = emptyAnswers([{ name: "You", memberId: null, skills: "", hours: "" }]);
-    const saved = { ...fallback, what: "A to-do list", users: ["Just me"] };
-    expect(answersFromJson(JSON.stringify(saved), fallback)).toEqual(saved);
-    expect(answersFromJson('{"what": 3, "users": "Just me"}', fallback)).toEqual(fallback);
-    expect(answersFromJson("{not json", fallback)).toBe(fallback);
+    expect(answersFromJson(JSON.stringify(team), fallback)).toEqual(team);
+    expect(answersFromJson('{"what": 3, "answered": [{"question": "Why?"}]}', fallback)).toEqual(
+      fallback,
+    );
+    // A draft from the older form with many fields keeps what still has a place.
+    expect(answersFromJson('{"what": "A list", "users": ["Just me"]}', fallback)).toEqual({
+      ...fallback,
+      what: "A list",
+    });
+    expect(answersFromJson("not json", fallback)).toBe(fallback);
     expect(answersFromJson(null, fallback)).toBe(fallback);
   });
 });

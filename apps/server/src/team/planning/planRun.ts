@@ -6,6 +6,7 @@ import {
   type ServerProvider,
   type TeamPlanAgent,
   type TeamPlanRunState,
+  type TeamPlanStartInput,
   type TeamPlanSavePreview,
   type TeamPlanStep,
   type TeamPlanView,
@@ -78,10 +79,34 @@ export function pickPlanSeats(providers: ReadonlyArray<ServerProvider>): {
   };
 }
 
+/** A new run, before its first turn. */
+export const startedState = (
+  runId: string,
+  input: Pick<TeamPlanStartInput, "projectId" | "answers">,
+  seats: NonNullable<ReturnType<typeof pickPlanSeats>>,
+): TeamPlanRunState => ({
+  runId,
+  projectId: input.projectId,
+  status: "running",
+  step: "writing",
+  round: 0,
+  points: 0,
+  writer: seats.writer.agent,
+  reviewer: seats.reviewer.agent,
+  sameProvider: seats.sameProvider,
+  view: null,
+  error: null,
+  answering: null,
+  version: 0,
+  interrupted: null,
+  answers: input.answers,
+});
+
 /** "write", "review:2", "fix:1", "shorten" as a step of the progress line. */
 export function stepOf(step: string): { readonly step: TeamPlanStep; readonly round: number } {
   const [kind, round] = step.split(":");
   const number = Number(round ?? 0) || 0;
+  if (kind === "design") return { step: "designing", round: 0 };
   if (kind === "review") return { step: "reviewing", round: number };
   if (kind === "fix") return { step: "fixing", round: number };
   if (kind === "shorten") return { step: "shortening", round: 0 };

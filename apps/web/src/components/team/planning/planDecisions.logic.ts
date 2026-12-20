@@ -1,9 +1,10 @@
 // team-layer: the plan page's decision rules (team/PLANNING_FEATURE_PLAN.md section 4 step 6).
-import type {
-  TeamPlanDecision,
-  TeamPlanDecisionStatus,
-  TeamPlanDecisionStep,
-  TeamPlanRunState,
+import {
+  type TeamPlanDecision,
+  type TeamPlanDecisionStatus,
+  type TeamPlanDecisionStep,
+  teamPlanNeedsAnswer,
+  type TeamPlanRunState,
 } from "@t3tools/contracts";
 
 export const DECISION_BADGE: Record<TeamPlanDecisionStatus, string> = {
@@ -22,10 +23,10 @@ export const STEP_WORDS: Record<TeamPlanDecisionStep["kind"], string> = {
 
 /** Why "Save the plan" can't be pressed yet; null once every decision is settled. */
 export function saveBlocked(decisions: ReadonlyArray<TeamPlanDecision>): string | null {
-  const open = decisions.filter((decision) => decision.status === "open");
+  const open = decisions.filter(teamPlanNeedsAnswer);
   if (open.length === 0) return null;
   const count =
-    open.length === 1 ? "1 decision still needs you" : `${open.length} decisions still need you`;
+    open.length === 1 ? "1 question still needs you" : `${open.length} questions still need you`;
   return `${count}: ${open.map((decision) => decision.title).join(", ")}.`;
 }
 

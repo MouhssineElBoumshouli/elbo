@@ -1,6 +1,7 @@
 import { normalizeTeamPath, teamPathsOverlap } from "@t3tools/contracts";
 
 import {
+  MAX_LEAD_QUESTIONS,
   overWordLimit,
   PLAN_LIMITS,
   type PlanSize,
@@ -63,6 +64,36 @@ function ruleProblems(
             problem: `Rules longer than ${RULE_MAX_WORDS} words: ${long.map((rule) => `"${rule}"`).join("; ")}.`,
             why: "A rule holds one requirement an agent can check.",
             fix: "Keep one requirement in each, under 20 words; move the details to tasks.",
+          },
+        ]
+      : []),
+  ];
+}
+
+/** The lead gets a few questions they can judge, and one first version to look at. */
+function leadProblems(
+  decisions: ReadonlyArray<Decision>,
+  tasks: ReadonlyArray<PlanTask>,
+): ReadonlyArray<Omit<ToFix, "id" | "severity" | "from">> {
+  const asked = decisions.filter((decision) => decision.question.trim() !== "").length;
+  const first = tasks.filter((task) => task.firstVersion).length;
+  const code = tasks.some((task) => task.folders.length > 0);
+  return [
+    ...(asked > MAX_LEAD_QUESTIONS
+      ? [
+          {
+            problem: `The lead is asked about ${asked} decisions; at most ${MAX_LEAD_QUESTIONS}.`,
+            why: "They cannot judge technical choices, and many questions get waved through.",
+            fix: 'Decide the technical ones yourself and set their question to "".',
+          },
+        ]
+      : []),
+    ...(code && first !== 1
+      ? [
+          {
+            problem: `${first === 0 ? "No task is" : `${first} tasks are`} marked as the first version.`,
+            why: "Everyone else starts once that one small version runs.",
+            fix: "Set firstVersion to true on exactly one task: the smallest version that runs.",
           },
         ]
       : []),
@@ -133,6 +164,7 @@ export function checkProblems(
       : []),
     ...ruleProblems(decisions, size),
     ...sharedFolderProblems(tasks),
+    ...leadProblems(decisions, tasks),
   ].map((found, index) => ({ ...found, id: `C${index + 1}`, severity: "should", from: "check" }));
 }
 

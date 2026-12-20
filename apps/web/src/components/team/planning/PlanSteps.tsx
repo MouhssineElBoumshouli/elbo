@@ -67,8 +67,8 @@ export function PlanProgress(props: {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        {props.state.writer.name} writes, {props.state.reviewer.name} reviews. This takes a few
-        minutes.
+        {props.state.writer.name} makes the technical choices and writes the plan,{" "}
+        {props.state.reviewer.name} looks for mistakes. This takes a few minutes.
       </p>
       {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
     </div>
@@ -89,10 +89,11 @@ export function PlanError(props: {
   );
 }
 
-/** The plan in its plain layout, its decisions, then the review's scores and what it changed. */
+/** What the lead is asked, the plan, what the AI decided itself, then the review. */
 export function PlanResult(props: {
   readonly state: TeamPlanRunState;
-  readonly decisions: ReactNode;
+  readonly questions: ReactNode;
+  readonly aiDecisions: ReactNode;
 }) {
   const view = props.state.view;
   if (view === null) return null;
@@ -100,6 +101,7 @@ export function PlanResult(props: {
   const declined = view.changes.filter((change) => change.outcome !== "fixed");
   return (
     <div className="flex flex-col gap-4">
+      {props.questions}
       <article className="rounded-xl border border-border/70 bg-card px-5 py-4">
         <ChatMarkdown text={view.body} cwd={undefined} />
       </article>
@@ -119,7 +121,7 @@ export function PlanResult(props: {
           </ul>
         </section>
       ) : null}
-      {props.decisions}
+      {props.aiDecisions}
       <section
         className="flex flex-col gap-2 rounded-xl border border-border/70 p-4"
         aria-label="Review"
@@ -133,7 +135,6 @@ export function PlanResult(props: {
           <ul className="list-disc space-y-1 ps-5 text-sm">
             {fixed.map((change) => (
               <li key={`${change.round}:${change.point}`}>
-                {change.from === "check" ? "Too long: " : ""}
                 {change.point} <span className="text-muted-foreground">Fixed: {change.reason}</span>
               </li>
             ))}

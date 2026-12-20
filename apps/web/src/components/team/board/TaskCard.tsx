@@ -4,6 +4,7 @@ import {
   TASK_STATUSES,
   taskDetail,
   taskPullRequest,
+  waitsForFirstVersion,
 } from "@t3tools/client-runtime/state/teamBoard";
 import {
   holderHue,
@@ -81,7 +82,7 @@ export function TaskCard(props: TaskCardProps) {
         />
       </div>
       {detail === null || done ? null : (
-        <p className="line-clamp-2 text-2xs text-muted-foreground">{detail}</p>
+        <p className="line-clamp-6 whitespace-pre-line text-2xs text-muted-foreground">{detail}</p>
       )}
       <div className="flex min-h-6 flex-wrap items-center gap-1.5 text-muted-foreground">
         {team.solo || owner === undefined ? null : (
@@ -98,7 +99,13 @@ export function TaskCard(props: TaskCardProps) {
           />
         )}
         <span className="min-w-0 truncate">
-          {live === null ? who : live.awaitsYou ? "Waiting for you" : "Working"}
+          {live !== null
+            ? live.awaitsYou
+              ? "Waiting for you"
+              : "Working"
+            : waitsForFirstVersion(team, task)
+              ? [who, "after the first version"].filter(Boolean).join(" · ")
+              : who}
           {pullRequest === null ? null : ` · #${pullRequest.number}`}
         </span>
         <NextStep {...props} busy={busy} during={during} />
@@ -133,7 +140,8 @@ function NextStep(
     );
   }
   if (team.solo || task.ownerMemberId === team.me) {
-    return button("Start", true, () => props.during(props.onStart()));
+    const waits = waitsForFirstVersion(team, task);
+    return button(waits ? "Start anyway" : "Start", !waits, () => props.during(props.onStart()));
   }
   if (task.status === "in_review") return button("Review", false, props.onReview);
   return task.ownerMemberId === null

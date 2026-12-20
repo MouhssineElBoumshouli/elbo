@@ -16,6 +16,9 @@ export const PLAN_LIMITS: Record<
 /** One requirement in a short line; longer ones are feature details that belong in tasks. */
 export const RULE_MAX_WORDS = 20;
 
+/** Decisions the lead is asked about; the rest are the AI's, checked by the reviewer. */
+export const MAX_LEAD_QUESTIONS = 3;
+
 /** At or under this many days, the schedule goes in time blocks and storage stays simple. */
 export const SHORT_DEADLINE_DAYS = 7;
 

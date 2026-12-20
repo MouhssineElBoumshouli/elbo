@@ -52,7 +52,7 @@ describe("review loop rules", () => {
   });
 
   it("keeps rules few and short: at most 2, 4 or 6 by size, one requirement under 20 words", () => {
-    const ruled = (rule: string) => ({ ...decision("Choice"), rule });
+    const ruled = (rule: string) => ({ ...decision("Choice"), question: "", rule });
     const four = [
       "Use Django.",
       "Use SQLite via the ORM.",
@@ -79,6 +79,9 @@ describe("review loop rules", () => {
       area: "App",
       folders: [folder],
       when,
+      firstVersion: title === "Login",
+      see: "",
+      tryIt: "",
     });
     const found = (tasks: Parameters<typeof checkProblems>[3]) =>
       checkProblems(words(10), "small", [], tasks).map((entry) => entry.problem);
@@ -98,10 +101,33 @@ describe("review loop rules", () => {
     );
   });
 
-  it("asks for a shared base only when several people build", () => {
+  it("asks for a version that runs first, and for parts that fit when several people build", () => {
     const one = { ...teamBrief, people: teamBrief.people.slice(0, 1) };
-    assert.include(writerPrompt(teamBrief, "medium"), "The first code task is the shared base");
-    assert.notInclude(writerPrompt(one, "small"), "shared base");
+    for (const prompt of [writerPrompt(teamBrief, "medium"), writerPrompt(one, "small")]) {
+      assert.include(prompt, "The first code task is the first version");
+    }
+    assert.include(writerPrompt(teamBrief, "medium"), "Where two parts meet");
+    assert.notInclude(writerPrompt(one, "small"), "Where two parts meet");
+  });
+
+  it("compares two designs, except for a small project", () => {
+    assert.notInclude(writerPrompt(teamBrief, "small"), "Compare before you choose");
+    assert.include(writerPrompt(teamBrief, "medium"), "two really different ways");
+    assert.include(writerPrompt(teamBrief, "large", "One page, one file."), "One page, one file.");
+  });
+
+  it("flags too many questions for the lead, and a missing first version", () => {
+    const four = ["A", "B", "C", "D"].map((title) => decision(title));
+    assert.include(checkProblems(words(10), "large", four)[0]?.problem, "asked about 4 decisions");
+    const settled = four.map((entry, index) => (index === 0 ? { ...entry, question: "" } : entry));
+    assert.deepStrictEqual(checkProblems(words(10), "large", settled), []);
+    const tasks = written("Plan.").tasks;
+    assert.deepStrictEqual(checkProblems(words(10), "small", [], tasks), []);
+    const none = tasks.map((task) => ({ ...task, firstVersion: false }));
+    assert.include(
+      checkProblems(words(10), "small", [], none)[0]?.problem,
+      "No task is marked as the first version",
+    );
   });
 
   it("logs a problem the writer did not answer as such", () => {

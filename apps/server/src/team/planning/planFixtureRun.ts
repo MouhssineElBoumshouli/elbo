@@ -4,6 +4,7 @@ import * as Effect from "effect/Effect";
 import type * as Schema from "effect/Schema";
 
 import { planParts, touchedBy } from "./planChallenge.ts";
+import type { QuestionReply } from "./planInterview.ts";
 import type { Ask, StepRequest } from "./planMethod.ts";
 import type { DecisionRecord, PlanResult, PushBackReply } from "./planSchemas.ts";
 
@@ -19,6 +20,26 @@ export const replayFixture = Effect.fn("planning.replayFixture")(function* <E>(
   }
   return yield* read;
 });
+
+/** Two canned questions, then enough. */
+export const fixtureQuestion = (asked: number): QuestionReply =>
+  asked === 0
+    ? {
+        enough: false,
+        question: "Should people need an account to use it?",
+        why: "Accounts add about two days.",
+        suggestion: "No account",
+        options: ["No account", "Yes, with their email"],
+      }
+    : asked === 1
+      ? {
+          enough: false,
+          question: "Who looks at it at the end, and what do they want to see?",
+          why: "The last week is planned around that.",
+          suggestion: "A teacher, in a short demo",
+          options: ["A teacher, in a short demo", "Only us"],
+        }
+      : { enough: true, question: "", why: "", suggestion: "", options: [] };
 
 /** A push-back is defended; a pick swaps the old pick for the new one in the parts that use it. */
 export function fixtureAsk(result: PlanResult, record: DecisionRecord, stepMs: number): Ask<never> {

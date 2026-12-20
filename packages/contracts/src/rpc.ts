@@ -556,6 +556,8 @@ import {
   TeamSaveForLaterInput,
   TeamSetShippedInput,
   TeamPlanActInput,
+  TeamPlanAskInput,
+  TeamPlanAskResult,
   TeamPlanPushBackInput,
   TeamPlanDecideInput,
   TeamPlanLatestInput,
@@ -860,6 +862,7 @@ export const WS_METHODS = {
   teamSetupFacts: "team.setupFacts",
   teamSetupChoose: "team.setupChoose",
   // team-layer: planning a project (PLANNING_FEATURE_PLAN.md slice 4).
+  teamPlanAsk: "team.planAsk",
   teamPlanStart: "team.planStart",
   subscribeTeamPlan: "team.subscribePlan",
   teamPlanStop: "team.planStop",
@@ -2824,6 +2827,11 @@ const WsTeamMergeFixRpc = Rpc.make(WS_METHODS.teamMergeFix, {
 });
 
 // team-layer: planning a project (fork-only, see team/PLANNING_FEATURE_PLAN.md slice 4).
+const WsTeamPlanAskRpc = Rpc.make(WS_METHODS.teamPlanAsk, {
+  payload: TeamPlanAskInput,
+  success: TeamPlanAskResult,
+  error: Schema.Union([TeamPlanningError, EnvironmentAuthorizationError]),
+});
 const WsTeamPlanStartRpc = Rpc.make(WS_METHODS.teamPlanStart, {
   payload: TeamPlanStartInput,
   success: TeamPlanStartResult,
@@ -3224,6 +3232,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamMergeFixRpc, // team-layer
   WsTeamSetupFactsRpc, // team-layer
   WsTeamSetupChooseRpc, // team-layer
+  WsTeamPlanAskRpc, // team-layer
   WsTeamPlanStartRpc, // team-layer
   WsSubscribeTeamPlanRpc, // team-layer
   WsTeamPlanStopRpc, // team-layer

@@ -119,8 +119,8 @@ export function TeamTaskBoard(props: {
           <p className="text-sm font-medium">Start with a plan</p>
           <p className="max-w-prose leading-relaxed text-muted-foreground">
             {team.solo
-              ? "Answer a few questions about what you are making and your deadline. The AI writes a plan and reviews it. You agree on each big choice, then the plan becomes the tasks here."
-              : "Answer a few questions about what you are making, your deadline and who is good at what. The AI writes a plan and reviews it. You agree on each big choice, then the plan becomes the tasks here, split so two people do not work in the same place at the same time."}
+              ? "Say what you want to make in your own words, then answer a few questions, one at a time. The AI makes the technical choices and a second check looks for mistakes. It starts with a small version you can open and try; the rest becomes the tasks here."
+              : "One person says what you want to make in their own words, then answers a few questions, one at a time. The AI makes the technical choices and a second check looks for mistakes. It starts with a small version you can open and try. Once that runs, everyone has a task here, split so two people do not work in the same place at the same time."}
           </p>
           {planButton}
         </div>

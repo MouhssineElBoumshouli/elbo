@@ -1,5 +1,10 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { TeamPlanDecisionStatus, TeamPlanDecisionStep } from "@t3tools/contracts";
+import {
+  TEAM_PLAN_OLD_QUESTION,
+  TeamPlanDecisionStatus,
+  TeamPlanDecisionStep,
+} from "@t3tools/contracts";
 
 import { PlanSize } from "./planLimits.ts";
 
@@ -7,10 +12,14 @@ import { PlanSize } from "./planLimits.ts";
 
 export const Decision = Schema.Struct({
   title: Schema.String,
+  /** What the lead is asked, in everyday words; "" for a technical choice the AI makes itself. */
+  question: Schema.String,
   picked: Schema.String,
   /** Every option looked at, the picked one included. */
   options: Schema.Array(Schema.String),
   why: Schema.String,
+  /** The choice explained to someone who has never written code. */
+  explain: Schema.String,
   /** One line agents writing the code must follow because of it ("Use Django for the server."), or "". */
   rule: Schema.String,
 });
@@ -25,6 +34,12 @@ export const PlanTask = Schema.Struct({
   folders: Schema.Array(Schema.String),
   /** "Week 2", "Saturday", "Hours 0-4": the slot in the plan's schedule. */
   when: Schema.String,
+  /** The one task that makes the smallest version that runs; the others start after it. */
+  firstVersion: Schema.Boolean,
+  /** What someone who doesn't code sees when it works. */
+  see: Schema.String,
+  /** How they try it. */
+  tryIt: Schema.String,
 });
 export type PlanTask = typeof PlanTask.Type;
 
@@ -41,6 +56,28 @@ export const WrittenPlan = Schema.Struct({
   cutFirst: Schema.Array(Schema.String),
 });
 export type WrittenPlan = typeof WrittenPlan.Type;
+
+/** The same shapes as kept on disk: a plan written before a field existed still opens. */
+const StoredDecision = Schema.Struct({
+  ...Decision.fields,
+  question: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(TEAM_PLAN_OLD_QUESTION))),
+  explain: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+});
+const StoredPlan = Schema.Struct({
+  ...WrittenPlan.fields,
+  decisions: Schema.Array(StoredDecision),
+  tasks: Schema.Array(
+    Schema.Struct({
+      ...PlanTask.fields,
+      firstVersion: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+      see: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+      tryIt: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+    }),
+  ),
+});
+
+/** Another AI's way to build it, for the writer to compare with its own. */
+export const DesignReply = Schema.Struct({ design: Schema.String });
 
 export const Severity = Schema.Literals(["blocker", "should", "nit"]);
 export type Severity = typeof Severity.Type;
@@ -96,7 +133,7 @@ export type LogEntry = typeof LogEntry.Type;
 
 export const DecisionRecord = Schema.Struct({
   number: Schema.String,
-  decision: Decision,
+  decision: StoredDecision,
   /** False for a "smaller choice" past the size's decision limit. */
   main: Schema.Boolean,
   /** "open" until the person agrees, gets an answer to a push-back, or picks against the advice. */
@@ -117,7 +154,7 @@ export const PlanResult = Schema.Struct({
   reviewer: Schema.String,
   /** True when no other provider was signed in, so the writer's provider reviewed in a fresh session. */
   sameProvider: Schema.Boolean,
-  plan: WrittenPlan,
+  plan: StoredPlan,
   decisions: Schema.Array(DecisionRecord),
   rounds: Schema.Array(ReviewRound),
   log: Schema.Array(LogEntry),

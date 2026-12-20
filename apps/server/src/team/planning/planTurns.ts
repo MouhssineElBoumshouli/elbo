@@ -13,7 +13,8 @@ import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegist
 import type { PlanBrief } from "./planBrief.ts";
 import type { DecisionAsk } from "./planChallenge.ts";
 import { readPlanFile } from "./planFiles.ts";
-import { fixtureAsk, replayFixture } from "./planFixtureRun.ts";
+import { fixtureAsk, fixtureQuestion, replayFixture } from "./planFixtureRun.ts";
+import { questionPrompt, QuestionReply } from "./planInterview.ts";
 import type { PlanSize } from "./planLimits.ts";
 import { type Ask, runMethod, type StepRequest } from "./planMethod.ts";
 import { askFromRunner } from "./planProvider.ts";
@@ -130,5 +131,17 @@ export const makePlanTurns = Effect.gen(function* () {
     );
   };
 
-  return { writePlan, answer };
+  /** The next question for the lead. Someone waits for it, so the writer thinks briefly. */
+  const question = (brief: PlanBrief, writer: PlanSeat) =>
+    Option.isSome(fixture)
+      ? Effect.sleep(fixtureStepMs).pipe(Effect.as(fixtureQuestion(brief.answered?.length ?? 0)))
+      : inEmptyFolder((cwd) =>
+          askFor({ ...writer, effort: "low" }, cwd).pipe(
+            Effect.flatMap(({ ask }) =>
+              ask({ step: "question", prompt: questionPrompt(brief), schema: QuestionReply }),
+            ),
+          ),
+        );
+
+  return { writePlan, answer, question };
 });
