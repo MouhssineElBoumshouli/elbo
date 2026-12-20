@@ -185,6 +185,13 @@ const make = Effect.gen(function* () {
       timeoutMs: 600_000,
     });
     if (Number(out.exitCode) !== 0) return yield* failed(out.stderr, "Could not download the repo");
+    // For a fork, `gh` makes the original repo the default: its pull requests, not the team's.
+    const chosen = yield* gh("setDefault", ["repo", "set-default", `${repo.owner}/${repo.name}`], {
+      cwd: folder,
+    }).pipe(Effect.option);
+    if (chosen._tag === "None" || Number(chosen.value.exitCode) !== 0) {
+      yield* Effect.logWarning("Could not mark the team's repo as the default one.", { folder });
+    }
   });
 
   return TeamGitHub.of({

@@ -34,7 +34,7 @@ import {
   SidebarTrigger,
   useSidebarMobile,
 } from "../ui/sidebar";
-import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
+import { usePullRequestListSearch } from "../team/useOpenTeamProject"; // team-layer
 import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { IssueGlyph } from "../issue/issuePresentation";
 import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
@@ -240,6 +240,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   // team-layer: in simple mode the rail's Settings stands in for this one (wide windows only).
   const teamHidesSettings = useTeamSimpleMode() && !isMobile;
   const [hiddenEntries] = useHiddenNavigationEntries();
+  const pullRequestListSearch = usePullRequestListSearch(); // team-layer
   const closeMobileSidebar = () => {
     if (isMobile) {
       setOpenMobile(false);
@@ -249,7 +250,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     closeMobileSidebar();
     void navigate({
       to: "/pull-requests",
-      search: readPullRequestListPreferences(),
+      search: pullRequestListSearch(),
     });
   };
   const handleIssuesClick = () => {

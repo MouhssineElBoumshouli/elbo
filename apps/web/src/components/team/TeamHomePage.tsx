@@ -53,6 +53,7 @@ import { useEnvironment } from "~/state/environments";
 import { teamAwaitsUser, useTeamFeed, useTeamThreadCardsByThread } from "~/state/teamFeed";
 import { formatDayAwareTimestamp, formatRelativeTimeLabel } from "~/timestampFormat";
 
+import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { ScrollArea } from "../ui/scroll-area";
@@ -68,6 +69,7 @@ import { InviteTeammate } from "./onboarding/InviteTeammate";
 import { MakeTeamProject } from "./onboarding/MakeTeamProject";
 import { TeamLatestBanner } from "./onboarding/TeamLatestBanner";
 import { syncLabel } from "./TeamPresenceChip";
+import { teamPullRequestSearch } from "./teamPullRequests";
 
 const MAX_PATHS = 3;
 const MAX_RECENT_CHATS = 6;
@@ -274,6 +276,21 @@ export function TeamHomePage(props: {
               {title}
             </span>
             <span className="grow" />
+            {solo ? null : (
+              <Button
+                size="compact"
+                variant="ghost"
+                onClick={() =>
+                  void navigate({
+                    to: "/pull-requests",
+                    search: teamPullRequestSearch({ environmentId, projectId }),
+                  })
+                }
+              >
+                <PullRequestGlyph.pullRequest className="size-3.5" />
+                Pull requests
+              </Button>
+            )}
             <Button size="compact" variant="ghost" onClick={() => setSkillsOpen(true)}>
               <BookMarkedIcon className="size-3.5" />
               Skills

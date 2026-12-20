@@ -4,13 +4,12 @@
  * places, words under the icons. Wide windows only; phones keep the sidebar sheet. Below
  * {@link NARROW_QUERY} the chat list folds away: "Chats" opens it and opening a chat folds it again.
  */
-import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
 import {
   type EnvironmentId,
   teamDecisionsWaiting,
   teamDecisionsWaitingText,
 } from "@t3tools/contracts";
-import { useLocation, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   HouseIcon,
   ListChecksIcon,
@@ -21,17 +20,15 @@ import {
 } from "lucide-react";
 import { memo, useEffect } from "react";
 
-import { useHandleNewThread } from "~/hooks/useHandleNewThread";
 import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { cn } from "~/lib/utils";
 import { usePrimaryEnvironmentId } from "~/state/environments";
-import { useTeamFeed } from "~/state/teamFeed";
 import { resolveThreadRouteTarget } from "~/threadRoutes";
 
 import { useSidebar } from "../../ui/sidebar";
 import { ElboIcon } from "../look/ElboIcon";
 import { useTeamSetupRows } from "../setup/TeamSetupPanel";
-import { teamHomeTarget } from "../teamHomeTarget";
+import { useOpenTeamProject } from "../useOpenTeamProject";
 import { TEAM_SETUP_PATH, teamRailActive, teamSetupNeedsYou } from "./teamRail";
 
 function RailButton(props: {
@@ -111,15 +108,7 @@ export const TeamRail = memo(function TeamRail() {
   const environmentId = usePrimaryEnvironmentId();
   const { open, setOpen } = useSidebar();
   const narrow = useMediaQuery(NARROW_QUERY);
-  const { activeThread, activeDraftThread } = useHandleNewThread();
-  const target = teamHomeTarget({
-    thread: activeThread,
-    draft: activeDraftThread,
-    page: useSearch({ strict: false }),
-  });
-  const teams = useTeamFeed(target.environmentId ?? null);
-  const projectTeam = findProjectTeam(teams, target.projectId ?? null)?.team;
-  const isTeam = projectTeam?.solo === false;
+  const { target, projectTeam, isTeam } = useOpenTeamProject();
   // team-layer: shared plan decisions waiting for this person (planning slice 6).
   const decisionsWaiting =
     projectTeam?.me == null

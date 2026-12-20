@@ -2,6 +2,14 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-20: Pull requests of the team project only
+
+- **Found by a teammate:** in a team project, the pull request button listed open pull requests from every project on the computer, so the team's merged one was missing among strangers'. With a team project on screen, the sidebar button and the command palette now open that project's list, merged and closed included (`teamPullRequests.ts`, `useOpenTeamProject.ts`). The Team page has its own "Pull requests" button.
+- **Joining a fork:** `gh` treats the original repository as the default after cloning a fork, so its pull requests were listed. Joining now sets the team's own repository (`TeamGitHub.ts`).
+- **Checked:** web and server typecheck, lint, i18n, onboarding and web team/pull request tests; `gh repo set-default` on a real fork (before: the original repository, after: the fork).
+- **Not checked:** the teammate's own computer; the cause is read from the code and the repository's state.
+- **Known:** one `Sidebar.browser.test.tsx` test (running subagents badge) fails with and without this change.
+
 ## 2026-12-20: "No project" chats kept apart, abandoned Git locks, claims that fade, CI unblocked
 
 - **Abandoned index lock:** a Git killed mid-command left `index.lock` in the real install's `scratch` folder for six days, so status failed in every "No project" chat (21 warnings in one day's log). Status now reads past a lock older than 10 minutes and leaves the file alone (`vcs/indexLock.ts`, `GitVcsDriverCore.ts`).
