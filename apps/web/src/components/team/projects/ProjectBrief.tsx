@@ -1,0 +1,130 @@
+// team-layer: the project page's side column (PROJECTS_PLAN.md slice 1): the instructions every
+// chat follows and the decisions made so far, from the team's `.team` folder.
+import type { TeamProjectOverviewResult } from "@t3tools/contracts";
+import { useState } from "react";
+
+import { Badge } from "../../ui/badge";
+import { Button } from "../../ui/button";
+import { Muted, Section } from "../TeamHomeParts";
+import type { ProjectOverviewState } from "./useProjectOverview";
+
+const SHORT_INSTRUCTIONS = 600;
+const SHORT_DECISIONS = 6;
+
+/** The goal line under the project's name; nothing until a plan says what the project is for. */
+export function ProjectGoal(props: { readonly overview: TeamProjectOverviewResult | null }) {
+  const overview = props.overview;
+  if (overview === null || overview.goal === null) return null;
+  const facts = [
+    overview.lead === null ? null : `Lead: ${overview.lead}`,
+    overview.deadline === null ? null : `Due ${overview.deadline}`,
+  ].filter((fact) => fact !== null);
+  return (
+    <div className="flex min-w-0 flex-col gap-1" data-project-goal="">
+      <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        <span className="font-medium text-foreground">Goal:</span> {overview.goal}
+      </p>
+      {facts.length > 0 ? (
+        <p className="text-xs text-muted-foreground">{facts.join(" · ")}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function Instructions(props: { readonly text: string | null }) {
+  const [open, setOpen] = useState(false);
+  if (props.text === null) {
+    return <Muted>No instructions yet. They appear once the project&apos;s plan is saved.</Muted>;
+  }
+  const long = props.text.length > SHORT_INSTRUCTIONS;
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
+        {long && !open ? `${props.text.slice(0, SHORT_INSTRUCTIONS).trimEnd()}…` : props.text}
+      </p>
+      {long ? (
+        <Button size="xs" variant="ghost" onClick={() => setOpen(!open)}>
+          {open ? "Show less" : "Show all"}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function Decisions(props: { readonly decisions: TeamProjectOverviewResult["decisions"] }) {
+  const [open, setOpen] = useState(false);
+  if (props.decisions.length === 0) return <Muted>No decisions yet.</Muted>;
+  const shown = open ? props.decisions : props.decisions.slice(0, SHORT_DECISIONS);
+  return (
+    <div className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2">
+        {shown.map((decision) => {
+          const byline = [decision.who === "unknown" ? null : decision.who, decision.date]
+            .filter((part) => part !== null)
+            .join(", ");
+          return (
+            <li key={decision.file} className="flex flex-col gap-0.5 text-xs">
+              <span className="flex items-start gap-2 text-foreground">
+                <span className="min-w-0 grow">{decision.title}</span>
+                {decision.status === "proposed" ? <Badge variant="warning">Voting</Badge> : null}
+              </span>
+              {byline ? <span className="text-2xs text-muted-foreground">{byline}</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+      {props.decisions.length > SHORT_DECISIONS ? (
+        <Button size="xs" variant="ghost" onClick={() => setOpen(!open)}>
+          {open ? "Show fewer" : `Show all ${props.decisions.length}`}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function ProjectBrief(props: { readonly state: ProjectOverviewState }) {
+  const { state } = props;
+  if (state.kind === "failed") {
+    return (
+      <Section title="Instructions for every chat">
+        <Muted>{state.error}</Muted>
+      </Section>
+    );
+  }
+  const overview = state.kind === "ready" ? state.overview : null;
+  return (
+    <>
+      <Section title="Instructions for every chat">
+        {overview === null ? (
+          <Muted>Loading…</Muted>
+        ) : (
+          <Instructions text={overview.instructions} />
+        )}
+      </Section>
+      <Section
+        title="Decisions so far"
+        {...(overview && overview.decisions.length > 0
+          ? { aside: String(overview.decisions.length) }
+          : {})}
+      >
+        {overview === null ? <Muted>Loading…</Muted> : <Decisions decisions={overview.decisions} />}
+      </Section>
+    </>
+  );
+}
+
+/** The parts on the left, the brief on the right; on a narrow window the brief goes under. */
+export function ProjectColumns(props: {
+  readonly state: ProjectOverviewState | null;
+  readonly children: React.ReactNode;
+}) {
+  if (props.state === null) return <>{props.children}</>;
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-4">{props.children}</div>
+      <aside className="flex min-w-0 flex-col gap-4" aria-label="Project brief">
+        <ProjectBrief state={props.state} />
+      </aside>
+    </div>
+  );
+}

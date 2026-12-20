@@ -1,0 +1,97 @@
+import type { TeamPlanBrief } from "@t3tools/contracts";
+import { expect, it } from "vite-plus/test";
+
+import { parseDecision } from "../../mcp/toolkits/team/memory.ts";
+import { INSTRUCTIONS_MAX_CHARS, projectOverview } from "./projectOverview.ts";
+
+const brief = {
+  what: "  A study planner for our class  ",
+  users: "students",
+  mustHaves: [],
+  niceToHaves: [],
+  deadline: "in 3 weeks",
+  deadlineDays: 21,
+  people: [],
+  budget: "",
+  outsideRules: [],
+  ai: "",
+  feel: "",
+  notes: "",
+  lead: "Sam",
+} satisfies TeamPlanBrief;
+
+const decision = (file: string, front: string, body = "Picked: Postgres.") =>
+  parseDecision(`.team/decisions/${file}`, `---\n${front}\n---\n\n${body}\n`);
+
+it("reads the goal, lead and deadline from the plan's brief", () => {
+  const result = projectOverview({
+    planText: JSON.stringify({ brief, plan: { anything: true } }),
+    rulebook: null,
+    decisions: [],
+  });
+  expect(result).toMatchObject({
+    goal: "A study planner for our class",
+    lead: "Sam",
+    deadline: "in 3 weeks",
+    instructions: null,
+  });
+});
+
+it("leaves the goal out when there is no plan or it does not read", () => {
+  for (const planText of [null, "not json", JSON.stringify({ brief: { what: 3 } })]) {
+    expect(projectOverview({ planText, rulebook: null, decisions: [] })).toMatchObject({
+      goal: null,
+      lead: null,
+      deadline: null,
+    });
+  }
+});
+
+it("cuts a very long rulebook and drops an empty one", () => {
+  const long = projectOverview({
+    planText: null,
+    rulebook: "x".repeat(INSTRUCTIONS_MAX_CHARS + 50),
+    decisions: [],
+  }).instructions;
+  expect(long?.length).toBe(INSTRUCTIONS_MAX_CHARS + 1);
+  expect(long?.endsWith("…")).toBe(true);
+  expect(projectOverview({ planText: null, rulebook: " \n ", decisions: [] }).instructions).toBe(
+    null,
+  );
+});
+
+it("lists decisions in force, newest first, and skips replaced ones", () => {
+  const result = projectOverview({
+    planText: null,
+    rulebook: null,
+    decisions: [
+      decision("0001-database.md", "title: Use Postgres\nauthor: Sam\ndate: 2026-12-01"),
+      decision("0002-hosting.md", "title: Host on Fly\nstatus: replaced by 0003"),
+      decision("0003-hosting.md", "title: Host on Render\nstatus: proposed\nauthor: Lee"),
+      decision("0004-no-title.md", "author: Kim", "# Tabs, not spaces\n\nWhy."),
+    ],
+  });
+  expect(result.decisions).toEqual([
+    {
+      title: "Tabs, not spaces",
+      file: ".team/decisions/0004-no-title.md",
+      status: "active",
+      who: "Kim",
+      date: null,
+    },
+    {
+      title: "Host on Render",
+      file: ".team/decisions/0003-hosting.md",
+      status: "proposed",
+      who: "Lee",
+      date: null,
+    },
+    {
+      title: "Use Postgres",
+      file: ".team/decisions/0001-database.md",
+      status: "active",
+      who: "Sam",
+      date: "2026-12-01",
+    },
+  ]);
+});

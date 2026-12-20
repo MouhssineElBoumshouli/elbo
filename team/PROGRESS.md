@@ -1,3 +1,14 @@
+## 2026-12-20: Projects, slice 1: the project page
+
+From `team/PROJECTS_PLAN.md`. For a team project, Team home is now the project page.
+
+- **Goal** under the project's name, with the lead and the deadline, from the brief in `.team/plan.json`.
+- **A side column** beside the parts (the task board): "Instructions for every chat" (`.team/rulebook.md`, short until opened) and "Decisions so far" (`.team/decisions/*.md` still in force, newest first; a decision the team is still voting on says so). Replaced decisions are left out. A solo project's page is unchanged.
+- **New request** `team.projectOverview` (read-only): `team/projects/TeamProjectOverview.ts` reads the files, `projectOverview.ts` (pure, tested) shapes them. It reuses the decision reader of the team memory tool, which now also gives each decision's title and status.
+- `teamRoot.ts`: finding this computer's copy of a team moved out of `TeamPlanShared.ts` so both use it.
+- The web reads it with a query atom read again on each visit and when a decision note changes. Team requests can't use `createEnvironmentRpcQueryAtomFamily` (its types leave them out), so it goes through `createEnvironmentQueryAtomFamily` with `requestGuarded`.
+- **Checked:** unit tests for the core (4), screen tests for the page parts (5), server team tests, typecheck of server, web and client runtime, lint, knip, i18n. Seen in a test picture; not yet seen in the app.
+
 ## 2026-12-20: Redesign, step 4: profiles in Ctrl K
 
 - The command palette offers "Switch to <profile>" (and Everything) and "Move this chat to <profile>"; a chat in a project folder moves with its project ("Move this chat's project to…"). Logic in `profilePalette.logic.ts` (tested), rows in `profilePaletteItems.tsx`.

@@ -356,6 +356,7 @@ import * as TeamMergeFix from "./team/TeamMergeFix.ts"; // team-layer
 import * as TeamSetup from "./team/setup/TeamSetup.ts"; // team-layer
 import * as TeamPlanning from "./team/planning/TeamPlanning.ts"; // team-layer
 import * as TeamSortChats from "./team/sorting/TeamSortChats.ts"; // team-layer
+import * as TeamProjectOverview from "./team/projects/TeamProjectOverview.ts"; // team-layer
 import * as TeamPlanShared from "./team/planning/TeamPlanShared.ts"; // team-layer
 import * as TeamFinishLine from "./team/planning/TeamFinishLine.ts"; // team-layer
 import * as TeamOnboarding from "./team/onboarding/TeamOnboarding.ts"; // team-layer
@@ -2201,6 +2202,7 @@ export const layerWsRpc = (
       const teamMergeFix = yield* TeamMergeFix.TeamMergeFix; // team-layer: "Fix it"
       const teamSetup = yield* TeamSetup.TeamSetup; // team-layer: Check my setup
       const teamSortChats = yield* TeamSortChats.TeamSortChats; // team-layer: sidebar profiles
+      const teamProjectOverview = yield* TeamProjectOverview.TeamProjectOverview; // team-layer
       const teamPlanning = yield* TeamPlanning.TeamPlanning; // team-layer: planning
       const teamPlanShared = yield* TeamPlanShared.TeamPlanShared; // team-layer: shared plans
       const teamFinishLine = yield* TeamFinishLine.TeamFinishLine; // team-layer: finish line
@@ -4730,6 +4732,7 @@ export const layerWsRpc = (
         [WS_METHODS.teamSetupFacts]: (input) => teamSetup.facts(input), // team-layer
         [WS_METHODS.teamSetupChoose]: (input) => teamSetup.choose(input), // team-layer
         [WS_METHODS.teamSortChats]: (input) => teamSortChats.suggest(input), // team-layer
+        [WS_METHODS.teamProjectOverview]: (input) => teamProjectOverview.read(input), // team-layer
         [WS_METHODS.teamPlanAsk]: (input) => teamPlanning.ask(input), // team-layer
         [WS_METHODS.teamPlanStart]: (input) => teamPlanning.start(input), // team-layer
         [WS_METHODS.subscribeTeamPlan]: (input) => teamPlanning.subscribe(input), // team-layer

@@ -102,6 +102,10 @@ export interface MemoryEntry {
   readonly searchText: string;
   /** Decisions: the file, relative to the folder holding `.team/`. */
   readonly source?: string;
+  /** team-layer: decisions, for the project page. */
+  readonly title?: string;
+  /** team-layer: decisions: "active", "proposed" or "replaced by …"; "" when the file has none. */
+  readonly status?: string;
   readonly handoff?: TeamHandoff;
 }
 
@@ -283,6 +287,8 @@ export const parseDecision = (source: string, raw: string): MemoryEntry => {
     fileHashes: null,
     searchText: [title, body, who, ...files].join("\n"),
     source,
+    title,
+    status,
   };
 };
 

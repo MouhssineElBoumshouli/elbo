@@ -2,12 +2,14 @@
  * Planning a project on the client (fork-only, team/PLANNING_FEATURE_PLAN.md slice 4): start a
  * plan, follow its progress, stop it, decide on its decisions (slice 5), and preview then save it.
  */
-import { WS_METHODS } from "@t3tools/contracts";
+import { type TeamProjectOverviewInput, WS_METHODS } from "@t3tools/contracts";
 import type { Atom } from "effect/reactivity";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
+import { requestGuarded } from "../rpc/client.ts";
 import {
   createEnvironmentRpcCommand,
+  createEnvironmentQueryAtomFamily,
   createEnvironmentRpcSubscriptionAtomFamily,
 } from "./runtime.ts";
 
@@ -19,6 +21,14 @@ export function createTeamPlanningAtoms<R, E>(
     sortChats: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:sort-chats",
       tag: WS_METHODS.teamSortChats,
+    }),
+    /** A team project's goal, instructions and decisions, for its page. */
+    projectOverview: createEnvironmentQueryAtomFamily(runtime, {
+      label: "environment-data:team:project-overview",
+      execute: (input: TeamProjectOverviewInput) =>
+        requestGuarded(WS_METHODS.teamProjectOverview, input),
+      // The files change outside the app (a pull, a teammate's decision), so each visit reads them.
+      staleTimeMs: 0,
     }),
     /** The next question before a plan, or null once the AI knows enough. */
     ask: createEnvironmentRpcCommand(runtime, {

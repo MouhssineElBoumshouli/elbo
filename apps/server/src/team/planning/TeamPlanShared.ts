@@ -28,7 +28,8 @@ import * as Schema from "effect/Schema";
 
 import * as ProjectService from "../../project/ProjectService.ts";
 import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";
-import { findTeamFile, TEAM_RULEBOOK_TEMPLATE } from "../TeamProjectFiles.ts";
+import { TEAM_RULEBOOK_TEMPLATE } from "../TeamProjectFiles.ts";
+import { localTeamRoot as findLocalTeamRoot } from "../teamRoot.ts";
 import { TeamService } from "../TeamService.ts";
 import { AGENTS_FILE } from "./planAgentFiles.ts";
 import { PlanBrief } from "./planBrief.ts";
@@ -151,19 +152,16 @@ const make = Effect.gen(function* () {
   });
 
   /** This server's checkout of the team: a project whose `.team/team.json` is that team's. */
-  const localTeamRoot = Effect.fn("TeamPlanShared.localTeamRoot")(function* (teamId: TeamId) {
-    const shells = yield* projects.listShells().pipe(Effect.orElseSucceed(() => []));
-    for (const project of shells) {
-      const found = yield* findTeamFile(project.workspaceRoot).pipe(
-        Effect.provide(fileContext),
-        Effect.orElseSucceed(() => Option.none()),
-      );
-      if (Option.isSome(found) && found.value.teamFile.teamId === teamId) {
-        return found.value.teamRoot;
-      }
-    }
-    return yield* fail("This team's project is not open on this computer.");
-  });
+  const localTeamRoot = (teamId: TeamId) =>
+    findLocalTeamRoot(projects, teamId).pipe(
+      Effect.provide(fileContext),
+      Effect.flatMap(
+        Option.match({
+          onNone: () => Effect.fail(fail("This team's project is not open on this computer.")),
+          onSome: Effect.succeed,
+        }),
+      ),
+    );
 
   const reply = Effect.fn("TeamPlanShared.reply")(function* (
     teamId: TeamId,

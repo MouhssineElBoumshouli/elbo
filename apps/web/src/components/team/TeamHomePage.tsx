@@ -1,5 +1,6 @@
 /**
- * team-layer: the Team home / Today workspace overview (team/UI_PLAN.md slice 4).
+ * team-layer: the Team home / Today workspace overview (team/UI_PLAN.md slice 4); for a team
+ * it is the project page (PROJECTS_PLAN.md slice 1): goal, parts, instructions and decisions.
  * Studio-grade command center: header with 1-click project switcher, status metrics strip,
  * active & recent chats, and clean two-column collaboration cards.
  */
@@ -7,7 +8,7 @@ import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { buildCatchUp, type TeamHomeChat } from "@t3tools/client-runtime/state/teamHome";
 import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
-import type { EnvironmentId, ProjectId, TeamFeedTeam } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import {
   ActivityIcon,
@@ -40,40 +41,20 @@ import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { SkillsManagerDialog } from "../skills/SkillsManagerDialog";
 import { TeamTaskBoard } from "./board/TeamTaskBoard";
 import { TeamHandoffs } from "./TeamHandoffs";
-import { MetricCard, Muted, Section } from "./TeamHomeParts";
+import { MetricCard, NotesSection, Section } from "./TeamHomeParts";
 import { MakeTeamSection, SoloChats } from "./TeamHomeSolo";
 import { TeamNeedsYou } from "./TeamNeedsYou";
 import { TeamPeople } from "./TeamPeople";
 import { TeamMergingList } from "./TeamMerging";
-import { TeamNotes } from "./TeamNotes";
 import { TeamVersionDone } from "./TeamVersionDone";
 import { InviteTeammate } from "./onboarding/InviteTeammate";
+import { ProjectColumns, ProjectGoal } from "./projects/ProjectBrief";
+import { useProjectOverview } from "./projects/useProjectOverview";
 import { MakeTeamProject } from "./onboarding/MakeTeamProject";
 import { TeamLatestBanner } from "./onboarding/TeamLatestBanner";
 import { syncLabel } from "./TeamPresenceChip";
 import { teamPullRequestSearch } from "./teamPullRequests";
 import { useLastVisit } from "./useLastVisit";
-
-/** Notes for the team, or to future you (UI_PLAN.md slice 4, part 2). */
-function NotesSection(props: {
-  readonly environmentId: EnvironmentId;
-  readonly team: TeamFeedTeam | null;
-  readonly pathPrefix: string;
-}) {
-  return (
-    <Section title="Notes">
-      {props.team === null ? (
-        <Muted>Notes appear once this project&apos;s workspace state is initialized.</Muted>
-      ) : (
-        <TeamNotes
-          environmentId={props.environmentId}
-          team={props.team}
-          pathPrefix={props.pathPrefix}
-        />
-      )}
-    </Section>
-  );
-}
 
 export function TeamHomePage(props: {
   readonly environmentId: EnvironmentId;
@@ -99,6 +80,7 @@ export function TeamHomePage(props: {
   const team = projectTeam?.team ?? null;
   const pathPrefix = projectTeam?.pathPrefix ?? "";
   const solo = team === null || team.solo;
+  const overview = useProjectOverview(environmentId, team);
 
   const projectRefs = [{ environmentId, projectId }];
   const shells = useThreadShellsForProjectRefs(projectRefs);
@@ -205,6 +187,7 @@ export function TeamHomePage(props: {
                     <Badge variant={sync.warn ? "warning" : "success"}>{sync.text}</Badge>
                   ) : null}
                 </div>
+                <ProjectGoal overview={overview?.kind === "ready" ? overview.overview : null} />
                 {project?.workspaceRoot ? (
                   <p className="truncate font-mono text-2xs text-muted-foreground">
                     {project.workspaceRoot}
@@ -281,33 +264,35 @@ export function TeamHomePage(props: {
             <TeamVersionDone environmentId={environmentId} projectId={projectId} />
             {solo ? null : <TeamLatestBanner environmentId={environmentId} projectId={projectId} />}
 
-            {team === null || solo ? null : (
-              <TeamNeedsYou
-                team={team}
-                waitingChats={chats
-                  .filter((entry) => entry.chat.awaitsYou)
-                  .map((entry) => ({ id: entry.shell.id, title: entry.chat.title }))}
-                openChat={openChat}
-                openPullRequests={openPullRequests}
-              />
-            )}
-            {team === null || currentIsScratch ? null : (
-              <TeamTaskBoard
-                environmentId={environmentId}
-                projectId={projectId}
-                team={team}
-                chats={
-                  new Map(
-                    chats.map(({ shell, chat }) => [
-                      shell.id,
-                      { id: shell.id, working: chat.working, awaitsYou: chat.awaitsYou },
-                    ]),
-                  )
-                }
-                openChat={openChat}
-                openPullRequests={openPullRequests}
-              />
-            )}
+            <ProjectColumns state={overview}>
+              {team === null || solo ? null : (
+                <TeamNeedsYou
+                  team={team}
+                  waitingChats={chats
+                    .filter((entry) => entry.chat.awaitsYou)
+                    .map((entry) => ({ id: entry.shell.id, title: entry.chat.title }))}
+                  openChat={openChat}
+                  openPullRequests={openPullRequests}
+                />
+              )}
+              {team === null || currentIsScratch ? null : (
+                <TeamTaskBoard
+                  environmentId={environmentId}
+                  projectId={projectId}
+                  team={team}
+                  chats={
+                    new Map(
+                      chats.map(({ shell, chat }) => [
+                        shell.id,
+                        { id: shell.id, working: chat.working, awaitsYou: chat.awaitsYou },
+                      ]),
+                    )
+                  }
+                  openChat={openChat}
+                  openPullRequests={openPullRequests}
+                />
+              )}
+            </ProjectColumns>
             {solo ? (
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <MetricCard

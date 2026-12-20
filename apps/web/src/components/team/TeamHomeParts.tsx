@@ -1,5 +1,9 @@
 // team-layer: the small pieces Team home / Today is built from.
+import type { EnvironmentId, TeamFeedTeam } from "@t3tools/contracts";
+
 import { cn } from "~/lib/utils";
+
+import { TeamNotes } from "./TeamNotes";
 
 const MAX_PATHS = 3;
 
@@ -62,4 +66,25 @@ export function MetricCard(props: {
 
 export function Muted(props: { readonly children: React.ReactNode }) {
   return <p className="text-xs leading-relaxed text-muted-foreground">{props.children}</p>;
+}
+
+/** Notes for the team, or to future you (UI_PLAN.md slice 4, part 2). */
+export function NotesSection(props: {
+  readonly environmentId: EnvironmentId;
+  readonly team: TeamFeedTeam | null;
+  readonly pathPrefix: string;
+}) {
+  return (
+    <Section title="Notes">
+      {props.team === null ? (
+        <Muted>Notes appear once this project&apos;s workspace state is initialized.</Muted>
+      ) : (
+        <TeamNotes
+          environmentId={props.environmentId}
+          team={props.team}
+          pathPrefix={props.pathPrefix}
+        />
+      )}
+    </Section>
+  );
 }

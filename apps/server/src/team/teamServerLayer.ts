@@ -41,6 +41,7 @@ import * as TeamPlanShared from "./planning/TeamPlanShared.ts";
 import * as TeamFinishLine from "./planning/TeamFinishLine.ts";
 import * as TeamPlanPublish from "./planning/TeamPlanPublish.ts";
 import * as TeamSortChats from "./sorting/TeamSortChats.ts";
+import * as TeamProjectOverview from "./projects/TeamProjectOverview.ts";
 import * as TeamOnboarding from "./onboarding/TeamOnboarding.ts";
 import * as TeamLatest from "./onboarding/TeamLatest.ts";
 
@@ -58,6 +59,7 @@ export const layer = Layer.mergeAll(
   TeamFeed.layer,
   TeamPlanning.layer,
   TeamSortChats.layer,
+  TeamProjectOverview.layer,
   ProblemReportEventsLive,
 ).pipe(
   Layer.provideMerge(TeamSetup.layer),

@@ -1,0 +1,64 @@
+// team-layer: the project page's content from the team's `.team` files (PROJECTS_PLAN.md slice 1).
+// Pure; TeamProjectOverview.ts reads the files.
+import {
+  type TeamProjectDecision,
+  TeamPlanBrief,
+  type TeamProjectOverviewResult,
+} from "@t3tools/contracts";
+import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
+
+import type { MemoryEntry } from "../../mcp/toolkits/team/memory.ts";
+
+/** Enough for any rulebook kept under its word limit; a longer one is cut, not refused. */
+export const INSTRUCTIONS_MAX_CHARS = 8_000;
+
+// Only the brief: the page needs none of the plan itself, and an older plan.json still decodes.
+const decodeBrief = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Struct({ brief: TeamPlanBrief })),
+);
+
+const textOrNull = (text: string | undefined | null) => {
+  const trimmed = text?.trim() ?? "";
+  return trimmed.length > 0 ? trimmed : null;
+};
+
+const cut = (text: string, max: number) =>
+  text.length <= max ? text : `${text.slice(0, max).trimEnd()}…`;
+
+function decisionOf(entry: MemoryEntry): TeamProjectDecision | null {
+  if (entry.source === undefined) return null;
+  // A decision file without a status predates shared plans: it was in force when written.
+  const status = entry.status ?? "";
+  if (status !== "" && status !== "active" && status !== "proposed") return null;
+  return {
+    title: entry.title ?? entry.source,
+    file: entry.source,
+    status: status === "proposed" ? "proposed" : "active",
+    who: entry.who,
+    date: entry.whenLabel === "unknown" ? null : entry.whenLabel,
+  };
+}
+
+export function projectOverview(input: {
+  readonly planText: string | null;
+  readonly rulebook: string | null;
+  readonly decisions: ReadonlyArray<MemoryEntry>;
+}): TeamProjectOverviewResult {
+  const brief = Option.getOrNull(
+    input.planText === null ? Option.none() : decodeBrief(input.planText),
+  )?.brief;
+  const instructions = textOrNull(input.rulebook);
+  return {
+    goal: textOrNull(brief?.what),
+    lead: textOrNull(brief?.lead),
+    deadline: textOrNull(brief?.deadline),
+    instructions: instructions === null ? null : cut(instructions, INSTRUCTIONS_MAX_CHARS),
+    decisions: input.decisions
+      .flatMap((entry) => {
+        const decision = decisionOf(entry);
+        return decision === null ? [] : [decision];
+      })
+      .toSorted((a, b) => b.file.localeCompare(a.file)),
+  };
+}
