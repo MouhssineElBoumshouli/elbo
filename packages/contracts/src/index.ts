@@ -88,6 +88,7 @@ export * from "./teamPlan.ts"; // team-layer: the plan card (UI_PLAN.md slice 2)
 export * from "./teamChoice.ts"; // team-layer: the warning card (PREVENTION_PLAN.md, slice 3a)
 export * from "./teamAsk.ts"; // team-layer: "Ask" on the warning card (slice 3d)
 export * from "./teamCards.ts"; // team-layer: cards kept per chat (V2_PORT_PLAN.md D1)
+export * from "./teamTasks.ts"; // team-layer: the task board
 export * from "./teamNotes.ts"; // team-layer: notes (UI_PLAN.md slice 4)
 export * from "./teamDecisions.ts"; // team-layer: shared plan decisions (planning slice 6)
 export * from "./teamReview.ts"; // team-layer

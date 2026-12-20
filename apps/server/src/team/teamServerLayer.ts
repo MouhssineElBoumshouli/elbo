@@ -27,6 +27,8 @@ import * as TeamMergeFix from "./TeamMergeFix.ts";
 import { TeamGuardLive } from "./TeamGuard.ts";
 import { TeamPushedBranchesLive } from "./TeamPushedBranches.ts";
 import * as TeamNotes from "./TeamNotes.ts";
+import { TeamTaskProgressLive } from "./TeamTaskProgress.ts";
+import * as TeamTasks from "./TeamTasks.ts";
 import * as TeamQuestions from "./TeamQuestions.ts";
 import { TeamStaleViewLive } from "./TeamStaleView.ts";
 import { TeamWaitLive } from "./TeamWait.ts";
@@ -49,6 +51,7 @@ export const layer = Layer.mergeAll(
   TeamStaleViewLive,
   TeamWaitLive,
   TeamPushedBranchesLive,
+  TeamTaskProgressLive,
   TeamCardsCleanup.layer,
   TeamWarmup.layer,
   TeamFeed.layer,
@@ -62,6 +65,7 @@ export const layer = Layer.mergeAll(
   Layer.provideMerge(TeamMergeCheck.layer),
   Layer.provideMerge(TeamQuestions.layer),
   Layer.provideMerge(TeamNotes.layer),
+  Layer.provideMerge(TeamTasks.layer),
   Layer.provideMerge(TeamChoices.layer),
   Layer.provideMerge(TeamCards.layer),
   Layer.provideMerge(TeamPlanShared.layer),

@@ -1,0 +1,163 @@
+// team-layer: the task board on Team home / Today. Everything shown comes from the team feed; each
+// action is one `team.task` call and the feed brings the result back. Tasks also move by themselves
+// as their chat gets on (server: TeamTaskProgress.ts).
+import {
+  boardColumns,
+  boardHasPlan,
+  taskStartMessage,
+} from "@t3tools/client-runtime/state/teamBoard";
+import {
+  isAtomCommandInterrupted,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
+import type {
+  EnvironmentId,
+  ProjectId,
+  TeamFeedTeam,
+  TeamTask,
+  TeamTaskInput,
+} from "@t3tools/contracts";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
+
+import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
+import { teamFeed } from "~/state/teamFeed";
+import { useAtomCommand } from "~/state/use-atom-command";
+
+import { Button } from "../../ui/button";
+import { toastManager } from "../../ui/toast";
+import { useOpenPlan } from "../planning/useOpenPlan";
+import { Section } from "../TeamHomeParts";
+import { AddTaskForm } from "./AddTaskForm";
+import { type TaskChat, TaskCard } from "./TaskCard";
+
+function useTaskAction(environmentId: EnvironmentId) {
+  const task = useAtomCommand(teamFeed.task, { reportFailure: false });
+  return async (input: TeamTaskInput) => {
+    const result = await task({ environmentId, input });
+    if (result._tag !== "Failure") return true;
+    if (!isAtomCommandInterrupted(result)) {
+      const error = squashAtomCommandFailure(result);
+      toastManager.add({
+        type: "error",
+        title: "The task was not changed",
+        description: error instanceof Error ? error.message : "Try again.",
+      });
+    }
+    return false;
+  };
+}
+
+export function TeamTaskBoard(props: {
+  readonly environmentId: EnvironmentId;
+  readonly projectId: ProjectId;
+  readonly team: TeamFeedTeam;
+  /** This project's chats on this computer, by thread id. */
+  readonly chats: ReadonlyMap<string, TaskChat>;
+  readonly openChat: (threadId: string) => void;
+  readonly openPullRequests: () => void;
+}) {
+  const { environmentId, projectId, team } = props;
+  const { teamId } = team;
+  const act = useTaskAction(environmentId);
+  const openPlan = useOpenPlan();
+  const newThread = useNewThreadHandler();
+  const [adding, setAdding] = useState(false);
+  const columns = boardColumns(team);
+  const empty = columns.every((column) => column.tasks.length === 0);
+
+  const start = async (task: TeamTask) => {
+    const opened = await newThread(
+      { environmentId, projectId },
+      { prompt: taskStartMessage(task, team.solo) },
+    );
+    if (opened === null) return;
+    await act({
+      _tag: "start",
+      teamId,
+      taskId: task.taskId,
+      thread: { environmentId, threadId: opened.threadId },
+    });
+  };
+
+  const planButton = (
+    <Button
+      size="xs"
+      variant={empty ? "default" : "ghost"}
+      onClick={() => void openPlan(environmentId, projectId)}
+    >
+      {boardHasPlan(team)
+        ? "Plan the next part"
+        : team.solo
+          ? "Plan the project"
+          : "Plan it together"}
+    </Button>
+  );
+
+  return (
+    <Section
+      title="Tasks"
+      action={
+        <>
+          {empty ? null : planButton}
+          <Button size="xs" variant="outline" onClick={() => setAdding((open) => !open)}>
+            <PlusIcon className="size-3.5" />
+            Add task
+          </Button>
+        </>
+      }
+    >
+      {adding ? (
+        <AddTaskForm
+          team={team}
+          onAdd={(task) => act({ _tag: "add", teamId, ...task })}
+          onClose={() => setAdding(false)}
+        />
+      ) : null}
+      {empty ? (
+        <div className="flex flex-col items-start gap-2 text-xs" data-team-board="empty">
+          <p className="text-sm font-medium">Start with a plan</p>
+          <p className="max-w-prose leading-relaxed text-muted-foreground">
+            {team.solo
+              ? "Answer a few questions about what you are making and your deadline. The AI writes a plan and reviews it. You agree on each big choice, then the plan becomes the tasks here."
+              : "Answer a few questions about what you are making, your deadline and who is good at what. The AI writes a plan and reviews it. You agree on each big choice, then the plan becomes the tasks here, split so two people do not work in the same place at the same time."}
+          </p>
+          {planButton}
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-team-board="">
+          {columns.map((column) => (
+            <section key={column.status} aria-label={column.title} className="min-w-0">
+              <h3 className="mb-1.5 flex justify-between text-xs font-medium">
+                {column.title}
+                <span className="font-normal text-muted-foreground tabular-nums">
+                  {column.tasks.length}
+                </span>
+              </h3>
+              <ul className="flex flex-col gap-2">
+                {column.tasks.map((task) => (
+                  <TaskCard
+                    key={task.taskId}
+                    task={task}
+                    team={team}
+                    chat={
+                      task.thread?.environmentId === environmentId
+                        ? props.chats.get(task.thread.threadId)
+                        : undefined
+                    }
+                    onStart={() => start(task)}
+                    onOpenChat={props.openChat}
+                    onReview={props.openPullRequests}
+                    onChange={(change) =>
+                      act({ _tag: "change", teamId, taskId: task.taskId, ...change })
+                    }
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}

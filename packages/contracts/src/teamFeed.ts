@@ -75,6 +75,8 @@ export const TeamFeedTeam = Schema.Struct({
   claims: Schema.Array(TeamClaim),
   /** Tasks not done, oldest first, capped. */
   tasks: Schema.Array(TeamTask),
+  /** The tasks finished last, newest first, capped; absent when none is. */
+  doneTasks: Schema.optionalKey(Schema.Array(TeamTask)),
   /** The newest written handoff notes, newest first, capped. */
   handoffs: Schema.Array(TeamFeedHandoff),
   /** Questions to this server's person not answered yet, oldest first ("Ask", slice 3d). */
@@ -111,6 +113,7 @@ export type TeamFeedEvent = typeof TeamFeedEvent.Type;
 /** Caps on one team's view, so a push stays small. */
 export const TEAM_FEED_LIMITS = {
   tasks: 50,
+  doneTasks: 10,
   handoffs: 5,
   handoffFiles: 5,
   headline: 160,

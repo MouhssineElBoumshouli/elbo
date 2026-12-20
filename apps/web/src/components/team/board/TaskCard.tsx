@@ -1,0 +1,192 @@
+// team-layer: one task on the board, with the one thing to do next and a menu for the rest.
+import {
+  TASK_STATUS_WORDS,
+  TASK_STATUSES,
+  taskDetail,
+  taskPullRequest,
+} from "@t3tools/client-runtime/state/teamBoard";
+import {
+  holderHue,
+  holderInitials,
+  teamMemberName,
+} from "@t3tools/client-runtime/state/teamMarkers";
+import type { TeamFeedTeam, TeamMemberId, TeamTask, TeamTaskStatus } from "@t3tools/contracts";
+import { EllipsisIcon } from "lucide-react";
+import { useState } from "react";
+
+import { cn } from "~/lib/utils";
+
+import { Button } from "../../ui/button";
+import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../../ui/menu";
+import { TeamFace } from "../TeamHolderMarks";
+
+export interface TaskChat {
+  readonly id: string;
+  readonly working: boolean;
+  readonly awaitsYou: boolean;
+}
+
+export interface TaskChange {
+  readonly status?: TeamTaskStatus;
+  readonly ownerMemberId?: TeamMemberId | null;
+}
+
+interface TaskCardProps {
+  readonly task: TeamTask;
+  readonly team: TeamFeedTeam;
+  /** The task's chat, when it is on this computer and has been sent. */
+  readonly chat: TaskChat | undefined;
+  readonly onStart: () => Promise<void>;
+  readonly onOpenChat: (threadId: string) => void;
+  readonly onReview: () => void;
+  readonly onChange: (change: TaskChange) => Promise<boolean>;
+}
+
+export function TaskCard(props: TaskCardProps) {
+  const { task, team, chat } = props;
+  const [busy, setBusy] = useState(false);
+  const during = (work: Promise<unknown>) => {
+    setBusy(true);
+    void work.finally(() => setBusy(false));
+  };
+  const owner = team.members.find((member) => member.memberId === task.ownerMemberId);
+  const done = task.status === "done";
+  const detail = taskDetail(task);
+  const pullRequest = taskPullRequest(team, task);
+  const live = done || chat === undefined || !(chat.awaitsYou || chat.working) ? null : chat;
+  const who = team.solo
+    ? null
+    : task.ownerMemberId === null
+      ? "Nobody yet"
+      : task.ownerMemberId === team.me
+        ? "You"
+        : teamMemberName(team, task.ownerMemberId);
+
+  return (
+    <li className="flex flex-col gap-1.5 rounded-lg border border-border/70 bg-background/70 p-2.5 text-xs">
+      <div className="flex items-start gap-1">
+        <span
+          className={cn(
+            "min-w-0 grow break-words text-sm font-medium",
+            done && "font-normal text-muted-foreground",
+          )}
+        >
+          {task.title}
+        </span>
+        <TaskMenu
+          task={task}
+          team={team}
+          busy={busy}
+          onChange={(change) => during(props.onChange(change))}
+        />
+      </div>
+      {detail === null || done ? null : (
+        <p className="line-clamp-2 text-2xs text-muted-foreground">{detail}</p>
+      )}
+      <div className="flex min-h-6 flex-wrap items-center gap-1.5 text-muted-foreground">
+        {team.solo || owner === undefined ? null : (
+          <TeamFace
+            initials={holderInitials(owner.displayName)}
+            hue={holderHue(`member:${owner.memberId}`)}
+            size="md"
+          />
+        )}
+        {live === null ? null : (
+          <span
+            aria-hidden
+            className={cn("size-1.5 rounded-full", live.awaitsYou ? "bg-warning" : "bg-primary")}
+          />
+        )}
+        <span className="min-w-0 truncate">
+          {live === null ? who : live.awaitsYou ? "Waiting for you" : "Working"}
+          {pullRequest === null ? null : ` · #${pullRequest.number}`}
+        </span>
+        <NextStep {...props} busy={busy} during={during} />
+      </div>
+    </li>
+  );
+}
+
+/** The one button a card shows: what this person would do with the task now. */
+function NextStep(
+  props: TaskCardProps & {
+    readonly busy: boolean;
+    readonly during: (work: Promise<unknown>) => void;
+  },
+) {
+  const { task, team, chat } = props;
+  const button = (label: string, primary: boolean, run: () => void) => (
+    <Button
+      size="xs"
+      className="ms-auto"
+      variant={primary ? "default" : "outline"}
+      disabled={props.busy || team.me === null}
+      onClick={run}
+    >
+      {label}
+    </Button>
+  );
+  if (task.status === "done") return null;
+  if (chat !== undefined) {
+    return button(chat.awaitsYou ? "Answer" : "Open chat", chat.awaitsYou, () =>
+      props.onOpenChat(chat.id),
+    );
+  }
+  if (team.solo || task.ownerMemberId === team.me) {
+    return button("Start", true, () => props.during(props.onStart()));
+  }
+  if (task.status === "in_review") return button("Review", false, props.onReview);
+  return task.ownerMemberId === null
+    ? button("Take it", false, () => props.during(props.onChange({ ownerMemberId: team.me })))
+    : null;
+}
+
+function TaskMenu(props: {
+  readonly task: TeamTask;
+  readonly team: TeamFeedTeam;
+  readonly busy: boolean;
+  readonly onChange: (change: TaskChange) => void;
+}) {
+  const { task, team } = props;
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            size="icon-micro"
+            variant="ghost-muted"
+            disabled={props.busy || team.me === null}
+            aria-label={`Change "${task.title}"`}
+          />
+        }
+      >
+        <EllipsisIcon className="size-3.5" />
+      </MenuTrigger>
+      <MenuPopup align="end">
+        {TASK_STATUSES.filter((status) => status !== task.status).map((status) => (
+          <MenuItem key={status} onClick={() => props.onChange({ status })}>
+            Move to “{TASK_STATUS_WORDS[status]}”
+          </MenuItem>
+        ))}
+        {team.solo ? null : <MenuSeparator />}
+        {team.solo
+          ? null
+          : team.members
+              .filter((member) => member.memberId !== task.ownerMemberId)
+              .map((member) => (
+                <MenuItem
+                  key={member.memberId}
+                  onClick={() => props.onChange({ ownerMemberId: member.memberId })}
+                >
+                  Give to {member.memberId === team.me ? "me" : member.displayName}
+                </MenuItem>
+              ))}
+        {team.solo || task.ownerMemberId === null ? null : (
+          <MenuItem onClick={() => props.onChange({ ownerMemberId: null })}>
+            Give to nobody
+          </MenuItem>
+        )}
+      </MenuPopup>
+    </Menu>
+  );
+}

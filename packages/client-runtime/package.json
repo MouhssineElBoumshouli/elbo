@@ -276,6 +276,10 @@
       "types": "./src/state/teamOnboarding.ts",
       "default": "./src/state/teamOnboarding.ts"
     },
+    "./state/teamBoard": {
+      "types": "./src/state/teamBoard.ts",
+      "default": "./src/state/teamBoard.ts"
+    },
     "./state/teamHome": {
       "types": "./src/state/teamHome.ts",
       "default": "./src/state/teamHome.ts"

@@ -114,6 +114,10 @@ export const make = Effect.gen(function* () {
       const members = yield* teams.listMembers(teamId);
       const claims = yield* teams.listActiveClaims(teamId);
       const tasks = yield* teams.listTasks(teamId);
+      const doneTasks = tasks
+        .filter((task) => task.status === "done")
+        .toSorted((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
+        .slice(0, TEAM_FEED_LIMITS.doneTasks);
       const notes = yield* teams.listHandoffs(teamId);
       const me = yield* teams.currentMember(teamId);
       const solo = yield* teams.isSolo(teamId);
@@ -161,6 +165,7 @@ export const make = Effect.gen(function* () {
         members,
         claims,
         tasks: tasks.filter((task) => task.status !== "done").slice(-TEAM_FEED_LIMITS.tasks),
+        ...(doneTasks.length === 0 ? {} : { doneTasks }),
         handoffs: notes
           .filter((note) => !note.automatic)
           .slice(0, TEAM_FEED_LIMITS.handoffs)

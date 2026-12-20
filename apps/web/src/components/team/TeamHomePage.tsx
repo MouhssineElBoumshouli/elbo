@@ -4,34 +4,13 @@
  * active & recent chats, and clean two-column collaboration cards.
  */
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
-import {
-  buildCatchUp,
-  claimPathsInProject,
-  type TeamHomeChat,
-} from "@t3tools/client-runtime/state/teamHome";
-import {
-  findProjectTeam,
-  holderHue,
-  holderInitials,
-  teamMemberName,
-  threadHolders,
-} from "@t3tools/client-runtime/state/teamMarkers";
-import {
-  type EnvironmentThreadShell,
-  threadRuntimeIsActive,
-} from "@t3tools/client-runtime/state/models";
-import type {
-  EnvironmentId,
-  ProjectId,
-  TeamFeedTeam,
-  TeamMember,
-  TeamTask,
-} from "@t3tools/contracts";
+import { buildCatchUp, type TeamHomeChat } from "@t3tools/client-runtime/state/teamHome";
+import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
+import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
+import type { EnvironmentId, ProjectId, TeamFeedTeam } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import * as Schema from "effect/Schema";
 import {
   ActivityIcon,
-  ArrowUpRightIcon,
   BellDotIcon,
   BookMarkedIcon,
   FolderGit2Icon,
@@ -41,17 +20,15 @@ import {
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { isElectron } from "~/env";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
-import { getLocalStorageItem, setLocalStorageItem } from "~/hooks/useLocalStorage";
 import { useClientSettings } from "~/hooks/useSettings";
-import { cn } from "~/lib/utils";
 import { useProject, useProjects, useThreadShellsForProjectRefs } from "~/state/entities";
 import { useEnvironment } from "~/state/environments";
 import { teamAwaitsUser, useTeamFeed, useTeamThreadCardsByThread } from "~/state/teamFeed";
-import { formatDayAwareTimestamp, formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatDayAwareTimestamp } from "~/timestampFormat";
 
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { Badge } from "../ui/badge";
@@ -61,7 +38,12 @@ import { SidebarInset } from "../ui/sidebar";
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { SkillsManagerDialog } from "../skills/SkillsManagerDialog";
-import { TeamFace } from "./TeamHolderMarks";
+import { TeamTaskBoard } from "./board/TeamTaskBoard";
+import { TeamHandoffs } from "./TeamHandoffs";
+import { MetricCard, Muted, Section } from "./TeamHomeParts";
+import { MakeTeamSection, SoloChats } from "./TeamHomeSolo";
+import { TeamNeedsYou } from "./TeamNeedsYou";
+import { TeamPeople } from "./TeamPeople";
 import { TeamMergingList } from "./TeamMerging";
 import { TeamNotes } from "./TeamNotes";
 import { TeamVersionDone } from "./TeamVersionDone";
@@ -70,107 +52,7 @@ import { MakeTeamProject } from "./onboarding/MakeTeamProject";
 import { TeamLatestBanner } from "./onboarding/TeamLatestBanner";
 import { syncLabel } from "./TeamPresenceChip";
 import { teamPullRequestSearch } from "./teamPullRequests";
-
-const MAX_PATHS = 3;
-const MAX_RECENT_CHATS = 6;
-const TASK_STATUS: Record<TeamTask["status"], string> = {
-  todo: "To do",
-  in_progress: "In progress",
-  in_review: "In review",
-  done: "Done",
-};
-
-const lastVisitKey = (environmentId: EnvironmentId, projectId: ProjectId) =>
-  `t3code:team-home:last-visit:v1:${environmentId}:${projectId}`;
-
-/** The previous visit to this project's page, read once; this visit is saved for the next. */
-function useLastVisit(environmentId: EnvironmentId, projectId: ProjectId) {
-  const key = lastVisitKey(environmentId, projectId);
-  const [visit] = useState(() => {
-    const now = new Date().toISOString();
-    try {
-      return { now, last: getLocalStorageItem(key, Schema.String) };
-    } catch {
-      return { now, last: null };
-    }
-  });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records this visit in localStorage for the next one's "since" line.
-  useEffect(() => {
-    try {
-      setLocalStorageItem(key, visit.now, Schema.String);
-    } catch {
-      // A blocked storage only costs the next visit its "since" line.
-    }
-  }, [key, visit.now]);
-  return visit;
-}
-
-const pathList = (paths: ReadonlyArray<string>) =>
-  paths.length === 0
-    ? null
-    : `${paths.slice(0, MAX_PATHS).join(", ")}${paths.length > MAX_PATHS ? ` +${paths.length - MAX_PATHS}` : ""}`;
-
-function threadActivityMs(shell: EnvironmentThreadShell): number {
-  const raw = shell.latestRun?.completedAt ?? shell.updatedAt ?? shell.createdAt;
-  const parsed = typeof raw === "string" ? Date.parse(raw) : Number.NaN;
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function Section(props: {
-  readonly title: string;
-  readonly aside?: string;
-  readonly action?: React.ReactNode;
-  readonly children: React.ReactNode;
-}) {
-  return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/75 bg-card/55 p-4">
-      <div className="flex items-center gap-2">
-        <h2 className="grow text-sm font-medium tracking-tight text-foreground">{props.title}</h2>
-        {props.aside ? (
-          <span className="text-xs font-normal text-muted-foreground tabular-nums">
-            {props.aside}
-          </span>
-        ) : null}
-        {props.action}
-      </div>
-      {props.children}
-    </section>
-  );
-}
-
-function MetricCard(props: {
-  readonly label: string;
-  readonly value: string | number;
-  readonly detail: string;
-  readonly tone?: "default" | "active" | "warning";
-  readonly icon: React.ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col gap-1 rounded-xl border bg-card/55 px-3.5 py-3",
-        props.tone === "warning"
-          ? "border-warning/40 bg-warning/5"
-          : props.tone === "active"
-            ? "border-primary/35 bg-primary/5"
-            : "border-border/75",
-      )}
-    >
-      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>{props.label}</span>
-        {props.icon}
-      </div>
-      <div className="text-lg font-semibold tracking-tight text-foreground tabular-nums">
-        {props.value}
-      </div>
-      <div className="truncate text-2xs text-muted-foreground">{props.detail}</div>
-    </div>
-  );
-}
-
-function Muted(props: { readonly children: React.ReactNode }) {
-  return <p className="text-xs leading-relaxed text-muted-foreground">{props.children}</p>;
-}
+import { useLastVisit } from "./useLastVisit";
 
 /** Notes for the team, or to future you (UI_PLAN.md slice 4, part 2). */
 function NotesSection(props: {
@@ -250,6 +132,12 @@ export function TeamHomePage(props: {
   const openChat = (threadId: string) =>
     void navigate({ to: "/$environmentId/$threadId", params: { environmentId, threadId } });
 
+  const openPullRequests = () =>
+    void navigate({
+      to: "/pull-requests",
+      search: teamPullRequestSearch({ environmentId, projectId }),
+    });
+
   const switchProject = (nextProjectId: ProjectId) =>
     void navigate({ to: "/team", search: { environmentId, projectId: nextProjectId } });
 
@@ -258,7 +146,6 @@ export function TeamHomePage(props: {
 
   const activeCount = chats.filter((entry) => entry.chat.working).length;
   const awaitingCount = chats.filter((entry) => entry.chat.awaitsYou).length;
-  const openTasksCount = team?.tasks.filter((task) => task.status !== "done").length ?? 0;
 
   const title = solo ? "Today" : "Team home";
   const sync = team === null ? null : syncLabel(team.sync);
@@ -277,16 +164,7 @@ export function TeamHomePage(props: {
             </span>
             <span className="grow" />
             {solo ? null : (
-              <Button
-                size="compact"
-                variant="ghost"
-                onClick={() =>
-                  void navigate({
-                    to: "/pull-requests",
-                    search: teamPullRequestSearch({ environmentId, projectId }),
-                  })
-                }
-              >
+              <Button size="compact" variant="ghost" onClick={openPullRequests}>
                 <PullRequestGlyph.pullRequest className="size-3.5" />
                 Pull requests
               </Button>
@@ -403,45 +281,65 @@ export function TeamHomePage(props: {
             <TeamVersionDone environmentId={environmentId} projectId={projectId} />
             {solo ? null : <TeamLatestBanner environmentId={environmentId} projectId={projectId} />}
 
-            {/* Compact 4-KPI workspace status strip */}
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <MetricCard
-                label="Running now"
-                value={activeCount}
-                detail={activeCount === 1 ? "1 active agent turn" : `${activeCount} active turns`}
-                tone={activeCount > 0 ? "active" : "default"}
-                icon={<ActivityIcon className="size-3.5 text-primary" aria-hidden />}
+            {team === null || solo ? null : (
+              <TeamNeedsYou
+                team={team}
+                waitingChats={chats
+                  .filter((entry) => entry.chat.awaitsYou)
+                  .map((entry) => ({ id: entry.shell.id, title: entry.chat.title }))}
+                openChat={openChat}
+                openPullRequests={openPullRequests}
               />
-              <MetricCard
-                label="Needs you"
-                value={awaitingCount}
-                detail={awaitingCount > 0 ? "Approvals or input waiting" : "All clear right now"}
-                tone={awaitingCount > 0 ? "warning" : "default"}
-                icon={<BellDotIcon className="size-3.5 text-warning" aria-hidden />}
-              />
-              <MetricCard
-                label={solo ? "Project chats" : "Open tasks"}
-                value={solo ? chats.length : openTasksCount}
-                detail={
-                  solo
-                    ? chats.length === 1
-                      ? "1 active thread"
-                      : `${chats.length} total threads`
-                    : `${team?.members.length ?? 1} team member${(team?.members.length ?? 1) === 1 ? "" : "s"}`
+            )}
+            {team === null || currentIsScratch ? null : (
+              <TeamTaskBoard
+                environmentId={environmentId}
+                projectId={projectId}
+                team={team}
+                chats={
+                  new Map(
+                    chats.map(({ shell, chat }) => [
+                      shell.id,
+                      { id: shell.id, working: chat.working, awaitsYou: chat.awaitsYou },
+                    ]),
+                  )
                 }
-                icon={<MessageSquareIcon className="size-3.5 text-muted-foreground" aria-hidden />}
+                openChat={openChat}
+                openPullRequests={openPullRequests}
               />
-              <MetricCard
-                label="Sync & mode"
-                value={solo ? "Local" : (sync?.text ?? "Synced")}
-                detail={
-                  solo
-                    ? "Private to this computer"
-                    : `${team?.claims.length ?? 0} active file claim${(team?.claims.length ?? 0) === 1 ? "" : "s"}`
-                }
-                icon={<UsersIcon className="size-3.5 text-muted-foreground" aria-hidden />}
-              />
-            </div>
+            )}
+            {solo ? (
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <MetricCard
+                  label="Running now"
+                  value={activeCount}
+                  detail={activeCount === 1 ? "1 active agent turn" : `${activeCount} active turns`}
+                  tone={activeCount > 0 ? "active" : "default"}
+                  icon={<ActivityIcon className="size-3.5 text-primary" aria-hidden />}
+                />
+                <MetricCard
+                  label="Needs you"
+                  value={awaitingCount}
+                  detail={awaitingCount > 0 ? "Approvals or input waiting" : "All clear right now"}
+                  tone={awaitingCount > 0 ? "warning" : "default"}
+                  icon={<BellDotIcon className="size-3.5 text-warning" aria-hidden />}
+                />
+                <MetricCard
+                  label="Project chats"
+                  value={chats.length}
+                  detail={chats.length === 1 ? "1 active thread" : `${chats.length} total threads`}
+                  icon={
+                    <MessageSquareIcon className="size-3.5 text-muted-foreground" aria-hidden />
+                  }
+                />
+                <MetricCard
+                  label="Sync & mode"
+                  value="Local"
+                  detail="Private to this computer"
+                  icon={<UsersIcon className="size-3.5 text-muted-foreground" aria-hidden />}
+                />
+              </div>
+            ) : null}
 
             {/* Catch-up banner (only show bullets when there's actually something new) */}
             {catchUp.sentences.length > 0 ? (
@@ -476,7 +374,7 @@ export function TeamHomePage(props: {
                 <SoloChats chats={chats} team={team} pathPrefix={pathPrefix} openChat={openChat} />
               </Section>
             ) : (
-              <Section title="Team right now" aside={`${team.members.length} members`}>
+              <Section title="Who is doing what" aside={`${team.members.length} members`}>
                 <TeamPeople team={team} pathPrefix={pathPrefix} />
               </Section>
             )}
@@ -493,7 +391,6 @@ export function TeamHomePage(props: {
             )}
 
             <div className="grid gap-4 md:grid-cols-2">
-              {solo ? null : <TeamTasks team={team} />}
               {solo ? null : <TeamHandoffs team={team} />}
               <NotesSection environmentId={environmentId} team={team} pathPrefix={pathPrefix} />
               {solo ? (
@@ -514,294 +411,5 @@ export function TeamHomePage(props: {
         </ScrollArea>
       </div>
     </SidebarInset>
-  );
-}
-
-const memberName = teamMemberName;
-
-function TeamPeople(props: { readonly team: TeamFeedTeam; readonly pathPrefix: string }) {
-  const { team } = props;
-  // You first, then teammates by who was around last.
-  const people = [...team.members].sort((a, b) =>
-    a.memberId === team.me
-      ? -1
-      : b.memberId === team.me
-        ? 1
-        : Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt),
-  );
-  return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {people.map((member) => (
-        <PersonCard
-          key={member.memberId}
-          team={team}
-          member={member}
-          pathPrefix={props.pathPrefix}
-        />
-      ))}
-    </div>
-  );
-}
-
-function PersonCard(props: {
-  readonly team: TeamFeedTeam;
-  readonly member: TeamMember;
-  readonly pathPrefix: string;
-}) {
-  const { team, member } = props;
-  const isMe = member.memberId === team.me;
-  const claims = team.claims.filter((claim) => claim.memberId === member.memberId);
-  const paths = [
-    ...new Set(claims.flatMap((claim) => claimPathsInProject(claim, props.pathPrefix))),
-  ];
-  const notes = claims.flatMap((claim) => (claim.note === null ? [] : [claim.note]));
-  const tasks = team.tasks.filter(
-    (task) => task.ownerMemberId === member.memberId && task.status !== "todo",
-  );
-  const ownBranch = claims.some((claim) => claim.branch !== undefined);
-  const latest = team.handoffs.find((handoff) => handoff.memberId === member.memberId);
-  return (
-    <div
-      className={cn(
-        "flex min-w-0 flex-col gap-1.5 rounded-lg border bg-background/70 p-3 text-xs",
-        ownBranch ? "border-warning/40" : "border-border/70",
-      )}
-    >
-      <div className="flex items-center gap-2">
-        <TeamFace
-          initials={holderInitials(member.displayName)}
-          hue={holderHue(`member:${member.memberId}`)}
-          size="md"
-        />
-        <span className="grow truncate text-sm font-medium">
-          {teamMemberName(team, member.memberId)}
-        </span>
-        {isMe ? (
-          <Badge variant="outline">You</Badge>
-        ) : (
-          <span className="shrink-0 text-2xs text-muted-foreground">
-            seen {formatRelativeTimeLabel(member.lastSeenAt)}
-          </span>
-        )}
-      </div>
-      {tasks.map((task) => (
-        <div key={task.taskId} className="truncate">
-          {task.title} <span className="text-muted-foreground">· {TASK_STATUS[task.status]}</span>
-        </div>
-      ))}
-      {notes.length > 0 ? <div className="truncate text-muted-foreground">{notes[0]}</div> : null}
-      <div className="truncate font-mono text-2xs text-muted-foreground">
-        {pathList(paths) === null ? "No claimed files" : `Working on ${pathList(paths)}`}
-      </div>
-      {ownBranch ? <div className="text-warning-foreground">Own branch, not merged yet</div> : null}
-      {latest ? (
-        <div className="truncate text-muted-foreground">
-          Handoff {formatRelativeTimeLabel(latest.createdAt)}: {latest.headline}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function TeamTasks(props: { readonly team: TeamFeedTeam }) {
-  const { team } = props;
-  return (
-    <Section title="Tasks" aside={`${team.tasks.length} open`}>
-      {team.tasks.length === 0 ? (
-        <Muted>No open tasks yet. Agents track work automatically with team_task.</Muted>
-      ) : (
-        <ul className="flex flex-col gap-1.5 text-xs">
-          {team.tasks.map((task) => (
-            <li
-              key={task.taskId}
-              className="flex items-baseline gap-2 rounded-md bg-muted/35 px-2.5 py-1.5"
-            >
-              <span className="min-w-0 grow truncate font-medium text-foreground">
-                {task.title}
-              </span>
-              <span className="shrink-0 text-2xs text-muted-foreground">
-                {TASK_STATUS[task.status]}
-                {task.ownerMemberId === null ? "" : ` · ${memberName(team, task.ownerMemberId)}`}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Section>
-  );
-}
-
-function TeamHandoffs(props: { readonly team: TeamFeedTeam }) {
-  const { team } = props;
-  return (
-    <Section title="Recent handoffs">
-      {team.handoffs.length === 0 ? (
-        <Muted>No handoffs yet. Finished chats leave a concise handoff here for teammates.</Muted>
-      ) : (
-        <ul className="flex flex-col gap-2 text-xs">
-          {team.handoffs.map((handoff) => (
-            <li key={handoff.handoffId} className="rounded-md bg-muted/35 px-2.5 py-2">
-              <span className="font-medium text-foreground">
-                {memberName(team, handoff.memberId)}
-              </span>
-              <span className="text-muted-foreground">
-                {" "}
-                · {formatRelativeTimeLabel(handoff.createdAt)}:{" "}
-              </span>
-              <span className="text-foreground/90">{handoff.headline}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Section>
-  );
-}
-
-function SoloChats(props: {
-  readonly chats: ReadonlyArray<{
-    readonly shell: EnvironmentThreadShell;
-    readonly chat: TeamHomeChat;
-  }>;
-  readonly team: TeamFeedTeam | null;
-  readonly pathPrefix: string;
-  readonly openChat: (threadId: string) => void;
-}) {
-  const { team } = props;
-  const titles = new Map(props.chats.map((entry) => [entry.chat.key, entry.chat.title]));
-  // Sort priority: waiting for you -> actively running -> most recently active.
-  const sorted = [...props.chats].sort((a, b) => {
-    const score = (entry: (typeof props.chats)[number]) =>
-      entry.chat.awaitsYou ? 2 : entry.chat.working ? 1 : 0;
-    const diff = score(b) - score(a);
-    if (diff !== 0) return diff;
-    return threadActivityMs(b.shell) - threadActivityMs(a.shell);
-  });
-  const shown = sorted.slice(0, MAX_RECENT_CHATS);
-
-  if (shown.length === 0) {
-    return (
-      <Muted>
-        No chats in this project yet. Click New chat in the header to start your first conversation.
-      </Muted>
-    );
-  }
-  return (
-    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-      {shown.map(({ shell, chat }) => {
-        const claims =
-          team?.claims.filter(
-            (claim) => `${claim.thread.environmentId}/${claim.thread.threadId}` === chat.key,
-          ) ?? [];
-        const paths = [
-          ...new Set(claims.flatMap((claim) => claimPathsInProject(claim, props.pathPrefix))),
-        ];
-        const overlaps =
-          team === null
-            ? []
-            : threadHolders(team, {
-                environmentId: shell.environmentId,
-                threadId: shell.id,
-              }).flatMap((holder) =>
-                holder.kind === "chat"
-                  ? [titles.get(`${holder.environmentId}/${holder.threadId}`) ?? "another chat"]
-                  : [],
-              );
-        const status = chat.awaitsYou ? "Waiting for you" : chat.working ? "Running" : "Recent";
-        const updatedLabel = shell.updatedAt ? formatRelativeTimeLabel(shell.updatedAt) : null;
-        return (
-          <button
-            key={chat.key}
-            type="button"
-            onClick={() => props.openChat(shell.id)}
-            className={cn(
-              "group flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-lg border bg-background/75 p-3 text-left text-xs transition-colors hover:border-border hover:bg-accent/55 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-              overlaps.length > 0 || chat.awaitsYou
-                ? "border-warning/45"
-                : chat.working
-                  ? "border-primary/40"
-                  : "border-border/70",
-            )}
-          >
-            <div className="flex items-center gap-2">
-              <span
-                aria-hidden
-                className={cn(
-                  "size-1.5 shrink-0 rounded-full",
-                  chat.awaitsYou
-                    ? "bg-warning"
-                    : chat.working
-                      ? "bg-primary"
-                      : "bg-muted-foreground/35",
-                )}
-              />
-              <span className="grow truncate text-sm font-medium text-foreground">
-                {chat.title}
-              </span>
-              <ArrowUpRightIcon
-                className="size-3.5 shrink-0 text-muted-foreground/60 opacity-0 transition-opacity group-hover:opacity-100"
-                aria-hidden
-              />
-            </div>
-            <div className="flex items-center justify-between gap-2 text-2xs text-muted-foreground">
-              <span
-                className={cn(
-                  "font-medium",
-                  chat.awaitsYou
-                    ? "text-warning-foreground"
-                    : chat.working
-                      ? "text-primary"
-                      : "text-muted-foreground",
-                )}
-              >
-                {status}
-              </span>
-              {updatedLabel ? <span className="tabular-nums">{updatedLabel}</span> : null}
-            </div>
-            {pathList(paths) !== null ? (
-              <div className="truncate font-mono text-2xs text-muted-foreground">
-                {pathList(paths)}
-              </div>
-            ) : null}
-            {overlaps.length > 0 ? (
-              <div className="truncate text-warning-foreground">
-                Overlaps {overlaps.map((entry) => `"${entry}"`).join(", ")}
-              </div>
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Solo: turn the project into a team project or join an existing team. */
-function MakeTeamSection(props: {
-  readonly environmentId: EnvironmentId;
-  readonly projectId: ProjectId;
-  readonly projectTitle?: string | undefined;
-  readonly isScratch: boolean;
-  readonly onJoinTeam: () => void;
-}) {
-  return (
-    <Section title="Team collaboration">
-      <Muted>
-        {props.isScratch
-          ? "Switch to a real project folder to share file claims, tasks, notes and handoffs with teammates via a private GitHub repo."
-          : "Share live file claims, tasks, notes and handoffs with teammates through a private GitHub repo. Nothing is shared until you confirm."}
-      </Muted>
-      <div className="flex flex-wrap items-center gap-2 pt-0.5">
-        {props.isScratch ? null : (
-          <MakeTeamProject
-            environmentId={props.environmentId}
-            projectId={props.projectId}
-            projectTitle={props.projectTitle}
-          />
-        )}
-        <Button size="compact" variant="ghost" onClick={props.onJoinTeam}>
-          <UserPlusIcon className="size-3.5" />
-          Join an existing team
-        </Button>
-      </div>
-    </Section>
   );
 }

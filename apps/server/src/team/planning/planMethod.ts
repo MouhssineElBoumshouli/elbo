@@ -80,7 +80,7 @@ export const runMethod = Effect.fn("planning.runMethod")(function* <E, F>(input:
     });
     const problems = [
       ...toFix(review.problems),
-      ...checkProblems(markdown, size, written.decisions),
+      ...checkProblems(markdown, size, written.decisions, written.tasks),
     ];
     if (problems.length === 0) {
       stopReason = `Stopped after round ${round}: only nits left.`;

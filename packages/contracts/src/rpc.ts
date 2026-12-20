@@ -518,6 +518,7 @@ import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
 import { TeamFeedEvent } from "./teamFeed.ts"; // team-layer
 import { TeamChoiceError, TeamChooseInput, TeamChooseResult } from "./teamChoice.ts"; // team-layer
 import { TeamAnswerError, TeamAnswerInput, TeamAnswerResult } from "./teamAsk.ts"; // team-layer
+import { TeamTaskError, TeamTaskInput, TeamTaskResult } from "./teamTasks.ts"; // team-layer
 import { TeamNoteError, TeamNoteInput, TeamNoteResult } from "./teamNotes.ts"; // team-layer
 import { TeamReviewResult, TeamReviewStart, TeamReviewId } from "./teamReview.ts"; // team-layer
 import {
@@ -847,6 +848,7 @@ export const WS_METHODS = {
   teamAnswer: "team.answer",
   // team-layer: notes on Team home / Today (UI_PLAN.md slice 4).
   teamNote: "team.note",
+  teamTask: "team.task", // team-layer
   // team-layer: "Fix it" on a merge clash, then approve or undo (MERGE_HELP_PLAN.md section 5).
   teamReviewStart: "team.review.start", // team-layer
   teamReviewGet: "team.review.get", // team-layer
@@ -2795,6 +2797,13 @@ const WsTeamNoteRpc = Rpc.make(WS_METHODS.teamNote, {
   error: Schema.Union([TeamNoteError, EnvironmentAuthorizationError]),
 });
 
+// team-layer: the task board on Team home / Today.
+const WsTeamTaskRpc = Rpc.make(WS_METHODS.teamTask, {
+  payload: TeamTaskInput,
+  success: TeamTaskResult,
+  error: Schema.Union([TeamTaskError, EnvironmentAuthorizationError]),
+});
+
 // team-layer: Check my setup (fork-only, see team/WINDOWS_RELEASE_PLAN.md section 4a).
 const WsTeamSetupFactsRpc = Rpc.make(WS_METHODS.teamSetupFacts, {
   payload: TeamSetupFactsInput,
@@ -3186,6 +3195,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamChooseRpc, // team-layer
   WsTeamAnswerRpc, // team-layer
   WsTeamNoteRpc, // team-layer
+  WsTeamTaskRpc, // team-layer
   Rpc.make(WS_METHODS.teamReviewStart, {
     payload: TeamReviewStart,
     success: TeamReviewResult,

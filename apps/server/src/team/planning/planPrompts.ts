@@ -22,6 +22,18 @@ const schedule = (input: PlanBrief) =>
     ? "The deadline is days or hours away: lay the steps out by day or by block of hours, keep the last block for rehearsal and fixes, and pick the simplest storage the team can run (for example SQLite or one file) unless the brief needs more."
     : "Lay the steps out by week, and keep the last week for testing and fixes.";
 
+/** How several people's parts become one project; a person alone needs none of it. */
+const together = (input: PlanBrief) =>
+  input.people.length < 2
+    ? ""
+    : `
+## One project, not separate pieces
+Several people build this at the same time, each with their own AI. Plan it so the parts fit:
+- The first code task is the shared base: one person sets up the folders, the main libraries, the shared look and one small path that works from start to end. Nobody else starts code that needs it before it is merged; give them other work until then.
+- After that, each task owns its own folders. Never give two people the same folder at the same time.
+- Where two parts meet, the plan says how, before anyone builds: the names, the data that goes across with one small example, and who owns that side.
+- Keep tasks small enough to merge every few days. At least once a week the whole project runs together, and one named person checks it.`;
+
 const shape = (input: PlanBrief, size: PlanSize) => {
   const limits = PLAN_LIMITS[size];
   return `## What to return
@@ -39,6 +51,7 @@ export function writerPrompt(input: PlanBrief, size: PlanSize): string {
 ${RULES}
 
 ${brief(input)}
+${together(input)}
 
 ${shape(input, size)}`;
 }
@@ -77,7 +90,7 @@ Check only whether those are settled and whether a fix broke something. Reuse an
 `;
   return `Review a project plan another AI wrote for a person or a student team. Review only: do not rewrite the plan.
 
-Read the brief, then the plan and its task list. Find what would really hurt the team: an unsafe idea the plan accepts, a schedule or hours that cannot fit, a must-have with no path to done, a choice the team cannot build with their skills, budget or outside rules, a bad idea in the brief the plan does not push back on, a choice that goes against one of the project's own rules listed in the brief (at least a should), a task that no "Done when" check needs (a should: cut it or move it to later).
+Read the brief, then the plan and its task list. Find what would really hurt the team: an unsafe idea the plan accepts, a schedule or hours that cannot fit, a must-have with no path to done, a choice the team cannot build with their skills, budget or outside rules, a bad idea in the brief the plan does not push back on, a choice that goes against one of the project's own rules listed in the brief (at least a should), a task that no "Done when" check needs (a should: cut it or move it to later), and, when several people build it, parts that would not fit together: no shared base first, or two parts that meet without the plan saying how (a should).
 Hold the plan to its size. Do not ask for more features, sections or detail; a plan that grows is worse. Prefer a fix that cuts.
 
 Severity:

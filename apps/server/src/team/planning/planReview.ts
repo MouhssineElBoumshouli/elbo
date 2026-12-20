@@ -1,3 +1,5 @@
+import { normalizeTeamPath, teamPathsOverlap } from "@t3tools/contracts";
+
 import {
   overWordLimit,
   PLAN_LIMITS,
@@ -10,6 +12,7 @@ import type {
   DecisionRecord,
   FixAnswer,
   LogEntry,
+  PlanTask,
   ReviewProblem,
 } from "./planSchemas.ts";
 import { methodTalk } from "./planWords.ts";
@@ -66,10 +69,45 @@ function ruleProblems(
   ];
 }
 
+/** Two people in the same code folder in the same slot: the work would clash when it is combined. */
+function sharedFolderProblems(
+  tasks: ReadonlyArray<Pick<PlanTask, "title" | "owner" | "folders" | "when">>,
+): ReadonlyArray<Omit<ToFix, "id" | "severity" | "from">> {
+  const clean = (text: string) => text.trim().toLowerCase();
+  const clashes = tasks.flatMap((task, index) =>
+    tasks.slice(index + 1).flatMap((other) => {
+      if (clean(task.owner) === clean(other.owner) || clean(task.when) !== clean(other.when)) {
+        return [];
+      }
+      const folder = task.folders.find((mine) =>
+        other.folders.some(
+          (theirs) =>
+            normalizeTeamPath(mine) !== "" &&
+            normalizeTeamPath(theirs) !== "" &&
+            teamPathsOverlap(mine, theirs),
+        ),
+      );
+      return folder === undefined
+        ? []
+        : [`"${task.title}" (${task.owner}) and "${other.title}" (${other.owner}) in ${folder}`];
+    }),
+  );
+  return clashes.length === 0
+    ? []
+    : [
+        {
+          problem: `Two people change the same folder at the same time: ${clashes.join("; ")}.`,
+          why: "Their work would clash when it is combined.",
+          fix: "Give each a folder of their own, put one task later, or give both to one person.",
+        },
+      ];
+}
+
 export function checkProblems(
   markdown: string,
   size: PlanSize,
   decisions: ReadonlyArray<Decision> = [],
+  tasks: ReadonlyArray<PlanTask> = [],
 ): ReadonlyArray<ToFix> {
   const words = wordCount(markdown);
   const limit = PLAN_LIMITS[size].words;
@@ -94,6 +132,7 @@ export function checkProblems(
         ]
       : []),
     ...ruleProblems(decisions, size),
+    ...sharedFolderProblems(tasks),
   ].map((found, index) => ({ ...found, id: `C${index + 1}`, severity: "should", from: "check" }));
 }
 

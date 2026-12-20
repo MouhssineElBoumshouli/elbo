@@ -41,6 +41,11 @@ export function createTeamFeedAtoms<R, E>(runtime: Atom.AtomRuntime<EnvironmentR
       label: "environment-data:team:note",
       tag: WS_METHODS.teamNote,
     }),
+    /** Adding, assigning, moving and starting tasks on the board. */
+    task: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:task",
+      tag: WS_METHODS.teamTask,
+    }),
     /** "Fix it" on a merge clash, then approve or undo (MERGE_HELP_PLAN.md section 5). */
     mergeFix: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:merge-fix",

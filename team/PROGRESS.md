@@ -2,6 +2,17 @@
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.
 
+## 2026-12-20: The task board, and plans whose parts fit together
+
+- **Board** (design picked by Mouhssine today): Team home and Today show To do, Being done, To check and Done. Anyone can add a task, take it, give it to someone or move it (`team.task` RPC, `team/TeamTasks.ts`, `components/team/board/`). "Start" opens a chat whose first message has the task, its folders and "read the plan first".
+- **Tasks move by themselves:** first message sent: Being done; pull request open: To check; merged: Done (`taskProgress.ts`, `TeamTaskProgress.ts`, every 10 s, on the computer that runs the chat). Only forward and only on news, so a card moved back by hand stays.
+- **Team home** now answers three questions: Needs you, Tasks, Who is doing what. The four number cards stay on Today only. `TeamHomePage.tsx` was split (800 to about 415 lines).
+- **Planning is reachable:** an empty board offers "Plan it together"; before, it was only in New project and the command palette.
+- **Plans for several people** now ask for one shared base first, separate folders, how the parts connect, and a weekly check of the whole project (`planPrompts.ts`); the app's own check flags two people in one folder in the same slot (`planReview.ts`).
+- **Checked:** web and server typecheck, lint, i18n; server team, MCP team, auth and observability tests (507), web team tests (74), contracts (149); the board clicked through in Chromium with fixed data.
+- **Not checked:** a real plan written with the new instructions, two real computers, the packaged Windows app.
+- **Left:** a task cannot be deleted or renamed; the plan itself is not shown on the board, only its tasks.
+
 ## 2026-12-20: Pull requests of the team project only
 
 - **Found by a teammate:** in a team project, the pull request button listed open pull requests from every project on the computer, so the team's merged one was missing among strangers'. With a team project on screen, the sidebar button and the command palette now open that project's list, merged and closed included (`teamPullRequests.ts`, `useOpenTeamProject.ts`). The Team page has its own "Pull requests" button.

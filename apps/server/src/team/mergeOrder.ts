@@ -99,3 +99,8 @@ export function claimPullRequestOf(
         : snapshot.additions + snapshot.deletions,
   };
 }
+
+/** What T3 last synced about a thread's current pull request; null when it has none. */
+export const currentPullRequestSnapshot = (
+  links: ReadonlyArray<ThreadPullRequestLink> | undefined,
+) => resolveThreadCurrentPullRequestLink(links ?? [])?.snapshot ?? null;

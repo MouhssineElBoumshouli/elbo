@@ -349,6 +349,7 @@ import * as TeamQuestions from "./team/TeamQuestions.ts"; // team-layer
 import { elboProjectsRoot } from "./team/newProjectFolder.ts"; // team-layer
 import { refreshWindowsPath } from "./team/setup/windowsPath.ts"; // team-layer
 import * as TeamNotes from "./team/TeamNotes.ts"; // team-layer
+import * as TeamTasks from "./team/TeamTasks.ts"; // team-layer
 import * as TeamReview from "./team/review/TeamReview.ts"; // team-layer
 import { makeSkillsRpcHandlers } from "./skills/skillsRpc.ts"; // team-layer
 import * as TeamMergeFix from "./team/TeamMergeFix.ts"; // team-layer
@@ -2193,6 +2194,7 @@ export const layerWsRpc = (
       const teamChoices = yield* TeamChoices.TeamChoices; // team-layer: the warning card
       const teamQuestions = yield* TeamQuestions.TeamQuestions; // team-layer: "Ask"
       const teamNotes = yield* TeamNotes.TeamNotes; // team-layer: notes
+      const teamTasks = yield* TeamTasks.TeamTasks; // team-layer: the task board
       const teamReview = yield* TeamReview.TeamReview; // team-layer
       const skillsRpc = yield* makeSkillsRpcHandlers(); // team-layer: portable skills
       const teamMergeFix = yield* TeamMergeFix.TeamMergeFix; // team-layer: "Fix it"
@@ -4716,6 +4718,7 @@ export const layerWsRpc = (
         [WS_METHODS.teamChoose]: (input) => teamChoices.choose(input),
         [WS_METHODS.teamAnswer]: (input) => teamQuestions.answer(input),
         [WS_METHODS.teamNote]: (input) => teamNotes.act(input), // team-layer
+        [WS_METHODS.teamTask]: (input) => teamTasks.act(input), // team-layer
         [WS_METHODS.teamReviewStart]: (input) => teamReview.start(input), // team-layer
         [WS_METHODS.teamReviewGet]: (input) => teamReview.get(input), // team-layer
         [WS_METHODS.teamReviewCancel]: (input) => teamReview.cancel(input), // team-layer

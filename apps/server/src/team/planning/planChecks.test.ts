@@ -71,6 +71,39 @@ describe("review loop rules", () => {
     assert.strictEqual(long[0]?.severity, "should");
   });
 
+  it("finds two people in one folder at the same time", () => {
+    const task = (title: string, owner: string, folder: string, when: string) => ({
+      title,
+      owner,
+      hours: 4,
+      area: "App",
+      folders: [folder],
+      when,
+    });
+    const found = (tasks: Parameters<typeof checkProblems>[3]) =>
+      checkProblems(words(10), "small", [], tasks).map((entry) => entry.problem);
+    const login = task("Login", "Sara", "app/users/", "Week 2");
+    assert.include(
+      found([login, task("Profile", "Omar", "app/users/profile", "Week 2")])[0],
+      '"Login" (Sara) and "Profile" (Omar) in app/users/',
+    );
+    assert.deepStrictEqual(
+      found([
+        login,
+        task("Sign-up", "Sara", "app/users/", "Week 2"),
+        task("Avatars", "Omar", "app/users/", "Week 3"),
+        task("Search", "Omar", "app/search/", "Week 2"),
+      ]),
+      [],
+    );
+  });
+
+  it("asks for a shared base only when several people build", () => {
+    const one = { ...teamBrief, people: teamBrief.people.slice(0, 1) };
+    assert.include(writerPrompt(teamBrief, "medium"), "The first code task is the shared base");
+    assert.notInclude(writerPrompt(one, "small"), "shared base");
+  });
+
   it("logs a problem the writer did not answer as such", () => {
     const entries = logAnswers(2, toFix([problem("R1", "blocker"), problem("R2", "should")]), [
       { id: "R1", outcome: "fixed", reason: "Done." },
