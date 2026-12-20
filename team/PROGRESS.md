@@ -1,3 +1,9 @@
+## 2026-12-20: Redesign, step 1: profile menu
+
+Mouhssine approved a redesign of the sidebar and app from a mockup (profile menu, Ctrl K for everything, "Needs you" and "Running" on top, profile color in the selection, tidier chat). Step 1:
+
+- **Profile menu** (`team/profiles/ProfileSwitcher.tsx`) replaces the row of tabs: one button with the open profile's picture, name and color; the menu lists the profiles with how many chats wait in each, then Everything and the profile actions. A dot on the button means a chat waits in another profile.
+
 ## 2026-12-20: Computer use without the Codex desktop app
 
 Reported by Mouhssine: asking for something to be done on the computer didn't work in Elbo.

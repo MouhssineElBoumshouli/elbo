@@ -167,7 +167,8 @@ it("shows one profile at a time, and leads to a chat that waits in another", asy
   expect(profiles().current).toBe("p");
   look("dark");
 
-  await userEvent.click(screen.getByRole("button", { name: "Everything", exact: true }));
+  await userEvent.click(screen.getByRole("button", { name: /^Profile:/ }));
+  await userEvent.click(screen.getByRole("menuitem", { name: /^Everything/ }));
   await expect.element(screen.getByText("Not in a profile")).toBeVisible();
   await expect.element(screen.getByText("Weight Gain Diet")).toBeVisible();
 });
@@ -215,7 +216,7 @@ it("suggests a sorting and moves nothing until it is used", async () => {
   expect(profiles()).toBe(NO_SIDEBAR_PROFILES);
 
   await userEvent.click(screen.getByRole("button", { name: "Use this sorting" }));
-  await expect.element(screen.getByRole("button", { name: "School", exact: true })).toBeVisible();
+  await expect.element(screen.getByRole("button", { name: /^Profile: School/ })).toBeVisible();
   expect(profiles().profiles.map(({ name }) => name)).toEqual(["School", "Personal"]);
   expect(
     profiles()
@@ -227,7 +228,7 @@ it("suggests a sorting and moves nothing until it is used", async () => {
 it("makes a profile", async () => {
   using _settings = await setUp(sorted);
   await using screen = await render(tree());
-  await userEvent.click(screen.getByRole("button", { name: "Change profiles" }));
+  await userEvent.click(screen.getByRole("button", { name: /^Profile:/ }));
   await userEvent.click(screen.getByRole("menuitem", { name: "New profile…" }));
   await userEvent.fill(screen.getByRole("textbox", { name: "Name" }), "Freelance");
   await userEvent.click(screen.getByRole("button", { name: "Make profile" }));

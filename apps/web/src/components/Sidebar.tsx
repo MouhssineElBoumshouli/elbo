@@ -78,7 +78,7 @@ import {
   WaitingElsewhere,
 } from "./team/profiles/ProfileSidebarParts"; // team-layer
 import { rememberStartedFrom } from "./team/profiles/profileStore"; // team-layer
-import { ProfileTabs } from "./team/profiles/ProfileTabs"; // team-layer
+import { ProfileSwitcher } from "./team/profiles/ProfileSwitcher"; // team-layer
 import { type SidebarProfilesView, useSidebarProfiles } from "./team/profiles/useSidebarProfiles"; // team-layer
 import { findForMessageMatch, openThreadFindOnQuery } from "./chat/threadFindStore";
 import {
@@ -3383,7 +3383,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         className="min-h-full"
         fixedHeader={
           <SidebarGroup className="z-[1]">
-            {profiles.on ? <ProfileTabs view={profiles} /> : null /* team-layer */}
+            {profiles.on ? <ProfileSwitcher view={profiles} /> : null /* team-layer */}
             <SidebarThreadHeader
               newThreadInWords={profiles.on} // team-layer
               hasProjects={projectGroups.length > 0 && !profiles.on}
