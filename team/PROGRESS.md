@@ -1,3 +1,11 @@
+## 2026-12-20: Computer use without the Codex desktop app
+
+Reported by Mouhssine: asking for something to be done on the computer didn't work in Elbo.
+
+- **Cause:** the Codex desktop app writes a `node_repl` setting in `~/.codex/config.toml` (`SKY_CUA_NATIVE_PIPE = "1"`) that sends Computer Use through a pipe only that app hosts. Codex started by Elbo reads the same file, so with the desktop app closed every call failed with "Computer Use native pipe is unavailable".
+- **Fix:** when that setting and `CODEX_CLI_PATH` are present (Windows), Elbo starts Codex with `-c mcp_servers.node_repl.env.SKY_CUA_NATIVE_PIPE="0"`, so Computer Use starts its own helper (`team/setup/codexComputerUse.ts`).
+- **Checked:** by hand with `codex exec` in full access: without the override, the pipe error; with it, the open apps were listed. Unit tests for the config reading.
+
 # Progress log
 
 Newest entries first. See team/WORKING_RULES.md for what each entry needs.

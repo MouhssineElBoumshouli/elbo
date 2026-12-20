@@ -58,6 +58,7 @@ import {
   type CodexResetCreditsSummary,
 } from "./codexUsageLimits.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { codexComputerUseArgs } from "../team/setup/codexComputerUse.ts"; // team-layer
 import packageJson from "../../package.json" with { type: "json" };
 const isCodexAppServerSpawnError = Schema.is(CodexErrors.CodexAppServerSpawnError);
 
@@ -878,7 +879,8 @@ export const resolveCodexAppServerArgs = Effect.fn("resolveCodexAppServerArgs")(
   const version = codexUsesStrictConfig(input.launchArgs)
     ? yield* probeCodexCliVersion(input)
     : undefined;
-  return codexAppServerArgs(input.launchArgs, version);
+  const computerUse = yield* codexComputerUseArgs(input); // team-layer
+  return codexAppServerArgs(input.launchArgs, version, computerUse);
 });
 
 export const probeCodexSkillsForCwd = Effect.fn("probeCodexSkillsForCwd")(function* (input: {

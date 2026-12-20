@@ -18,7 +18,11 @@ const codexLaunchArgv = (launchArgs?: string): ReadonlyArray<string> => tokenize
 export const codexUsesStrictConfig = (launchArgs?: string) =>
   codexLaunchArgv(launchArgs).includes("--strict-config");
 
-export const codexAppServerArgs = (launchArgs?: string, strictConfigVersion?: string | null) => {
+export const codexAppServerArgs = (
+  launchArgs?: string,
+  strictConfigVersion?: string | null,
+  teamArgs: ReadonlyArray<string> = [], // team-layer
+) => {
   const args = codexLaunchArgv(launchArgs);
   // Strict config rejects this key before Codex 0.154. Leave unknown versions untouched.
   const setUnloadDelay =
@@ -30,6 +34,7 @@ export const codexAppServerArgs = (launchArgs?: string, strictConfigVersion?: st
     "app-server",
     ...(setUnloadDelay ? ["-c", "thread_unload_delay_secs=0"] : []),
     ...codexToolsOffArgs(), // team-layer: Codex tools off in this app (Check my setup)
+    ...teamArgs, // team-layer: Computer Use without the Codex desktop app
     ...args,
   ];
 };
