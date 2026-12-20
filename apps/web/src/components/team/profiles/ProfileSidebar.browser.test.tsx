@@ -165,6 +165,7 @@ it("shows one profile at a time, and leads to a chat that waits in another", asy
   await expect.element(screen.getByText("Edit Blender Pot Object")).toBeVisible();
   expect(screen.getByText("Edit Blender Pot Object").elements()).toHaveLength(1);
   expect(profiles().current).toBe("p");
+  await expect.element(screen.getByText("Needs you", { exact: true })).toBeVisible();
   look("dark");
 
   await userEvent.click(screen.getByRole("button", { name: /^Profile:/ }));

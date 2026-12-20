@@ -585,6 +585,7 @@ function useSidebarThreads(input: {
       ? null
       : arrangeProfiles(folderGroups, activeThreads); // team-layer
   const nowThreads = arranged?.now ?? EMPTY_THREADS; // team-layer
+  const nowWaitingCount = arranged?.waitingCount ?? 0; // team-layer
   const projectFolders =
     folderGroups === null
       ? null
@@ -665,6 +666,7 @@ function useSidebarThreads(input: {
     workingShelfExpanded,
     toggleWorkingShelf: () => setWorkingShelfExpanded((value) => !value),
     nowThreads, // team-layer
+    nowWaitingCount, // team-layer
     projectFolders,
     toggleProjectFolder: (group: SidebarProjectSnapshot) => {
       const keys = sidebarFolderExpansionKeys(group);
@@ -1459,6 +1461,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     workingShelfExpanded,
     toggleWorkingShelf,
     nowThreads, // team-layer
+    nowWaitingCount, // team-layer
     projectFolders,
     toggleProjectFolder,
     toggleProjectFolderShowAll,
@@ -3375,6 +3378,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ? shortcutLabelForCommand(keybindings, "chat.newLocal")
       : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  const commandPaletteShortcutLabel = shortcutLabelForCommand(keybindings, "commandPalette.toggle"); // team-layer
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
@@ -3385,7 +3389,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           <SidebarGroup className="z-[1]">
             {profiles.on ? <ProfileSwitcher view={profiles} /> : null /* team-layer */}
             <SidebarThreadHeader
-              newThreadInWords={profiles.on} // team-layer
+              paletteHint={
+                profiles.on && commandPaletteShortcutLabel
+                  ? { label: commandPaletteShortcutLabel, onOpen: () => openCommandPalette() }
+                  : undefined
+              } // team-layer
               hasProjects={projectGroups.length > 0 && !profiles.on}
               projectScope={
                 <Combobox
@@ -3952,12 +3960,27 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     ];
                     // team-layer: chats that wait or work come first, in every profile.
                     if (profiles.on) {
-                      if (nowThreads.length > 0) {
-                        items.push(<NowSection key="profile-now" />);
-                        for (const thread of nowThreads) {
-                          items.push(renderThreadRow(thread, "active", "profile:now"));
+                      nowThreads.forEach((thread, index) => {
+                        if (index === 0 && nowWaitingCount > 0) {
+                          items.push(
+                            <NowSection
+                              key="profile-waiting-now"
+                              kind="waiting"
+                              count={nowWaitingCount}
+                            />,
+                          );
                         }
-                      }
+                        if (index === nowWaitingCount) {
+                          items.push(
+                            <NowSection
+                              key="profile-running-now"
+                              kind="running"
+                              count={nowThreads.length - nowWaitingCount}
+                            />,
+                          );
+                        }
+                        items.push(renderThreadRow(thread, "active", "profile:now"));
+                      });
                       items.push(<WaitingElsewhere key="profile-waiting" view={profiles} />);
                     }
                     for (const item of sidebarListItems) {

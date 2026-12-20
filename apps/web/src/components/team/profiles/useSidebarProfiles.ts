@@ -99,8 +99,11 @@ export function useSidebarProfiles(input: {
         attentionReason(thread) !== null || threadRuntimeIsActive(thread.runtime);
       const waitingFirst = (thread: EnvironmentThreadShell) =>
         attentionReason(thread) === null ? 1 : 0;
+      const now = active.filter(isNow).toSorted((a, b) => waitingFirst(a) - waitingFirst(b));
       return {
-        now: active.filter(isNow).toSorted((a, b) => waitingFirst(a) - waitingFirst(b)),
+        now,
+        /** The first this many chats of `now` wait for the person; the rest are running. */
+        waitingCount: now.filter((thread) => waitingFirst(thread) === 0).length,
         folders: profileFolders({
           state,
           groups,

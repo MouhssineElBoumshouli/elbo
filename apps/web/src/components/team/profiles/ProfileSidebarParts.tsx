@@ -13,6 +13,8 @@ const INVITE_FROM = 8;
 
 export function ProfileSection(props: {
   readonly label: string;
+  /** A count beside the name, in the color of what it counts. */
+  readonly count?: { readonly value: number; readonly className: string };
   /** Set where a project can be added. */
   readonly add?: { readonly profileId: string; readonly onAddFolder: () => void };
 }) {
@@ -20,7 +22,12 @@ export function ProfileSection(props: {
   const { add } = props;
   return (
     <li className="mt-3 flex h-7 list-none items-center justify-between ps-(--sidebar-row-content-inset) pe-1 text-xs font-medium text-sidebar-muted-foreground first:mt-0">
-      {props.label}
+      <span className="flex items-center gap-2">
+        <span>{props.label}</span>
+        {props.count ? (
+          <span className={`tabular-nums ${props.count.className}`}>{props.count.value}</span>
+        ) : null}
+      </span>
       {add ? (
         <Menu>
           <MenuTrigger
@@ -93,7 +100,16 @@ export function ProfilesInvite({ view }: { readonly view: SidebarProfilesView })
   );
 }
 
-export const NowSection = () => <ProfileSection label="Now" />;
+/** "Needs you" and "Running", the two parts of the chats on top. */
+export const NowSection = (props: {
+  readonly kind: "waiting" | "running";
+  readonly count: number;
+}) =>
+  props.kind === "waiting" ? (
+    <ProfileSection label="Needs you" count={{ value: props.count, className: "text-warning" }} />
+  ) : (
+    <ProfileSection label="Running" count={{ value: props.count, className: "text-info" }} />
+  );
 
 export const ProjectsSection = (props: {
   readonly profileId: string;

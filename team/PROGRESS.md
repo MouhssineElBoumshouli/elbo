@@ -1,3 +1,8 @@
+## 2026-12-20: Redesign, step 2: "Needs you" and "Running", Ctrl K in the search field
+
+- The chats on top of a profile are split under **Needs you** (orange count) and **Running** (blue count) instead of one "Now" list (`waitingCount` from `useSidebarProfiles.arrange`).
+- The search field shows the command palette's key (`PaletteHint.tsx`); clicking it opens the palette. The words "New chat" button became the pencil again, as in the mockup.
+
 ## 2026-12-20: Redesign, step 1: profile menu
 
 Mouhssine approved a redesign of the sidebar and app from a mockup (profile menu, Ctrl K for everything, "Needs you" and "Running" on top, profile color in the selection, tidier chat). Step 1:
