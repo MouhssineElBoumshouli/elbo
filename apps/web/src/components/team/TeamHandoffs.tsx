@@ -9,13 +9,13 @@ import { Muted, Section } from "./TeamHomeParts";
 export function TeamHandoffs(props: { readonly team: TeamFeedTeam }) {
   const { team } = props;
   return (
-    <Section title="Recent handoffs">
+    <Section title="What people finished last">
       {team.handoffs.length === 0 ? (
         <Muted>No handoffs yet. Finished chats leave a concise handoff here for teammates.</Muted>
       ) : (
-        <ul className="flex flex-col gap-2 text-xs">
+        <ul className="divide-y divide-border border-t border-border text-sm">
           {team.handoffs.map((handoff) => (
-            <li key={handoff.handoffId} className="rounded-md bg-muted/35 px-2.5 py-2">
+            <li key={handoff.handoffId} className="py-2.5">
               <span className="font-medium text-foreground">
                 {teamMemberName(team, handoff.memberId)}
               </span>

@@ -1,3 +1,15 @@
+## 2026-12-21: Redesign of the project page, chat rows and warning card; open chats across profiles
+
+Mouhssine approved the mockup (project page, chat list, teammate card) and asked for an easier way to switch between chats of several profiles.
+
+- **Open chats** (`team/profiles/OpenChats.tsx`, `openChats.logic.ts`, `openChatsStore.ts`): up to six chats the person opened, from every profile, on top of the sidebar. A row keeps its place; the one opened longest ago leaves. Picking one, or Ctrl+Tab, leaves the profile on screen as it is (`stayInProfileFor`). Shown with profiles on and two or more chats. Kept on the device.
+- **Project page**: boxes became plain sections; what needs the person is one strip on top; tasks are a list, what is being done first (`board/TaskRow.tsx`); Team, Decisions and Instructions on the side; Notes and handoffs in a second tab. Parts with nothing in them are not drawn. `TeamProjectBody.tsx` is the team's page, `TeamHomePage.tsx` the header and the solo page, which lost its four number cards. "Decide" and "Answer" open the note itself.
+- **Chat rows in folders**: waiting on the person is a dot before the title, not words that cut it.
+- **Warning card**: the suggested choice first, one row each, on a plain card; "Build on top" only when it can work; a plan card that only repeats the warning's files is left out.
+- **Pop-ups**: one at a time, bottom right (`__root.tsx`).
+- The page is called "Team" in the rail and in its header.
+- **Checked:** the running app in light and dark, Ctrl+Tab across two profiles; 86 screen tests (team, sidebar, toast), web unit tests, typecheck, lint, knip, i18n. `bundledDev.test.ts` fails on this machine without these changes too.
+
 ## 2026-12-21: Project page, small things that read wrong
 
 - "Due weeks": an older plan could save the unit without an amount; that now counts as no deadline.

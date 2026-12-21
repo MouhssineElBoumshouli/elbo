@@ -7,11 +7,29 @@ import type { TeamCardRow } from "@t3tools/client-runtime/work-log/team-cards";
 
 import type { TimelineEntry } from "../../session-logic";
 
+const filesOf = ({ card }: TeamCardRow) =>
+  card.kind === "plan"
+    ? card.plan.files.map((file) => file.path)
+    : card.kind === "choice"
+      ? card.card.files.map((file) => file.path)
+      : [];
+
+/** A plan card right before the warning about the same files says nothing the warning does not. */
+const withoutRepeatedPlans = (cards: ReadonlyArray<TeamCardRow>) =>
+  cards.filter((row, index) => {
+    const next = cards[index + 1];
+    if (row.card.kind !== "plan" || next?.card.kind !== "choice") return true;
+    if (row.runId !== next.runId) return true;
+    const warned = new Set(filesOf(next));
+    return filesOf(row).some((path) => !warned.has(path));
+  });
+
 /** `entries` with each card before the first entry newer than it; the same array when there are none. */
 export function withTeamCardEntries(
   entries: ReadonlyArray<TimelineEntry>,
-  cards: ReadonlyArray<TeamCardRow>,
+  allCards: ReadonlyArray<TeamCardRow>,
 ): ReadonlyArray<TimelineEntry> {
+  const cards = withoutRepeatedPlans(allCards);
   if (cards.length === 0) return entries;
   const merged: Array<TimelineEntry> = [];
   let next = 0;

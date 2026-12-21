@@ -1759,6 +1759,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   if (variant !== "card") {
     const multiline = variant === "folder-multiline";
     const inFolder = variant === "folder" || multiline;
+    const waitsOnPerson = inFolder && (status === "input" || status === "approval"); // team-layer
     return (
       <li
         data-thread-item={threadKey}
@@ -1822,6 +1823,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             )}
             {draftIndicator}
+            {/* team-layer: a dot, so the words do not cut the title short; the row's label says it. */}
+            {waitsOnPerson ? (
+              <span
+                aria-hidden
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full bg-warning",
+                  props.navigationParent !== "profile:now" && "-ms-4",
+                )}
+              />
+            ) : null}
             {title}
             {multiline ? titleLineItems : null}
             {pinIndicator}
@@ -1891,7 +1902,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         </>
                       }
                     />
-                  ) : inFolder && topStatus ? (
+                  ) : inFolder && topStatus && !waitsOnPerson /* team-layer */ ? (
                     // Folder rows have no status line, so the status takes the time slot.
                     <span
                       className={cn(

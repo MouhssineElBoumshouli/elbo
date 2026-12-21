@@ -1,5 +1,5 @@
 // team-layer: the warning card's three choices, each with one plain line, and one marked
-// Recommended (teamChoiceAdvice: Wait while the other chat works, Go anyway once it sat idle).
+// Suggested, on top (teamChoiceAdvice: Wait while the other chat works, Go anyway once it sat idle).
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
 import type { TeamChoiceCard as TeamChoiceCardData } from "@t3tools/client-runtime/work-log/team-cards";
 import type { EnvironmentId, TeamChooseAction } from "@t3tools/contracts";
@@ -10,7 +10,6 @@ import {
 } from "@t3tools/shared/teamChoiceAdvice";
 import { useNavigate } from "@tanstack/react-router";
 
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { useNowMinute } from "~/hooks/useNowMinute";
 import { useThreadShells } from "~/state/entities";
@@ -111,28 +110,39 @@ export function TeamChoiceOptions(props: {
   const advice = teamChoiceAdvice(props.activity, Date.parse(`${nowMinute}:00Z`));
   const lines = teamChoiceLines(advice, props.who);
   const options = [
-    { choice: "wait", label: props.waitLabel, line: lines.wait },
-    { choice: "anotherWay", label: "Find another way", line: lines.anotherWay },
-    { choice: "goAnyway", label: "Go anyway", line: lines.goAnyway },
+    { choice: "wait", label: props.waitLabel, button: "Wait", line: lines.wait },
+    {
+      choice: "anotherWay",
+      label: "Find another way",
+      button: "Find another way",
+      line: lines.anotherWay,
+    },
+    { choice: "goAnyway", label: "Go anyway", button: "Go anyway", line: lines.goAnyway },
   ] as const;
+  const suggestedFirst = options.toSorted(
+    (a, b) => Number(b.choice === advice.choice) - Number(a.choice === advice.choice),
+  );
   return (
-    <ul className="flex flex-col gap-1.5" data-team-choice-options>
-      {options.map((option) => (
-        <li key={option.choice} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+    <ul className="divide-y divide-border" data-team-choice-options>
+      {suggestedFirst.map((option) => (
+        <li key={option.choice} className="flex items-center gap-4 px-4 py-2.5">
+          <div className="min-w-0 grow">
+            <p className="text-sm font-medium text-foreground">
+              {option.label}
+              {advice.choice === option.choice ? (
+                <span className="ms-2 text-xs font-normal text-muted-foreground">Suggested</span>
+              ) : null}
+            </p>
+            <p className="text-muted-foreground">{option.line}</p>
+          </div>
           <Button
             size="compact"
             variant={advice.choice === option.choice ? "default" : "outline"}
             disabled={props.pending !== null}
             onClick={() => props.onChoose(option.choice)}
           >
-            {props.pending === option.choice ? "Sending…" : option.label}
+            {props.pending === option.choice ? "Sending…" : option.button}
           </Button>
-          {advice.choice === option.choice ? (
-            <Badge variant="success" size="sm">
-              Recommended
-            </Badge>
-          ) : null}
-          <span className="basis-full text-muted-foreground">{option.line}</span>
         </li>
       ))}
     </ul>

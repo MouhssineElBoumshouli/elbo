@@ -23,6 +23,7 @@ import {
   threadKeyOf,
   waitingByProfile,
 } from "./profiles.logic";
+import { noteChatOpened, takeStaysInProfile } from "./openChatsStore";
 import { changeProfiles, startedFromFolder } from "./profileStore";
 
 /** The chat whose profile was shown last; kept when the sidebar is drawn anew. */
@@ -56,8 +57,12 @@ export function useSidebarProfiles(input: {
       routeThreadKey === null || routeThreadKey === followedChat
         ? undefined
         : known.find((thread) => threadKeyOf(thread) === routeThreadKey);
-    if (opened) followedChat = routeThreadKey;
+    if (opened) {
+      followedChat = routeThreadKey;
+      noteChatOpened(threadKeyOf(opened));
+    }
     if (appeared.length === 0 && !opened) return;
+    const follows = opened !== undefined && !takeStaysInProfile(routeThreadKey);
     changeProfiles((saved) => {
       const filed = fileNewChats(
         saved,
@@ -71,7 +76,7 @@ export function useSidebarProfiles(input: {
         Date.now(),
         (thread) => startedFromFolder(threadKeyOf(thread)),
       );
-      return opened ? followChat(filed, opened) : filed;
+      return follows ? followChat(filed, opened) : filed;
     });
   }, [on, projectOf, roots, routeThreadKey]);
 

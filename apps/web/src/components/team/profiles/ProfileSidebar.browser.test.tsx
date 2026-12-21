@@ -24,6 +24,7 @@ import { makeThreadFixture } from "~/test-fixtures";
 import { applyThemePalette } from "~/themePalette";
 import type { Project } from "~/types";
 
+import { useOpenChats } from "./openChatsStore";
 import { useProfileDialog } from "./profileStore";
 import Sidebar from "../../Sidebar";
 import { SidebarProvider } from "../../ui/sidebar";
@@ -203,6 +204,35 @@ it("opens the profile of the chat that opens, and files a chat started here", as
   ]);
   await screen.rerender(tree());
   await vi.waitFor(() => expect(profiles().chats["local:new"]).toEqual(place("p")));
+});
+
+it("keeps the profile on screen when a chat is picked from the open chats", async () => {
+  using _settings = await setUp(sorted);
+  const route = (id: string) =>
+    vi.mocked(useThreadRouteTarget).mockReturnValue({
+      kind: "server",
+      threadRef: scopeThreadRef(local, ThreadId.make(id)),
+    });
+  useOpenChats.setState({ list: [] });
+  route("hop");
+  await using screen = await render(tree());
+  await expect.poll(() => useOpenChats.getState().list.length).toBe(1);
+  expect(screen.getByRole("region", { name: "Open chats" }).query()).toBeNull();
+  route("movie");
+  await screen.rerender(tree());
+  await vi.waitFor(() => expect(profiles().current).toBe("p"));
+
+  const hop = screen.getByRole("button", { name: "Hopfield TSP Motion Deck, School" });
+  await userEvent.click(hop);
+  route("hop");
+  await screen.rerender(tree());
+  await expect.element(hop).toHaveAttribute("aria-current", "page");
+  expect(profiles().current).toBe("p");
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "Take Guess the Movie Shorts Channel off this list" }),
+  );
+  await expect.poll(() => screen.getByRole("region", { name: "Open chats" }).query()).toBeNull();
 });
 
 it("suggests a sorting and moves nothing until it is used", async () => {

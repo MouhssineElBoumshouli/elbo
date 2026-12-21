@@ -1,4 +1,4 @@
-// team-layer: the task board on Team home / Today. Everything shown comes from the team feed; each
+// team-layer: the task list on Team home / Today. Everything shown comes from the team feed; each
 // action is one `team.task` call and the feed brings the result back. Tasks also move by themselves
 // as their chat gets on (server: TeamTaskProgress.ts).
 import { boardColumns, boardHasPlan } from "@t3tools/client-runtime/state/teamBoard";
@@ -26,7 +26,9 @@ import { toastManager } from "../../ui/toast";
 import { useOpenPlan } from "../planning/useOpenPlan";
 import { Section } from "../TeamHomeParts";
 import { AddTaskForm } from "./AddTaskForm";
-import { type TaskChat, TaskCard } from "./TaskCard";
+import { type TaskChat, TaskRow } from "./TaskRow";
+
+const LIST_ORDER = ["in_progress", "in_review", "todo", "done"] as const;
 
 function useTaskAction(environmentId: EnvironmentId) {
   const task = useAtomCommand(teamFeed.task, { reportFailure: false });
@@ -61,7 +63,12 @@ export function TeamTaskBoard(props: {
   const newThread = useNewThreadHandler();
   const [adding, setAdding] = useState(false);
   const columns = boardColumns(team);
-  const empty = columns.every((column) => column.tasks.length === 0);
+  const [showDone, setShowDone] = useState(false);
+  // What is under way first; a group without tasks is not drawn.
+  const shownColumns = LIST_ORDER.flatMap((status) =>
+    columns.filter((column) => column.status === status && column.tasks.length > 0),
+  );
+  const empty = shownColumns.length === 0;
 
   const start = async (task: TeamTask) => {
     const opened = await newThread(
@@ -122,35 +129,44 @@ export function TeamTaskBoard(props: {
           {planButton}
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-team-board="">
-          {columns.map((column) => (
+        <div className="flex flex-col gap-5" data-team-board="">
+          {shownColumns.map((column) => (
             <section key={column.status} aria-label={column.title} className="min-w-0">
-              <h3 className="mb-1.5 flex justify-between text-xs font-medium">
-                {column.title}
-                <span className="font-normal text-muted-foreground tabular-nums">
-                  {column.tasks.length}
-                </span>
-              </h3>
-              <ul className="flex flex-col gap-2">
-                {column.tasks.map((task) => (
-                  <TaskCard
-                    key={task.taskId}
-                    task={task}
-                    team={team}
-                    chat={
-                      task.thread?.environmentId === environmentId
-                        ? props.chats.get(task.thread.threadId)
-                        : undefined
-                    }
-                    onStart={() => start(task)}
-                    onOpenChat={props.openChat}
-                    onReview={props.openPullRequests}
-                    onChange={(change) =>
-                      act({ _tag: "change", teamId, taskId: task.taskId, ...change })
-                    }
-                  />
-                ))}
-              </ul>
+              {column.status === "done" ? (
+                <Button
+                  size="xs"
+                  variant="ghost-muted"
+                  className="-ms-2"
+                  aria-expanded={showDone}
+                  onClick={() => setShowDone((shown) => !shown)}
+                >
+                  {showDone ? "Hide done" : `Done (${column.tasks.length})`}
+                </Button>
+              ) : (
+                <h3 className="pb-1.5 text-xs text-muted-foreground">{column.title}</h3>
+              )}
+              {column.status === "done" && !showDone ? null : (
+                <ul className="divide-y divide-border border-t border-border">
+                  {column.tasks.map((task) => (
+                    <TaskRow
+                      key={task.taskId}
+                      task={task}
+                      team={team}
+                      chat={
+                        task.thread?.environmentId === environmentId
+                          ? props.chats.get(task.thread.threadId)
+                          : undefined
+                      }
+                      onStart={() => start(task)}
+                      onOpenChat={props.openChat}
+                      onReview={props.openPullRequests}
+                      onChange={(change) =>
+                        act({ _tag: "change", teamId, taskId: task.taskId, ...change })
+                      }
+                    />
+                  ))}
+                </ul>
+              )}
             </section>
           ))}
         </div>

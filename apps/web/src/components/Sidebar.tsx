@@ -79,6 +79,7 @@ import {
 } from "./team/profiles/ProfileSidebarParts"; // team-layer
 import { rememberStartedFrom } from "./team/profiles/profileStore"; // team-layer
 import { ProfileSwitcher } from "./team/profiles/ProfileSwitcher"; // team-layer
+import { OpenChats } from "./team/profiles/OpenChats"; // team-layer
 import { useSendChatCopyMenu } from "./team/projects/useSendChatCopyMenu"; // team-layer
 import { profileTint } from "./team/profiles/profileLook"; // team-layer
 import { type SidebarProfilesView, useSidebarProfiles } from "./team/profiles/useSidebarProfiles"; // team-layer
@@ -3669,6 +3670,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               activeSearchResultIndex={activeSearchResultIndex}
               onClearSearch={clearThreadSearch}
             />
+            {/* team-layer */}
+            {isSearchingThreads ? null : (
+              <OpenChats
+                view={profiles}
+                routeThreadKey={routeRowThreadKey}
+                onOpen={(thread) =>
+                  void navigateToThread(scopeThreadRef(thread.environmentId, thread.id))
+                }
+              />
+            )}
           </SidebarGroup>
         }
       >

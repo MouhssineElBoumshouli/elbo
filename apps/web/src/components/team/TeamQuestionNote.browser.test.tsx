@@ -57,16 +57,26 @@ const team = (notes: ReadonlyArray<TeamNote>): TeamFeedTeam => ({
 });
 
 it("shows a teammate's question under Needs you until it is answered", async () => {
+  const openNote = vi.fn();
   const needsYou = (shown: TeamFeedTeam) => (
-    <TeamNeedsYou team={shown} waitingChats={[]} openChat={vi.fn()} openPullRequests={vi.fn()} />
+    <TeamNeedsYou
+      team={shown}
+      waitingChats={[]}
+      openChat={vi.fn()}
+      openNote={openNote}
+      openPullRequests={vi.fn()}
+    />
   );
   await using screen = await render(needsYou(team([question])));
   await expect.element(screen.getByText("Sara asked you a question")).toBeVisible();
   await expect.element(screen.getByText(question.text)).toBeVisible();
 
+  await userEvent.click(screen.getByRole("button", { name: "Answer" }));
+  expect(openNote).toHaveBeenCalledWith("q1");
+
   const answered = { replyId: "r1", by: ME, text: "4000", createdAt: AT };
   await screen.rerender(needsYou(team([{ ...question, replies: [answered] }])));
-  await expect.element(screen.getByText("Nothing needs you right now.")).toBeVisible();
+  await expect.poll(() => screen.getByRole("region", { name: "Needs you" }).query()).toBeNull();
 });
 
 it("says which chat asked, and answers it", async () => {

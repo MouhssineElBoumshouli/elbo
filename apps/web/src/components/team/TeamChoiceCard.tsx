@@ -36,6 +36,7 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { MiddleTruncate } from "~/components/ui/middle-truncate";
 import { toastManager } from "~/components/ui/toast";
+import { cn } from "~/lib/utils";
 import { useThreadShell } from "~/state/entities";
 import { teamFeed, useTeamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -86,12 +87,21 @@ export const TeamChoiceCard = memo(function TeamChoiceCard(props: {
   const [askLine, setAskLine] = useState("");
   const files = card.files.map((file) => ({ path: file.path, holders: planHolders(file.holders) }));
   const names = card.solo ? null : memberNames(card);
-  const fileWords = files.length === 1 ? "a file" : `${files.length} files`;
-  const where = card.edited === true ? "this chat changed" : "in this plan";
+  const [only] = files;
+  const fileWords =
+    files.length === 1 && only !== undefined
+      ? (only.path.split("/").at(-1) ?? only.path)
+      : `${files.length} files`;
+  const where =
+    card.edited === true
+      ? `${files.length === 1 ? ", which" : ""} this chat changed`
+      : files.length === 1
+        ? ""
+        : " this chat needs";
   const title =
     names === null
-      ? `Another chat is editing ${fileWords} ${where}`
-      : `${names} ${names.includes(" and ") ? "are" : "is"} editing ${fileWords} ${where}`;
+      ? `Another chat is editing ${fileWords}${where}`
+      : `${names} ${names.includes(" and ") ? "are" : "is"} editing ${fileWords}${where}`;
   const waitFor = names ?? "that chat";
   const holders = useTeamHolders(card, props.environmentId);
   // Only the user's own chats hold the files: name the chat and link to it, not a person.
@@ -111,12 +121,8 @@ export const TeamChoiceCard = memo(function TeamChoiceCard(props: {
   const pushedTeam = findProjectTeam(teams, shell?.projectId ?? null)?.team;
   const pushed =
     pushedTeam === undefined ? undefined : buildOnTopClaim(pushedTeam.claims, card.files);
-  const buildBlocked =
-    shell !== null && shell.worktreePath === null
-      ? "this chat has no copy of its own"
-      : pushed === undefined
-        ? "not pushed yet"
-        : null;
+  // Until both are there it cannot work, so it is not offered.
+  const buildBlocked = (shell !== null && shell.worktreePath === null) || pushed === undefined;
 
   const onChoose = (choice: TeamChooseAction, text?: string) => {
     setPending(choice);
@@ -169,13 +175,16 @@ export const TeamChoiceCard = memo(function TeamChoiceCard(props: {
     <section
       aria-label="Files held by others"
       data-team-choice
-      className="rounded-lg border border-warning/32 bg-warning-surface text-xs"
+      className="overflow-hidden rounded-xl border border-border bg-card text-xs"
     >
-      <div className="px-3 pt-2 pb-1">
+      <div className="px-4 pt-3 pb-2">
         {ownTitle ? (
-          <TeamOwnChatTitle ownChats={holders.ownChats} rest={`${fileWords} ${where}`} />
+          <TeamOwnChatTitle ownChats={holders.ownChats} rest={`${fileWords}${where}`} />
         ) : (
-          <p className="font-medium text-foreground">{title}</p>
+          <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            {open ? <span aria-hidden className="size-1.5 rounded-full bg-warning" /> : null}
+            {title}
+          </p>
         )}
         <p className="text-muted-foreground">
           {card.edited === true
@@ -183,13 +192,13 @@ export const TeamChoiceCard = memo(function TeamChoiceCard(props: {
               ? "This chat changed it without planning it first. Choose what happens to the change."
               : "This chat changed it without planning it first."
             : open
-              ? "The agent stopped before editing. Choose how it goes on."
-              : "The agent stopped before editing."}
+              ? "The AI stopped before changing it. Choose how it goes on."
+              : "The AI stopped before changing it."}
         </p>
       </div>
-      <ul className="pb-1.5">
+      <ul className="pb-2.5">
         {files.map((file) => (
-          <li key={file.path} className="flex min-w-0 items-center gap-2 px-3 py-0.5">
+          <li key={file.path} className="flex min-w-0 items-center gap-2 px-4 py-0.5">
             <PierreEntryIcon
               pathValue={file.path}
               kind="file"
@@ -208,10 +217,12 @@ export const TeamChoiceCard = memo(function TeamChoiceCard(props: {
           </li>
         ))}
       </ul>
-      <div className="border-t border-warning/20 px-3 py-2">
+      <div className={cn("border-t border-border", !open && "px-4 py-2.5")}>
         {open ? (
-          <div className="flex flex-col gap-1.5">
-            {askedLine}
+          <div className="flex flex-col">
+            {askedLine === null ? null : (
+              <div className="border-b border-border px-4 py-2.5">{askedLine}</div>
+            )}
             {card.edited === true ? null : (
               <TeamChoiceOptions
                 activity={holders.activity}
@@ -221,7 +232,12 @@ export const TeamChoiceCard = memo(function TeamChoiceCard(props: {
                 onChoose={onChoose}
               />
             )}
-            <div className="flex flex-wrap gap-1.5">
+            <div
+              className={cn(
+                "flex flex-wrap gap-1.5 px-3 py-2 empty:hidden",
+                card.edited !== true && "border-t border-border",
+              )}
+            >
               {(card.edited === true ? (["anotherWay", "goAnyway"] as const) : []).map((choice) => (
                 <Button
                   key={choice}
@@ -233,32 +249,29 @@ export const TeamChoiceCard = memo(function TeamChoiceCard(props: {
                   {pending === choice ? "Sending…" : labels[choice]}
                 </Button>
               ))}
-              {teamChoices ? (
+              {teamChoices && !buildBlocked ? (
                 <Button
                   size="compact"
-                  variant="outline"
-                  disabled={pending !== null || buildBlocked !== null}
-                  title={buildBlocked ?? `Move this chat onto ${pushed?.branch ?? "their branch"}`}
+                  variant="ghost"
+                  disabled={pending !== null}
                   onClick={() => onChoose("buildOnTop")}
                 >
-                  {pending === "buildOnTop"
-                    ? "Moving…"
-                    : `Build on top of ${names}'s work${buildBlocked === null ? "" : ` · ${buildBlocked}`}`}
+                  {pending === "buildOnTop" ? "Moving…" : `Build on top of ${names}'s work`}
                 </Button>
               ) : null}
               {teamChoices && made?.ask === undefined && !asking ? (
                 <Button
                   size="compact"
-                  variant="outline"
+                  variant="ghost"
                   disabled={pending !== null}
                   onClick={() => setAsking(true)}
                 >
-                  Ask {names}
+                  Ask {names} a question
                 </Button>
               ) : null}
             </div>
             {asking && made?.ask === undefined ? (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 px-4 pb-3">
                 <Input
                   size="compact"
                   className="min-w-40 flex-1"

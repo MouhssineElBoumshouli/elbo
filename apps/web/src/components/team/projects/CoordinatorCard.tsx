@@ -37,7 +37,7 @@ function CoordinatorCardView(props: {
       <Section
         title="Coordinator"
         action={
-          <Button size="xs" onClick={props.onStart}>
+          <Button size="xs" variant="outline" onClick={props.onStart}>
             Start the coordinator
           </Button>
         }

@@ -1,11 +1,11 @@
-// team-layer: "Needs you" on Team home: your chats that wait, teammates' questions, plan decisions,
-// and work to check.
+// team-layer: what waits for this person, on top of the project page: their chats, teammates'
+// questions, plan decisions, and work to check. Not drawn when nothing waits.
 import { taskPullRequest, tasksToCheck } from "@t3tools/client-runtime/state/teamBoard";
 import { teamMemberName } from "@t3tools/client-runtime/state/teamMarkers";
 import { teamQuestionsForMe } from "@t3tools/client-runtime/state/teamNotes";
 import {
+  teamDecisionState,
   teamDecisionsWaiting,
-  teamDecisionsWaitingText,
   type TeamFeedTeam,
   type TeamTask,
 } from "@t3tools/contracts";
@@ -13,14 +13,13 @@ import {
 import { cn } from "~/lib/utils";
 
 import { Button } from "../ui/button";
-import { Muted, Section } from "./TeamHomeParts";
 
 interface Row {
   readonly key: string;
   readonly title: string;
   readonly detail: string;
   readonly ready: boolean;
-  readonly action: { readonly label: string; readonly run: () => void } | null;
+  readonly action: { readonly label: string; readonly run: () => void };
 }
 
 const CHECKS = { passing: "checks passed", failing: "checks failed" } as const;
@@ -41,22 +40,36 @@ function taskToCheckRow(team: TeamFeedTeam, task: TeamTask, review: () => void):
   };
 }
 
-const showWaitingDecisions = () =>
-  document
-    .querySelector("[data-team-decisions-waiting]")
-    ?.scrollIntoView({ block: "start", behavior: "smooth" });
+function decisionRows(team: TeamFeedTeam, openNote: (noteId: string) => void): Row[] {
+  if (team.me === null) return [];
+  const notes = team.notes ?? [];
+  const waiting = teamDecisionsWaiting(notes, team.me);
+  const rows = (ids: ReadonlyArray<string>, label: string) =>
+    notes.flatMap((note): Row[] => {
+      const state = teamDecisionState(note);
+      if (state === null || note.decision === null || !ids.includes(note.noteId)) return [];
+      return [
+        {
+          key: note.noteId,
+          title: `${label} on “${note.decision.title}”`,
+          detail: `Suggested: ${state.pick}`,
+          ready: false,
+          action: { label, run: () => openNote(note.noteId) },
+        },
+      ];
+    });
+  return [...rows(waiting.toDecide, "Decide"), ...rows(waiting.toVote, "Vote")];
+}
 
 export function TeamNeedsYou(props: {
   readonly team: TeamFeedTeam;
   readonly waitingChats: ReadonlyArray<{ readonly id: string; readonly title: string }>;
   readonly openChat: (threadId: string) => void;
+  /** Shows a note, a question or a decision where it can be answered. */
+  readonly openNote: (noteId: string) => void;
   readonly openPullRequests: () => void;
 }) {
   const { team } = props;
-  const decisions =
-    team.me === null
-      ? null
-      : teamDecisionsWaitingText(teamDecisionsWaiting(team.notes ?? [], team.me));
   const rows: ReadonlyArray<Row> = [
     ...props.waitingChats.map((chat) => ({
       key: chat.id,
@@ -70,49 +83,34 @@ export function TeamNeedsYou(props: {
       title: `${teamMemberName(team, note.from)} asked you a question`,
       detail: note.text,
       ready: false,
-      action: null,
+      action: { label: "Answer", run: () => props.openNote(note.noteId) },
     })),
-    ...(decisions === null
-      ? []
-      : [
-          {
-            key: "decisions",
-            title: decisions,
-            detail: "The team is waiting for your answer",
-            ready: false,
-            action: { label: "Decide", run: showWaitingDecisions },
-          },
-        ]),
+    ...decisionRows(team, props.openNote),
     ...tasksToCheck(team).map((task) => taskToCheckRow(team, task, props.openPullRequests)),
   ];
+  if (rows.length === 0) return null;
   return (
-    <Section title="Needs you" {...(rows.length > 0 ? { aside: String(rows.length) } : {})}>
-      {rows.length === 0 ? (
-        <Muted>Nothing needs you right now.</Muted>
-      ) : (
-        <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/70">
-          {rows.map((row) => (
-            <li key={row.key} className="flex items-center gap-3 px-3 py-2 text-xs">
-              <span
-                aria-hidden
-                className={cn(
-                  "size-1.5 shrink-0 rounded-full",
-                  row.ready ? "bg-success" : "bg-warning",
-                )}
-              />
-              <div className="min-w-0 grow">
-                <div className="truncate text-sm text-foreground">{row.title}</div>
-                <div className="truncate text-muted-foreground">{row.detail}</div>
-              </div>
-              {row.action === null ? null : (
-                <Button size="xs" variant="outline" onClick={row.action.run}>
-                  {row.action.label}
-                </Button>
+    <section aria-label="Needs you" className="rounded-lg bg-warning/8 px-3.5 py-1">
+      <ul className="divide-y divide-warning/15">
+        {rows.map((row) => (
+          <li key={row.key} className="flex items-center gap-3 py-2.5">
+            <span
+              aria-hidden
+              className={cn(
+                "size-1.5 shrink-0 rounded-full",
+                row.ready ? "bg-success" : "bg-warning",
               )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Section>
+            />
+            <div className="min-w-0 grow">
+              <div className="truncate text-sm font-medium text-foreground">{row.title}</div>
+              <div className="truncate text-xs text-muted-foreground">{row.detail}</div>
+            </div>
+            <Button size="xs" variant="outline" onClick={row.action.run}>
+              {row.action.label}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

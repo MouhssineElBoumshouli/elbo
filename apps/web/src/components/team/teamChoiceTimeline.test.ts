@@ -43,6 +43,22 @@ describe("team cards in the timeline", () => {
     expect(withTeamCardEntries(none, [])).toBe(none);
   });
 
+  it("leaves out a plan the warning after it repeats, and keeps one with more files", () => {
+    const plan = (...paths: string[]) =>
+      entry(1, "team.plan", {
+        solo: true,
+        files: paths.map((path) => ({ path, holders: [] })),
+        shared: true,
+      });
+    const kinds = (planned: TeamCardEntry) => {
+      const cards = teamCardRows([planned, card]);
+      expect(cards).toHaveLength(2);
+      return withTeamCardEntries([], cards).map((item) => item.id);
+    };
+    expect(kinds(plan("src/a.ts"))).toEqual(["team-card:card-2"]);
+    expect(kinds(plan("src/a.ts", "src/b.ts"))).toEqual(["team-card:card-1", "team-card:card-2"]);
+  });
+
   const rows = (entries: ReadonlyArray<TeamCardEntry>) =>
     deriveMessagesTimelineRows({
       timelineEntries: withTeamCardEntries([], teamCardRows(entries)),

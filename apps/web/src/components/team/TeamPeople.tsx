@@ -1,4 +1,4 @@
-// team-layer: "Who is doing what" on Team home, one line per person.
+// team-layer: who is doing what, beside the tasks on the project page.
 import { TASK_STATUS_WORDS } from "@t3tools/client-runtime/state/teamBoard";
 import { claimPathsInProject } from "@t3tools/client-runtime/state/teamHome";
 import {
@@ -24,7 +24,7 @@ export function TeamPeople(props: { readonly team: TeamFeedTeam; readonly pathPr
         : Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt),
   );
   return (
-    <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/70">
+    <ul className="flex flex-col gap-3">
       {people.map((member) => (
         <PersonRow
           key={member.memberId}
@@ -58,7 +58,7 @@ function PersonRow(props: {
     claims.some((claim) => claim.branch !== undefined) ? "not merged yet" : undefined,
   ].filter((part) => part !== undefined);
   return (
-    <li className="flex items-center gap-3 px-3 py-2 text-xs">
+    <li className="flex items-start gap-2.5 text-xs">
       <TeamFace
         initials={holderInitials(member.displayName)}
         hue={holderHue(`member:${member.memberId}`)}
@@ -68,15 +68,15 @@ function PersonRow(props: {
         <div className="truncate text-sm font-medium">
           {isMe ? "You" : teamMemberName(team, member.memberId)}
         </div>
-        <div className="truncate text-muted-foreground">
+        <div className="line-clamp-2 break-words text-muted-foreground">
           {doing.length === 0 ? "Nothing right now" : doing.join(" · ")}
         </div>
+        {isMe ? null : (
+          <div className="text-muted-foreground">
+            seen {formatRelativeTimeLabel(member.lastSeenAt)}
+          </div>
+        )}
       </div>
-      {isMe ? null : (
-        <span className="shrink-0 text-2xs text-muted-foreground">
-          seen {formatRelativeTimeLabel(member.lastSeenAt)}
-        </span>
-      )}
     </li>
   );
 }

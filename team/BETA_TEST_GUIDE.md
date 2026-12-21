@@ -28,7 +28,7 @@ How to report:
 ### B. Chats
 
 6. Pick a small test folder (make one with a text file in it) and start a chat: "Make a file hello.txt that says hi." **See:** the AI does it, and you can follow its work in the chat.
-7. While a chat is working, look at the sidebar. **See:** it shows under **Running**. When the AI asks you something or waits for approval, it shows under **Needs you**.
+7. While a chat waits for you (a question or an approval), look at the sidebar. **See:** an orange dot beside its name, and the whole name stays readable. Pop-up messages show one at a time, in the bottom right corner.
 8. Press **Ctrl+K**. **See:** a search box for chats, projects, profiles and actions. Type part of a chat's name and open it.
 9. **Switch AI in the middle of a chat:** in an existing chat, pick another AI from the AI/model picker under the message box, then ask "What did we just do?" **See:** the new AI knows what happened before, because Elbo passed the conversation over.
 
@@ -37,6 +37,7 @@ How to report:
 10. At the top of the sidebar, open the profile menu and choose **New profile…**. Make "School" with a color and a picture. Make a second one, "Personal".
 11. Right-click a chat (or open its **…** menu) and use **Move to** to put it in "School". **See:** switching profiles shows only that profile's chats and projects.
 12. Open the profile menu and choose **Sort chats into profiles…**. **See:** the AI suggests a sorting; click **Check the sorting**, then **Use this sorting** if you like it.
+    12b. **Switch between chats of different profiles (new):** open a chat in "School", then one in "Personal". **See:** **Open chats** at the top of the sidebar lists both, each with its profile's picture. Click the School one, or press **Ctrl+Tab**. **See:** that chat opens and the sidebar stays on Personal. The dot on a row is orange when the chat needs you, blue while the AI works, green when it finished. Point at a row and click **×** to take it off the list; the chat itself stays.
 13. Open a chat. **See:** the open chat has the profile's color. Press **Ctrl+K** and type a profile name. **See:** you can switch profiles from there.
 
 ### D. Computer use and the built-in browser
@@ -48,7 +49,7 @@ How to report:
 
 16. Open your test project's page (click the project in the sidebar, or **Ctrl+K**, then **Plan the next part**). Click **Start with a plan**. Answer the questions (**I don't know, you choose** is fine), pick a size, then **Write the plan**. **See:** after a few minutes, a plan with its parts, **Done when** checks, and decisions with plain explanations (**Explain this to me**).
 17. Save the plan. **See:** the exact files it will save, and "your other changes stay on this computer".
-18. On the project page, look at **Parts** (the task board). **See:** the plan's parts as cards. Click **Add task** to add one yourself. Click **Start** on a part. **See:** a chat opens already knowing what that part is about.
+18. On the project page, look at **Tasks**. **See:** the plan's parts as a list, with what is being done first. Click **Add task** to add one yourself. Click **Start** on a task. **See:** a chat opens already knowing what that part is about.
 
 ---
 
@@ -59,24 +60,24 @@ You both need Part 0 done and GitHub CLI **Ready** (step 5). Use a small test pr
 ### F. Make a team project
 
 19. **You:** on your test project's page, under **Working with others?**, click **Make this a team project**, read "What will happen", then confirm. **See:** within a minute, it becomes a team project, with a **private** GitHub repo.
-20. **You:** under **Invite a teammate**, type your friend's GitHub username and click **Invite**. **See:** "Invite sent to …".
-21. **Friend:** press **Ctrl+K**, choose **Join a team**, find your invite under **Invites waiting for you**, and click **Accept and open**. **See:** the project opens with both your names under **People** within a minute.
+20. **You:** click **Invite** at the top, type your friend's GitHub username and click **Invite**. **See:** "Invite sent to …".
+21. **Friend:** press **Ctrl+K**, choose **Join a team**, find your invite under **Invites waiting for you**, and click **Accept and open**. **See:** the project opens with both your names under **Team** within a minute.
 
 ### G. The project page
 
-22. **Both:** open the project page. **See:** at the top, the **Goal** (from the plan). Below it, the **Coordinator** card and **Parts**. On the side, **Instructions** (rules every chat follows), **Decisions** (newest first) and **People**.
+22. **Both:** open the project page. **See:** at the top, the **Goal** (from the plan). Under **Work**: an orange strip if something needs you, then **Tasks** and **Coordinator**. On the side: **Team**, **Decisions so far** and **Instructions for every chat**. The second tab, **Notes and handoffs**, holds the notes and what people finished last.
 23. **Friend:** open the pull requests button. **See:** only this project's pull requests, not hundreds from strangers. (This was the bug your friend hit.)
 
 ### H. Claims and notes
 
 24. **You:** start a chat that changes a file, for example "Create index.html with a heading Test." Leave it open.
-25. **Friend:** start a chat that changes the same file: "Change the heading in index.html to Hello." **See:** Elbo pauses and says you're working on it, with choices such as **Wait**, **Find another way**, **Go anyway** and **Ask**. Try **Ask**. **You:** answer it.
-26. **Friend:** under **Notes**, write a note to you and add it. **You:** **see** it within a minute, and reply.
+25. **Friend:** start a chat that changes the same file: "Change the heading in index.html to Hello." **See:** Elbo pauses and says you're working on it, with choices **Wait**, **Find another way** and **Go anyway**, with the suggested one on top, and **Ask … a question** below. Try asking. **You:** answer it.
+26. **Friend:** on the project page, open **Notes and handoffs**, write a note to you and add it. **You:** **see** it within a minute, and reply.
 
 ### I. The coordinator (new)
 
 27. **You:** on the project page, click **Start the coordinator**. **See:** a new chat starts by itself asking where each part stands, and the AI answers in plain words: what's done, in progress, waiting, and what it would start next.
-28. Tell it: "Yes, start <one part it suggests>." **See:** it starts a new chat for that part, and that part on the board shows it as in progress, with you as owner.
+28. Tell it: "Yes, start <one part it suggests>." **See:** it starts a new chat for that part, and that part moves under **Being done**, with you as owner.
 29. Ask it to start a part that depends on another unfinished part. **See:** it refuses and says why.
 30. Go back to the project page. **See:** the card now shows the coordinator's title, a status (**Working**, **Needs you** or **Ready**) and **Open coordinator**.
 
@@ -89,7 +90,7 @@ You both need Part 0 done and GitHub CLI **Ready** (step 5). Use a small test pr
 ### K. Ask a teammate a question (new)
 
 34. **You:** in a chat in the team project, write: "@<friend's name> which color should the heading be?" **See:** the AI says it asked them and that the answer will come back here.
-35. **Friend:** on the project page, **see** under **Needs you** that you asked a question. Under **Notes**, the note shows "Question from …'s chat". Type an answer and click **Answer**.
+35. **Friend:** on the project page, **see** in the orange strip that you asked a question. Click **Answer**. **See:** the note "Question from …'s chat". Type an answer and click **Answer**.
 36. **You:** within about a minute, **see** the answer arrive in your chat as a new message, and the AI continue with it.
 37. **You:** ask another question. **Friend:** this time mark it done without answering. **You:** **see** your chat told that the question was closed without an answer.
 

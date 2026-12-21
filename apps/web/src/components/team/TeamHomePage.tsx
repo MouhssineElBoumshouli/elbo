@@ -2,8 +2,7 @@
  * team-layer: the Team home / Today workspace overview (team/UI_PLAN.md slice 4); for a team
  * it is the project page (PROJECTS_PLAN.md slices 1-3): goal, coordinator, shared chats, parts
  * and the brief.
- * Studio-grade command center: header with 1-click project switcher, status metrics strip,
- * active & recent chats, and clean two-column collaboration cards.
+ * This file holds the header and the solo page; TeamProjectBody is the team's page.
  */
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { buildCatchUp, type TeamHomeChat } from "@t3tools/client-runtime/state/teamHome";
@@ -12,11 +11,8 @@ import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  ActivityIcon,
-  BellDotIcon,
   BookMarkedIcon,
   HouseIcon,
-  MessageSquareIcon,
   MessageSquarePlusIcon,
   UserPlusIcon,
   UsersIcon,
@@ -34,25 +30,21 @@ import { formatDayAwareTimestamp } from "~/timestampFormat";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "../ui/popover";
 import { ScrollArea } from "../ui/scroll-area";
 import { SidebarInset } from "../ui/sidebar";
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { SkillsManagerDialog } from "../skills/SkillsManagerDialog";
 import { TeamTaskBoard } from "./board/TeamTaskBoard";
-import { TeamHandoffs } from "./TeamHandoffs";
-import { MetricCard, NotesSection, Section } from "./TeamHomeParts";
+import { CatchUp, NotesSection, Section } from "./TeamHomeParts";
 import { MakeTeamSection, SoloChats } from "./TeamHomeSolo";
-import { TeamNeedsYou } from "./TeamNeedsYou";
-import { TeamPeople } from "./TeamPeople";
-import { TeamMergingList } from "./TeamMerging";
+import { MergingSection, TeamProjectBody } from "./TeamProjectBody";
 import { TeamVersionDone } from "./TeamVersionDone";
 import { InviteTeammate } from "./onboarding/InviteTeammate";
-import { CoordinatorCard } from "./projects/CoordinatorCard";
 import { TeamProjectPicker } from "./TeamProjectPicker";
 import { projectChatsById } from "./projects/coordinatorState";
-import { ProjectColumns, ProjectGoal } from "./projects/ProjectBrief";
-import { SharedWithYou } from "./projects/SharedWithYou";
+import { ProjectGoal } from "./projects/ProjectBrief";
 import { useProjectOverview } from "./projects/useProjectOverview";
 import { MakeTeamProject } from "./onboarding/MakeTeamProject";
 import { TeamLatestBanner } from "./onboarding/TeamLatestBanner";
@@ -131,10 +123,17 @@ export function TeamHomePage(props: {
   const startNewChat = () =>
     void handleNewThread({ environmentId, projectId }, { branch: null, worktreePath: null });
 
-  const activeCount = chats.filter((entry) => entry.chat.working).length;
-  const awaitingCount = chats.filter((entry) => entry.chat.awaitsYou).length;
-
-  const title = solo ? "Today" : "Team home";
+  const title = solo ? "Today" : "Team";
+  const catchUpList = (
+    <CatchUp
+      title={
+        catchUp.firstVisit
+          ? "In the last day"
+          : `Since ${formatDayAwareTimestamp(catchUp.since, timestampFormat, Date.parse(visit.now))}`
+      }
+      sentences={catchUp.sentences}
+    />
+  );
   const sync = team === null ? null : syncLabel(team.sync);
 
   return (
@@ -164,10 +163,6 @@ export function TeamHomePage(props: {
               <UserPlusIcon className="size-3.5" />
               Join a team
             </Button>
-            <Button size="compact" variant="outline" onClick={startNewChat}>
-              <MessageSquarePlusIcon className="size-3.5" />
-              New chat
-            </Button>
           </div>
         </WorkspacePageHeader>
         <SkillsManagerDialog
@@ -179,25 +174,19 @@ export function TeamHomePage(props: {
 
         <ScrollArea className="min-h-0 flex-1">
           <WorkspacePageContainer width="wide" data-team-home={solo ? "solo" : "team"}>
-            {/* Studio header + inline project switcher */}
-            <div className="flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex min-w-0 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="truncate text-xl font-semibold tracking-tight">
                     {solo ? (project?.title ?? "Today") : (team?.name ?? project?.title)}
                   </h1>
                   {solo ? (
-                    <Badge variant="outline">Solo workspace</Badge>
+                    <Badge variant="outline">Only you</Badge>
                   ) : sync ? (
                     <Badge variant={sync.warn ? "warning" : "success"}>{sync.text}</Badge>
                   ) : null}
                 </div>
                 <ProjectGoal overview={overview?.kind === "ready" ? overview.overview : null} />
-                {project?.workspaceRoot ? (
-                  <p className="truncate font-mono text-2xs text-muted-foreground">
-                    {project.workspaceRoot}
-                  </p>
-                ) : null}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -217,10 +206,25 @@ export function TeamHomePage(props: {
                     environmentId={environmentId}
                     projectId={projectId}
                     projectTitle={project?.title}
-                    variant="default"
+                    variant="outline"
                     size="compact"
                   />
                 ) : null}
+                {solo ? null : (
+                  <Popover>
+                    <PopoverTrigger render={<Button size="compact" variant="outline" />}>
+                      Invite
+                    </PopoverTrigger>
+                    <PopoverPopup align="end" className="w-80">
+                      <PopoverTitle className="mb-3">Invite a teammate</PopoverTitle>
+                      <InviteTeammate environmentId={environmentId} projectId={projectId} />
+                    </PopoverPopup>
+                  </Popover>
+                )}
+                <Button size="compact" onClick={startNewChat}>
+                  <MessageSquarePlusIcon className="size-3.5" />
+                  New chat
+                </Button>
               </div>
             </div>
 
@@ -250,134 +254,65 @@ export function TeamHomePage(props: {
             <TeamVersionDone environmentId={environmentId} projectId={projectId} />
             {solo ? null : <TeamLatestBanner environmentId={environmentId} projectId={projectId} />}
 
-            <ProjectColumns state={overview}>
-              <CoordinatorCard
+            {team !== null && !solo ? (
+              <TeamProjectBody
+                key={projectId}
                 environmentId={environmentId}
                 projectId={projectId}
+                team={team}
+                pathPrefix={pathPrefix}
                 overview={overview}
                 chats={chatsById}
+                catchUp={catchUpList}
+                openChat={openChat}
+                openPullRequests={openPullRequests}
               />
-              <SharedWithYou environmentId={environmentId} projectId={projectId} team={team} />
-              {team === null || solo ? null : (
-                <TeamNeedsYou
-                  team={team}
-                  waitingChats={chats
-                    .filter((entry) => entry.chat.awaitsYou)
-                    .map((entry) => ({ id: entry.shell.id, title: entry.chat.title }))}
-                  openChat={openChat}
-                  openPullRequests={openPullRequests}
-                />
-              )}
-              {team === null || currentIsScratch ? null : (
-                <TeamTaskBoard
-                  environmentId={environmentId}
-                  projectId={projectId}
-                  team={team}
-                  chats={chatsById}
-                  openChat={openChat}
-                  openPullRequests={openPullRequests}
-                />
-              )}
-            </ProjectColumns>
-            {solo ? (
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <MetricCard
-                  label="Running now"
-                  value={activeCount}
-                  detail={activeCount === 1 ? "1 active agent turn" : `${activeCount} active turns`}
-                  tone={activeCount > 0 ? "active" : "default"}
-                  icon={<ActivityIcon className="size-3.5 text-primary" aria-hidden />}
-                />
-                <MetricCard
-                  label="Needs you"
-                  value={awaitingCount}
-                  detail={awaitingCount > 0 ? "Approvals or input waiting" : "All clear right now"}
-                  tone={awaitingCount > 0 ? "warning" : "default"}
-                  icon={<BellDotIcon className="size-3.5 text-warning" aria-hidden />}
-                />
-                <MetricCard
-                  label="Project chats"
-                  value={chats.length}
-                  detail={chats.length === 1 ? "1 active thread" : `${chats.length} total threads`}
-                  icon={
-                    <MessageSquareIcon className="size-3.5 text-muted-foreground" aria-hidden />
-                  }
-                />
-                <MetricCard
-                  label="Sync & mode"
-                  value="Local"
-                  detail="Private to this computer"
-                  icon={<UsersIcon className="size-3.5 text-muted-foreground" aria-hidden />}
-                />
-              </div>
-            ) : null}
-
-            {/* Catch-up banner (only show bullets when there's actually something new) */}
-            {catchUp.sentences.length > 0 ? (
-              <div
-                data-team-catch-up
-                className="rounded-xl border border-border/75 bg-card/55 px-4 py-3 text-xs"
-              >
-                <span className="font-medium text-foreground">
-                  {catchUp.firstVisit
-                    ? "In the last day"
-                    : `Since ${formatDayAwareTimestamp(catchUp.since, timestampFormat, Date.parse(visit.now))}`}
-                </span>
-                <ul className="mt-1.5 list-disc space-y-1 ps-5 text-muted-foreground">
-                  {catchUp.sentences.map((sentence) => (
-                    <li key={sentence}>{sentence}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            {/* Primary activity: Team members (team) or Active & Recent Chats (solo) */}
-            {solo ? (
-              <Section
-                title="Workspace chats"
-                aside={`${chats.length} total`}
-                action={
-                  <Button size="xs" variant="ghost" onClick={startNewChat}>
-                    New chat
-                  </Button>
-                }
-              >
-                <SoloChats chats={chats} team={team} pathPrefix={pathPrefix} openChat={openChat} />
-              </Section>
             ) : (
-              <Section title="Who is doing what" aside={`${team.members.length} members`}>
-                <TeamPeople team={team} pathPrefix={pathPrefix} />
-              </Section>
-            )}
-
-            {team === null ? null : (
-              <Section title="Merging & branches">
-                <TeamMergingList
-                  environmentId={environmentId}
-                  team={team}
-                  projectId={projectId}
-                  pathPrefix={pathPrefix}
-                />
-              </Section>
-            )}
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {solo ? null : <TeamHandoffs team={team} />}
-              <NotesSection environmentId={environmentId} team={team} pathPrefix={pathPrefix} />
-              {solo ? (
-                <MakeTeamSection
-                  environmentId={environmentId}
-                  projectId={projectId}
-                  projectTitle={project?.title}
-                  isScratch={currentIsScratch}
-                  onJoinTeam={() => void navigate({ to: "/join" })}
-                />
-              ) : (
-                <Section title="Invite a teammate">
-                  <InviteTeammate environmentId={environmentId} projectId={projectId} />
+              <>
+                {catchUpList}
+                {team === null || currentIsScratch ? null : (
+                  <TeamTaskBoard
+                    environmentId={environmentId}
+                    projectId={projectId}
+                    team={team}
+                    chats={chatsById}
+                    openChat={openChat}
+                    openPullRequests={openPullRequests}
+                  />
+                )}
+                <Section title="Chats" aside={String(chats.length)}>
+                  <SoloChats
+                    chats={chats}
+                    team={team}
+                    pathPrefix={pathPrefix}
+                    openChat={openChat}
+                  />
                 </Section>
-              )}
-            </div>
+                {team === null ? null : (
+                  <MergingSection
+                    environmentId={environmentId}
+                    projectId={projectId}
+                    team={team}
+                    pathPrefix={pathPrefix}
+                  />
+                )}
+                <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+                  <NotesSection environmentId={environmentId} team={team} pathPrefix={pathPrefix} />
+                  <MakeTeamSection
+                    environmentId={environmentId}
+                    projectId={projectId}
+                    projectTitle={project?.title}
+                    isScratch={currentIsScratch}
+                    onJoinTeam={() => void navigate({ to: "/join" })}
+                  />
+                </div>
+              </>
+            )}
+            {project?.workspaceRoot ? (
+              <p className="truncate text-xs text-muted-foreground">
+                Folder: <span className="font-mono">{project.workspaceRoot}</span>
+              </p>
+            ) : null}
           </WorkspacePageContainer>
         </ScrollArea>
       </div>

@@ -127,6 +127,7 @@ const board = (shown: TeamFeedTeam) => (
       team={shown}
       waitingChats={shown.tasks.length === 0 ? [] : [{ id: "mesh", title: "Clean up the mesh" }]}
       openChat={openChat}
+      openNote={vi.fn()}
       openPullRequests={openPullRequests}
     />
     <TeamTaskBoard
@@ -180,6 +181,10 @@ it("takes, moves and reviews tasks, and answers the waiting chat", async () => {
   await expect
     .poll(() => inputs()[1])
     .toEqual({ _tag: "change", teamId, taskId: "Write the README", ownerMemberId: SARA });
+
+  expect(screen.getByText("Camera calibration").query()).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Done (1)" }));
+  await expect.element(screen.getByText("Camera calibration")).toBeVisible();
 
   await userEvent.click(screen.getByRole("button", { name: "Review" }).first());
   expect(openPullRequests).toHaveBeenCalledOnce();

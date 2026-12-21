@@ -103,7 +103,7 @@ export function NoteItem(props: {
   return (
     <li
       className="flex flex-col gap-1.5 rounded-lg border border-border/70 p-2.5 text-xs"
-      data-team-note
+      data-team-note={note.noteId}
     >
       <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
         {team.solo ? null : (

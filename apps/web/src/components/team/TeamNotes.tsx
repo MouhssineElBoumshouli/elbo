@@ -81,9 +81,7 @@ export function TeamNotes(props: {
   return (
     <div className="flex flex-col gap-3" data-team-notes>
       {waiting === null ? null : (
-        <p className="font-medium text-warning-foreground" data-team-decisions-waiting>
-          {waiting}.
-        </p>
+        <p className="text-sm font-medium text-warning-foreground">{waiting}.</p>
       )}
       <p className="text-xs text-muted-foreground">
         {team.solo
@@ -137,6 +135,7 @@ function NoteList(props: {
   readonly badge?: boolean;
   readonly children: React.ReactNode;
 }) {
+  if (props.count === 0) return null;
   return (
     <div className="flex flex-col gap-1.5">
       <h3 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -147,11 +146,7 @@ function NoteList(props: {
           </Badge>
         ) : null}
       </h3>
-      {props.count === 0 ? (
-        <p className="text-xs text-muted-foreground">None.</p>
-      ) : (
-        <ul className="flex flex-col gap-2">{props.children}</ul>
-      )}
+      <ul className="flex flex-col gap-2">{props.children}</ul>
     </div>
   );
 }

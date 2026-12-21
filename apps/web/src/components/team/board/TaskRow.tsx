@@ -1,4 +1,4 @@
-// team-layer: one task on the board, with the one thing to do next and a menu for the rest.
+// team-layer: one task in the list, with the one thing to do next and a menu for the rest.
 import {
   TASK_STATUS_WORDS,
   TASK_STATUSES,
@@ -37,7 +37,7 @@ export interface TaskChange {
   readonly ownerMemberId?: TeamMemberId | null;
 }
 
-interface TaskCardProps {
+interface TaskRowProps {
   readonly task: TeamTask;
   readonly team: TeamFeedTeam;
   /** The task's chat, when it is on this computer and has been sent. */
@@ -48,7 +48,7 @@ interface TaskCardProps {
   readonly onChange: (change: TaskChange) => Promise<boolean>;
 }
 
-export function TaskCard(props: TaskCardProps) {
+export function TaskRow(props: TaskRowProps) {
   const { task, team, chat } = props;
   const [busy, setBusy] = useState(false);
   const during = (work: Promise<unknown>) => {
@@ -68,60 +68,66 @@ export function TaskCard(props: TaskCardProps) {
         ? "You"
         : teamMemberName(team, task.ownerMemberId);
 
+  const status =
+    live === null
+      ? waitsForFirstVersion(team, task)
+        ? [who, "after the first version"].filter(Boolean).join(" · ")
+        : who
+      : live.awaitsYou
+        ? "Waiting for you"
+        : "Working";
+  const facts = [status, pullRequest === null ? null : `#${pullRequest.number}`].filter(Boolean);
+
   return (
-    <li className="flex flex-col gap-1.5 rounded-lg border border-border/70 bg-background/70 p-2.5 text-xs">
-      <div className="flex items-start gap-1">
-        <span
+    <li className="flex items-center gap-3 py-2.5 text-xs text-muted-foreground">
+      {team.solo ? null : owner === undefined ? (
+        <span aria-hidden className="size-5 shrink-0 rounded-full border border-dashed" />
+      ) : (
+        <TeamFace
+          initials={holderInitials(owner.displayName)}
+          hue={holderHue(`member:${owner.memberId}`)}
+          size="md"
+        />
+      )}
+      <div className="min-w-0 grow">
+        <p
           className={cn(
-            "min-w-0 grow break-words text-sm font-medium",
-            done && "font-normal text-muted-foreground",
+            "break-words text-sm",
+            done ? "text-muted-foreground" : "font-medium text-foreground",
           )}
         >
           {task.title}
-        </span>
-        <TaskMenu
-          task={task}
-          team={team}
-          busy={busy}
-          onChange={(change) => during(props.onChange(change))}
-        />
-      </div>
-      {detail === null || done ? null : (
-        <p className="line-clamp-6 whitespace-pre-line text-2xs text-muted-foreground">{detail}</p>
-      )}
-      <div className="flex min-h-6 flex-wrap items-center gap-1.5 text-muted-foreground">
-        {team.solo || owner === undefined ? null : (
-          <TeamFace
-            initials={holderInitials(owner.displayName)}
-            hue={holderHue(`member:${owner.memberId}`)}
-            size="md"
-          />
+        </p>
+        {detail === null || done ? null : <p className="line-clamp-2 break-words">{detail}</p>}
+        {facts.length === 0 ? null : (
+          <p className="flex items-center gap-1.5">
+            {live === null ? null : (
+              <span
+                aria-hidden
+                className={cn(
+                  "size-1.5 rounded-full",
+                  live.awaitsYou ? "bg-warning" : "bg-primary",
+                )}
+              />
+            )}
+            {facts.join(" · ")}
+          </p>
         )}
-        {live === null ? null : (
-          <span
-            aria-hidden
-            className={cn("size-1.5 rounded-full", live.awaitsYou ? "bg-warning" : "bg-primary")}
-          />
-        )}
-        <span className="min-w-0 truncate">
-          {live !== null
-            ? live.awaitsYou
-              ? "Waiting for you"
-              : "Working"
-            : waitsForFirstVersion(team, task)
-              ? [who, "after the first version"].filter(Boolean).join(" · ")
-              : who}
-          {pullRequest === null ? null : ` · #${pullRequest.number}`}
-        </span>
-        <NextStep {...props} busy={busy} during={during} />
       </div>
+      <NextStep {...props} busy={busy} during={during} />
+      <TaskMenu
+        task={task}
+        team={team}
+        busy={busy}
+        onChange={(change) => during(props.onChange(change))}
+      />
     </li>
   );
 }
 
-/** The one button a card shows: what this person would do with the task now. */
+/** The one button a row shows: what this person would do with the task now. */
 function NextStep(
-  props: TaskCardProps & {
+  props: TaskRowProps & {
     readonly busy: boolean;
     readonly during: (work: Promise<unknown>) => void;
   },
@@ -130,7 +136,6 @@ function NextStep(
   const button = (label: string, primary: boolean, run: () => void) => (
     <Button
       size="xs"
-      className="ms-auto"
       variant={primary ? "default" : "outline"}
       disabled={props.busy || team.me === null}
       onClick={run}

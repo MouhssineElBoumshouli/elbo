@@ -104,13 +104,6 @@ function ProjectBrief(props: { readonly state: ProjectOverviewState }) {
   const overview = state.kind === "ready" ? state.overview : null;
   return (
     <>
-      <Section title="Instructions for every chat">
-        {overview === null ? (
-          <Muted>Loading…</Muted>
-        ) : (
-          <Instructions text={overview.instructions} />
-        )}
-      </Section>
       <Section
         title="Decisions so far"
         {...(overview && overview.decisions.length > 0
@@ -119,6 +112,13 @@ function ProjectBrief(props: { readonly state: ProjectOverviewState }) {
       >
         {overview === null ? <Muted>Loading…</Muted> : <Decisions decisions={overview.decisions} />}
       </Section>
+      <Section title="Instructions for every chat">
+        {overview === null ? (
+          <Muted>Loading…</Muted>
+        ) : (
+          <Instructions text={overview.instructions} />
+        )}
+      </Section>
     </>
   );
 }
@@ -126,13 +126,16 @@ function ProjectBrief(props: { readonly state: ProjectOverviewState }) {
 /** The parts on the left, the brief on the right; on a narrow window the brief goes under. */
 export function ProjectColumns(props: {
   readonly state: ProjectOverviewState | null;
+  /** Who is on the project, above the brief. */
+  readonly people?: React.ReactNode;
   readonly children: React.ReactNode;
 }) {
   if (props.state === null) return <>{props.children}</>;
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex min-w-0 flex-col gap-4">{props.children}</div>
-      <aside className="flex min-w-0 flex-col gap-4" aria-label="Project brief">
+    <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="flex min-w-0 flex-col gap-8">{props.children}</div>
+      <aside className="flex min-w-0 flex-col gap-8" aria-label="Project brief">
+        {props.people}
         <ProjectBrief state={props.state} />
       </aside>
     </div>
