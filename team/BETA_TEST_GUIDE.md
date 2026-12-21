@@ -36,7 +36,7 @@ How to report:
 
 10. At the top of the sidebar, open the profile menu and choose **New profile…**. Make "School" with a color and a picture. Make a second one, "Personal".
 11. Right-click a chat (or open its **…** menu) and use **Move to** to put it in "School". **See:** switching profiles shows only that profile's chats and projects.
-12. Open the profile menu and choose **Sort chats into profiles…**. **See:** the AI suggests a sorting; click **Check the sorting**, then **Use this sorting** if you like it.
+12. Open the profile menu and choose **Sort chats into profiles…**. Click **Suggest a sorting**. **See:** "Check the sorting", with the AI's suggestion. Click **Use this sorting** if you like it; nothing moves before that.
     12b. **Switch between chats of different profiles (new):** open a chat in "School", then one in "Personal". **See:** **Open chats** at the top of the sidebar lists both, each with its profile's picture. Click the School one, or press **Ctrl+Tab**. **See:** that chat opens and the sidebar stays on Personal. The dot on a row is orange when the chat needs you, blue while the AI works, green when it finished. Point at a row and click **×** to take it off the list; the chat itself stays.
 13. Open a chat. **See:** the open chat has the profile's color. Press **Ctrl+K** and type a profile name. **See:** you can switch profiles from there.
 
@@ -47,7 +47,7 @@ How to report:
 
 ### E. Plans and the task board
 
-16. Open your test project's page (click the project in the sidebar, or **Ctrl+K**, then **Plan the next part**). Click **Start with a plan**. Answer the questions (**I don't know, you choose** is fine), pick a size, then **Write the plan**. **See:** after a few minutes, a plan with its parts, **Done when** checks, and decisions with plain explanations (**Explain this to me**).
+16. Click **Today** (it says **Team** for a team project) on the far left and pick your test project at the top. Under **Tasks**, click **Plan the project**. Answer the questions (**I don't know, you choose** is fine), pick a size, then **Write the plan**. **See:** after a few minutes, a plan with its parts, **Done when** checks, and decisions with plain explanations (**Explain this to me**).
 17. Save the plan. **See:** the exact files it will save, and "your other changes stay on this computer".
 18. On the project page, look at **Tasks**. **See:** the plan's parts as a list, with what is being done first. Click **Add task** to add one yourself. Click **Start** on a task. **See:** a chat opens already knowing what that part is about.
 
@@ -59,7 +59,7 @@ You both need Part 0 done and GitHub CLI **Ready** (step 5). Use a small test pr
 
 ### F. Make a team project
 
-19. **You:** on your test project's page, under **Working with others?**, click **Make this a team project**, read "What will happen", then confirm. **See:** within a minute, it becomes a team project, with a **private** GitHub repo.
+19. **You:** on your test project's page, click **Make this a team project** at the top, read "What will happen", then confirm. **See:** within a minute, it becomes a team project, with a **private** GitHub repo.
 20. **You:** click **Invite** at the top, type your friend's GitHub username and click **Invite**. **See:** "Invite sent to …".
 21. **Friend:** press **Ctrl+K**, choose **Join a team**, find your invite under **Invites waiting for you**, and click **Accept and open**. **See:** the project opens with both your names under **Team** within a minute.
 
@@ -101,10 +101,10 @@ You both need Part 0 done and GitHub CLI **Ready** (step 5). Use a small test pr
 40. **You:** click **Send the link to <friend>** (or copy the link and send it yourself).
 41. **Friend:** open the link in a browser and type your name. **See:** the chat, updating live as your AI works.
 42. **Friend:** type a message. **You:** **see** it waiting with **Send** and **Dismiss**. Click **Send**. **See:** your AI answers it, and your friend sees that live.
-43. **You:** click **Close invite**. **Friend:** **see** that you can't see the chat anymore.
+43. **You:** click **Close invite**. **See:** your friend can't see the chat anymore.
 
 ---
 
 ## Afterwards
 
-44. Send Mouhssine (or paste into the Elbo chat) the step numbers that failed or confused you, with pictures. Say which AI each of you used.
+44. Collect the step numbers that failed or confused you, with pictures. Say which AI each of you used.
