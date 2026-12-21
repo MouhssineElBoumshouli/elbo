@@ -116,6 +116,7 @@ export const buildTeamNotes = (writers: ReadonlyArray<NoteWriter>): ReadonlyArra
           .toSorted((a, b) => timeOf(a.createdAt) - timeOf(b.createdAt))
           .slice(-TEAM_NOTE_LIMITS.repliesPerNote),
         decision: note.decision ?? null,
+        ...(note.question === undefined ? {} : { question: note.question }),
         acts: (acts.get(note.noteId) ?? []).toSorted(
           (a, b) => timeOf(a.createdAt) - timeOf(b.createdAt),
         ),

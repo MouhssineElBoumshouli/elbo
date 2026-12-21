@@ -72,3 +72,19 @@ export function fileNotes(projectTeam: ProjectTeam, path: string): ReadonlyArray
       claimPathInProject(note.path, projectTeam.pathPrefix) === target,
   );
 }
+
+/**
+ * Questions a teammate's AI asked this person (team/PROJECTS_PLAN.md slice 4) that they have not
+ * answered: open, to them, and with no reply from them yet. Newest first, as the feed sends them.
+ */
+export function teamQuestionsForMe(team: TeamFeedTeam): ReadonlyArray<TeamNote> {
+  const me = team.me;
+  if (team.solo || me === null) return [];
+  return (team.notes ?? []).filter(
+    (note) =>
+      note.question !== undefined &&
+      note.to === me &&
+      note.doneAt === null &&
+      !note.replies.some((reply) => reply.by === me),
+  );
+}

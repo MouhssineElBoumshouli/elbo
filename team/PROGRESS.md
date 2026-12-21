@@ -1,3 +1,13 @@
+## 2026-12-21: Projects, slice 4: ask a teammate a question
+
+From `team/PROJECTS_PLAN.md`. In a team project's chat, the user writes "@Sara …" (plain text) or asks the AI to check with someone; the AI asks through a team note; Sara answers under the note; the answer comes back into the asking chat as a message and the AI continues.
+
+- **Built on team notes**, not `TeamQuestions` (that one is the clash card's yes/no about files). A note can now carry `question: { chatTitle }` (optional, so still format 1).
+- **Agent tool `team_ask_teammate { to, question }`** (`mcp/toolkits/team/ask.ts`, `askTool.ts`): matches a teammate by login or name (also "@Sara", or the first word of a name), refuses nobody, several, yourself and solo projects. Shared tool pieces moved from `tools.ts` to `toolBase.ts` to avoid an import cycle. One briefing line names the tool (briefing budget 150 → 175 tokens).
+- **Answer delivery** (`team/projects/TeamChatQuestions.ts`, pure `chatQuestions.ts`): pending questions in `<stateDir>/team/chat-questions.json`; a round every 15 seconds and on team changes. The asked person's first reply is sent into the chat (queued after a running turn). Ids come from the note, so a retry can't send twice. A question marked done with no answer sends "Sara closed your question without answering". A gone note or chat drops it. Survives restarts.
+- **Asked person's side**: the note shows "Question from Mouhssine's chat …" with an "Answer" box; "Needs you" lists each unanswered question to you.
+- **Checked:** unit tests for matching, the store, answer/closed states and message text; toolkit tests (one message even when the round runs twice); screen tests for the note and Needs you; server team tests (505), typecheck of all four packages, lint, knip, i18n. Not done: a live run to see a real AI call the tool, a picture, @-autocomplete in the composer (its "@" is for files), the mobile UI.
+
 ## 2026-12-21: Projects, slice 3: send a copy of a chat
 
 From `team/PROJECTS_PLAN.md`. In a team project, a chat's menus (header "…", command palette, sidebar right-click) have "Send a copy to…" with each teammate. The teammate gets a note, and their project page lists the copy under "Shared with you"; "Open as a new chat" starts a chat whose AI already knows the copied conversation.

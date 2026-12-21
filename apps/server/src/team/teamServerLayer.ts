@@ -5,7 +5,8 @@
  * Gives the server the team state (`TeamService`), each chat's cards, the
  * warning card's hold (`TeamChoices`), the team feed, "Ask" and notes for
  * `ws.ts` and the team tools, and starts the background work: the briefing resolver, the
- * guard, claim release, automatic notes, the stale-view line, waits, questions,
+ * guard, claim release, automatic notes, the stale-view line, waits, questions (and answers to
+ * chats' questions),
  * pushed branches, merge checks and fixes, the warm-up and card cleanup.
  *
  * @module teamServerLayer
@@ -45,6 +46,7 @@ import * as TeamProjectOverview from "./projects/TeamProjectOverview.ts";
 import * as TeamCoordinators from "./projects/TeamCoordinators.ts";
 import * as TeamChatCopies from "./projects/TeamChatCopies.ts";
 import * as TeamOpenedCopies from "./projects/TeamOpenedCopies.ts";
+import * as TeamChatQuestions from "./projects/TeamChatQuestions.ts";
 import * as TeamOnboarding from "./onboarding/TeamOnboarding.ts";
 import * as TeamLatest from "./onboarding/TeamLatest.ts";
 
@@ -64,8 +66,10 @@ export const layer = Layer.mergeAll(
   TeamSortChats.layer,
   TeamProjectOverview.layer,
   TeamChatCopies.layer,
+  TeamChatQuestions.TeamChatQuestionsDeliveryLive,
   ProblemReportEventsLive,
 ).pipe(
+  Layer.provideMerge(TeamChatQuestions.layer),
   Layer.provideMerge(TeamCoordinators.layer),
   Layer.provideMerge(TeamOpenedCopies.layer),
   Layer.provideMerge(TeamSetup.layer),

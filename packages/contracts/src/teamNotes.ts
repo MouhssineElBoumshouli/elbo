@@ -70,6 +70,19 @@ export const TeamNoteAct = Schema.Union([
 ]);
 export type TeamNoteAct = typeof TeamNoteAct.Type;
 
+/** Longest chat title kept on a question note. */
+export const TEAM_NOTE_QUESTION_TITLE_MAX = 120;
+
+/**
+ * A question an AI asked for its user (team/PROJECTS_PLAN.md slice 4): the recipient's first reply
+ * goes back into the asking chat. Older apps ignore the field and show a plain note.
+ */
+export const TeamNoteQuestion = Schema.Struct({
+  /** The asking chat's title. */
+  chatTitle: TrimmedNonEmptyString.check(Schema.isMaxLength(TEAM_NOTE_QUESTION_TITLE_MAX)),
+});
+export type TeamNoteQuestion = typeof TeamNoteQuestion.Type;
+
 /** A note in its author's writer file. `to` null means everyone (solo: future you). */
 export const TeamStateTeamNote = Schema.Struct({
   noteId: TrimmedNonEmptyString,
@@ -81,6 +94,7 @@ export const TeamStateTeamNote = Schema.Struct({
   forAgents: Schema.Boolean,
   createdAt: IsoDateTime,
   decision: Schema.optionalKey(TeamNoteDecision),
+  question: Schema.optionalKey(TeamNoteQuestion),
 });
 export type TeamStateTeamNote = typeof TeamStateTeamNote.Type;
 
@@ -134,6 +148,7 @@ export const TeamNote = Schema.Struct({
   /** Oldest first, capped. */
   replies: Schema.Array(TeamNoteReply),
   decision: Schema.NullOr(TeamNoteDecision),
+  question: Schema.optionalKey(TeamNoteQuestion),
   /** Every act on a decision note, oldest first, not capped: votes must all count. */
   acts: Schema.Array(
     Schema.Struct({

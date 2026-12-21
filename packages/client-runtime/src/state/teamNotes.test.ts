@@ -1,7 +1,13 @@
 import { TeamId, TeamMemberId, type TeamFeedTeam, type TeamNote } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { fileNotes, notePathInProject, projectPathToTeamPath, teamNoteLists } from "./teamNotes.ts";
+import {
+  fileNotes,
+  notePathInProject,
+  projectPathToTeamPath,
+  teamNoteLists,
+  teamQuestionsForMe,
+} from "./teamNotes.ts";
 
 const ME = TeamMemberId.make("me-login");
 const SARA = TeamMemberId.make("sara");
@@ -95,5 +101,20 @@ describe("note paths", () => {
     expect(ids(fileNotes(projectTeam, "src/db"))).toEqual(["db"]);
     expect(ids(fileNotes(projectTeam, "src/db/schema.ts"))).toEqual([]);
     expect(ids(fileNotes(projectTeam, "src"))).toEqual([]);
+  });
+
+  it("lists the questions asked of this person until they answer or mark them done", () => {
+    const question = { chatTitle: "Fix login" };
+    const answer = { replyId: "r", by: ME, text: "4000", createdAt: "2026-10-12T11:00:00.000Z" };
+    const asked = team([
+      note("open", { to: ME, question }),
+      note("plain", { to: ME }),
+      note("to-omar", { to: OMAR, question }),
+      note("answered", { to: ME, question, replies: [answer] }),
+      note("done", { to: ME, question, doneAt: "2026-10-12T11:00:00.000Z" }),
+      note("my-own", { from: ME, to: SARA, question }),
+    ]);
+    expect(ids(teamQuestionsForMe(asked))).toEqual(["open"]);
+    expect(teamQuestionsForMe({ ...asked, solo: true })).toEqual([]);
   });
 });

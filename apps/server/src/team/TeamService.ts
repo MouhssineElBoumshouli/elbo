@@ -30,6 +30,7 @@ import type {
   TeamNote,
   TeamNoteAct,
   TeamNoteDecision,
+  TeamNoteQuestion,
   TeamTask,
   TeamTaskId,
   TeamTaskStatus,
@@ -336,6 +337,8 @@ export class TeamService extends Context.Service<
       readonly forAgents: boolean;
       /** A shared plan decision for votes (planning slice 6). */
       readonly decision?: TeamNoteDecision | undefined;
+      /** team-layer: asked by a chat's AI; the reply goes back to that chat (PROJECTS_PLAN.md slice 4). */
+      readonly question?: TeamNoteQuestion | undefined;
     }) => Effect.Effect<TeamNote, TeamServiceError>;
     readonly replyToNote: (input: {
       readonly teamId: TeamId;

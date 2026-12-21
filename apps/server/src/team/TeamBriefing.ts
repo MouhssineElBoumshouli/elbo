@@ -18,7 +18,7 @@ import type { ThreadId } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 
 /** The briefing must stay within this many tokens, whatever the names are. */
-export const TEAM_BRIEFING_TOKEN_BUDGET = 150;
+export const TEAM_BRIEFING_TOKEN_BUDGET = 175; // team-layer: was 150 before team_ask_teammate
 
 /** Longest team or member name shown; longer names are cut. */
 export const TEAM_BRIEFING_MAX_NAME_LENGTH = 60;
@@ -65,6 +65,8 @@ export function renderTeamBriefing(input: TeamBriefingInput): string {
     "Follow team_plan's answer; it may wait for the user.",
     // "only": Codex gets this every turn and read "when you finish or stop" as every turn end.
     "Write a team_handoff only after editing files or if the user stops work partway; keep claims unless the user drops it.",
+    // team-layer: PROJECTS_PLAN.md slice 4.
+    "To ask a teammate (the user writes @Name), use team_ask_teammate; the answer returns here.",
     ...projectPointers(input),
     "Code is the truth; team notes can be out of date.",
     "</team_context>",

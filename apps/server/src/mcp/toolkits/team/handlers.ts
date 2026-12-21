@@ -49,6 +49,8 @@ import { isSharedPath, readDoNotTouch, readSharedFiles } from "./rulebook.ts";
 import { fromService, makeTeamResolver, type TeamContext } from "./resolve.ts";
 import { savePlanFor } from "./savePlan.ts"; // team-layer
 import { partToolsFor } from "./parts.ts"; // team-layer: the coordinator
+import { askToolFor } from "./ask.ts"; // team-layer: ask a question
+import * as TeamChatQuestions from "../../../team/projects/TeamChatQuestions.ts"; // team-layer
 import { TeamPlanSave } from "../../../team/planning/planSaveService.ts"; // team-layer
 import {
   type NotInTeamResult,
@@ -202,6 +204,8 @@ const make = Effect.gen(function* () {
 
   const soloHolders = yield* makeSoloHolders;
   const partTools = partToolsFor({ teams, orchestrator, git, namesOf }); // team-layer: the coordinator
+  const chatQuestions = yield* TeamChatQuestions.TeamChatQuestions; // team-layer
+  const askTeammate = askToolFor({ teams, orchestrator, chatQuestions }); // team-layer
 
   /** Where each claiming thread's work is, looked up once per thread. */
   const makeWhereOf = (context: TeamContext) => {
@@ -769,6 +773,9 @@ const make = Effect.gen(function* () {
     team_parts: McpToolAccess.readsAsCaller(() => inTeam(partTools.parts)), // team-layer
     team_assign_part: McpToolAccess.actsAsCaller((input) =>
       inTeam((context) => partTools.assign(context, input)),
+    ), // team-layer
+    team_ask_teammate: McpToolAccess.actsAsCaller((input) =>
+      inTeam((context) => askTeammate(context, input)),
     ), // team-layer
   } satisfies McpToolAccess.Handlers<typeof TeamToolkit.tools>;
 });

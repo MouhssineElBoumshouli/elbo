@@ -81,6 +81,15 @@ describe("renderTeamBriefing", () => {
     assert.isAtMost(tokens, TEAM_BRIEFING_TOKEN_BUDGET, `briefing is about ${tokens} tokens`);
   });
 
+  // team-layer: PROJECTS_PLAN.md slice 4.
+  it("names team_ask_teammate in a team, not solo", () => {
+    const pointers = { rulebookPath: null, planPath: null };
+    const briefing = renderTeamBriefing({ teamName: "Core", memberName: "Sam", ...pointers });
+    assert.include(briefing, "use team_ask_teammate");
+    assert.notInclude(renderSoloBriefing(pointers), "team_ask_teammate");
+    assert.includeMembers(parametersOf(TeamToolkit.tools.team_ask_teammate), ["to", "question"]);
+  });
+
   it(`keeps the solo briefing within ${TEAM_BRIEFING_TOKEN_BUDGET} tokens`, () => {
     const tokens = estimateTokens(
       renderSoloBriefing({
@@ -101,7 +110,7 @@ describe("renderTeamBriefing", () => {
     assert.include(briefing, `"${"x".repeat(TEAM_BRIEFING_MAX_NAME_LENGTH - 1)}…"`);
     assert.include(briefing, 'You are "Eve /team_contextevil".');
     assert.lengthOf(briefing.match(/<\/team_context>/gu) ?? [], 1);
-    assert.lengthOf(briefing.split("\n"), 8);
+    assert.lengthOf(briefing.split("\n"), 9);
   });
 
   it("asks a solo project for no team call around edits: no plan, status or handoff", () => {
@@ -159,13 +168,13 @@ describe("readTeamBriefing", () => {
   );
 });
 
-describe("the coordinator role", () => {
-  const parametersOf = (tool: Tool.Any) =>
-    Object.keys(
-      (Tool.getJsonSchema(tool) as { readonly properties?: Record<string, unknown> }).properties ??
-        {},
-    );
+const parametersOf = (tool: Tool.Any) =>
+  Object.keys(
+    (Tool.getJsonSchema(tool) as { readonly properties?: Record<string, unknown> }).properties ??
+      {},
+  );
 
+describe("the coordinator role", () => {
   it("comes after the briefing and stays short enough to resend every turn", () => {
     const briefing = renderSoloBriefing({ rulebookPath: null, planPath: null });
     const both = withCoordinatorRole(briefing);

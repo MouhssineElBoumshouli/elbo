@@ -1098,6 +1098,7 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
         forAgents: input.forAgents,
         createdAt: now,
         ...(input.decision === undefined ? {} : { decision: input.decision }),
+        ...(input.question === undefined ? {} : { question: input.question }), // team-layer
       }),
     );
     const { view: after } = yield* requireEntry(input.teamId);

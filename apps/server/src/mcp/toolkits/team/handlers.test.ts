@@ -39,6 +39,7 @@ import { TEAM_RULEBOOK_TEMPLATE } from "../../../team/TeamProjectFiles.ts";
 import * as TeamCards from "../../../team/TeamCards.ts";
 import * as TeamChoices from "../../../team/TeamChoices.ts";
 import * as TeamNotes from "../../../team/TeamNotes.ts";
+import * as TeamChatQuestions from "../../../team/projects/TeamChatQuestions.ts"; // team-layer
 import * as TeamSetup from "../../../team/setup/TeamSetup.ts"; // team-layer
 import { TeamPlanSave } from "../../../team/planning/planSaveService.ts"; // team-layer
 import * as TeamOrchestrator from "../../../team/teamOrchestrator.testkit.ts";
@@ -206,6 +207,9 @@ const makeHarness = Effect.fn("makeTeamToolkitHarness")(
         TeamNotes.layer,
         Layer.mock(TeamSetup.TeamSetup)({}), // team-layer
         Layer.mock(TeamPlanSave)({}), // team-layer
+        TeamChatQuestions.layer.pipe(
+          Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-team-asked-" })),
+        ), // team-layer
       ).pipe(Layer.provideMerge(dependencies)),
     );
     const teamCards = yield* TeamCards.TeamCards.pipe(Effect.provide(context));
@@ -274,7 +278,12 @@ const makeHarness = Effect.fn("makeTeamToolkitHarness")(
         ordinal: [THREAD_A, THREAD_B, THREAD_C].indexOf(threadId) + 1,
         status: "completed",
       }).pipe(Effect.provide(orchestration));
-    return { call, teams, gitCalls, dispatched, cards, entries, choices, stopTurn };
+    // team-layer: one round of bringing teammates' answers back to the asking chats.
+    const deliverAnswers = TeamChatQuestions.makeDelivery.pipe(
+      Effect.flatMap((delivery) => delivery.roundFor()),
+      Effect.provide(context),
+    );
+    return { call, teams, gitCalls, dispatched, cards, entries, choices, stopTurn, deliverAnswers };
   },
   Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
@@ -629,6 +638,115 @@ describe("team toolkit", () => {
         threadId: ThreadId.make("thread-nowhere"),
       }).pipe(Effect.flip);
       assert.include(missing.message, "No chat with that threadId");
+    }),
+  );
+
+  // team-layer: ask a question (PROJECTS_PLAN.md slice 4).
+  it.effect(
+    "asks a teammate for the chat, and brings the asked person's first reply back once",
+    () =>
+      Effect.gen(function* () {
+        const root = yield* makeProjectFolder(true);
+        const { call, teams, dispatched, deliverAnswers } = yield* makeHarness({
+          workspaceRoot: root,
+        });
+        const sara = yield* teammate("Sara");
+        const sam = yield* teammate("Sam");
+        // A teammate is listed once their server wrote to the team.
+        for (const [mate, login] of [
+          [sara, "Sara"],
+          [sam, "Sam"],
+        ] as const) {
+          assert.equal(
+            (yield* mate.openTeam({ teamFile: TEAM_FILE, checkout: root })).status,
+            "member",
+          );
+          yield* mate.writeNote({
+            teamId: TEAM_ID,
+            memberId: TeamMemberId.make(login),
+            to: null,
+            text: "Hello",
+            forAgents: false,
+          });
+          yield* mate.sync(TEAM_ID);
+        }
+        yield* teams.sync(TEAM_ID);
+
+        const nobody = yield* call("team_ask_teammate", { to: "@Lea", question: "Hi?" }).pipe(
+          Effect.flip,
+        );
+        assert.include(nobody.message, 'No teammate called "@Lea". Teammates: Sam, Sara.');
+        const asked = inTeam(
+          yield* call("team_ask_teammate", {
+            to: "@sara",
+            question: " Which port does the API use? ",
+          }),
+        );
+        assert.include(asked.message, "Asked Sara. Their answer will arrive as a new message");
+
+        yield* teams.sync(TEAM_ID);
+        yield* sara.sync(TEAM_ID);
+        const [note] = (yield* sara.listNotes(TEAM_ID)).filter(
+          (item) => item.question !== undefined,
+        );
+        assert.deepEqual(
+          { to: note?.to, text: note?.text, forAgents: note?.forAgents, question: note?.question },
+          {
+            to: TeamMemberId.make("Sara"),
+            text: "Which port does the API use?",
+            forAgents: false,
+            question: { chatTitle: "Team chat" },
+          },
+        );
+        const noteId = note!.noteId;
+
+        // No reply yet, then only the asker's own: nothing is sent.
+        yield* deliverAnswers;
+        yield* teams.replyToNote({
+          teamId: TEAM_ID,
+          memberId: TeamMemberId.make(ME),
+          noteId,
+          text: "Any news?",
+        });
+        yield* deliverAnswers;
+        assert.lengthOf(yield* Ref.get(dispatched), 0);
+
+        yield* sara.sync(TEAM_ID);
+        yield* sara.replyToNote({
+          teamId: TEAM_ID,
+          memberId: TeamMemberId.make("Sara"),
+          noteId,
+          text: "Port 4000.",
+        });
+        yield* sara.sync(TEAM_ID);
+        yield* teams.sync(TEAM_ID);
+        yield* deliverAnswers;
+        yield* deliverAnswers;
+        const sent = yield* Ref.get(dispatched);
+        assert.lengthOf(sent, 1);
+        const [message] = sent;
+        assert.deepInclude(message, {
+          type: "message.dispatch",
+          threadId: THREAD_A,
+          text: 'Sara answered your question ("Which port does the API use?"):\n\nPort 4000.\n\nContinue with this answer.',
+          dispatchMode: { type: "queue_after_active" },
+          createdBy: "agent",
+        });
+        assert.equal(
+          message?.type === "message.dispatch" && message.notification?.summary,
+          "Sara answered your question",
+        );
+      }),
+  );
+
+  it.effect("refuses to ask in a solo project", () =>
+    Effect.gen(function* () {
+      const root = yield* makeProjectFolder(false);
+      const { call } = yield* makeHarness({ workspaceRoot: root, startsTeam: false });
+      const solo = yield* call("team_ask_teammate", { to: "Sara", question: "Hi?" }).pipe(
+        Effect.flip,
+      );
+      assert.include(solo.message, "no teammates in a solo project");
     }),
   );
 

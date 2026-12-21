@@ -77,6 +77,8 @@ export function NoteItem(props: {
   const canReply = !done && !team.solo && (note.to === me || note.to === null || mine);
   const from = nameOf(team, note.from);
   const to = note.to === null ? "everyone" : note.to === me ? "you" : nameOf(team, note.to);
+  // A teammate's AI asked this for its user; the reply goes back into that chat.
+  const answering = note.question !== undefined && note.to === me && !team.solo;
 
   const run = (input: TeamNoteInput, failedTitle: string) => {
     setPending(true);
@@ -132,6 +134,11 @@ export function NoteItem(props: {
           </Badge>
         ) : null}
       </div>
+      {note.question === undefined || team.solo ? null : (
+        <p className="text-muted-foreground">
+          {`${mine ? "Asked from your chat" : `Question from ${from}'s chat`} “${note.question.chatTitle}”`}
+        </p>
+      )}
       {note.decision === null ? (
         <p className="whitespace-pre-wrap break-words text-foreground">{note.text}</p>
       ) : (
@@ -165,8 +172,8 @@ export function NoteItem(props: {
           <Input
             size="compact"
             className="min-w-40 flex-1"
-            placeholder="Reply"
-            aria-label="Your reply"
+            placeholder={answering ? "Your answer" : "Reply"}
+            aria-label={answering ? "Your answer" : "Your reply"}
             maxLength={TEAM_NOTE_LIMITS.text}
             value={reply}
             disabled={pending}
@@ -185,7 +192,7 @@ export function NoteItem(props: {
       <div className="flex flex-wrap items-center gap-1">
         {canReply && !replying ? (
           <Button size="compact" variant="ghost-muted" onClick={() => setReplying(true)}>
-            Reply
+            {answering ? "Answer" : "Reply"}
           </Button>
         ) : null}
         {canDone ? (

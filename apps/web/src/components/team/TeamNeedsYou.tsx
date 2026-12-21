@@ -1,6 +1,8 @@
-// team-layer: "Needs you" on Team home: your chats that wait, plan decisions, and work to check.
+// team-layer: "Needs you" on Team home: your chats that wait, teammates' questions, plan decisions,
+// and work to check.
 import { taskPullRequest, tasksToCheck } from "@t3tools/client-runtime/state/teamBoard";
 import { teamMemberName } from "@t3tools/client-runtime/state/teamMarkers";
+import { teamQuestionsForMe } from "@t3tools/client-runtime/state/teamNotes";
 import {
   teamDecisionsWaiting,
   teamDecisionsWaitingText,
@@ -57,6 +59,13 @@ export function TeamNeedsYou(props: {
       detail: chat.title,
       ready: false,
       action: { label: "Answer", run: () => props.openChat(chat.id) },
+    })),
+    ...teamQuestionsForMe(team).map((note) => ({
+      key: note.noteId,
+      title: `${teamMemberName(team, note.from)} asked you a question`,
+      detail: note.text,
+      ready: false,
+      action: null,
     })),
     ...(decisions === null
       ? []

@@ -5,7 +5,6 @@
  */
 import {
   OrchestrationV2ThreadLaunchWorkspaceStrategy,
-  OrchestratorMcpFailure,
   TeamTaskId,
   TeamTaskStatus,
   ThreadId,
@@ -15,42 +14,11 @@ import * as McpSchema from "effect/ai/McpSchema";
 import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
 
-import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
+import { TeamAskTeammateTool } from "./askTool.ts"; // team-layer
+import { dependencies, NotInTeamResult, TeamToolFailure } from "./toolBase.ts";
 
-// The caller checks (`McpToolAccess`) read the calling thread.
-const dependencies = [
-  McpInvocationContext.McpInvocationContext,
-  ThreadManagementService.ThreadManagementService,
-];
-
-/** A problem the agent can fix or report, shown to it as is. */
-export class TeamToolError extends Schema.TaggedError<TeamToolError>()("TeamToolError", {
-  detail: Schema.String,
-}) {
-  override get message(): string {
-    return this.detail;
-  }
-}
-
-/** A server-side failure; the cause stays out of the agent's view. */
-export class TeamToolFailedError extends Schema.TaggedError<TeamToolFailedError>()(
-  "TeamToolFailedError",
-  { operation: Schema.String, cause: Schema.Defect() },
-) {
-  override get message(): string {
-    return `Team ${this.operation} failed on the server.`;
-  }
-}
-
-// `OrchestratorMcpFailure`: a caller the tool refuses (not a T3 chat, or its run is not live).
-const TeamToolFailure = Schema.Union([TeamToolError, TeamToolFailedError, OrchestratorMcpFailure]);
-
-export const NotInTeamResult = Schema.Struct({
-  inTeam: Schema.Literal(false),
-  message: Schema.String,
-});
-export type NotInTeamResult = typeof NotInTeamResult.Type;
+export { NotInTeamResult, TeamToolError, TeamToolFailedError } from "./toolBase.ts";
 
 const ClaimSummary = Schema.Struct({
   who: Schema.String,
@@ -391,4 +359,5 @@ export const TeamToolkit = Toolkit.make(
   TeamSavePlanTool,
   TeamPartsTool,
   TeamAssignPartTool,
+  TeamAskTeammateTool,
 );
