@@ -1,0 +1,109 @@
+# Beta test guide (December 21 Beta)
+
+This guide walks you through everything new in this Beta, plus the main features of Elbo, in the order they make sense. **Part 1** you do alone (about 45 minutes). **Part 2** needs a friend on their own computer (about 1 hour 15 minutes).
+
+How to report:
+
+- Each step says what you should **see**. When something doesn't match, is confusing or breaks, write down the step number and what happened, and take a picture of the Elbo window.
+- Pictures must never show an email, a password, a code or an invite link.
+- Button names may differ slightly from what's written here. If you can't find one, that's worth reporting too.
+
+---
+
+## Part 0: Install the Beta
+
+1. Go to github.com/MouhssineElBoumshouli/elbo/releases and download the newest `Elbo-…-x64.exe` (marked **Pre-release**). If Elbo is already installed, you can instead click **Update** in the app (or **Check for updates**), then click it again to restart.
+2. If Windows shows **Windows protected your PC**, click **More info**, then **Run anyway**.
+3. **See:** Elbo opens. If it's a fresh install: "Welcome to Elbo".
+
+---
+
+## Part 1: On your own
+
+### A. Your AIs
+
+4. Open **Setup**. **See:** each AI (Claude, Codex, Antigravity…) with **Ready**, or **Set up**. Set up at least one you pay for (two is better for step 9).
+5. Also in Setup: **Git** and **GitHub CLI** should say **Ready**. If not, click **Install**, then **Sign in** with your GitHub account.
+
+### B. Chats
+
+6. Pick a small test folder (make one with a text file in it) and start a chat: "Make a file hello.txt that says hi." **See:** the AI does it, and you can follow its work in the chat.
+7. While a chat is working, look at the sidebar. **See:** it shows under **Running**. When the AI asks you something or waits for approval, it shows under **Needs you**.
+8. Press **Ctrl+K**. **See:** a search box for chats, projects, profiles and actions. Type part of a chat's name and open it.
+9. **Switch AI in the middle of a chat:** in an existing chat, pick another AI from the AI/model picker under the message box, then ask "What did we just do?" **See:** the new AI knows what happened before, because Elbo passed the conversation over.
+
+### C. Profiles (School, Personal, Work…)
+
+10. At the top of the sidebar, open the profile menu and choose **New profile…**. Make "School" with a color and a picture. Make a second one, "Personal".
+11. Right-click a chat (or open its **…** menu) and use **Move to** to put it in "School". **See:** switching profiles shows only that profile's chats and projects.
+12. Open the profile menu and choose **Sort chats into profiles…**. **See:** the AI suggests a sorting; click **Check the sorting**, then **Use this sorting** if you like it.
+13. Open a chat. **See:** the open chat has the profile's color. Press **Ctrl+K** and type a profile name. **See:** you can switch profiles from there.
+
+### D. Computer use and the built-in browser
+
+14. In a Codex or Claude chat, ask: "Open Notepad and type hello." **See:** the AI asks for permission, then controls the app. It must not need the Codex desktop app installed.
+15. Open Elbo's built-in browser and try signing into Google there. **See:** Elbo explains that Google blocks sign-in inside apps, and offers to open your normal browser instead.
+
+### E. Plans and the task board
+
+16. Open your test project's page (click the project in the sidebar, or **Ctrl+K**, then **Plan the next part**). Click **Start with a plan**. Answer the questions (**I don't know, you choose** is fine), pick a size, then **Write the plan**. **See:** after a few minutes, a plan with its parts, **Done when** checks, and decisions with plain explanations (**Explain this to me**).
+17. Save the plan. **See:** the exact files it will save, and "your other changes stay on this computer".
+18. On the project page, look at **Parts** (the task board). **See:** the plan's parts as cards. Click **Add task** to add one yourself. Click **Start** on a part. **See:** a chat opens already knowing what that part is about.
+
+---
+
+## Part 2: With a friend
+
+You both need Part 0 done and GitHub CLI **Ready** (step 5). Use a small test project with nothing private in it.
+
+### F. Make a team project
+
+19. **You:** on your test project's page, under **Working with others?**, click **Make this a team project**, read "What will happen", then confirm. **See:** within a minute, it becomes a team project, with a **private** GitHub repo.
+20. **You:** under **Invite a teammate**, type your friend's GitHub username and click **Invite**. **See:** "Invite sent to …".
+21. **Friend:** press **Ctrl+K**, choose **Join a team**, find your invite under **Invites waiting for you**, and click **Accept and open**. **See:** the project opens with both your names under **People** within a minute.
+
+### G. The project page
+
+22. **Both:** open the project page. **See:** at the top, the **Goal** (from the plan). Below it, the **Coordinator** card and **Parts**. On the side, **Instructions** (rules every chat follows), **Decisions** (newest first) and **People**.
+23. **Friend:** open the pull requests button. **See:** only this project's pull requests, not hundreds from strangers. (This was the bug your friend hit.)
+
+### H. Claims and notes
+
+24. **You:** start a chat that changes a file, for example "Create index.html with a heading Test." Leave it open.
+25. **Friend:** start a chat that changes the same file: "Change the heading in index.html to Hello." **See:** Elbo pauses and says you're working on it, with choices such as **Wait**, **Find another way**, **Go anyway** and **Ask**. Try **Ask**. **You:** answer it.
+26. **Friend:** under **Notes**, write a note to you and add it. **You:** **see** it within a minute, and reply.
+
+### I. The coordinator (new)
+
+27. **You:** on the project page, click **Start the coordinator**. **See:** a new chat starts by itself asking where each part stands, and the AI answers in plain words: what's done, in progress, waiting, and what it would start next.
+28. Tell it: "Yes, start <one part it suggests>." **See:** it starts a new chat for that part, and that part on the board shows it as in progress, with you as owner.
+29. Ask it to start a part that depends on another unfinished part. **See:** it refuses and says why.
+30. Go back to the project page. **See:** the card now shows the coordinator's title, a status (**Working**, **Needs you** or **Ready**) and **Open coordinator**.
+
+### J. Send a copy of a chat (new)
+
+31. **You:** right-click a chat in the sidebar (or its **…** menu), choose **Send a copy to…**, then your friend's name. **See:** "Copy sent to … They'll get a note about it."
+32. **Friend:** **see** a note saying you sent a copy. Open the project page. **See:** **Shared with you**, with the chat's title, from you, and when.
+33. **Friend:** click **Open as a new chat**. **See:** a new chat where the AI briefly says where your chat stands and what's left, without you explaining anything.
+
+### K. Ask a teammate a question (new)
+
+34. **You:** in a chat in the team project, write: "@<friend's name> which color should the heading be?" **See:** the AI says it asked them and that the answer will come back here.
+35. **Friend:** on the project page, **see** under **Needs you** that you asked a question. Under **Notes**, the note shows "Question from …'s chat". Type an answer and click **Answer**.
+36. **You:** within about a minute, **see** the answer arrive in your chat as a new message, and the AI continue with it.
+37. **You:** ask another question. **Friend:** this time mark it done without answering. **You:** **see** your chat told that the question was closed without an answer.
+
+### L. Join a chat live (new)
+
+38. **You:** install Tailscale (free) from tailscale.com/download and sign in (Google works). Your friend doesn't need it.
+39. **You:** open a chat's **…** menu and choose **Invite to this chat…**. **See:** either a link, or a clear message saying what Tailscale still needs (HTTPS or Funnel switched on in Tailscale's settings), with a link to fix it. Fix it and try again.
+40. **You:** click **Send the link to <friend>** (or copy the link and send it yourself).
+41. **Friend:** open the link in a browser and type your name. **See:** the chat, updating live as your AI works.
+42. **Friend:** type a message. **You:** **see** it waiting with **Send** and **Dismiss**. Click **Send**. **See:** your AI answers it, and your friend sees that live.
+43. **You:** click **Close invite**. **Friend:** **see** that you can't see the chat anymore.
+
+---
+
+## Afterwards
+
+44. Send Mouhssine (or paste into the Elbo chat) the step numbers that failed or confused you, with pictures. Say which AI each of you used.
