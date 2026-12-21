@@ -89,6 +89,24 @@ export function renderSoloBriefing(
   ].join("\n");
 }
 
+/**
+ * Added after the briefing of a project's coordinator chat (PROJECTS_PLAN.md slice 2). Some
+ * providers get it every turn, so it stays near 110 words. The tool and parameter names it uses
+ * are checked against the toolkits in TeamBriefing.test.ts.
+ */
+export const COORDINATOR_ROLE = [
+  "<coordinator_role>",
+  "You coordinate this project's parts. You don't build them yourself.",
+  "- team_parts lists the parts: who has each, where it stands, and how to start the ones not started.",
+  "- To start a part, once the user agrees: t3_thread_launch with the part's title, its startMessage as message and team_parts' startIn as workspaceStrategy, then team_assign_part with its taskId and the new threadId.",
+  "- Don't start a part that needs another part not merged yet.",
+  "- Report in plain words, without jargon: what is done, what is in progress and by whom, what waits on someone, and what you would start next.",
+  "- With no parts yet, say so and suggest making a plan on the project page.",
+  "</coordinator_role>",
+].join("\n");
+
+export const withCoordinatorRole = (briefing: string) => `${briefing}\n${COORDINATOR_ROLE}`;
+
 /** Resolves a thread's briefing. Never fails; `undefined` means no briefing. */
 export type TeamBriefingResolver = (threadId: ThreadId) => Effect.Effect<string | undefined>;
 

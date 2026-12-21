@@ -25,10 +25,12 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 
+import { TeamCoordinators } from "../../../team/projects/TeamCoordinators.ts";
 import {
   installTeamBriefingResolver,
   renderSoloBriefing,
   renderTeamBriefing,
+  withCoordinatorRole,
 } from "../../../team/TeamBriefing.ts";
 import { makeTeamResolver } from "./resolve.ts";
 
@@ -39,6 +41,7 @@ export const makeTeamBriefingResolver = Effect.gen(function* () {
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const path = yield* Path.Path;
   const fs = yield* FileSystem.FileSystem;
+  const coordinators = yield* TeamCoordinators;
   /** The last briefing each thread got; only "not in a team" removes it. */
   const lastBriefing = new Map<ThreadId, string>();
   const reuseLast = (threadId: ThreadId) => Effect.sync(() => lastBriefing.get(threadId));
@@ -70,12 +73,17 @@ export const makeTeamBriefingResolver = Effect.gen(function* () {
             rulebookPath: yield* pointer(TEAM_RULEBOOK_FILE_NAME),
             planPath: yield* pointer("plan.md"),
           };
-          if (solo) return renderSoloBriefing(pointers);
-          return renderTeamBriefing({
-            teamName: teamFile.name,
-            memberName: member.displayName,
-            ...pointers,
-          });
+          const briefing = solo
+            ? renderSoloBriefing(pointers)
+            : renderTeamBriefing({
+                teamName: teamFile.name,
+                memberName: member.displayName,
+                ...pointers,
+              });
+          // team-layer: the project's coordinator chat (PROJECTS_PLAN.md slice 2).
+          return (yield* coordinators.isCoordinator(threadId))
+            ? withCoordinatorRole(briefing)
+            : briefing;
         }),
       ),
       Effect.timeoutOption(BRIEFING_TIMEOUT),

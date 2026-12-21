@@ -48,6 +48,7 @@ import { toProjectPaths } from "./paths.ts";
 import { isSharedPath, readDoNotTouch, readSharedFiles } from "./rulebook.ts";
 import { fromService, makeTeamResolver, type TeamContext } from "./resolve.ts";
 import { savePlanFor } from "./savePlan.ts"; // team-layer
+import { partToolsFor } from "./parts.ts"; // team-layer: the coordinator
 import { TeamPlanSave } from "../../../team/planning/planSaveService.ts"; // team-layer
 import {
   type NotInTeamResult,
@@ -200,6 +201,7 @@ const make = Effect.gen(function* () {
     );
 
   const soloHolders = yield* makeSoloHolders;
+  const partTools = partToolsFor({ teams, orchestrator, git, namesOf }); // team-layer: the coordinator
 
   /** Where each claiming thread's work is, looked up once per thread. */
   const makeWhereOf = (context: TeamContext) => {
@@ -764,6 +766,10 @@ const make = Effect.gen(function* () {
     team_save_plan: McpToolAccess.actsAsCaller((input) =>
       inTeam((context) => savePlan(context, input)),
     ),
+    team_parts: McpToolAccess.readsAsCaller(() => inTeam(partTools.parts)), // team-layer
+    team_assign_part: McpToolAccess.actsAsCaller((input) =>
+      inTeam((context) => partTools.assign(context, input)),
+    ), // team-layer
   } satisfies McpToolAccess.Handlers<typeof TeamToolkit.tools>;
 });
 

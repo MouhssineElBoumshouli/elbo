@@ -4,6 +4,7 @@ import {
   type TeamProjectDecision,
   TeamPlanBrief,
   type TeamProjectOverviewResult,
+  type ThreadId,
 } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -44,6 +45,7 @@ export function projectOverview(input: {
   readonly planText: string | null;
   readonly rulebook: string | null;
   readonly decisions: ReadonlyArray<MemoryEntry>;
+  readonly coordinatorThreadId: ThreadId | null;
 }): TeamProjectOverviewResult {
   const brief = Option.getOrNull(
     input.planText === null ? Option.none() : decodeBrief(input.planText),
@@ -60,5 +62,6 @@ export function projectOverview(input: {
         return decision === null ? [] : [decision];
       })
       .toSorted((a, b) => b.file.localeCompare(a.file)),
+    coordinatorThreadId: input.coordinatorThreadId,
   };
 }

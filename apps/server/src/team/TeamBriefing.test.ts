@@ -1,9 +1,14 @@
 import { ThreadId } from "@t3tools/contracts";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
+import * as Tool from "effect/ai/Tool";
 
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
+import { ProjectToolkit } from "../mcp/toolkits/project/tools.ts";
+import { TeamPart, TeamPartsResult, TeamToolkit } from "../mcp/toolkits/team/tools.ts";
 import {
+  COORDINATOR_ROLE,
+  withCoordinatorRole,
   TEAM_BRIEFING_MAX_NAME_LENGTH,
   TEAM_BRIEFING_TOKEN_BUDGET,
   installTeamBriefingResolver,
@@ -152,4 +157,41 @@ describe("readTeamBriefing", () => {
       assert.isUndefined(yield* readTeamBriefing(threadId));
     }),
   );
+});
+
+describe("the coordinator role", () => {
+  const parametersOf = (tool: Tool.Any) =>
+    Object.keys(
+      (Tool.getJsonSchema(tool) as { readonly properties?: Record<string, unknown> }).properties ??
+        {},
+    );
+
+  it("comes after the briefing and stays short enough to resend every turn", () => {
+    const briefing = renderSoloBriefing({ rulebookPath: null, planPath: null });
+    const both = withCoordinatorRole(briefing);
+    assert.isTrue(both.startsWith(`${briefing}\n<coordinator_role>`));
+    assert.isTrue(both.endsWith("</coordinator_role>"));
+    assert.isAtMost(COORDINATOR_ROLE.split(/\s+/u).length, 120);
+  });
+
+  it("names tools and parameters that exist, and fields team_parts returns", () => {
+    assert.includeMembers(parametersOf(ProjectToolkit.tools.t3_thread_launch), [
+      "title",
+      "message",
+      "workspaceStrategy",
+    ]);
+    assert.includeMembers(parametersOf(TeamToolkit.tools.team_assign_part), ["taskId", "threadId"]);
+    assert.isDefined(TeamToolkit.tools.team_parts);
+    assert.includeMembers(Object.keys(TeamPartsResult.fields), ["parts", "startIn"]);
+    assert.includeMembers(Object.keys(TeamPart.fields), ["taskId", "startMessage"]);
+    for (const name of [
+      "team_parts",
+      "t3_thread_launch",
+      "team_assign_part",
+      "startMessage",
+      "startIn",
+    ]) {
+      assert.include(COORDINATOR_ROLE, name);
+    }
+  });
 });

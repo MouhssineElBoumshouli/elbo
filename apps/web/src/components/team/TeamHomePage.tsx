@@ -1,6 +1,6 @@
 /**
  * team-layer: the Team home / Today workspace overview (team/UI_PLAN.md slice 4); for a team
- * it is the project page (PROJECTS_PLAN.md slice 1): goal, parts, instructions and decisions.
+ * it is the project page (PROJECTS_PLAN.md slices 1-2): goal, coordinator, parts and the brief.
  * Studio-grade command center: header with 1-click project switcher, status metrics strip,
  * active & recent chats, and clean two-column collaboration cards.
  */
@@ -14,7 +14,6 @@ import {
   ActivityIcon,
   BellDotIcon,
   BookMarkedIcon,
-  FolderGit2Icon,
   HouseIcon,
   MessageSquareIcon,
   MessageSquarePlusIcon,
@@ -48,6 +47,9 @@ import { TeamPeople } from "./TeamPeople";
 import { TeamMergingList } from "./TeamMerging";
 import { TeamVersionDone } from "./TeamVersionDone";
 import { InviteTeammate } from "./onboarding/InviteTeammate";
+import { CoordinatorCard } from "./projects/CoordinatorCard";
+import { TeamProjectPicker } from "./TeamProjectPicker";
+import { projectChatsById } from "./projects/coordinatorState";
 import { ProjectColumns, ProjectGoal } from "./projects/ProjectBrief";
 import { useProjectOverview } from "./projects/useProjectOverview";
 import { MakeTeamProject } from "./onboarding/MakeTeamProject";
@@ -80,7 +82,7 @@ export function TeamHomePage(props: {
   const team = projectTeam?.team ?? null;
   const pathPrefix = projectTeam?.pathPrefix ?? "";
   const solo = team === null || team.solo;
-  const overview = useProjectOverview(environmentId, team);
+  const overview = useProjectOverview(environmentId, projectId, team);
 
   const projectRefs = [{ environmentId, projectId }];
   const shells = useThreadShellsForProjectRefs(projectRefs);
@@ -100,6 +102,7 @@ export function TeamHomePage(props: {
         completedAt: shell.latestRun?.completedAt ?? null,
       } satisfies TeamHomeChat,
     }));
+  const chatsById = projectChatsById(chats);
 
   const visit = useLastVisit(environmentId, projectId);
   const catchUp = buildCatchUp({
@@ -197,34 +200,15 @@ export function TeamHomePage(props: {
 
               <div className="flex flex-wrap items-center gap-2">
                 {envProjects.length > 1 ? (
-                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <FolderGit2Icon className="size-3.5 shrink-0" aria-hidden />
-                    <span className="sr-only">Switch project</span>
-                    <select
-                      aria-label="Switch project"
-                      value={projectId}
-                      onChange={(event) => switchProject(event.target.value as ProjectId)}
-                      className="h-7 max-w-56 cursor-pointer rounded-md border border-border bg-card px-2 text-xs font-medium text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40"
-                    >
-                      {realProjects.map((entry) => {
-                        const entryTeam = findProjectTeam(teams, entry.id)?.team;
-                        const label =
-                          entryTeam && !entryTeam.solo ? `${entry.title} (Team)` : entry.title;
-                        return (
-                          <option key={entry.id} value={entry.id}>
-                            {label}
-                          </option>
-                        );
-                      })}
-                      {envProjects
-                        .filter((entry) => isScratchProject(entry, scratchRoot))
-                        .map((entry) => (
-                          <option key={entry.id} value={entry.id}>
-                            {entry.title} (Scratch)
-                          </option>
-                        ))}
-                    </select>
-                  </label>
+                  <TeamProjectPicker
+                    projectId={projectId}
+                    projects={realProjects}
+                    scratchProjects={envProjects.filter((entry) =>
+                      isScratchProject(entry, scratchRoot),
+                    )}
+                    teams={teams}
+                    onSwitch={switchProject}
+                  />
                 ) : null}
                 {solo && !currentIsScratch ? (
                   <MakeTeamProject
@@ -265,6 +249,12 @@ export function TeamHomePage(props: {
             {solo ? null : <TeamLatestBanner environmentId={environmentId} projectId={projectId} />}
 
             <ProjectColumns state={overview}>
+              <CoordinatorCard
+                environmentId={environmentId}
+                projectId={projectId}
+                overview={overview}
+                chats={chatsById}
+              />
               {team === null || solo ? null : (
                 <TeamNeedsYou
                   team={team}
@@ -280,14 +270,7 @@ export function TeamHomePage(props: {
                   environmentId={environmentId}
                   projectId={projectId}
                   team={team}
-                  chats={
-                    new Map(
-                      chats.map(({ shell, chat }) => [
-                        shell.id,
-                        { id: shell.id, working: chat.working, awaitsYou: chat.awaitsYou },
-                      ]),
-                    )
-                  }
+                  chats={chatsById}
                   openChat={openChat}
                   openPullRequests={openPullRequests}
                 />

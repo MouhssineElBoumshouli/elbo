@@ -1,3 +1,14 @@
+## 2026-12-21: Projects, slice 2: the coordinator
+
+From `team/PROJECTS_PLAN.md`. A team project's page has a Coordinator card: one chat per project, on this computer, that lists the parts, starts a chat for a part when the user agrees, ties that chat to the part, and says in plain words where each part stands.
+
+- **Task start text moved to contracts** (own commit before this one) so the server builds the same first message as the board's Start button.
+- **Two agent tools** (`mcp/toolkits/team/parts.ts`, pure shaping and refusals plus a small shell): `team_parts` lists every part oldest first with its first chat message when not started, plus `startIn`: the workspace to launch a part's chat in (its own worktree from `origin/HEAD`'s branch, else the checkout's branch), so the model copies it instead of guessing a branch name; `team_assign_part` links a part to a chat in the same project on this computer and makes the caller its owner. It refuses a missing or done part, a part already linked to a chat that still exists, and a chat that is missing or in another project.
+- **The coordinator store**: `<stateDir>/team/coordinators.json` (`team/projects/coordinators.ts` pure, `TeamCoordinators.ts` the service). New request `team.setCoordinator`. `team.projectOverview` now takes `projectId` and returns `coordinatorThreadId`.
+- **The role**: the coordinator chat's briefing gets a `<coordinator_role>` block (`COORDINATOR_ROLE` in `TeamBriefing.ts`). A test checks its tool, parameter and field names against the toolkits.
+- **The card** (`web/.../projects/CoordinatorCard.tsx`): "Start the coordinator" when there is none (or its chat is gone), else its title, a status (Working, Needs you, Ready) and "Open coordinator".
+- **Checked:** unit tests for the new pure code, a tool test through the real toolkit, screen tests for both card states, all server team tests, team screen tests, typecheck of server, web, client runtime and contracts, lint, knip, i18n. Dry runs of the role text on Codex (gpt-6-luna, read-only, simulated `team_parts` result): "where are we" gave a plain report and no calls; "start the events calendar" made `t3_thread_launch` with the part's title, startMessage and startIn, then `team_assign_part`; "start sign-up" refused because it needs two parts not merged. That tests the instructions, not the tool plumbing: a live coordinator turn in the app is still to do. The Team page's project picker moved to `TeamProjectPicker.tsx` to keep the page under 400 lines.
+
 ## 2026-12-20: Projects, slice 1: the project page
 
 From `team/PROJECTS_PLAN.md`. For a team project, Team home is now the project page.

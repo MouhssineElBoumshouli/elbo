@@ -572,6 +572,66 @@ describe("team toolkit", () => {
     }),
   );
 
+  // team-layer: the coordinator (PROJECTS_PLAN.md slice 2).
+  it.effect("lists the parts and ties a part to the chat started for it, once", () =>
+    Effect.gen(function* () {
+      const root = yield* makeProjectFolder(true);
+      const { call, teams } = yield* makeHarness({ workspaceRoot: root });
+      yield* call("team_status", {});
+      const [owner] = yield* teams.listMembers(TEAM_ID);
+      const login = yield* teams.createTask({
+        teamId: TEAM_ID,
+        actorMemberId: owner!.memberId,
+        title: "Login",
+        note: "From the plan · Week 1",
+        paths: ["app/users"],
+      });
+      const [listed] = inTeam(yield* call("team_parts", {})).parts;
+      assert.deepEqual(
+        { ...listed, startMessage: listed?.startMessage?.split("\n")[0] },
+        {
+          taskId: login.taskId,
+          title: "Login",
+          status: "todo",
+          owner: null,
+          chat: null,
+          paths: ["app/users"],
+          detail: "Week 1",
+          startMessage: "Our task: Login",
+        },
+      );
+
+      const assigned = inTeam(
+        yield* call("team_assign_part", { taskId: login.taskId, threadId: THREAD_B }),
+      );
+      assert.deepEqual(
+        { owner: assigned.owner, chat: assigned.chat, startMessage: assigned.startMessage },
+        { owner: ME, chat: { threadId: THREAD_B }, startMessage: null },
+      );
+      assert.deepEqual(
+        (yield* teams.getTask(TEAM_ID, login.taskId)).pipe(Option.map((task) => task.thread)),
+        Option.some({ environmentId: ENVIRONMENT_ID, threadId: THREAD_B }),
+      );
+      // Calling again for the same chat is fine; another chat for the same part is not.
+      inTeam(yield* call("team_assign_part", { taskId: login.taskId, threadId: THREAD_B }));
+      const second = yield* call("team_assign_part", {
+        taskId: login.taskId,
+        threadId: THREAD_C,
+      }).pipe(Effect.flip);
+      assert.include(second.message, "already has its own chat");
+      const poster = yield* teams.createTask({
+        teamId: TEAM_ID,
+        actorMemberId: owner!.memberId,
+        title: "Poster",
+      });
+      const missing = yield* call("team_assign_part", {
+        taskId: poster.taskId,
+        threadId: ThreadId.make("thread-nowhere"),
+      }).pipe(Effect.flip);
+      assert.include(missing.message, "No chat with that threadId");
+    }),
+  );
+
   it.effect("saves a handoff with the working folder's commit, and caps its length", () =>
     Effect.gen(function* () {
       const project = yield* makeProjectFolder(false);

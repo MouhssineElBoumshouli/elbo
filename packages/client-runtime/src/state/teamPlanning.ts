@@ -30,6 +30,11 @@ export function createTeamPlanningAtoms<R, E>(
       // The files change outside the app (a pull, a teammate's decision), so each visit reads them.
       staleTimeMs: 0,
     }),
+    /** Makes a chat the project's coordinator on this computer (PROJECTS_PLAN.md slice 2). */
+    setCoordinator: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:set-coordinator",
+      tag: WS_METHODS.teamSetCoordinator,
+    }),
     /** The next question before a plan, or null once the AI knows enough. */
     ask: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:plan-ask",

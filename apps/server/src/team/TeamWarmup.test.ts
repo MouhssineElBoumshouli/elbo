@@ -22,6 +22,7 @@ import * as Ref from "effect/Ref";
 import { makeTeamBriefingResolver } from "../mcp/toolkits/team/briefing.ts";
 import * as TeamHost from "./state/TeamHost.ts";
 import { renderTeamBriefing } from "./TeamBriefing.ts";
+import { TeamCoordinators } from "./projects/TeamCoordinators.ts";
 import * as TeamOrchestrator from "./teamOrchestrator.testkit.ts";
 import * as TeamService from "./TeamService.ts";
 import { makeTeamOrigin, testTeamServiceLayer, useTeamOrigin } from "./testing/teamState.ts";
@@ -98,6 +99,7 @@ const restartedServer = Effect.fn("restartedServer")(function* (options: {
   const dependencies = Layer.mergeAll(
     testTeamServiceLayer({ environmentId: ENVIRONMENT_ID, stateDirectory, host }),
     McpProviderSessions.layer,
+    Layer.mock(TeamCoordinators)({ isCoordinator: () => Effect.succeed(false) }),
     Layer.succeedContext(base),
   );
   const context = yield* Layer.build(TeamWarmup.layer.pipe(Layer.provideMerge(dependencies)));

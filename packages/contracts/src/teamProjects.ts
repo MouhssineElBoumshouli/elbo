@@ -1,12 +1,13 @@
 /**
- * The project page (fork-only, team/PROJECTS_PLAN.md slice 1): what a team project is for and
- * the instructions and decisions every agent on it follows, read from the team's `.team` folder.
+ * The project page (fork-only, team/PROJECTS_PLAN.md slices 1 and 2): what a team project is for,
+ * the instructions and decisions every agent on it follows, read from the team's `.team` folder,
+ * and its coordinator chat on this computer.
  */
 import * as Schema from "effect/Schema";
 
-import { TeamId } from "./team.ts";
+import { ProjectId, ThreadId } from "./baseSchemas.ts";
 
-export const TeamProjectOverviewInput = Schema.Struct({ teamId: TeamId });
+export const TeamProjectOverviewInput = Schema.Struct({ projectId: ProjectId });
 export type TeamProjectOverviewInput = typeof TeamProjectOverviewInput.Type;
 
 export const TeamProjectDecision = Schema.Struct({
@@ -29,11 +30,26 @@ export const TeamProjectOverviewResult = Schema.Struct({
   instructions: Schema.NullOr(Schema.String),
   /** Decisions still in force, newest number first; replaced ones are left out. */
   decisions: Schema.Array(TeamProjectDecision),
+  /** The project's coordinator chat on this computer, as last set; it may since be deleted. */
+  coordinatorThreadId: Schema.NullOr(ThreadId),
 });
 export type TeamProjectOverviewResult = typeof TeamProjectOverviewResult.Type;
 
 export class TeamProjectOverviewError extends Schema.TaggedError<TeamProjectOverviewError>()(
   "TeamProjectOverviewError",
+  { detail: Schema.String },
+) {
+  override get message(): string {
+    return this.detail;
+  }
+}
+
+/** Makes the chat the project's coordinator on this computer, in place of any earlier one. */
+export const TeamSetCoordinatorInput = Schema.Struct({ projectId: ProjectId, threadId: ThreadId });
+export type TeamSetCoordinatorInput = typeof TeamSetCoordinatorInput.Type;
+
+export class TeamCoordinatorError extends Schema.TaggedError<TeamCoordinatorError>()(
+  "TeamCoordinatorError",
   { detail: Schema.String },
 ) {
   override get message(): string {

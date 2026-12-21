@@ -1,6 +1,11 @@
-// team-layer: a team project's goal, instructions and decisions for its page (PROJECTS_PLAN.md
-// slice 1), read from the team's `.team` folder each time the page opens.
-import type { EnvironmentId, TeamFeedTeam, TeamProjectOverviewResult } from "@t3tools/contracts";
+// team-layer: a team project's goal, instructions, decisions and coordinator for its page
+// (PROJECTS_PLAN.md slices 1 and 2), read from the team's `.team` folder each time the page opens.
+import type {
+  EnvironmentId,
+  ProjectId,
+  TeamFeedTeam,
+  TeamProjectOverviewResult,
+} from "@t3tools/contracts";
 import { useEffect } from "react";
 
 import { useEnvironmentQuery } from "~/state/query";
@@ -17,11 +22,12 @@ const notesKey = (team: Pick<TeamFeedTeam, "notes">) =>
 
 export function useProjectOverview(
   environmentId: EnvironmentId,
+  projectId: ProjectId,
   team: TeamFeedTeam | null,
 ): ProjectOverviewState | null {
-  const teamId = team === null || team.solo ? null : team.teamId;
+  const teamProject = team !== null && !team.solo;
   const query = useEnvironmentQuery(
-    teamId === null ? null : teamPlanning.projectOverview({ environmentId, input: { teamId } }),
+    teamProject ? teamPlanning.projectOverview({ environmentId, input: { projectId } }) : null,
   );
   const key = team === null ? "" : notesKey(team);
   const { refresh } = query;
@@ -30,7 +36,7 @@ export function useProjectOverview(
     if (key !== "") refresh();
   }, [key, refresh]);
 
-  if (teamId === null) return null;
+  if (!teamProject) return null;
   if (query.data !== null) return { kind: "ready", overview: query.data };
   if (query.error !== null) return { kind: "failed", error: query.error };
   return { kind: "loading" };

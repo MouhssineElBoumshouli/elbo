@@ -18,6 +18,7 @@ const overview: TeamProjectOverviewResult = {
     who: index === 1 ? "unknown" : "Sam",
     date: index === 2 ? "2026-12-01" : null,
   })),
+  coordinatorThreadId: null,
 };
 
 it("shows the goal with its lead and deadline", async () => {

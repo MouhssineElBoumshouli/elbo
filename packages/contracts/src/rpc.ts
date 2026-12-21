@@ -572,9 +572,11 @@ import {
 } from "./teamPlanning.ts"; // team-layer
 import { TeamSortChatsError, TeamSortChatsInput, TeamSortChatsResult } from "./sidebarProfiles.ts"; // team-layer
 import {
+  TeamCoordinatorError,
   TeamProjectOverviewError,
   TeamProjectOverviewInput,
   TeamProjectOverviewResult,
+  TeamSetCoordinatorInput,
 } from "./teamProjects.ts"; // team-layer
 
 export const WS_METHODS = {
@@ -870,6 +872,7 @@ export const WS_METHODS = {
   // team-layer: planning a project (PLANNING_FEATURE_PLAN.md slice 4).
   teamSortChats: "team.sortChats",
   teamProjectOverview: "team.projectOverview", // team-layer: project page
+  teamSetCoordinator: "team.setCoordinator", // team-layer: the coordinator chat
   teamPlanAsk: "team.planAsk",
   teamPlanStart: "team.planStart",
   subscribeTeamPlan: "team.subscribePlan",
@@ -2847,6 +2850,12 @@ const WsTeamProjectOverviewRpc = Rpc.make(WS_METHODS.teamProjectOverview, {
   success: TeamProjectOverviewResult,
   error: Schema.Union([TeamProjectOverviewError, EnvironmentAuthorizationError]),
 });
+// team-layer: remembers the project's coordinator chat on this computer.
+const WsTeamSetCoordinatorRpc = Rpc.make(WS_METHODS.teamSetCoordinator, {
+  payload: TeamSetCoordinatorInput,
+  success: Schema.Void,
+  error: Schema.Union([TeamCoordinatorError, EnvironmentAuthorizationError]),
+});
 const WsTeamPlanAskRpc = Rpc.make(WS_METHODS.teamPlanAsk, {
   payload: TeamPlanAskInput,
   success: TeamPlanAskResult,
@@ -3254,6 +3263,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamSetupChooseRpc, // team-layer
   WsTeamSortChatsRpc, // team-layer
   WsTeamProjectOverviewRpc, // team-layer
+  WsTeamSetCoordinatorRpc, // team-layer
   WsTeamPlanAskRpc, // team-layer
   WsTeamPlanStartRpc, // team-layer
   WsSubscribeTeamPlanRpc, // team-layer

@@ -3,7 +3,13 @@
  * descriptions stay under 40 words and results stay short. A project without
  * `.team/team.json` gets a plain {@link NotInTeamResult}, not an error.
  */
-import { OrchestratorMcpFailure, TeamTaskStatus } from "@t3tools/contracts";
+import {
+  OrchestrationV2ThreadLaunchWorkspaceStrategy,
+  OrchestratorMcpFailure,
+  TeamTaskId,
+  TeamTaskStatus,
+  ThreadId,
+} from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import * as McpSchema from "effect/ai/McpSchema";
 import * as Tool from "effect/ai/Tool";
@@ -320,6 +326,60 @@ const TeamSavePlanTool = Tool.make("team_save_plan", {
   // Acts as the calling thread: outside MCP clients are not offered it.
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
+// team-layer: the coordinator's view of the project's parts (PROJECTS_PLAN.md slice 2).
+export const TeamPart = Schema.Struct({
+  taskId: TeamTaskId,
+  title: Schema.String,
+  status: TeamTaskStatus,
+  /** Display name. */
+  owner: Schema.NullOr(Schema.String),
+  /** Only a chat on this computer; a teammate's chat is not reachable from here. */
+  chat: Schema.NullOr(Schema.Struct({ threadId: ThreadId })),
+  paths: Schema.Array(Schema.String),
+  detail: Schema.NullOr(Schema.String),
+  /** Set only for a part not started yet: the first message of its chat. */
+  startMessage: Schema.NullOr(Schema.String),
+});
+export type TeamPart = typeof TeamPart.Type;
+
+export const TeamPartsResult = Schema.Struct({
+  parts: Schema.Array(TeamPart),
+  /** Pass as-is to `t3_thread_launch`; null when the project has no branch to start from. */
+  startIn: Schema.NullOr(OrchestrationV2ThreadLaunchWorkspaceStrategy),
+});
+export type TeamPartsResult = typeof TeamPartsResult.Type;
+
+const TeamPartsTool = Tool.make("team_parts", {
+  description:
+    "List this project's parts (team tasks), oldest first: status, owner, its chat on this computer, folders and details. startMessage is the first message for the chat of a part not started yet; startIn is the workspaceStrategy for that chat.",
+  success: Schema.Union([NotInTeamResult, TeamPartsResult]),
+  failure: TeamToolFailure,
+  dependencies,
+})
+  .annotate(Tool.Title, "Project parts")
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true)
+  .annotate(Tool.OpenWorld, false)
+  // Acts as the calling thread: outside MCP clients are not offered it.
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
+const TeamAssignPartTool = Tool.make("team_assign_part", {
+  description:
+    "After starting a part's chat with t3_thread_launch, link the part to that chat and make you its owner. Refused for a done part, one already linked to another chat, or a chat outside this project.",
+  parameters: Schema.Struct({ taskId: TeamTaskId, threadId: ThreadId }),
+  success: Schema.Union([NotInTeamResult, TeamPart]),
+  failure: TeamToolFailure,
+  dependencies,
+})
+  .annotate(Tool.Title, "Assign a part to a chat")
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true)
+  .annotate(Tool.OpenWorld, false)
+  // Acts as the calling thread: outside MCP clients are not offered it.
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
 export const TeamToolkit = Toolkit.make(
   TeamStatusTool,
   TeamPlanTool,
@@ -329,4 +389,6 @@ export const TeamToolkit = Toolkit.make(
   TeamMemorySearchTool,
   TeamSetupCheckTool,
   TeamSavePlanTool,
+  TeamPartsTool,
+  TeamAssignPartTool,
 );

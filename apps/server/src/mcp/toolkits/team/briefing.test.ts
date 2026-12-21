@@ -23,11 +23,13 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";
+import { TeamCoordinators } from "../../../team/projects/TeamCoordinators.ts";
 import type * as TeamHost from "../../../team/state/TeamHost.ts";
 import {
   readTeamBriefing,
   renderSoloBriefing,
   renderTeamBriefing,
+  withCoordinatorRole,
 } from "../../../team/TeamBriefing.ts";
 import * as TeamOrchestrator from "../../../team/teamOrchestrator.testkit.ts";
 import * as TeamService from "../../../team/TeamService.ts";
@@ -110,6 +112,8 @@ interface DependencyOptions {
   /** Start the team state on `origin` with this server as owner. Default true. */
   readonly startsTeam?: boolean;
   readonly host?: TeamHost.TeamHost["Service"];
+  /** THREAD_ID is its project's coordinator chat. */
+  readonly coordinator?: boolean;
 }
 
 const makeDependencies = (
@@ -126,6 +130,10 @@ const makeDependencies = (
     Layer.effectDiscard(seedThreadAndMcp(workspaceRoot, worktreePath)).pipe(
       Layer.provideMerge(TeamOrchestrator.layer),
     ),
+    Layer.mock(TeamCoordinators)({
+      isCoordinator: (threadId) =>
+        Effect.succeed(options.coordinator === true && threadId === THREAD_ID),
+    }),
     Layer.mock(ServerEnvironment.ServerEnvironment)({
       getEnvironmentId: Effect.succeed(ENVIRONMENT_ID),
       getDescriptor: Effect.succeed({
@@ -184,6 +192,17 @@ describe("team briefing resolver", () => {
       attachMcp();
       const root = yield* makeFolder({ team: true });
       assert.strictEqual(yield* briefingIn(root), EXPECTED);
+    }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+  );
+
+  it.effect("gives the coordinator chat its role after the briefing", () =>
+    Effect.gen(function* () {
+      attachMcp();
+      const root = yield* makeFolder({ team: true });
+      assert.strictEqual(
+        yield* briefingIn(root, null, { coordinator: true }),
+        withCoordinatorRole(EXPECTED),
+      );
     }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
   );
 

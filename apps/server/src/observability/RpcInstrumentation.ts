@@ -302,6 +302,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.teamSetupChoose]: "team", // team-layer
   [WS_METHODS.teamSortChats]: "team", // team-layer
   [WS_METHODS.teamProjectOverview]: "team", // team-layer
+  [WS_METHODS.teamSetCoordinator]: "team", // team-layer
   [WS_METHODS.teamPlanAsk]: "team", // team-layer
   [WS_METHODS.teamPlanStart]: "team", // team-layer
   [WS_METHODS.subscribeTeamPlan]: "team", // team-layer
