@@ -97,6 +97,7 @@ export * from "./teamMerging.ts"; // team-layer: merging help (MERGE_HELP_PLAN.m
 export * from "./teamSetup.ts"; // team-layer: Check my setup (WINDOWS_RELEASE_PLAN.md 4a)
 export * from "./sidebarProfiles.ts"; // team-layer: sidebar profiles
 export * from "./teamProjects.ts"; // team-layer: project page
+export * from "./teamTaskStart.ts"; // team-layer: a task's first chat message, for the board and the coordinator
 export * from "./teamPlanning.ts"; // team-layer: planning (PLANNING_FEATURE_PLAN.md)
 export * from "./teamOnboarding.ts"; // team-layer: the team flow without a terminal
 

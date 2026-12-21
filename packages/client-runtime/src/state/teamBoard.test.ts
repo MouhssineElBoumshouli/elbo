@@ -1,14 +1,7 @@
 import { type TeamFeedTeam, TeamMemberId, type TeamTask } from "@t3tools/contracts";
 import { assert, describe, it } from "@effect/vitest";
 
-import {
-  boardColumns,
-  boardHasPlan,
-  taskDetail,
-  tasksToCheck,
-  taskStartMessage,
-  waitsForFirstVersion,
-} from "./teamBoard.ts";
+import { boardColumns, boardHasPlan, tasksToCheck, waitsForFirstVersion } from "./teamBoard.ts";
 
 const ME = TeamMemberId.make("me");
 const SARA = TeamMemberId.make("sara");
@@ -54,20 +47,10 @@ describe("the task board", () => {
     assert.deepEqual(titles(tasksToCheck(team({ tasks, solo: true }))), []);
   });
 
-  it("knows a plan's task and shows its note without the mark", () => {
+  it("knows a board that holds a plan's tasks", () => {
     const planned = task("Login", { note: "From the plan · Week 1 · 6 h" });
     assert.isTrue(boardHasPlan(team({ tasks: [planned] })));
     assert.isFalse(boardHasPlan(team({ tasks: [task("A", { note: "By hand" })] })));
-    assert.strictEqual(taskDetail(planned), "Week 1 · 6 h");
-  });
-
-  it("starts a chat with the task, its folders and how to hand it over", () => {
-    const planned = task("Login", { note: "From the plan · Week 1", paths: ["app/users"] });
-    const message = taskStartMessage(planned, false);
-    assert.isTrue(message.startsWith("Our task: Login\nDetails: Week 1\nStay in: app/users\n"));
-    assert.include(message, "open a pull request");
-    assert.notInclude(taskStartMessage(planned, true), "pull request");
-    assert.include(message, "run the whole project");
   });
 
   it("holds the plan's code tasks until the first version runs", () => {
@@ -83,6 +66,5 @@ describe("the task board", () => {
       "Login",
     ]);
     assert.isFalse(waitsForFirstVersion(team({ tasks: [login] }), login));
-    assert.include(taskStartMessage(first, false), "Let's build the first version");
   });
 });

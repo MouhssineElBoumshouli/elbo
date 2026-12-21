@@ -1,21 +1,18 @@
 // team-layer: the task board on Team home / Today. Everything shown comes from the team feed; each
 // action is one `team.task` call and the feed brings the result back. Tasks also move by themselves
 // as their chat gets on (server: TeamTaskProgress.ts).
-import {
-  boardColumns,
-  boardHasPlan,
-  taskStartMessage,
-} from "@t3tools/client-runtime/state/teamBoard";
+import { boardColumns, boardHasPlan } from "@t3tools/client-runtime/state/teamBoard";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type {
-  EnvironmentId,
-  ProjectId,
-  TeamFeedTeam,
-  TeamTask,
-  TeamTaskInput,
+import {
+  type EnvironmentId,
+  type ProjectId,
+  taskStartMessage,
+  type TeamFeedTeam,
+  type TeamTask,
+  type TeamTaskInput,
 } from "@t3tools/contracts";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";

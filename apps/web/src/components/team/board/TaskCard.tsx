@@ -2,7 +2,6 @@
 import {
   TASK_STATUS_WORDS,
   TASK_STATUSES,
-  taskDetail,
   taskPullRequest,
   waitsForFirstVersion,
 } from "@t3tools/client-runtime/state/teamBoard";
@@ -11,7 +10,13 @@ import {
   holderInitials,
   teamMemberName,
 } from "@t3tools/client-runtime/state/teamMarkers";
-import type { TeamFeedTeam, TeamMemberId, TeamTask, TeamTaskStatus } from "@t3tools/contracts";
+import {
+  taskDetail,
+  type TeamFeedTeam,
+  type TeamMemberId,
+  type TeamTask,
+  type TeamTaskStatus,
+} from "@t3tools/contracts";
 import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 
