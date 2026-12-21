@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { canShareWithGuest } from "./guestShare.ts";
+import { canShareWithGuest, GUEST_SHARE_NEEDS_CONNECT } from "./guestShare.ts";
 
 describe("canShareWithGuest", () => {
   it("requires permission and the beta, and respects the environment's Connect policy", () => {
@@ -18,7 +18,8 @@ describe("canShareWithGuest", () => {
           limits: { connect: false },
         },
       }),
-    ).toBe(false);
+      // team-layer: in Elbo, Tailscale carries guests, so a Connect policy does not apply.
+    ).toBe(!GUEST_SHARE_NEEDS_CONNECT);
     expect(
       canShareWithGuest(true, {
         ...enabled,

@@ -1,3 +1,13 @@
+## 2026-12-21: Projects, slice 5: join live (invites over Tailscale)
+
+From `team/PROJECTS_PLAN.md`. Built on upstream's guest links, which already do one chat, live, with the guest's name, messages the owner sends or dismisses (kept: Mouhssine chose "approve each message"), and close in one click. They needed T3 Connect, which Elbo has off; Mouhssine chose Tailscale to carry the connection.
+
+- **Public address** (`apps/server/src/guest/publicHost.ts`, pure `publicHostPlan.ts`): when Connect has no hostname, Tailscale Funnel on port 8443 (not 443, where the owner may serve all of Elbo privately) publishes only `/guest`, `/api/guest`, `/assets` and the three icon/manifest files. Nothing else (no `/ws`, no other `/api`). Funnel starts when an invite is made and turns off when none is open (checked every 30 s, and at startup and shutdown). Guest requests compare against a cached host, never a `tailscale` call. The parsed Tailscale status gains `funnelEnabled`.
+- **Plain failures** with a link: Tailscale missing (the invited person doesn't need it), not running or signed out, HTTPS off, Funnel not allowed, other.
+- **On by default** in Elbo (`guestSharingEnabled` default true; no Connect denial while cloud is off). Nothing is public until someone makes an invite.
+- **Wording and invite by name**: "Invite to this chat…"; in a team project the dialog can send the link to a teammate as a team note, with a warning that anyone who sees the team notes could open it first.
+- **Checked:** pure tests for the Funnel arguments (paths, port, on/off), status → failure mapping, the service with a fake `tailscale`, guest service tests on the new host, screen tests for the dialog; server guest/team tests (493), typecheck, lint, knip, i18n. Not done: a real Funnel run (no Tailscale on this machine, and it must not be exposed during development); needs a built app or the desktop app. Known: anything else the owner already serves on port 8443 would also be public; `/assets` includes source maps.
+
 ## 2026-12-21: Projects, slice 4: ask a teammate a question
 
 From `team/PROJECTS_PLAN.md`. In a team project's chat, the user writes "@Sara …" (plain text) or asks the AI to check with someone; the AI asks through a team note; Sara answers under the note; the answer comes back into the asking chat as a message and the AI continues.

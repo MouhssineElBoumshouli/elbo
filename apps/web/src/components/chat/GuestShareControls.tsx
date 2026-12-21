@@ -41,6 +41,14 @@ import { buildExpandedImagePreview, type ExpandedImagePreview } from "./Expanded
 import { GuestMessageAttachments } from "./GuestMessageAttachments";
 import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
 import { guestShareDialogThreadAtom } from "./guestShareDialogState";
+import { GuestShareFailure, SendInviteToTeammates } from "../team/projects/GuestInvite"; // team-layer
+import {
+  INVITE_CLOSE_LABEL,
+  INVITE_DESCRIPTION,
+  INVITE_TITLE,
+  type InviteFailure,
+  inviteFailure,
+} from "../team/projects/guestInvite.logic"; // team-layer
 
 function useThreadGuestShare(threadRef: ScopedThreadRef | null): ThreadGuestShare | null {
   return useQuietThreadProjection(threadRef)?.projection.thread.guestShare ?? null;
@@ -62,7 +70,7 @@ type CreateState =
   | { readonly status: "idle" }
   | { readonly status: "creating" }
   | { readonly status: "created"; readonly url: string }
-  | { readonly status: "failed"; readonly message: string };
+  | { readonly status: "failed"; readonly failure: InviteFailure }; // team-layer: with a help link
 
 function GuestShareDialog({
   threadRef,
@@ -102,11 +110,7 @@ function GuestShareDialog({
       setState({ status: "idle" });
       return;
     }
-    const error = squashAtomCommandFailure(result);
-    setState({
-      status: "failed",
-      message: error instanceof Error ? error.message : gt`Could not create a guest link.`,
-    });
+    setState({ status: "failed", failure: inviteFailure(squashAtomCommandFailure(result)) }); // team-layer
   };
 
   return (
@@ -118,30 +122,27 @@ function GuestShareDialog({
     >
       <DialogPopup className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            <T>Share with guest</T>
-          </DialogTitle>
-          <DialogDescription>
-            <T>
-              The guest sees the thread as you do, including command output and the agent&apos;s
-              reasoning. Each message they send waits for you.
-            </T>
-          </DialogDescription>
+          {/* team-layer: Elbo's wording (PROJECTS_PLAN.md slice 5) */}
+          <DialogTitle>{INVITE_TITLE}</DialogTitle>
+          <DialogDescription>{INVITE_DESCRIPTION}</DialogDescription>
         </DialogHeader>
         <DialogPanel>
           {state.status === "created" ? (
-            <div className="flex items-center gap-2">
-              <Input
-                readOnly
-                aria-label={gt`Guest link`}
-                value={state.url}
-                onFocus={(event) => event.currentTarget.select()}
-              />
-              <Button size="sm" variant="outline" onClick={() => copyToClipboard(state.url)}>
-                {isCopied ? <CheckIcon /> : <CopyIcon />}
-                {isCopied ? gt`Copied` : gt({ context: "verb, copy the link" })`Copy`}
-              </Button>
-            </div>
+            <>
+              <div className="flex items-center gap-2">
+                <Input
+                  readOnly
+                  aria-label={gt`Guest link`}
+                  value={state.url}
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+                <Button size="sm" variant="outline" onClick={() => copyToClipboard(state.url)}>
+                  {isCopied ? <CheckIcon /> : <CopyIcon />}
+                  {isCopied ? gt`Copied` : gt({ context: "verb, copy the link" })`Copy`}
+                </Button>
+              </div>
+              <SendInviteToTeammates threadRef={threadRef} url={state.url} />
+            </>
           ) : (
             <p className="text-muted-foreground text-sm">
               {activeShare !== null
@@ -149,11 +150,7 @@ function GuestShareDialog({
                 : gt`The link works once and expires in 24 hours.`}
             </p>
           )}
-          {state.status === "failed" ? (
-            <p role="alert" className="text-destructive text-xs">
-              {state.message}
-            </p>
-          ) : null}
+          {state.status === "failed" ? <GuestShareFailure failure={state.failure} /> : null}
         </DialogPanel>
         <DialogFooter>
           {state.status === "created" ? (
@@ -210,7 +207,7 @@ export function GuestShareIndicator({ threadRef }: { readonly threadRef: ScopedT
           setClosing(false);
         }}
       >
-        <T>Stop sharing</T>
+        {INVITE_CLOSE_LABEL /* team-layer: Elbo's wording */}
       </Button>
     </div>
   );

@@ -1,4 +1,4 @@
-import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
+import { canShareWithGuest } from "@t3tools/client-runtime/state/guest-share";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 
@@ -13,10 +13,10 @@ import { serverEnvironment } from "~/state/server";
 export const canShareWithGuestAtom = Atom.family((environmentId: EnvironmentId) =>
   Atom.make((get) => {
     const serverConfig = get(environmentPresentations.serverConfigsAtom).get(environmentId);
-    return (
-      get(serverEnvironment.createGuestShare.permissionAtom(environmentId)) &&
-      serverConfig?.settings.guestSharingEnabled === true &&
-      managedCapabilityDenial(serverConfig.managedPolicy, "connect") === undefined
+    // team-layer: the shared rule, which in Elbo ignores a Connect policy (Tailscale carries guests).
+    return canShareWithGuest(
+      get(serverEnvironment.createGuestShare.permissionAtom(environmentId)),
+      serverConfig,
     );
   }).pipe(Atom.withLabel(`guest-share:available:${environmentId}`)),
 );

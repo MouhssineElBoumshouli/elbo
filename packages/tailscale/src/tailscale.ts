@@ -34,7 +34,7 @@ const tailscaleCommandForPlatform = (platform: NodeJS.Platform): "tailscale" | "
 
 const TailscaleCommandContext = {
   executable: Schema.Literals(["tailscale", "tailscale.exe"]),
-  subcommand: Schema.Literals(["status", "serve", "debug"]),
+  subcommand: Schema.Literals(["status", "serve", "debug", "funnel"]), // team-layer: + funnel
   argumentCount: Schema.Number,
 };
 
@@ -170,6 +170,11 @@ export interface TailscaleStatus {
    * CLI reports no capability map (older CLI), so callers still attempt serve.
    */
   readonly httpsServeEnabled: boolean | null;
+  /**
+   * team-layer: `tailscale funnel` needs the `funnel` capability, granted by the tailnet policy's
+   * funnel node attribute. `null` when the CLI reports no capability map, as above.
+   */
+  readonly funnelEnabled: boolean | null;
 }
 
 const collectStdout = <E>(stream: Stream.Stream<Uint8Array, E>): Effect.Effect<string, E> =>
@@ -230,14 +235,13 @@ export const parseTailscaleStatus = (
       }
 
       const capMap = parsed.Self?.CapMap;
+      const hasCapMap = typeof capMap === "object" && capMap !== null && !Array.isArray(capMap);
       return {
         running: parsed.BackendState === undefined ? null : parsed.BackendState === "Running",
         magicDnsName: normalizeMagicDnsName(parsed),
         tailnetIpv4Addresses,
-        httpsServeEnabled:
-          typeof capMap === "object" && capMap !== null && !Array.isArray(capMap)
-            ? Object.hasOwn(capMap, "https")
-            : null,
+        httpsServeEnabled: hasCapMap ? Object.hasOwn(capMap, "https") : null,
+        funnelEnabled: hasCapMap ? Object.hasOwn(capMap, "funnel") : null, // team-layer
       };
     }),
   );
@@ -405,7 +409,7 @@ const runTailscaleCommand = Effect.fn("tailscale.runTailscaleCommand")(function*
   const executable = tailscaleCommandForPlatform(hostPlatform);
   const commandContext = {
     executable,
-    subcommand: "serve" as const,
+    subcommand: args[0] === "funnel" ? ("funnel" as const) : ("serve" as const), // team-layer
     argumentCount: args.length,
   };
   const timeout = Duration.fromInputUnsafe(timeoutInput);
@@ -484,6 +488,10 @@ export const ensureTailscaleServe = Effect.fn("tailscale.ensureTailscaleServe")(
   const args = ["serve", "--bg", `--https=${servePort}`, `http://${localHost}:${input.localPort}`];
   return yield* runTailscaleCommand(args, TAILSCALE_SERVE_TIMEOUT);
 });
+
+/** team-layer: runs `tailscale funnel <args>`; the guest invite link publishes through it. */
+export const runTailscaleFunnelCommand = (args: readonly ["funnel", ...string[]]) =>
+  runTailscaleCommand(args, TAILSCALE_SERVE_TIMEOUT);
 
 /** A Serve route: a web handler at `mount` on `servePort`, or a TCP forward without one. */
 export interface TailscaleServeRoute {

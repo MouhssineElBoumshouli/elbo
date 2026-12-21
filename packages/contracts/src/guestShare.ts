@@ -42,7 +42,10 @@ export type ThreadGuestMessage = typeof ThreadGuestMessage.Type;
 
 export const ThreadGuestShare = Schema.Struct({
   id: GuestShareId,
-  /** The T3 Connect tunnel hostname the link points at. Guest routes require it to still serve. */
+  /**
+   * The T3 Connect tunnel hostname the link points at, or in Elbo the Tailscale Funnel
+   * `<machine>.ts.net:8443`. Guest routes require it to still serve.
+   */
   host: TrimmedNonEmptyString,
   createdAt: IsoDateTime,
   expiresAt: IsoDateTime,
@@ -70,7 +73,26 @@ const GUEST_SHARE_CREATE_MESSAGES = {
   thread_unavailable: "This thread cannot be shared.",
   read_failed: "Failed to read the shared thread.",
   changed: "The guest link changed while it was being created.",
+  // team-layer: Elbo publishes the invite with Tailscale Funnel when T3 Connect has no hostname.
+  tailscale_missing:
+    "To invite someone, this computer needs Tailscale (free). Install it, sign in, then try again. The person you invite doesn't need it.",
+  tailscale_stopped:
+    "Tailscale isn't running on this computer, or you're signed out. Open Tailscale, sign in, then try again.",
+  tailscale_https_off:
+    "Tailscale needs HTTPS turned on first. In Tailscale's DNS settings, turn on HTTPS Certificates, then try again.",
+  tailscale_funnel_off:
+    "Tailscale needs Funnel allowed for this computer. In Tailscale's access controls, allow Funnel, then try again.",
+  tailscale_failed: "Tailscale could not publish the invite link. Check Tailscale, then try again.",
 } as const;
+
+/** team-layer: where a Tailscale failure is fixed, for the dialog to link to. */
+export const GUEST_SHARE_CREATE_HELP_URLS: Partial<
+  Record<keyof typeof GUEST_SHARE_CREATE_MESSAGES, string>
+> = {
+  tailscale_missing: "https://tailscale.com/download",
+  tailscale_https_off: "https://login.tailscale.com/admin/dns",
+  tailscale_funnel_off: "https://login.tailscale.com/admin/acls",
+};
 
 export class GuestShareCreateError extends Schema.TaggedError<GuestShareCreateError>()(
   "GuestShareCreateError",
@@ -81,6 +103,12 @@ export class GuestShareCreateError extends Schema.TaggedError<GuestShareCreateEr
       "thread_unavailable",
       "read_failed",
       "changed",
+      // team-layer
+      "tailscale_missing",
+      "tailscale_stopped",
+      "tailscale_https_off",
+      "tailscale_funnel_off",
+      "tailscale_failed",
     ]),
   },
 ) {

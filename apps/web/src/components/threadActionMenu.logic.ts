@@ -4,6 +4,7 @@ import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../i18n/messages";
 import type { SendCopyMenuId } from "./team/projects/sendChatCopyMenu.logic"; // team-layer
+import { INVITE_MENU_LABEL } from "./team/projects/guestInvite.logic"; // team-layer
 
 export type ThreadActionMenuId =
   | "find"
@@ -254,7 +255,7 @@ export function buildThreadActionMenuItems(
       ? [{ id: "mark-unread" as const, label: resolve(msg("Mark unread")), icon: "mail-open" }]
       : []),
     ...(state.canShareWithGuest
-      ? [{ id: "share-guest" as const, label: resolve(msg("Share with guest")), icon: "user-plus" }]
+      ? [{ id: "share-guest" as const, label: INVITE_MENU_LABEL, icon: "user-plus" }] // team-layer
       : []),
     ...(state.canMoveWorkspace
       ? [

@@ -1,4 +1,6 @@
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer
+import { GUEST_SHARE_NEEDS_CONNECT } from "@t3tools/client-runtime/state/guest-share"; // team-layer
+import { GUEST_LINKS_SETTING_DESCRIPTION } from "../team/projects/guestInvite.logic"; // team-layer
 import { msg } from "gt-react";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { useAuth } from "@clerk/react";
@@ -137,12 +139,17 @@ function GuestLinksRow() {
   const scope = useOptionalSettingsScope();
   const primaryPolicy = usePrimaryManagedPolicy();
   // Guests arrive through T3 Connect, so a policy that turns Connect off turns this off too.
-  const connectDenial = firstManagedDenial(
-    scope
-      ? scope.connectedEnvironments.map((environment) => environment.serverConfig?.managedPolicy)
-      : [primaryPolicy],
-    (policy) => managedCapabilityDenial(policy, "connect", messages),
-  );
+  // team-layer: not in Elbo, where Tailscale Funnel carries guests instead.
+  const connectDenial = !GUEST_SHARE_NEEDS_CONNECT
+    ? undefined
+    : firstManagedDenial(
+        scope
+          ? scope.connectedEnvironments.map(
+              (environment) => environment.serverConfig?.managedPolicy,
+            )
+          : [primaryPolicy],
+        (policy) => managedCapabilityDenial(policy, "connect", messages),
+      );
   return (
     <SettingsRow
       serverScoped
@@ -151,14 +158,19 @@ function GuestLinksRow() {
       // Turning guest links off still works without T3 Connect.
       managed={settings.guestSharingEnabled ? undefined : connectDenial}
       description={
-        <T>
-          Share a thread with a guest who watches it live in a browser and sends messages you
-          approve. Needs T3 Connect: sign in and link this machine in{" "}
-          <Link to="/settings/access" className="underline underline-offset-2">
-            Sharing & access
-          </Link>
-          . Turn it off to end every guest link.
-        </T>
+        // team-layer: Elbo's invites go through Tailscale Funnel, not T3 Connect.
+        !GUEST_SHARE_NEEDS_CONNECT ? (
+          GUEST_LINKS_SETTING_DESCRIPTION
+        ) : (
+          <T>
+            Share a thread with a guest who watches it live in a browser and sends messages you
+            approve. Needs T3 Connect: sign in and link this machine in{" "}
+            <Link to="/settings/access" className="underline underline-offset-2">
+              Sharing & access
+            </Link>
+            . Turn it off to end every guest link.
+          </T>
+        )
       }
       control={
         <ScopedSwitch

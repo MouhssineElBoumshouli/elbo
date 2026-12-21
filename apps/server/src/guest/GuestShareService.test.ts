@@ -6,6 +6,7 @@ import {
   CommandId,
   EventId,
   GUEST_SHARE_TTL_MS,
+  GuestShareCreateError,
   type GuestStreamEvent,
   MessageId,
   type OrchestrationV2ThreadHistoryPage,
@@ -38,7 +39,6 @@ import {
   sweepStalePendingAttachments,
 } from "../attachmentStore.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
-import { CloudManagedEndpointRuntime } from "../cloud/ManagedEndpointRuntime.ts";
 import * as ServerConfig from "../config.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import { CodexProviderCapabilitiesV2 } from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
@@ -56,6 +56,7 @@ import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as AnalyticsService from "../telemetry/AnalyticsService.ts";
 import * as GuestShareService from "./GuestShareService.ts";
+import { GuestPublicHost } from "./publicHost.ts";
 
 const instanceId = ProviderInstanceId.make("codex");
 const adapter = {
@@ -77,17 +78,21 @@ const layerOrchestration = Layer.mergeAll(
   ),
 );
 
-// The Connect hostname the fake tunnel reports. Tests set it to null to simulate an unlink.
+// The host the public address reports (T3 Connect upstream; team-layer: GuestPublicHost picks
+// Connect or Tailscale Funnel, tested in publicHost.test.ts). Null simulates an unlink.
 const hostname = Ref.makeUnsafe<string | null>("env.t3.test");
-const layerConnect = Layer.mock(CloudManagedEndpointRuntime)({
-  inspectConnector: Effect.map(Ref.get(hostname), (value) => ({
-    pid: 1,
-    readyConnections: 1,
-    hostname: value,
-    origin: null,
-    protocol: "http2",
-  })),
-});
+const layerPublicHost = Layer.succeed(
+  GuestPublicHost,
+  GuestPublicHost.of({
+    serves: (host) => Effect.map(Ref.get(hostname), (value) => value === host),
+    ensure: Ref.get(hostname).pipe(
+      Effect.filterOrFail(
+        (value): value is string => value !== null,
+        () => new GuestShareCreateError({ reason: "tailscale_missing" }),
+      ),
+    ),
+  }),
+);
 const layerProviders = Layer.mock(ProviderRegistry.ProviderRegistry)({
   getProviders: Effect.succeed([]),
 });
@@ -148,7 +153,7 @@ const layerTest = GuestShareService.layer.pipe(
   ),
   Layer.provide(layerProviders),
   Layer.provideMerge(ServerSettings.layerTest({ guestSharingEnabled: true })),
-  Layer.provide(layerConnect),
+  Layer.provide(layerPublicHost),
   Layer.provideMerge(layerAnalytics),
   Layer.provide(ServerSecretStore.layer),
   Layer.provide(DocumentText.layer),

@@ -266,6 +266,7 @@ describe("tailscale", () => {
         magicDnsName: "desktop.tail.ts.net",
         tailnetIpv4Addresses: ["100.100.100.100"],
         httpsServeEnabled: null,
+        funnelEnabled: null,
       });
     }),
   );
@@ -279,6 +280,12 @@ describe("tailscale", () => {
 
       const disabled = yield* parseTailscaleStatus(`{"Self":{"CapMap":{"funnel":null}}}`);
       assert.equal(disabled.httpsServeEnabled, false);
+      // team-layer: Funnel reads its own capability the same way.
+      assert.equal(enabled.funnelEnabled, true);
+      assert.equal(
+        (yield* parseTailscaleStatus(`{"Self":{"CapMap":{"https":null}}}`)).funnelEnabled,
+        false,
+      );
     }),
   );
 

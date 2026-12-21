@@ -1,4 +1,11 @@
 import { managedCapabilityDenial, type ServerConfig } from "@t3tools/contracts";
+import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer
+
+/**
+ * team-layer: Elbo has no T3 Connect; guests arrive through Tailscale Funnel instead, so a policy
+ * that turns Connect off does not turn guest links off.
+ */
+export const GUEST_SHARE_NEEDS_CONNECT: boolean = TEAM_IDENTITY.cloudEnabled;
 
 /**
  * Whether an environment offers "Share with guest": the user may create links there, and its
@@ -17,6 +24,7 @@ export function canShareWithGuest(
   return (
     permitted &&
     config?.settings.guestSharingEnabled === true &&
-    managedCapabilityDenial(config.managedPolicy, "connect") === undefined
+    (!GUEST_SHARE_NEEDS_CONNECT || // team-layer
+      managedCapabilityDenial(config.managedPolicy, "connect") === undefined)
   );
 }
