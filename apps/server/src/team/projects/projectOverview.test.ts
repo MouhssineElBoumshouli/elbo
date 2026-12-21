@@ -51,6 +51,34 @@ it("leaves the goal out when there is no plan or it does not read", () => {
   }
 });
 
+it("treats a unit without an amount as no deadline", () => {
+  const deadlineOf = (deadline: string) =>
+    projectOverview({
+      planText: JSON.stringify({ brief: { ...brief, deadline } }),
+      rulebook: null,
+      decisions: [],
+      coordinatorThreadId: null,
+    }).deadline;
+  expect(deadlineOf(" weeks")).toBe(null);
+  expect(deadlineOf("end of the term")).toBe("end of the term");
+});
+
+it("reads what was picked, without the other options or doubled periods", () => {
+  const { decisions } = projectOverview({
+    planText: null,
+    rulebook: null,
+    decisions: [
+      decision(
+        "0001-ai.md",
+        "title: AI",
+        "Picked: Use plain lists.. Also looked at: Add AI suggestions..",
+      ),
+    ],
+    coordinatorThreadId: null,
+  });
+  expect(decisions[0]).toMatchObject({ title: "AI", picked: "Use plain lists" });
+});
+
 it("cuts a very long rulebook and drops an empty one", () => {
   const long = projectOverview({
     planText: null,
@@ -81,6 +109,7 @@ it("lists decisions in force, newest first, and skips replaced ones", () => {
   expect(result.decisions).toEqual([
     {
       title: "Tabs, not spaces",
+      picked: null,
       file: ".team/decisions/0004-no-title.md",
       status: "active",
       who: "Kim",
@@ -88,6 +117,7 @@ it("lists decisions in force, newest first, and skips replaced ones", () => {
     },
     {
       title: "Host on Render",
+      picked: "Postgres",
       file: ".team/decisions/0003-hosting.md",
       status: "proposed",
       who: "Lee",
@@ -95,6 +125,7 @@ it("lists decisions in force, newest first, and skips replaced ones", () => {
     },
     {
       title: "Use Postgres",
+      picked: "Postgres",
       file: ".team/decisions/0001-database.md",
       status: "active",
       who: "Sam",

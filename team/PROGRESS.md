@@ -1,3 +1,11 @@
+## 2026-12-21: Project page, small things that read wrong
+
+- "Due weeks": an older plan could save the unit without an amount; that now counts as no deadline.
+- Instructions show as formatted text instead of raw Markdown, without repeating the file's own title.
+- "Decisions so far" says what was picked ("AI: Use ordinary save, list, and remove actions"), not only the topic. New optional `picked` on `TeamProjectDecision`; `planning/pickedLine.ts` is the one reader of that line.
+- "1 needs your decision" has a **Decide** button that goes to the decision, instead of "Under Notes, below".
+- **Checked:** the demo project in the running app; server team tests (188), team screen tests (35), typecheck, lint, knip, i18n.
+
 ## 2026-12-21: Fix, the project page could not load its brief
 
 - The project page showed "This connection requires orchestration:read." instead of the goal, instructions and decisions, and hid the Coordinator card and "Shared with you". `team.projectOverview` and `team.chatCopies` were listed as client-guarded requests but loaded by a plain query, which carries no guard, so the client refused them every time. Beta 1.0.1-nightly.20261221.13 has this bug.

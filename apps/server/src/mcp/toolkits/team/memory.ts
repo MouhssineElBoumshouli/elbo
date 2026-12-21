@@ -11,6 +11,7 @@ import {
   type TeamHandoff,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
+import { readPicked } from "../../../team/planning/pickedLine.ts";
 import { projectFile } from "./paths.ts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -106,6 +107,8 @@ export interface MemoryEntry {
   readonly title?: string;
   /** team-layer: decisions: "active", "proposed" or "replaced by …"; "" when the file has none. */
   readonly status?: string;
+  /** team-layer: decisions: what was picked, for the project page; "" when the file does not say. */
+  readonly picked?: string;
   readonly handoff?: TeamHandoff;
 }
 
@@ -289,6 +292,7 @@ export const parseDecision = (source: string, raw: string): MemoryEntry => {
     source,
     title,
     status,
+    picked: readPicked(body),
   };
 };
 

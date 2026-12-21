@@ -24,6 +24,13 @@ const textOrNull = (text: string | undefined | null) => {
   return trimmed.length > 0 ? trimmed : null;
 };
 
+// Older plans saved the unit alone (" weeks") when no amount was given: that is no deadline.
+const UNIT_ALONE = /^(day|week|month)s?$/iu;
+const deadlineOrNull = (text: string | undefined) => {
+  const deadline = textOrNull(text);
+  return deadline !== null && UNIT_ALONE.test(deadline) ? null : deadline;
+};
+
 const cut = (text: string, max: number) =>
   text.length <= max ? text : `${text.slice(0, max).trimEnd()}…`;
 
@@ -34,6 +41,7 @@ function decisionOf(entry: MemoryEntry): TeamProjectDecision | null {
   if (status !== "" && status !== "active" && status !== "proposed") return null;
   return {
     title: entry.title ?? entry.source,
+    picked: textOrNull(entry.picked),
     file: entry.source,
     status: status === "proposed" ? "proposed" : "active",
     who: entry.who,
@@ -54,7 +62,7 @@ export function projectOverview(input: {
   return {
     goal: textOrNull(brief?.what),
     lead: textOrNull(brief?.lead),
-    deadline: textOrNull(brief?.deadline),
+    deadline: deadlineOrNull(brief?.deadline),
     instructions: instructions === null ? null : cut(instructions, INSTRUCTIONS_MAX_CHARS),
     decisions: input.decisions
       .flatMap((entry) => {

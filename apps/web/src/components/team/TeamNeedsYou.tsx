@@ -41,6 +41,11 @@ function taskToCheckRow(team: TeamFeedTeam, task: TeamTask, review: () => void):
   };
 }
 
+const showWaitingDecisions = () =>
+  document
+    .querySelector("[data-team-decisions-waiting]")
+    ?.scrollIntoView({ block: "start", behavior: "smooth" });
+
 export function TeamNeedsYou(props: {
   readonly team: TeamFeedTeam;
   readonly waitingChats: ReadonlyArray<{ readonly id: string; readonly title: string }>;
@@ -73,9 +78,9 @@ export function TeamNeedsYou(props: {
           {
             key: "decisions",
             title: decisions,
-            detail: "Under Notes, below",
+            detail: "The team is waiting for your answer",
             ready: false,
-            action: null,
+            action: { label: "Decide", run: showWaitingDecisions },
           },
         ]),
     ...tasksToCheck(team).map((task) => taskToCheckRow(team, task, props.openPullRequests)),

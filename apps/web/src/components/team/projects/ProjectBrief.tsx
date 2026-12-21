@@ -3,12 +3,15 @@
 import type { TeamProjectOverviewResult } from "@t3tools/contracts";
 import { useState } from "react";
 
+import ChatMarkdown from "../../ChatMarkdown";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { Muted, Section } from "../TeamHomeParts";
 import type { ProjectOverviewState } from "./useProjectOverview";
 
 const SHORT_INSTRUCTIONS = 600;
+/** The section already has a title, so the rulebook's own first heading would repeat it. */
+const withoutFirstHeading = (text: string) => text.replace(/^\s*# .*\n+/u, "");
 const SHORT_DECISIONS = 6;
 
 /** The goal line under the project's name; nothing until a plan says what the project is for. */
@@ -39,9 +42,14 @@ function Instructions(props: { readonly text: string | null }) {
   const long = props.text.length > SHORT_INSTRUCTIONS;
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
-        {long && !open ? `${props.text.slice(0, SHORT_INSTRUCTIONS).trimEnd()}…` : props.text}
-      </p>
+      <div className={long && !open ? "max-h-56 overflow-hidden mask-b-from-80%" : undefined}>
+        <ChatMarkdown
+          text={withoutFirstHeading(props.text)}
+          cwd={undefined}
+          headingLevelOffset={2}
+          className="text-xs [&_:is(h2,h3,h4,h5)]:mt-3! [&_:is(h2,h3,h4,h5)]:mb-1! [&_:is(h2,h3,h4,h5)]:text-xs!"
+        />
+      </div>
       {long ? (
         <Button size="xs" variant="ghost" onClick={() => setOpen(!open)}>
           {open ? "Show less" : "Show all"}
@@ -65,7 +73,9 @@ function Decisions(props: { readonly decisions: TeamProjectOverviewResult["decis
           return (
             <li key={decision.file} className="flex flex-col gap-0.5 text-xs">
               <span className="flex items-start gap-2 text-foreground">
-                <span className="min-w-0 grow">{decision.title}</span>
+                <span className="min-w-0 grow">
+                  {decision.picked ? `${decision.title}: ${decision.picked}` : decision.title}
+                </span>
                 {decision.status === "proposed" ? <Badge variant="warning">Voting</Badge> : null}
               </span>
               {byline ? <span className="text-2xs text-muted-foreground">{byline}</span> : null}

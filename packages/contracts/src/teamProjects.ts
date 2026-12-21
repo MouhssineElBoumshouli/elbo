@@ -12,6 +12,8 @@ export type TeamProjectOverviewInput = typeof TeamProjectOverviewInput.Type;
 
 export const TeamProjectDecision = Schema.Struct({
   title: Schema.String,
+  /** What was chosen, such as "PostgreSQL"; missing from an older server, null when not said. */
+  picked: Schema.optionalKey(Schema.NullOr(Schema.String)),
   /** Relative to the team's root, such as `.team/decisions/0003-database.md`. */
   file: Schema.String,
   status: Schema.Literals(["active", "proposed"]),

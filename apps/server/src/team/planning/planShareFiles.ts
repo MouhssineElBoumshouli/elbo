@@ -1,6 +1,7 @@
 // team-layer: what a team decision writes once its decider decides (planning slice 6): the
 // decision file's status, pick, rule and votes, and the code rules rebuilt from every active plan
 // decision. Pure; TeamPlanShared.ts reads and writes the files.
+import { readPicked } from "./pickedLine.ts";
 import { readFrontMatter } from "../../mcp/toolkits/team/memory.ts";
 import { replaceCodeRules } from "../../mcp/toolkits/team/rulebook.ts";
 import { mergeAgentsFile } from "./planAgentFiles.ts";
@@ -44,8 +45,7 @@ export function decidedDecisionFile(raw: string, input: DecidedInput): string {
   const normalizedPick = input.pick.replaceAll(",", ";").trim();
   const others = options.filter((option) => option !== input.pick && option !== normalizedPick);
   // A new pick's own reasoning replaces the old one, which moves to "How we got here".
-  const pickedLine = /^Picked: (.*)$/mu.exec(normalizedRaw)?.[1] ?? "";
-  const oldPick = pickedLine.replace(/\. Also looked at: .*$/u, "").replace(/\.$/u, "");
+  const oldPick = readPicked(normalizedRaw);
   const oldWhy = /^Picked: .*\n\n([^\n]+)/mu.exec(normalizedRaw)?.[1]?.trim() ?? "";
   const newWhy = input.why?.trim() ?? "";
   let source = normalizedRaw;
