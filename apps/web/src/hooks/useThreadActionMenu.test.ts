@@ -36,6 +36,10 @@ function recordEffect(action: string) {
 }
 
 vi.mock("../components/customSnoozeDialogStore", () => ({ requestCustomSnooze: vi.fn() }));
+// team-layer: "Send a copy to…" reads the team feed; these tests are about upstream's items.
+vi.mock("../components/team/projects/useSendChatCopyMenu", () => ({
+  useSendChatCopyMenu: () => ({ items: () => [], handles: () => false, run: async () => {} }),
+}));
 vi.mock("react", () => ({
   useCallback: (callback: unknown) => callback,
   useMemo: (factory: () => unknown) => factory(),

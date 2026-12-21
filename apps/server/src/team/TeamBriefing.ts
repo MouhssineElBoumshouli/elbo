@@ -45,7 +45,7 @@ function projectPointers(input: Pick<TeamBriefingInput, "rulebookPath" | "planPa
 }
 
 /** One line, no tag or quote characters, cut to a fixed length. */
-function toBriefingName(value: string): string {
+export function toBriefingName(value: string): string {
   const clean = value
     .replaceAll(/[<>"`]/g, "")
     .replaceAll(/\s+/g, " ")

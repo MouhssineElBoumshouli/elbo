@@ -29,13 +29,17 @@ import Sidebar from "../../Sidebar";
 import { SidebarProvider } from "../../ui/sidebar";
 
 const { sortMock } = vi.hoisted(() => ({ sortMock: vi.fn() }));
-vi.mock("~/state/teamPlanning", () => ({ teamPlanning: { sortChats: { label: "sort" } } }));
+vi.mock("~/state/teamPlanning", () => ({
+  teamPlanning: { sortChats: { label: "sort" }, sendChatCopy: { label: "send-copy" } },
+}));
 vi.mock("~/state/use-atom-command", async (original) => {
   const actual = await original<typeof import("~/state/use-atom-command")>();
   return {
     ...actual,
     useAtomCommand: (command: { label?: string }, options: never) =>
-      command.label === "sort" ? sortMock : actual.useAtomCommand(command as never, options),
+      command.label === "sort" || command.label === "send-copy"
+        ? sortMock
+        : actual.useAtomCommand(command as never, options),
   };
 });
 vi.mock("~/state/entities", { spy: true });

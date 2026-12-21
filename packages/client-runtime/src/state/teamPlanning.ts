@@ -2,7 +2,11 @@
  * Planning a project on the client (fork-only, team/PLANNING_FEATURE_PLAN.md slice 4): start a
  * plan, follow its progress, stop it, decide on its decisions (slice 5), and preview then save it.
  */
-import { type TeamProjectOverviewInput, WS_METHODS } from "@t3tools/contracts";
+import {
+  type TeamChatCopiesInput,
+  type TeamProjectOverviewInput,
+  WS_METHODS,
+} from "@t3tools/contracts";
 import type { Atom } from "effect/reactivity";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
@@ -34,6 +38,23 @@ export function createTeamPlanningAtoms<R, E>(
     setCoordinator: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:set-coordinator",
       tag: WS_METHODS.teamSetCoordinator,
+    }),
+    /** Sends a copy of a chat's text to one teammate (PROJECTS_PLAN.md slice 3). */
+    sendChatCopy: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:send-chat-copy",
+      tag: WS_METHODS.teamSendChatCopy,
+    }),
+    /** Copies teammates sent to this person in a project's team, newest first. */
+    chatCopies: createEnvironmentQueryAtomFamily(runtime, {
+      label: "environment-data:team:chat-copies",
+      execute: (input: TeamChatCopiesInput) => requestGuarded(WS_METHODS.teamChatCopies, input),
+      // Copies arrive with the team state's sync, which this page does not follow.
+      staleTimeMs: 0,
+    }),
+    /** Ties a draft chat to a copy, so its AI knows the copied chat. */
+    openChatCopy: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:open-chat-copy",
+      tag: WS_METHODS.teamOpenChatCopy,
     }),
     /** The next question before a plan, or null once the AI knows enough. */
     ask: createEnvironmentRpcCommand(runtime, {

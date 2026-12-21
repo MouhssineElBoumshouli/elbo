@@ -99,6 +99,7 @@ import {
   type WriteHandoffInput,
 } from "../TeamService.ts";
 import * as SoloTeam from "./SoloTeam.ts";
+import { readChatCopies, saveChatCopyFile } from "./chatCopyFiles.ts"; // team-layer
 import { sameThread } from "../heldElsewhere.ts";
 import * as TeamHost from "./TeamHost.ts";
 import * as NotesModel from "./TeamNotesModel.ts";
@@ -1516,6 +1517,24 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
         if (entry === undefined) return yield* new TeamNotFoundError({ teamId });
         if (entry.remoteUrl === null) return { status: "solo" } as const;
         return yield* refreshEntry(entry);
+      }),
+    // team-layer: chat copies (PROJECTS_PLAN.md slice 3), each in its own file.
+    saveChatCopy: (input) =>
+      Effect.gen(function* () {
+        const { entry } = yield* requireEntry(input.teamId);
+        const write = requireMe(input.teamId, input.memberId).pipe(
+          Effect.andThen(nowMillis),
+          Effect.flatMap((nowMs) =>
+            saveChatCopyFile(entry.repo, { environmentId, copy: input.copy, nowMs }),
+          ),
+        );
+        yield* entry.lock.withPermits(1)(write);
+        yield* scheduleSync(entry);
+      }),
+    listChatCopies: (teamId) =>
+      Effect.gen(function* () {
+        const { entry } = yield* requireEntry(teamId);
+        return yield* readChatCopies(entry.repo, yield* nowMillis);
       }),
     sync: (teamId) =>
       Effect.gen(function* () {

@@ -578,6 +578,15 @@ import {
   TeamProjectOverviewResult,
   TeamSetCoordinatorInput,
 } from "./teamProjects.ts"; // team-layer
+import {
+  TeamChatCopiesInput,
+  TeamChatCopiesResult,
+  TeamChatCopyError,
+  TeamOpenChatCopyInput,
+  TeamOpenChatCopyResult,
+  TeamSendChatCopyInput,
+  TeamSendChatCopyResult,
+} from "./teamChatCopy.ts"; // team-layer
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -873,6 +882,9 @@ export const WS_METHODS = {
   teamSortChats: "team.sortChats",
   teamProjectOverview: "team.projectOverview", // team-layer: project page
   teamSetCoordinator: "team.setCoordinator", // team-layer: the coordinator chat
+  teamSendChatCopy: "team.sendChatCopy", // team-layer: send a copy of a chat
+  teamChatCopies: "team.chatCopies", // team-layer
+  teamOpenChatCopy: "team.openChatCopy", // team-layer
   teamPlanAsk: "team.planAsk",
   teamPlanStart: "team.planStart",
   subscribeTeamPlan: "team.subscribePlan",
@@ -2856,6 +2868,22 @@ const WsTeamSetCoordinatorRpc = Rpc.make(WS_METHODS.teamSetCoordinator, {
   success: Schema.Void,
   error: Schema.Union([TeamCoordinatorError, EnvironmentAuthorizationError]),
 });
+// team-layer: a copy of a chat for one teammate, the copies sent to me, and opening one.
+const WsTeamSendChatCopyRpc = Rpc.make(WS_METHODS.teamSendChatCopy, {
+  payload: TeamSendChatCopyInput,
+  success: TeamSendChatCopyResult,
+  error: Schema.Union([TeamChatCopyError, EnvironmentAuthorizationError]),
+});
+const WsTeamChatCopiesRpc = Rpc.make(WS_METHODS.teamChatCopies, {
+  payload: TeamChatCopiesInput,
+  success: TeamChatCopiesResult,
+  error: Schema.Union([TeamChatCopyError, EnvironmentAuthorizationError]),
+});
+const WsTeamOpenChatCopyRpc = Rpc.make(WS_METHODS.teamOpenChatCopy, {
+  payload: TeamOpenChatCopyInput,
+  success: TeamOpenChatCopyResult,
+  error: Schema.Union([TeamChatCopyError, EnvironmentAuthorizationError]),
+});
 const WsTeamPlanAskRpc = Rpc.make(WS_METHODS.teamPlanAsk, {
   payload: TeamPlanAskInput,
   success: TeamPlanAskResult,
@@ -3264,6 +3292,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamSortChatsRpc, // team-layer
   WsTeamProjectOverviewRpc, // team-layer
   WsTeamSetCoordinatorRpc, // team-layer
+  WsTeamSendChatCopyRpc, // team-layer
+  WsTeamChatCopiesRpc, // team-layer
+  WsTeamOpenChatCopyRpc, // team-layer
   WsTeamPlanAskRpc, // team-layer
   WsTeamPlanStartRpc, // team-layer
   WsSubscribeTeamPlanRpc, // team-layer

@@ -24,6 +24,7 @@ import * as Semaphore from "effect/Semaphore";
 
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { TeamStorageError } from "../TeamErrors.ts";
+import { staleOwnedPaths } from "./ownedFolders.ts"; // team-layer
 
 /** Pushes refused for being behind are redone this many times in all. */
 const TEAM_STATE_PUSH_ATTEMPTS = 5;
@@ -301,6 +302,19 @@ export const make = Effect.fn("TeamStateRepo.make")(function* (options: TeamStat
         yield* local("buildTree", base === null ? ["read-tree", "--empty"] : ["read-tree", base], {
           env,
         });
+        // team-layer: a file this server removed from a folder it owns leaves the shared tree too.
+        if (base !== null) {
+          const listing = yield* local("buildTree", ["ls-tree", "-r", "-z", "--name-only", base]);
+          const stale = staleOwnedPaths(
+            listing.split("\0"),
+            mine.map(([file]) => file),
+          );
+          if (stale.length > 0) {
+            // A zero mode removes the entry; --force-remove would need a work tree.
+            const removals = stale.map((file) => `0 ${"0".repeat(40)}\t${file}\n`).join("");
+            yield* local("buildTree", ["update-index", "--index-info"], { env, stdin: removals });
+          }
+        }
         for (const [file, contents] of mine) {
           const oid = yield* local("buildTree", ["hash-object", "-w", "--stdin"], {
             stdin: contents,
@@ -409,7 +423,15 @@ export const make = Effect.fn("TeamStateRepo.make")(function* (options: TeamStat
     read: Effect.gen(function* () {
       const tip = (yield* localTip) || null;
       const files = new Map<string, string>(tip === null ? [] : yield* readTree(tip));
-      for (const [file, contents] of yield* readMine(tip)) files.set(file, contents);
+      const mine = yield* readMine(tip);
+      for (const [file, contents] of mine) files.set(file, contents);
+      // team-layer: what a sync would remove is already gone here.
+      for (const file of staleOwnedPaths(
+        files.keys(),
+        mine.map(([file]) => file),
+      )) {
+        files.delete(file);
+      }
       return { tip, files } satisfies TeamStateSnapshot;
     }),
 

@@ -53,6 +53,7 @@ import {
 } from "@t3tools/client-runtime/state/project-grouping";
 import { buildPhysicalToLogicalProjectKeyMap } from "../sidebarProjectGrouping";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
+import { useSendChatCopyMenu } from "../components/team/projects/useSendChatCopyMenu"; // team-layer
 import { useCopyToClipboard } from "./useCopyToClipboard";
 import { useNewThreadHandler } from "./useHandleNewThread";
 import { useClientSettings } from "./useSettings";
@@ -103,6 +104,7 @@ export function useThreadActionMenu(input: {
     reportFailure: false,
   });
   const handleNewThread = useNewThreadHandler();
+  const sendCopy = useSendChatCopyMenu(); // team-layer
   const confirmThreadDelete = useClientSettings((s) => s.confirmThreadDelete);
   const confirmThreadArchive = useClientSettings((s) => s.confirmThreadArchive);
   const timestampFormat = useClientSettings((s) => s.timestampFormat);
@@ -178,6 +180,8 @@ export function useThreadActionMenu(input: {
         );
         return;
       }
+      // team-layer
+      if (sendCopy.handles(action)) return sendCopy.run(action, threadRef, thread.projectId);
       if (action.startsWith("snooze:")) {
         const preset =
           action === "snooze:custom"
@@ -384,7 +388,8 @@ export function useThreadActionMenu(input: {
           return;
       }
     };
-    return { items, run };
+    // team-layer: "Send a copy to…" (PROJECTS_PLAN.md slice 3).
+    return { items: [...items, ...sendCopy.items(threadRef, thread.projectId)], run };
   };
 
   const openMenu = (position: { x: number; y: number }, source?: ContextMenuSource) => {

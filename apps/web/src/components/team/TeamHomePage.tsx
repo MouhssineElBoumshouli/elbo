@@ -1,6 +1,7 @@
 /**
  * team-layer: the Team home / Today workspace overview (team/UI_PLAN.md slice 4); for a team
- * it is the project page (PROJECTS_PLAN.md slices 1-2): goal, coordinator, parts and the brief.
+ * it is the project page (PROJECTS_PLAN.md slices 1-3): goal, coordinator, shared chats, parts
+ * and the brief.
  * Studio-grade command center: header with 1-click project switcher, status metrics strip,
  * active & recent chats, and clean two-column collaboration cards.
  */
@@ -51,6 +52,7 @@ import { CoordinatorCard } from "./projects/CoordinatorCard";
 import { TeamProjectPicker } from "./TeamProjectPicker";
 import { projectChatsById } from "./projects/coordinatorState";
 import { ProjectColumns, ProjectGoal } from "./projects/ProjectBrief";
+import { SharedWithYou } from "./projects/SharedWithYou";
 import { useProjectOverview } from "./projects/useProjectOverview";
 import { MakeTeamProject } from "./onboarding/MakeTeamProject";
 import { TeamLatestBanner } from "./onboarding/TeamLatestBanner";
@@ -255,6 +257,7 @@ export function TeamHomePage(props: {
                 overview={overview}
                 chats={chatsById}
               />
+              <SharedWithYou environmentId={environmentId} projectId={projectId} team={team} />
               {team === null || solo ? null : (
                 <TeamNeedsYou
                   team={team}

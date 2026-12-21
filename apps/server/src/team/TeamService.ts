@@ -35,6 +35,7 @@ import type {
   TeamTaskStatus,
   TeamThreadRef,
   TeamClaimPullRequest,
+  TeamStateChatCopy,
   ThreadId,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
@@ -394,6 +395,19 @@ export class TeamService extends Context.Service<
     readonly refresh: (
       teamId: TeamId,
     ) => Effect.Effect<TeamRefreshResult, TeamNotFoundError | TeamStorageError>;
+    /**
+     * team-layer: "Send a copy" (PROJECTS_PLAN.md slice 3). Saves a copy of a chat as its own file
+     * and shares it at once; `copy.from` must be who this server writes as.
+     */
+    readonly saveChatCopy: (input: {
+      readonly teamId: TeamId;
+      readonly memberId: TeamMemberId;
+      readonly copy: TeamStateChatCopy;
+    }) => Effect.Effect<void, TeamServiceError>;
+    /** Every chat copy in the team state as last read that is not expired, to anyone. */
+    readonly listChatCopies: (
+      teamId: TeamId,
+    ) => Effect.Effect<ReadonlyArray<TeamStateChatCopy>, TeamServiceError>;
     /** Pushes this server's files and fetches the others' now. */
     readonly sync: (
       teamId: TeamId,

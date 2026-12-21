@@ -43,6 +43,8 @@ import * as TeamPlanPublish from "./planning/TeamPlanPublish.ts";
 import * as TeamSortChats from "./sorting/TeamSortChats.ts";
 import * as TeamProjectOverview from "./projects/TeamProjectOverview.ts";
 import * as TeamCoordinators from "./projects/TeamCoordinators.ts";
+import * as TeamChatCopies from "./projects/TeamChatCopies.ts";
+import * as TeamOpenedCopies from "./projects/TeamOpenedCopies.ts";
 import * as TeamOnboarding from "./onboarding/TeamOnboarding.ts";
 import * as TeamLatest from "./onboarding/TeamLatest.ts";
 
@@ -61,9 +63,11 @@ export const layer = Layer.mergeAll(
   TeamPlanning.layer,
   TeamSortChats.layer,
   TeamProjectOverview.layer,
+  TeamChatCopies.layer,
   ProblemReportEventsLive,
 ).pipe(
   Layer.provideMerge(TeamCoordinators.layer),
+  Layer.provideMerge(TeamOpenedCopies.layer),
   Layer.provideMerge(TeamSetup.layer),
   Layer.provideMerge(TeamReview.layer),
   Layer.provideMerge(TeamMergeFix.layer),

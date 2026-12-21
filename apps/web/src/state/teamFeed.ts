@@ -80,6 +80,17 @@ export function readTeamThreadCards(
   ).threadCards;
 }
 
+/** One environment's teams as last pushed, for menus built outside render. */
+export function readTeamFeedTeams(
+  registry: AtomRegistry.AtomRegistry,
+  environmentId: EnvironmentId,
+): ReadonlyArray<TeamFeedTeam> {
+  return AsyncResult.getOrElse(
+    registry.get(teamFeedAtom(environmentId)),
+    () => EMPTY_TEAM_FEED_STATE,
+  ).teams;
+}
+
 /** Keeps the environment's feed open and calls `onChange` on each push; returns the unsubscribe. */
 export function subscribeTeamThreadCards(
   registry: AtomRegistry.AtomRegistry,

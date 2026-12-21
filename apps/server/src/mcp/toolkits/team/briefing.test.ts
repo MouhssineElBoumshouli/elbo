@@ -23,7 +23,10 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";
+import type { OpenedCopy } from "../../../team/projects/openedCopies.ts";
+import { renderSharedChat } from "../../../team/projects/sharedChat.ts";
 import { TeamCoordinators } from "../../../team/projects/TeamCoordinators.ts";
+import { TeamOpenedCopies } from "../../../team/projects/TeamOpenedCopies.ts";
 import type * as TeamHost from "../../../team/state/TeamHost.ts";
 import {
   readTeamBriefing,
@@ -114,6 +117,8 @@ interface DependencyOptions {
   readonly host?: TeamHost.TeamHost["Service"];
   /** THREAD_ID is its project's coordinator chat. */
   readonly coordinator?: boolean;
+  /** THREAD_ID was opened from this teammate's copy. */
+  readonly openedCopy?: OpenedCopy;
 }
 
 const makeDependencies = (
@@ -133,6 +138,10 @@ const makeDependencies = (
     Layer.mock(TeamCoordinators)({
       isCoordinator: (threadId) =>
         Effect.succeed(options.coordinator === true && threadId === THREAD_ID),
+    }),
+    Layer.mock(TeamOpenedCopies)({
+      of: (threadId) =>
+        Effect.succeed(threadId === THREAD_ID ? (options.openedCopy ?? null) : null),
     }),
     Layer.mock(ServerEnvironment.ServerEnvironment)({
       getEnvironmentId: Effect.succeed(ENVIRONMENT_ID),
@@ -202,6 +211,27 @@ describe("team briefing resolver", () => {
       assert.strictEqual(
         yield* briefingIn(root, null, { coordinator: true }),
         withCoordinatorRole(EXPECTED),
+      );
+    }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+  );
+
+  it.effect("gives a chat opened from a teammate's copy that chat after the briefing", () =>
+    Effect.gen(function* () {
+      attachMcp();
+      const root = yield* makeFolder({ team: true });
+      const openedCopy: OpenedCopy = {
+        copyId: "copy-1",
+        fromName: "Sara",
+        title: "Fix the login page",
+        truncated: false,
+        messages: [
+          { role: "user", text: "The login button does nothing." },
+          { role: "assistant", text: "Fixed the click handler in login.tsx." },
+        ],
+      };
+      assert.strictEqual(
+        yield* briefingIn(root, null, { openedCopy }),
+        `${EXPECTED}\n${renderSharedChat(openedCopy)}`,
       );
     }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
   );

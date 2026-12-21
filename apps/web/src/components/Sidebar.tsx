@@ -79,6 +79,7 @@ import {
 } from "./team/profiles/ProfileSidebarParts"; // team-layer
 import { rememberStartedFrom } from "./team/profiles/profileStore"; // team-layer
 import { ProfileSwitcher } from "./team/profiles/ProfileSwitcher"; // team-layer
+import { useSendChatCopyMenu } from "./team/projects/useSendChatCopyMenu"; // team-layer
 import { profileTint } from "./team/profiles/profileLook"; // team-layer
 import { type SidebarProfilesView, useSidebarProfiles } from "./team/profiles/useSidebarProfiles"; // team-layer
 import { findForMessageMatch, openThreadFindOnQuery } from "./chat/threadFindStore";
@@ -988,6 +989,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const gt = useGT();
   const messages = useMessages();
   const teamWords = useTeamWords(); // team-layer
+  const sendCopy = useSendChatCopyMenu(); // team-layer
   const {
     projects,
     serverConfigs,
@@ -3024,6 +3026,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 },
                 snoozePresets,
               }),
+              ...sendCopy.items(threadRef, thread.projectId), // team-layer
             ],
             position,
             source,
@@ -3040,6 +3043,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           !checkThreadOperations([thread], isThreadTriageAction(clicked.value))
         )
           return;
+        // team-layer
+        if (sendCopy.handles(clicked.value)) {
+          await sendCopy.run(clicked.value, threadRef, thread.projectId);
+          return;
+        }
         if (clicked.value?.startsWith("snooze:")) {
           const preset =
             clicked.value === "snooze:custom"

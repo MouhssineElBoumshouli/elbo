@@ -1,3 +1,14 @@
+## 2026-12-21: Projects, slice 3: send a copy of a chat
+
+From `team/PROJECTS_PLAN.md`. In a team project, a chat's menus (header "…", command palette, sidebar right-click) have "Send a copy to…" with each teammate. The teammate gets a note, and their project page lists the copy under "Shared with you"; "Open as a new chat" starts a chat whose AI already knows the copied conversation.
+
+- **Shared storage**: each copy is its own file in the team state, `copies/<login>/<environmentId>/<copyId>.json` (`TeamStateChatCopy` in contracts `teamChatCopy.ts`), not in the writer file, which every sync re-pushes. Only the user's and the AI's messages (no tool output, no progress notes between tool calls, no attachments), the newest that fit in 40,000 characters, marked when earlier ones were left out. Kept 14 days. Pure code in `team/projects/chatCopies.ts`; `TeamService.saveChatCopy` / `listChatCopies` via `state/chatCopyFiles.ts`.
+- **Owned folders** (`state/ownedFolders.ts`): a server's `copies/<login>/<environmentId>/` folder now mirrors its own files, so a copy removed here (expired) leaves the shared tree at the next sync instead of staying forever. A real-git test with two servers checks it. `TeamStateRepo.ts` grew to 492 lines; it was already past 400 and wants a split.
+- **Requests**: `team.sendChatCopy` (refuses solo projects, yourself, someone not in the team, an empty chat; leaves the teammate a note), `team.chatCopies`, `team.openChatCopy`. The opened copy is kept on the receiver's computer in `<stateDir>/team/opened-copies.json`, so the chat keeps working after the copy expires.
+- **What the AI is told**: a `<shared_chat>` block after the team briefing (`team/projects/sharedChat.ts`), the same text every turn so it stays in the cached prompt.
+- **Checked:** unit tests for the pure code, the real-git test, a briefing test, screen tests for "Shared with you", the chat header, sidebar and command palette tests, all server team tests (493), typecheck of contracts, client runtime, server and web, lint, knip, i18n. Not done: a run in the real app with two people, and a picture.
+- **Known limits**: "Shared with you" refreshes when the page opens, not live (the note is the live signal). Providers that resend the briefing with every message (Cursor, Grok, Antigravity) resend the copy too, up to about 10,000 tokens a message. A draft opened from a copy and never sent leaves a small entry in `opened-copies.json`.
+
 ## 2026-12-21: Projects, slice 2: the coordinator
 
 From `team/PROJECTS_PLAN.md`. A team project's page has a Coordinator card: one chat per project, on this computer, that lists the parts, starts a chat for a part when the user agrees, ties that chat to the part, and says in plain words where each part stands.

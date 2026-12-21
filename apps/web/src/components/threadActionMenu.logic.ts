@@ -3,6 +3,7 @@ import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled"
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../i18n/messages";
+import type { SendCopyMenuId } from "./team/projects/sendChatCopyMenu.logic"; // team-layer
 
 export type ThreadActionMenuId =
   | "find"
@@ -32,7 +33,8 @@ export type ThreadActionMenuId =
   | "copy-thread"
   | "copy-thread-id"
   | "archive"
-  | "delete";
+  | "delete"
+  | SendCopyMenuId; // team-layer: "Send a copy to…" (PROJECTS_PLAN.md slice 3)
 
 export type DraftActionMenuId =
   | "copy"
