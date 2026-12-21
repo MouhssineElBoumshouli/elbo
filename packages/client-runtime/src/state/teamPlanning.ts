@@ -2,18 +2,13 @@
  * Planning a project on the client (fork-only, team/PLANNING_FEATURE_PLAN.md slice 4): start a
  * plan, follow its progress, stop it, decide on its decisions (slice 5), and preview then save it.
  */
-import {
-  type TeamChatCopiesInput,
-  type TeamProjectOverviewInput,
-  WS_METHODS,
-} from "@t3tools/contracts";
+import { WS_METHODS } from "@t3tools/contracts";
 import type { Atom } from "effect/reactivity";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
-import { requestGuarded } from "../rpc/client.ts";
 import {
   createEnvironmentRpcCommand,
-  createEnvironmentQueryAtomFamily,
+  createEnvironmentRpcQueryAtomFamily,
   createEnvironmentRpcSubscriptionAtomFamily,
 } from "./runtime.ts";
 
@@ -27,10 +22,9 @@ export function createTeamPlanningAtoms<R, E>(
       tag: WS_METHODS.teamSortChats,
     }),
     /** A team project's goal, instructions and decisions, for its page. */
-    projectOverview: createEnvironmentQueryAtomFamily(runtime, {
+    projectOverview: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:team:project-overview",
-      execute: (input: TeamProjectOverviewInput) =>
-        requestGuarded(WS_METHODS.teamProjectOverview, input),
+      tag: WS_METHODS.teamProjectOverview,
       // The files change outside the app (a pull, a teammate's decision), so each visit reads them.
       staleTimeMs: 0,
     }),
@@ -45,9 +39,9 @@ export function createTeamPlanningAtoms<R, E>(
       tag: WS_METHODS.teamSendChatCopy,
     }),
     /** Copies teammates sent to this person in a project's team, newest first. */
-    chatCopies: createEnvironmentQueryAtomFamily(runtime, {
+    chatCopies: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:team:chat-copies",
-      execute: (input: TeamChatCopiesInput) => requestGuarded(WS_METHODS.teamChatCopies, input),
+      tag: WS_METHODS.teamChatCopies,
       // Copies arrive with the team state's sync, which this page does not follow.
       staleTimeMs: 0,
     }),

@@ -1,3 +1,9 @@
+## 2026-12-21: Fix, the project page could not load its brief
+
+- The project page showed "This connection requires orchestration:read." instead of the goal, instructions and decisions, and hid the Coordinator card and "Shared with you". `team.projectOverview` and `team.chatCopies` were listed as client-guarded requests but loaded by a plain query, which carries no guard, so the client refused them every time. Beta 1.0.1-nightly.20261221.13 has this bug.
+- They are now plain reads: the server still requires `orchestration:read` (`RpcAuthorization.ts`), and the client uses `createEnvironmentRpcQueryAtomFamily`, whose types reject guarded requests, so this cannot compile again.
+- The screen tests passed because they hand the page its data. **Checked:** in the running app (dev server, demo project), the brief and the Coordinator card load; server auth and team tests, client-runtime permission tests, typecheck.
+
 ## 2026-12-21: Projects, slice 5: join live (invites over Tailscale)
 
 From `team/PROJECTS_PLAN.md`. Built on upstream's guest links, which already do one chat, live, with the guest's name, messages the owner sends or dismisses (kept: Mouhssine chose "approve each message"), and close in one click. They needed T3 Connect, which Elbo has off; Mouhssine chose Tailscale to carry the connection.

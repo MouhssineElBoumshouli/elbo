@@ -279,6 +279,8 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.teamReviewCancel]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamMergeFix]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamSetupFacts]: AuthOrchestrationReadScope, // team-layer
+  [WS_METHODS.teamProjectOverview]: AuthOrchestrationReadScope, // team-layer: reads .team files
+  [WS_METHODS.teamChatCopies]: AuthOrchestrationReadScope, // team-layer
   [WS_METHODS.teamSetupChoose]: AuthProvidersManageScope, // team-layer
 } as const satisfies Readonly<Record<WsRpcMethod, AuthEnvironmentScope>>;
 
