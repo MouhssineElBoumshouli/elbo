@@ -1,3 +1,15 @@
+## 2026-12-21: A helper no longer waits for its own main chat
+
+Mouhssine's friend, alone at work in a team project, got the "another chat is editing this file" card inside a helper. Wait (recommended) ended the helper as "blocked"; the main chat started another helper, which got the same card.
+
+- **Cause:** claims belong to one chat and nothing knew that a helper (`delegate_task`, its own chat) belongs to its main chat. The main chat held the file while it waited for the helper, so the wait could never end. The answer was kept for that one helper only.
+- **One family** (`chatFamily.ts`): a chat, its helpers and theirs never hold files against each other: `team_plan`, `team_claim`, the edit check, the after-the-turn check, Wait and `team_status`. Forks and side chats stay separate chats.
+- **One choice:** Wait, Go anyway and Build on top count for the whole family (`TeamChoices.familyChoices`). A paused helper is told to say it is paused, not failed, and that no other helper should start; T3 continues it and its result reaches the main chat.
+- **Stopped chats:** the solo rule (a chat that stopped in the shared folder holds nothing against the person's other chats there) now also applies in teams, and ends a Wait. Teammates' files are held as before. `soloHolders.ts` is now `chatHolders.ts`.
+- The words for the agent moved out of `TeamChoices.ts` to `teamChoiceWords.ts`.
+- **Checked:** new tests failed before the fix and pass after it (`handlers.test.ts`, `TeamGuard.test.ts`, `TeamWait.test.ts`); all server team tests; typecheck, lint, knip, i18n.
+- **Not checked:** live with a real AI and two people. The overlap marks in the chat list still show a helper and its main chat on the same file.
+
 ## 2026-12-21: Redesign of the project page, chat rows and warning card; open chats across profiles
 
 Mouhssine approved the mockup (project page, chat list, teammate card) and asked for an easier way to switch between chats of several profiles.

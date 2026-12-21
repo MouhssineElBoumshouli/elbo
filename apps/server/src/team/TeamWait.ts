@@ -6,7 +6,7 @@
  * Every {@link WAIT_CHECK_INTERVAL}, for each card that waits: when none of
  * the holders named on the card still holds any of its files, the wait is
  * over. A holder lets go when their chat's work merges, the chat is archived,
- * or it finds another way (`TeamClaimAutoRelease`, the team poller brings a
+ * it stops in the folder this chat shares with it, or it finds another way (`TeamClaimAutoRelease`, the team poller brings a
  * teammate's release here). Holders who claimed the files after the card was
  * shown are not waited for: the user chose to wait for these people.
  *
@@ -30,8 +30,10 @@ import { makeTeamResolver } from "../mcp/toolkits/team/resolve.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import { makeChatHolders } from "./chatHolders.ts";
 import { holdersOf, sameThread } from "./heldElsewhere.ts";
 import * as TeamChoices from "./TeamChoices.ts";
+import { waitDoneInstruction } from "./teamChoiceWords.ts";
 import { type CopyMove, moveCopyOnto } from "./teamCopy.ts";
 import * as TeamService from "./TeamService.ts";
 
@@ -50,6 +52,7 @@ export const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const environmentId = yield* (yield* ServerEnvironment.ServerEnvironment).getEnvironmentId;
   const { resolve } = yield* makeTeamResolver;
+  const chatHolders = yield* makeChatHolders;
 
   /** Merges the fetched base branch (`origin/HEAD`, else `origin/main`) into a clean worktree. */
   const updateCopy = (folder: string, paths: ReadonlyArray<string>) =>
@@ -79,7 +82,8 @@ export const make = Effect.gen(function* () {
         teams.listActiveClaims(teamId),
         teams.listMembers(teamId),
       ]);
-      const others = claims.filter((claim) => !sameThread(claim.thread, context.thread));
+      const holding = yield* chatHolders.stillHolding(context, claims, (claim) => claim.thread);
+      const others = holding.filter((claim) => !sameThread(claim.thread, context.thread));
       const names = new Map(members.map((member) => [member.memberId, member.displayName]));
       const viewer = { memberId: context.member.memberId, solo: context.solo };
       const stillHeld = card.files.some((file) => {
@@ -102,7 +106,7 @@ export const make = Effect.gen(function* () {
         threadId: card.threadId,
         choiceId: card.choiceId,
         outcome: copy.status === "conflict" ? "conflict" : "done",
-        text: TeamChoices.waitDoneInstruction(
+        text: waitDoneInstruction(
           card.files,
           copy.status === "updated"
             ? { status: "updated", base: copy.onto, touched: copy.touched }

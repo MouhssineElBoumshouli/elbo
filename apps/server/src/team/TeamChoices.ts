@@ -63,7 +63,17 @@ import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import { makeChatFamily } from "./chatFamily.ts";
 import * as TeamCards from "./TeamCards.ts";
+import {
+  type ChoiceDetails,
+  choiceInstruction,
+  familyWaitingInstruction,
+  HELPER_PAUSED_LINE,
+  holderWords,
+  notYetInstruction,
+  waitingInstruction,
+} from "./teamChoiceWords.ts";
 import { moveCopyOnto } from "./teamCopy.ts";
 import * as TeamService from "./TeamService.ts";
 
@@ -132,7 +142,7 @@ export class TeamChoices extends Context.Service<
     readonly ask: (input: AskInput) => Effect.Effect<AskOutcome>;
     /** Each card id when a call starts waiting on it: a receipt for tests and logs. */
     readonly subscribeHolds: Effect.Effect<PubSub.Subscription<string>, never, Scope.Scope>;
-    /** Paths this thread's user already chose "Go anyway" for. */
+    /** Paths the user already chose "Go anyway" for, in this thread or its family (`chatFamily`). */
     readonly wentAhead: (threadId: ThreadId) => Effect.Effect<ReadonlySet<string>>;
     /**
      * Each "Undo it, find another way" click of this thread: the message that
@@ -141,7 +151,7 @@ export class TeamChoices extends Context.Service<
     readonly undoRequests: (threadId: ThreadId) => Effect.Effect<ReadonlyArray<UndoRequest>>;
     /** Paths on this thread's cards the user has not answered yet. */
     readonly openPaths: (threadId: ThreadId) => Effect.Effect<ReadonlySet<string>>;
-    /** Paths on this thread's cards that wait for their holder (slice 3c). */
+    /** Paths on the cards of this thread and its family that wait for their holder (slice 3c). */
     readonly waitingPaths: (threadId: ThreadId) => Effect.Effect<ReadonlySet<string>>;
     /** Every card that waits for its holder, in any thread. */
     readonly waitingCards: Effect.Effect<ReadonlyArray<TeamChoiceActivityPayload>>;
@@ -166,126 +176,6 @@ export class TeamChoices extends Context.Service<
 
 const decodeChoice = Schema.decodeUnknownOption(TeamChoiceActivityPayload);
 const decodeMade = Schema.decodeUnknownOption(TeamChoiceMadePayload);
-
-const quoted = (paths: ReadonlyArray<string>) => paths.map((path) => `\`${path}\``).join(", ");
-
-/** "Omar", "Sara and Omar", "another chat". */
-export const holderWords = (files: ReadonlyArray<TeamPlanFile>) => {
-  const names = [
-    ...new Set(
-      files.flatMap((file) =>
-        file.holders.map((holder) => (holder.kind === "member" ? holder.name : "another chat")),
-      ),
-    ),
-  ];
-  return names.length <= 1
-    ? (names[0] ?? "someone")
-    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-};
-
-/** Who a wait is for: "Omar", "Sara and Omar", or "the other chat". */
-const waiteeWords = (files: ReadonlyArray<TeamPlanFile>) =>
-  files.some((file) => file.holders.some((holder) => holder.kind === "member"))
-    ? holderWords(
-        files.map((file) => ({
-          ...file,
-          holders: file.holders.filter((holder) => holder.kind === "member"),
-        })),
-      )
-    : "the other chat";
-
-const itOrThem = (files: ReadonlyArray<unknown>) => (files.length === 1 ? "it" : "them");
-
-/**
- * The turn that ends a wait. `copy`: "updated" when this chat's worktree was
- * updated with the base (`touched`: the commits it got change the files,
- * the holder's work merged), "unknown" when it was not touched.
- */
-export const waitDoneInstruction = (
-  files: ReadonlyArray<TeamPlanFile>,
-  copy:
-    | { readonly status: "updated"; readonly base: string; readonly touched: boolean }
-    | { readonly status: "unknown" },
-) => {
-  const paths = quoted(files.map((file) => file.path));
-  const who = waiteeWords(files);
-  const it = itOrThem(files);
-  if (copy.status === "updated" && !copy.touched) {
-    return `Done waiting: ${who} let go of ${paths} without merging a change to ${it}. \`${copy.base}\` is now merged into your copy. Re-read ${it}, then continue the task. Call team_plan before editing.`;
-  }
-  const where =
-    copy.status === "updated"
-      ? ` \`${copy.base}\` is now merged into your copy, with their work.`
-      : who === "the other chat"
-        ? ""
-        : " Their work may not be in your copy yet.";
-  return `Done waiting: ${who} let go of ${paths}.${where} Re-read ${it}, then continue the task. Call team_plan before editing.`;
-};
-
-/** What a choice carries besides itself: a teammate's answer, or the branch built on. */
-export interface ChoiceDetails {
-  readonly answer?: TeamChoiceAnswer | undefined;
-  readonly onTopOf?: { readonly name: string; readonly branch: string } | undefined;
-}
-
-const answerLine = (answer: TeamChoiceAnswer) =>
-  answer.text === null ? "" : ` (${answer.by}: "${answer.text}")`;
-
-/** What the agent is told: as the held call's answer, or as the user's next message. */
-const choiceInstruction = (
-  choice: TeamChoice,
-  files: ReadonlyArray<TeamPlanFile>,
-  voice: "tool" | "message",
-  edited = false,
-  details: ChoiceDetails = {},
-) => {
-  const paths = quoted(files.map((file) => file.path));
-  const who = holderWords(files);
-  const it = itOrThem(files);
-  if (choice === "wait") {
-    const waitee = waiteeWords(files);
-    return `User chose: wait for ${waitee}. Do not edit ${paths}. End your turn now; T3 starts your next turn when ${waitee} ${waitee.includes(" and ") ? "let" : "lets"} go of ${it}.`;
-  }
-  if (choice === "ask") {
-    return `User chose: ask ${who} whether you may change ${paths}. Do not edit ${it}. End your turn now; T3 starts your next turn with the answer or the user's choice.`;
-  }
-  if (choice === "buildOnTop" && details.onTopOf !== undefined) {
-    const { name, branch } = details.onTopOf;
-    const where = `${name}'s branch \`${branch}\` (not merged into the base yet) is now merged into your copy: their changes to ${paths} are in it`;
-    return voice === "tool"
-      ? `User chose: build on top of ${name}'s work. ${where.charAt(0).toUpperCase()}${where.slice(1)}. Read those changes before editing ${it}; you may edit ${it}. Mention these files in your team_handoff.`
-      : `Build on top: ${where}. Read those changes before editing ${it}, then continue the task; you may edit ${it}. Mention these files in your team_handoff.`;
-  }
-  if (choice === "anotherWay" && edited) {
-    return `Find another way: you changed ${paths} without planning it, and ${who} ${files.length === 1 ? "holds it" : "hold them"}. Undo only your own changes to ${it} (no team_plan needed for that; others may have changed ${it} too, so do not restore the whole file), then do the task without changing ${it}. Call team_plan with your new plan before other edits.`;
-  }
-  if (choice === "anotherWay") {
-    return voice === "tool"
-      ? `User chose: find another way. Do the task without changing ${paths}; your claims on them are released. Call team_plan again with your new plan before editing.`
-      : `Find another way: do the task without changing ${paths} (your claims on them are released). Call team_plan again with your new plan before editing, then continue the task.`;
-  }
-  if (details.answer?.yes === true) {
-    const agreed = `${details.answer.by} agreed that you change ${paths}${answerLine(details.answer)}`;
-    return voice === "tool"
-      ? `User asked, and ${agreed}. You may edit ${it}. Mention these files in your team_handoff.`
-      : `${agreed}. You may edit ${it}; continue the task, and mention these files in your team_handoff.`;
-  }
-  return voice === "tool"
-    ? `User chose: go anyway. You may edit ${paths}; ${who} will see that you went ahead. Mention these files in your team_handoff.`
-    : `Go anyway: you may edit ${paths}; ${who} will see that you went ahead. Continue the task, and mention these files in your team_handoff.`;
-};
-
-/** For an edit or a plan that touches files the user chose to wait on. */
-const waitingInstruction = (files: ReadonlyArray<TeamPlanFile>) => {
-  const waitee = waiteeWords(files);
-  const it = itOrThem(files);
-  return `The user chose to wait for ${waitee} on ${quoted(files.map((file) => file.path))}. Do not edit ${it}; end your turn. T3 starts your next turn when ${waitee} ${waitee.includes(" and ") ? "let" : "lets"} go of ${it}.`;
-};
-
-const notYetInstruction = (files: ReadonlyArray<TeamPlanFile>) => {
-  const paths = files.map((file) => file.path);
-  return `Paused: ${quoted(paths)} ${paths.length === 1 ? "is" : "are"} held by ${holderWords(files)}, and the user has not chosen yet. Do not edit ${paths.length === 1 ? "it" : "them"}. End your turn now; the user's choice comes as the next message.`;
-};
 
 /** The message a click's new turn starts with; its turn is the one that carries the choice. */
 const choiceTurnMessageId = (choiceId: string) => MessageId.make(`${choiceId}:message`);
@@ -318,6 +208,7 @@ const make = Effect.gen(function* () {
   const git = yield* GitVcsDriver.GitVcsDriver;
   const environmentId = yield* (yield* ServerEnvironment.ServerEnvironment).getEnvironmentId;
   const { resolve } = yield* makeTeamResolver;
+  const family = yield* makeChatFamily;
   /** Held calls by choice id; a call removes itself when it returns or is cancelled. */
   const waiting = new Map<string, Set<Waiter>>();
   const clicks = yield* Semaphore.make(1);
@@ -408,24 +299,52 @@ const make = Effect.gen(function* () {
       )?.choiceId;
     });
 
-  /** A card of this thread that waits on one of `files`. */
-  const waitingCardFor = (threadId: ThreadId, files: ReadonlyArray<TeamPlanFile>) =>
+  /** The cards in `state` of this thread and its family; an archived chat's no longer count. */
+  const familyChoices = (
+    threadId: ThreadId,
+    state: (made: TeamChoiceMadePayload | undefined) => boolean,
+  ) =>
     Effect.gen(function* () {
       const made = yield* madeChoices;
-      return (yield* listChoices(threadId)).findLast(
-        (card) =>
-          teamChoiceIsWaiting(made.get(card.choiceId)) &&
-          files.some((file) => card.files.some((shown) => shown.path === file.path)),
+      const inState = (yield* allChoices).filter((card) => state(made.get(card.choiceId)));
+      if (inState.length === 0) return [];
+      const inFamily = yield* family.familyOf(threadId);
+      return yield* Effect.filter(inState, (card) =>
+        card.threadId === threadId
+          ? Effect.succeed(true)
+          : Effect.gen(function* () {
+              if (!(yield* inFamily(card.threadId))) return false;
+              const shell = yield* orchestrator.getThreadShell(card.threadId);
+              return shell !== null && shell.archivedAt === null;
+            }),
       );
+    });
+
+  /** A card of this thread, else of its family, that waits on one of `files`. */
+  const waitingCardFor = (threadId: ThreadId, files: ReadonlyArray<TeamPlanFile>) =>
+    Effect.gen(function* () {
+      const waitingOn = (yield* familyChoices(threadId, teamChoiceIsWaiting)).filter((card) =>
+        files.some((file) => card.files.some((shown) => shown.path === file.path)),
+      );
+      return waitingOn.findLast((card) => card.threadId === threadId) ?? waitingOn.at(-1);
     });
 
   const ask = (input: AskInput): Effect.Effect<AskOutcome> => {
     const notYet: AskOutcome = { _tag: "NotYet", instruction: notYetInstruction(input.files) };
     const threadId = input.context.thread.threadId;
+    /** A pause a helper must explain to its main chat. */
+    const pauses = (outcome: AskOutcome) =>
+      outcome._tag === "NotYet" || outcome.choice === "wait" || outcome.choice === "ask";
     return Effect.gen(function* () {
       const waitingCard = yield* waitingCardFor(threadId, input.files);
       if (waitingCard !== undefined) {
-        return { _tag: "NotYet", instruction: waitingInstruction(waitingCard.files) } as const;
+        return {
+          _tag: "NotYet",
+          instruction:
+            waitingCard.threadId === threadId
+              ? waitingInstruction(waitingCard.files)
+              : familyWaitingInstruction(waitingCard.files),
+        } as const;
       }
       const reused = yield* openCardFor(threadId, input.files);
       const choiceId = reused ?? `team-choice:${yield* random.uuidV4()}`;
@@ -487,6 +406,17 @@ const make = Effect.gen(function* () {
         Effect.logWarning("The warning card could not hold the plan.", { cause }).pipe(
           Effect.as(notYet),
         ),
+      ),
+      Effect.flatMap((outcome: AskOutcome) =>
+        family
+          .isHelper(threadId)
+          .pipe(
+            Effect.map((helper): AskOutcome =>
+              helper && pauses(outcome)
+                ? { ...outcome, instruction: `${outcome.instruction} ${HELPER_PAUSED_LINE}` }
+                : outcome,
+            ),
+          ),
       ),
     );
   };
@@ -895,8 +825,21 @@ const make = Effect.gen(function* () {
       );
     }).pipe(Effect.orElseSucceed((): ReadonlySet<string> => new Set()));
 
+  /** As `pathsWhere`, over the thread's whole family: one choice of the user serves them all. */
+  const familyPathsWhere = (
+    threadId: ThreadId,
+    state: (made: TeamChoiceMadePayload | undefined) => boolean,
+  ) =>
+    familyChoices(threadId, state).pipe(
+      Effect.map(
+        (found): ReadonlySet<string> =>
+          new Set(found.flatMap((card) => card.files.map((file) => file.path))),
+      ),
+      Effect.orElseSucceed((): ReadonlySet<string> => new Set()),
+    );
+
   const openPaths = (threadId: ThreadId) => pathsWhere(threadId, teamChoiceIsOpen);
-  const waitingPaths = (threadId: ThreadId) => pathsWhere(threadId, teamChoiceIsWaiting);
+  const waitingPaths = (threadId: ThreadId) => familyPathsWhere(threadId, teamChoiceIsWaiting);
 
   const waitingCards = Effect.gen(function* () {
     const made = yield* madeChoices;
@@ -938,7 +881,10 @@ const make = Effect.gen(function* () {
     );
 
   const wentAhead = (threadId: ThreadId) =>
-    pathsWhere(threadId, (made) => made?.choice === "goAnyway" || made?.choice === "buildOnTop");
+    familyPathsWhere(
+      threadId,
+      (made) => made?.choice === "goAnyway" || made?.choice === "buildOnTop",
+    );
 
   // The undo edits the held file: the guard lets the undo turn through, and its diff asks nothing.
   const undoRequests = (threadId: ThreadId) =>

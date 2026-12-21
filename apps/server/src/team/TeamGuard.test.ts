@@ -53,6 +53,8 @@ const TEAM_FILE = TeamFile.make({ teamId: TEAM_ID, name: "Core" });
 const ME = TeamMemberId.make(TEST_TEAM_LOGIN);
 const THREAD_A = ThreadId.make("thread-a");
 const THREAD_B = ThreadId.make("thread-b");
+/** A helper of chat A. */
+const HELPER = ThreadId.make("thread-helper");
 const at = (minute: number) => `2026-10-08T10:${String(minute).padStart(2, "0")}:00.000Z`;
 
 let originRoot = "";
@@ -86,6 +88,9 @@ const makeHarness = Effect.fn("makeTeamGuardHarness")(
         workspaceRoot: root,
       }).pipe(Effect.provide(orchestration));
     }
+    yield* TeamOrchestrator.seedHelper({ parentThreadId: THREAD_A, threadId: HELPER }).pipe(
+      Effect.provide(orchestration),
+    );
     const ordinals = new Map<ThreadId, number>();
     /** A run of the chat, from `start` to `end` (minutes; null while it goes). */
     const run = (
@@ -261,6 +266,18 @@ describe("heldElsewhere", () => {
 });
 
 describe("TeamGuard", () => {
+  it.effect("lets a helper edit its main chat's files, and still stops it on other chats'", () =>
+    Effect.gen(function* () {
+      const { root, guard, run, claimAs } = yield* makeHarness();
+      yield* claimAs(THREAD_A, ["src/a.ts"]);
+      yield* claimAs(THREAD_B, ["src/b.ts"]);
+      yield* run(THREAD_B, "turn-b", 10, null);
+      const edit = (file: string) => guard.checkEdit(HELPER, [NodePath.join(root, file)]);
+      assert.isUndefined(yield* edit("src/a.ts"));
+      assert.include(yield* edit("src/b.ts"), "held by another chat");
+    }).pipe(Effect.scoped),
+  );
+
   it.effect("refuses an edit to a file held elsewhere until this chat plans it", () =>
     Effect.gen(function* () {
       const { root, guard, omarClaims, claimAs } = yield* makeHarness();
@@ -426,23 +443,16 @@ describe("TeamGuard", () => {
         const { cards, run, claimAs, turnDiff } = yield* makeHarness();
         // Chat B, mine, same checkout, holds src/format.ts.
         yield* claimAs(THREAD_B, ["src/format.ts"]);
-        // B worked from minute 5 to 11; A's turn ran from 10 to 12: B's edits are in A's diff too.
+        // B still works while A's turn ran from 10 to 12: B's edits are in A's diff too.
         yield* run(THREAD_A, "turn-a", 10, 12);
-        yield* run(THREAD_B, "turn-b", 5, 11);
+        yield* run(THREAD_B, "turn-b", 5, null);
         yield* turnDiff(THREAD_A, "turn-a", ["src/format.ts"], 12);
         assert.lengthOf(yield* cards, 0);
-        // B was idle during A's next turn: the change is A's.
+        // B stopped: its edits are in the shared folder already, so it holds nothing against A.
+        yield* run(THREAD_B, "turn-b", 5, 14);
         yield* run(THREAD_A, "turn-a2", 20, 22);
         yield* turnDiff(THREAD_A, "turn-a2", ["src/format.ts"], 22);
-        const [card] = yield* cards;
-        assert.deepEqual(card?.files, [
-          {
-            path: "src/format.ts" as TeamPath,
-            holders: [
-              { kind: "chat", thread: { environmentId: ENVIRONMENT_ID, threadId: THREAD_B } },
-            ],
-          },
-        ]);
+        assert.lengthOf(yield* cards, 0);
       }).pipe(Effect.scoped),
   );
 

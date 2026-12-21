@@ -22,7 +22,7 @@ import * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import { folderKey, realFolder } from "../../../team/folders.ts";
 import { holdersOf } from "../../../team/heldElsewhere.ts";
-import { makeSoloHolders } from "../../../team/soloHolders.ts";
+import { makeChatHolders } from "../../../team/chatHolders.ts";
 import * as TeamCards from "../../../team/TeamCards.ts";
 import * as TeamChoices from "../../../team/TeamChoices.ts";
 import * as TeamNotes from "../../../team/TeamNotes.ts";
@@ -202,7 +202,7 @@ const make = Effect.gen(function* () {
       Effect.orElseSucceed(() => null),
     );
 
-  const soloHolders = yield* makeSoloHolders;
+  const chatHolders = yield* makeChatHolders;
   const partTools = partToolsFor({ teams, orchestrator, git, namesOf }); // team-layer: the coordinator
   const chatQuestions = yield* TeamChatQuestions.TeamChatQuestions; // team-layer
   const askTeammate = askToolFor({ teams, orchestrator, chatQuestions }); // team-layer
@@ -318,7 +318,7 @@ const make = Effect.gen(function* () {
           ...(yield* ownBranchOf(context)),
         })
         .pipe(Effect.mapError(fromService("claim")));
-      const overlaps = yield* soloHolders.stillHolding(context, allOverlaps, (o) => o.claim.thread);
+      const overlaps = yield* chatHolders.stillHolding(context, allOverlaps, (o) => o.claim.thread);
       const names = overlaps.length === 0 ? new Map<string, string>() : yield* namesOf(context);
       const tasks =
         overlaps.length === 0
@@ -443,7 +443,7 @@ const make = Effect.gen(function* () {
           const openTasks = tasks
             .filter((task) => task !== yourTask && task.status !== "done")
             .toSorted(byNewest((task) => task.updatedAt));
-          const otherClaims = claims
+          const otherClaims = (yield* chatHolders.outsideFamily(context, claims, (c) => c.thread))
             .filter((claim) => !sameThread(claim.thread, context.thread))
             .toSorted(byNewest((claim) => claim.claimedAt));
           const whereOf = makeWhereOf(context);

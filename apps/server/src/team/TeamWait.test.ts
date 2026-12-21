@@ -198,9 +198,17 @@ const makeHarness = Effect.fn("makeTeamWaitHarness")(
       ordinal: 1,
       status: "completed",
     }).pipe(Effect.provide(orchestration));
+    const runB = (status: "running" | "completed") =>
+      TeamOrchestrator.setRun({
+        threadId: THREAD_B,
+        runId: RunId.make("run-b"),
+        ordinal: 1,
+        status,
+      }).pipe(Effect.provide(orchestration));
     return {
       root,
       worktree,
+      runB,
       teams,
       teamId,
       memberId: membership.member.memberId,
@@ -375,6 +383,7 @@ describe("TeamWait", () => {
     Effect.gen(function* () {
       const h = yield* makeHarness(false);
       const chatB = { environmentId: ENVIRONMENT_ID, threadId: THREAD_B };
+      yield* h.runB("running");
       yield* h.teams.claimPaths({
         teamId: h.teamId,
         memberId: h.memberId,
@@ -409,6 +418,31 @@ describe("TeamWait", () => {
         "Done waiting: the other chat let go of `src/format.ts`. Re-read it, then continue the task. Call team_plan before editing.",
       ]);
     }).pipe(Effect.scoped),
+  );
+
+  it.effect(
+    "solo: a chat that stops in the shared folder ends the wait, its claim still there",
+    () =>
+      Effect.gen(function* () {
+        const h = yield* makeHarness(false);
+        const chatB = { environmentId: ENVIRONMENT_ID, threadId: THREAD_B };
+        yield* h.runB("running");
+        yield* h.teams.claimPaths({
+          teamId: h.teamId,
+          memberId: h.memberId,
+          thread: chatB,
+          paths: ["src/format.ts" as TeamPath],
+        });
+        const { call, choiceId } = yield* h.plan([
+          { path: "src/format.ts" as TeamPath, holders: [{ kind: "chat", thread: chatB }] },
+        ]);
+        yield* h.choices.choose({ threadId: THREAD_A, choiceId, choice: "wait" });
+        yield* Fiber.join(call);
+        yield* h.endTurn;
+        assert.deepEqual(yield* h.checkWaits, []);
+        yield* h.runB("completed");
+        assert.deepEqual(yield* h.checkWaits, [choiceId]);
+      }).pipe(Effect.scoped),
   );
 
   it.effect("refuses to wait on a change already made, and to stop a wait that is not on", () =>

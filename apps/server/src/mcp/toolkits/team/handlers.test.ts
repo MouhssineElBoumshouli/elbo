@@ -13,6 +13,7 @@ import {
   TeamFile,
   TeamId,
   TeamMemberId,
+  type TeamPath,
   ThreadId,
   TEAM_CHOICE_ACTIVITY_KIND,
   TeamChoiceActivityPayload,
@@ -123,6 +124,8 @@ interface HarnessOptions {
   readonly startsTeam?: boolean;
   /** Default: {@link ME}, signed in with push access. */
   readonly host?: TeamHost.TeamHost["Service"];
+  /** Threads that are helpers (subagents with their own chat) of another thread. */
+  readonly helperOf?: Partial<Record<ThreadId, ThreadId>>;
 }
 
 const RealGitLayer = GitVcsDriver.layer.pipe(
@@ -143,12 +146,16 @@ const makeHarness = Effect.fn("makeTeamToolkitHarness")(
     const orchestration = yield* Layer.build(TeamOrchestrator.layer);
     for (const [ordinal, threadId] of [THREAD_A, THREAD_B, THREAD_C].entries()) {
       yield* Effect.gen(function* () {
-        yield* TeamOrchestrator.seedThread({
-          projectId: PROJECT_ID,
-          threadId,
-          workspaceRoot: options.workspaceRoot,
-          worktreePath: options.worktrees?.[threadId] ?? options.worktreePath ?? null,
-        });
+        const parentThreadId = options.helperOf?.[threadId];
+        const worktreePath = options.worktrees?.[threadId] ?? options.worktreePath ?? null;
+        yield* parentThreadId === undefined
+          ? TeamOrchestrator.seedThread({
+              projectId: PROJECT_ID,
+              threadId,
+              workspaceRoot: options.workspaceRoot,
+              worktreePath,
+            })
+          : TeamOrchestrator.seedHelper({ parentThreadId, threadId, worktreePath });
         yield* TeamOrchestrator.setRun({
           threadId,
           runId: runOf(threadId),
@@ -1276,6 +1283,79 @@ describe("team toolkit", () => {
           "Planned and claimed 1 file; the user sees the plan. No overlaps.",
         );
       }),
+  );
+
+  it.effect("plans files: a chat and its helpers never hold files against each other", () =>
+    Effect.gen(function* () {
+      const root = yield* makeProjectFolder(true);
+      const { call } = yield* makeHarness({
+        workspaceRoot: root,
+        // A second helper, started by the first one.
+        helperOf: { [THREAD_B]: THREAD_A, [THREAD_C]: THREAD_B },
+      });
+      inTeam(yield* call("team_plan", { files: ["src/a.ts"] }));
+      for (const thread of [THREAD_B, THREAD_C, THREAD_A]) {
+        const plan = inTeam(yield* call("team_plan", { files: ["src/a.ts"] }, thread));
+        assert.notProperty(plan, "choice");
+        assert.deepEqual(plan.overlaps, []);
+      }
+      assert.notInclude(JSON.stringify(yield* call("team_status", {}, THREAD_B)), "same checkout");
+    }),
+  );
+
+  it.effect("a wait on a teammate's file is one choice for the chat and all its helpers", () =>
+    Effect.gen(function* () {
+      const root = yield* makeProjectFolder(true);
+      const { call, teams, cards, choices } = yield* makeHarness({
+        workspaceRoot: root,
+        helperOf: { [THREAD_B]: THREAD_A, [THREAD_C]: THREAD_A },
+      });
+      const omar = yield* teammate("Omar");
+      yield* omar.openTeam({ teamFile: TEAM_FILE, checkout: root });
+      yield* omar.claimPaths({
+        teamId: TEAM_ID,
+        memberId: TeamMemberId.make("Omar"),
+        thread: { environmentId: EnvironmentId.make("Omar-server"), threadId: THREAD_A },
+        paths: ["src/a.ts" as TeamPath, "src/b.ts" as TeamPath],
+      });
+      yield* teams.refresh(TEAM_ID);
+
+      const answer = (file: string, choice: "wait" | "goAnyway") =>
+        Effect.gen(function* () {
+          const held = yield* call("team_plan", { files: [file] }, THREAD_B).pipe(
+            Effect.forkChild({ startImmediately: true }),
+          );
+          const card = yield* Queue.take(cards);
+          yield* choices.choose({ threadId: THREAD_B, choiceId: card.choiceId, choice });
+          return inTeam(yield* Fiber.join(held));
+        });
+
+      const waited = yield* answer("src/a.ts", "wait");
+      assert.include(waited.message, "must not start another helper");
+      // The next helper and the main chat get the same answer, with no second card.
+      for (const thread of [THREAD_C, THREAD_A]) {
+        const plan = inTeam(yield* call("team_plan", { files: ["src/a.ts"] }, thread));
+        assert.equal(plan.choice, "notYet");
+        assert.include(plan.message, "The user already chose to wait for Omar on `src/a.ts`");
+      }
+      assert.equal(yield* Queue.size(cards), 0);
+
+      yield* answer("src/b.ts", "goAnyway");
+      const plan = inTeam(yield* call("team_plan", { files: ["src/b.ts"] }, THREAD_C));
+      assert.notProperty(plan, "choice");
+    }),
+  );
+
+  it.effect("plans files in a team: my chat that stopped in the same folder holds nothing", () =>
+    Effect.gen(function* () {
+      const root = yield* makeProjectFolder(true);
+      const { call, stopTurn } = yield* makeHarness({ workspaceRoot: root });
+      inTeam(yield* call("team_plan", { files: ["src/a.ts"] }, THREAD_B));
+      yield* stopTurn(THREAD_B);
+      const plan = inTeam(yield* call("team_plan", { files: ["src/a.ts"] }));
+      assert.notProperty(plan, "choice");
+      assert.deepEqual(plan.overlaps, []);
+    }),
   );
 
   it.effect("plans files in No project: another chat's file of the same name is not held", () =>

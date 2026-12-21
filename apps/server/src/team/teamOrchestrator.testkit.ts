@@ -179,6 +179,44 @@ export const seedThread = (input: {
     });
   });
 
+/** Creates a helper of `parentThreadId` with its own chat, as `delegate_task` does, with no run. */
+export const seedHelper = (input: {
+  readonly parentThreadId: ThreadId;
+  readonly threadId: ThreadId;
+  readonly worktreePath?: string | null;
+}) =>
+  Effect.gen(function* () {
+    const orchestrator = yield* Orchestrator.OrchestratorV2;
+    const eventSink = yield* EventSink.EventSinkV2;
+    const parent = (yield* orchestrator.getThreadProjection(input.parentThreadId)).thread;
+    const now = yield* DateTime.now;
+    yield* eventSink.write({
+      commandId: CommandId.make(`command:team-helper:${input.threadId}`),
+      events: [
+        {
+          id: EventId.make(`event:team-helper:${input.threadId}`),
+          type: "thread.created",
+          threadId: input.threadId,
+          occurredAt: now,
+          payload: {
+            ...parent,
+            id: input.threadId,
+            title: "Helper",
+            createdBy: "agent",
+            creationSource: "mcp",
+            worktreePath: input.worktreePath ?? parent.worktreePath,
+            activeProviderThreadId: null,
+            lineage: {
+              parentThreadId: input.parentThreadId,
+              relationshipToParent: "subagent",
+              rootThreadId: parent.lineage.rootThreadId,
+            },
+          },
+        },
+      ],
+    });
+  });
+
 /** The chat's provider thread, which a run needs before it can be projected. */
 const providerThreadIdOf = (threadId: ThreadId) =>
   ProviderThreadId.make(`provider-thread:${threadId}`);

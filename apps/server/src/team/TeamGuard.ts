@@ -49,10 +49,11 @@ import * as ProjectService from "../project/ProjectService.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { folderKey, realFolder } from "./folders.ts";
+import { makeChatHolders } from "./chatHolders.ts";
 import { heldElsewhere } from "./heldElsewhere.ts";
-import { makeSoloHolders } from "./soloHolders.ts";
 import { diffToTeamPaths } from "./TeamAutoNotes.ts";
 import * as TeamChoices from "./TeamChoices.ts";
+import { holderWords } from "./teamChoiceWords.ts";
 import { installTeamEditCheck, type TeamEditCheck } from "./teamEditCheck.ts";
 import { findRepoRoot } from "./TeamProjectFiles.ts";
 import * as TeamService from "./TeamService.ts";
@@ -65,7 +66,7 @@ const quoted = (paths: ReadonlyArray<string>) => paths.map((path) => `\`${path}\
 /** The reason a refused write gives the agent. */
 const heldEditReason = (files: ReadonlyArray<TeamPlanFile>) => {
   const one = files.length === 1;
-  return `${quoted(files.map((file) => file.path))} ${one ? "is" : "are"} held by ${TeamChoices.holderWords(files)}. Call team_plan with ${one ? "this file" : "these files"} before editing; it may wait for the user's choice.`;
+  return `${quoted(files.map((file) => file.path))} ${one ? "is" : "are"} held by ${holderWords(files)}. Call team_plan with ${one ? "this file" : "these files"} before editing; it may wait for the user's choice.`;
 };
 
 const openCardEditReason = (paths: ReadonlyArray<string>) =>
@@ -93,7 +94,7 @@ export const make = Effect.gen(function* () {
   const git = yield* GitVcsDriver.GitVcsDriver;
   const environmentId = yield* (yield* ServerEnvironment.ServerEnvironment).getEnvironmentId;
   const { resolve } = yield* makeTeamResolver;
-  const soloHolders = yield* makeSoloHolders;
+  const chatHolders = yield* makeChatHolders;
 
   /**
    * The repo paths that differ from the commit being merged in; all of them
@@ -168,7 +169,7 @@ export const make = Effect.gen(function* () {
       ]);
       return heldElsewhere({
         paths: checked,
-        claims: yield* soloHolders.stillHolding(context, claims, (claim) => claim.thread),
+        claims: yield* chatHolders.stillHolding(context, claims, (claim) => claim.thread),
         viewer: { thread: context.thread, memberId: context.member.memberId, solo: context.solo },
         names: new Map(members.map((member) => [member.memberId, member.displayName])),
         wentAhead: new Set([...wentAhead, ...undo]),
