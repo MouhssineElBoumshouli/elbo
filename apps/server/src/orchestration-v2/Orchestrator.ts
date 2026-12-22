@@ -16122,7 +16122,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               }),
           ),
         );
-        if (!isolated)
+        // team-layer: in the project's own folder only this chat's files go back (team/undo).
+        if (!isolated && projection.thread.worktreePath !== null)
           return yield* new OrchestratorDispatchError({
             commandId: command.commandId,
             commandType: command.type,

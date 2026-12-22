@@ -968,13 +968,19 @@ export function getStartedThreadModelChangeBlockReason(
   };
 }
 
+/** What a rewind left as it was on disk. */
+interface UnrestoredByRewind {
+  readonly repositories: ReadonlyArray<string>;
+  readonly files: ReadonlyArray<string>;
+}
+
 export async function waitForRevertedMessage(
   threadRef: ScopedThreadRef,
   turnCount: number,
   requestId: CommandId,
   revert: () => Promise<void>,
   timeoutMs = 120_000,
-): Promise<ReadonlyArray<string>> {
+): Promise<UnrestoredByRewind> {
   const threadAtom = environmentThreadDetails.stateAtom(threadRef);
   const readProjection = () => Option.getOrNull(appAtomRegistry.get(threadAtom).data);
   const initial = readProjection();
@@ -998,7 +1004,7 @@ export async function waitForRevertedMessage(
   if (witness === undefined) {
     throw new Error(m(msg("The thread has changed. Select a message to rewind again.")));
   }
-  return new Promise<ReadonlyArray<string>>((resolve, reject) => {
+  return new Promise<UnrestoredByRewind>((resolve, reject) => {
     let settled = false;
     let accepted = false;
     let unsubscribe = () => {};
@@ -1010,7 +1016,11 @@ export async function waitForRevertedMessage(
       unsubscribe();
       if (error !== undefined) return reject(error);
       const unrestored = readProjection()?.thread.rollbackUnrestored;
-      resolve(unrestored?.requestId === requestId ? unrestored.repositories : []);
+      resolve(
+        unrestored?.requestId === requestId
+          ? { repositories: unrestored.repositories, files: unrestored.files ?? [] }
+          : { repositories: [], files: [] },
+      );
     };
     const inspect = () => {
       const thread = readProjection();

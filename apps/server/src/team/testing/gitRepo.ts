@@ -32,9 +32,12 @@ export const initRepo = (root: string, files: Readonly<Record<string, string>>) 
   return git(root, "rev-parse", "HEAD");
 };
 
-/** Commits everything in `root` and returns the new commit. */
-export const commitAll = (root: string, message: string) => {
+/** Commits everything in `root`, dated `date` when given, and returns the new commit. */
+export const commitAll = (root: string, message: string, date?: string) => {
   git(root, "add", "-A");
-  git(root, "commit", "--quiet", "-m", message);
+  NodeChildProcess.execFileSync("git", ["commit", "--quiet", "-m", message], {
+    cwd: root,
+    env: date === undefined ? GIT_ENV : { ...GIT_ENV, GIT_COMMITTER_DATE: date },
+  });
   return git(root, "rev-parse", "HEAD");
 };

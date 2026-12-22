@@ -238,8 +238,7 @@ export function RevertConfirmHost(props: {
       : null,
   );
   const fileRestore =
-    // The server refuses file restore outside an isolated worktree.
-    props.projection === null || props.worktreePath === null
+    props.projection === null
       ? null
       : rewindFileRestore({
           projection: props.projection,
@@ -264,7 +263,20 @@ export function RevertConfirmHost(props: {
             <T>Undo this message?</T>
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {fileRestore === "repositories" ? (
+            {fileRestore === null ? (
+              // team-layer: says why the files button is off.
+              <T>
+                Your message returns to the composer. Its file changes stay: there is no saved copy
+                of the files from before it.
+              </T>
+            ) : fileRestore === "files" && props.worktreePath === null ? (
+              // team-layer: the project's own folder is shared, so only this chat's files go back.
+              <T>
+                Your message returns to the composer. “Revert files too” also undoes this chat’s
+                file changes since then. Files that another chat worked on, or that changed after
+                this chat’s last reply, stay as they are.
+              </T>
+            ) : fileRestore === "repositories" ? (
               <T>
                 Rewind chat to before this message. Your prompt and attachments return to the
                 composer. “Revert repositories too” also undoes your own edits in this thread’s

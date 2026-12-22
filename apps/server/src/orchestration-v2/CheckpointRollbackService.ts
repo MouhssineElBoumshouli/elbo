@@ -42,6 +42,7 @@ import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAda
 import { ProviderSessionManagerV2 } from "./ProviderSessionManager.ts";
 import { RuntimePolicyAboveCeilingError, RuntimePolicyV2 } from "./RuntimePolicy.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
+import { readFolderActivity, undoneWindow } from "../team/undo/folderActivity.ts"; // team-layer
 
 export const ROLLBACK_FAILED_MESSAGE =
   "The provider could not roll back this conversation. Try again; if it keeps failing, check the provider and server logs.";
@@ -349,7 +350,9 @@ export const layer: Layer.Layer<
         }
       }
 
-      if (restoreFiles && !(yield* isolated)) return yield* sharedWorkspace();
+      // team-layer: the project's own folder is shared, so only this chat's files go back there.
+      const ownFilesOnly = restoreFiles && worktreePath === null;
+      if (restoreFiles && !ownFilesOnly && !(yield* isolated)) return yield* sharedWorkspace();
 
       // Before the provider conversation changes: a rewind with nothing to restore is refused.
       const readable =
@@ -460,7 +463,31 @@ export const layer: Layer.Layer<
               target: rollbackTarget,
               providerThreadTurns,
             });
-      if (restoreFiles) {
+      let leftFiles: ReadonlyArray<string> = [];
+      if (ownFilesOnly && runsToRollback.length > 0) {
+        const last = runsToRollback.reduce((a, b) => (a.ordinal > b.ordinal ? a : b));
+        const after = staleCheckpoints.find(
+          (stale) =>
+            stale.scopeId === scope.id &&
+            stale.ordinalWithinScope === last.ordinal &&
+            stale.status === "ready",
+        );
+        const activity = yield* readFolderActivity(
+          { projections, projects, path },
+          {
+            thread: context.thread,
+            cwd: scope.cwd,
+            window: undoneWindow(checkpoint, runsToRollback),
+            runIds: runsToRollback.map((run) => run.id),
+          },
+        );
+        leftFiles = yield* checkpoints.undoOwnFiles({
+          scope,
+          before: checkpoint,
+          after: after?.ref ?? null,
+          activity,
+        });
+      } else if (restoreFiles) {
         yield* checkpoints.restore({ targets: restoreTargets, scopes: [scope, ...repositories] });
       }
       // Lock against full-row thread writes that could restore the old native session after rollback.
@@ -479,7 +506,7 @@ export const layer: Layer.Layer<
             );
           const events: Array<OrchestrationV2DomainEvent> = [];
           // First, so a client that sees the runs rolled back already knows what was left.
-          if (input.requestId !== undefined && unrestorable.length > 0) {
+          if (input.requestId !== undefined && unrestorable.length + leftFiles.length > 0) {
             const thread = yield* projections.getThread(input.threadId);
             events.push(
               yield* makeEvent({
@@ -494,6 +521,7 @@ export const layer: Layer.Layer<
                     repositories: unrestorable.map(
                       (repository) => repository.label ?? path.basename(repository.cwd),
                     ),
+                    ...(leftFiles.length === 0 ? {} : { files: leftFiles }),
                   },
                   updatedAt: now,
                 },

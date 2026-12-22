@@ -9339,6 +9339,8 @@
   "2ce5b965862599cc": "You have uncommitted changes. They'll carry over to the other branch, or block the switch if they conflict.",
   "c4280e2f9ff0e319": "Switch branch",
   "2b1d18424b74302f": "Undo this message?",
+  "3b7fd32e6b10845b": "Your message returns to the composer. Its file changes stay: there is no saved copy of the files from before it.",
+  "f80f9567c16bb3df": "Your message returns to the composer. “Revert files too” also undoes this chat’s file changes since then. Files that another chat worked on, or that changed after this chat’s last reply, stay as they are.",
   "987f9aa263ef7cfd": "Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert repositories too” also undoes your own edits in this thread’s repository worktrees. Files in the project folder itself stay as they are.",
   "2028c02df18f2ccd": "Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert files too” also undoes your own edits.",
   "cf29d70fe35f9529": "Revert repositories too",
@@ -11167,6 +11169,8 @@
       }
     ]
   ],
+  "5a6b9835b8ff9d14": "Some files were left as they are",
+  "3127d4d7f0209ad6": ["You or another chat may have changed them too: ", ["files"]],
   "9148aa99d92e4736": "Failed to revert thread state.",
   "c1432981b7df3abf": ["Provider for ", ["model"], " is unavailable."],
   "bce2fc5cb332bb18": ["Attachment '", ["name"], "' failed to upload."],

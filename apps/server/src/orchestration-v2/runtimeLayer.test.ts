@@ -1640,19 +1640,18 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
             worktreePath: null,
           });
           const sharedCommandId = CommandId.make("runtime-rollback-shared");
-          const sequence = yield* orchestrator.getThreadEventSequence(threadId);
-          const shared = yield* orchestrator
-            .dispatch({
-              type: "checkpoint.rollback",
-              commandId: sharedCommandId,
-              threadId,
-              checkpointId,
-              scopeId: scope.id,
-            })
-            .pipe(Effect.flip);
-          assert.match(String(shared.cause), /isolated worktree/);
-          assert.equal(yield* orchestrator.getThreadEventSequence(threadId), sequence);
-          assert.deepEqual(yield* outbox.listByCommandId(sharedCommandId), []);
+          // team-layer: in the project's own folder only the thread's files go back (team/undo).
+          yield* orchestrator.dispatch({
+            type: "checkpoint.rollback",
+            commandId: sharedCommandId,
+            threadId,
+            checkpointId,
+            scopeId: scope.id,
+          });
+          assert.deepEqual(
+            (yield* outbox.listByCommandId(sharedCommandId)).map((effect) => effect.request.type),
+            ["provider-thread.rollback"],
+          );
           const conversationOnly = yield* orchestrator.dispatch({
             type: "checkpoint.rollback",
             commandId: CommandId.make("runtime-rollback-conversation"),

@@ -1,0 +1,42 @@
+// team-layer: which files "Undo this message" may put back in a folder that other chats share.
+// Putting the whole folder back would take other chats' work with it, so only this chat's files go
+// back, and only while nobody changed them since. All paths are relative to the chat's folder.
+
+/** Who edited files in the folder while the undone messages ran. */
+export interface FolderActivity {
+  /** Files this chat and its helpers said they edited. */
+  readonly mine: ReadonlyArray<string>;
+  /** Files other chats said they edited. */
+  readonly others: ReadonlyArray<string>;
+  /** Another chat worked in the folder: a file nobody named could be either's. */
+  readonly othersWorked: boolean;
+}
+
+export interface OwnFiles {
+  readonly undo: ReadonlyArray<string>;
+  /** Changed meanwhile, but not surely by this chat alone. */
+  readonly left: ReadonlyArray<string>;
+}
+
+export function pickOwnFiles(input: {
+  readonly changed: ReadonlyArray<string>;
+  /** After a pull or a branch switch: the changes that did not come from there. Null: all. */
+  readonly authored: ReadonlySet<string> | null;
+  readonly activity: FolderActivity;
+  /** Windows: two spellings of one name are one file. */
+  readonly ignoreCase: boolean;
+}): OwnFiles {
+  const key = (file: string) => (input.ignoreCase ? file.toLowerCase() : file);
+  const mine = new Set(input.activity.mine.map(key));
+  const others = new Set(input.activity.others.map(key));
+  const undo: string[] = [];
+  const left: string[] = [];
+  for (const file of input.changed) {
+    if (input.authored !== null && !input.authored.has(file)) continue;
+    const shared = others.has(key(file));
+    if (shared && !mine.has(key(file))) continue;
+    if (shared || (input.activity.othersWorked && !mine.has(key(file)))) left.push(file);
+    else undo.push(file);
+  }
+  return { undo, left };
+}

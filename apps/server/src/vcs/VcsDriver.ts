@@ -9,6 +9,7 @@ import type {
   VcsRepositoryIdentity,
 } from "@t3tools/contracts";
 import { CheckpointRef } from "@t3tools/contracts";
+import type { UndoOwnFilesInput } from "../team/undo/undoOwnFiles.ts"; // team-layer
 import * as VcsProcess from "./VcsProcess.ts";
 
 export const CHECKPOINT_REFS_PREFIX = "refs/t3/orchestration-v2/checkpoints";
@@ -131,6 +132,10 @@ export interface VcsCheckpointOps {
   readonly restoreCheckpoint: (
     input: VcsRestoreCheckpointInput,
   ) => Effect.Effect<boolean, VcsError>;
+  /** team-layer: undoes one chat's files in a shared folder; answers with those it left. */
+  readonly undoOwnFiles: (
+    input: UndoOwnFilesInput,
+  ) => Effect.Effect<ReadonlyArray<string>, VcsError>;
   readonly diffCheckpoints: (input: VcsDiffCheckpointsInput) => Effect.Effect<string, VcsError>;
   readonly listAuthoredPaths: (
     input: VcsListAuthoredPathsInput,

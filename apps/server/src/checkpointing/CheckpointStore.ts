@@ -5,6 +5,7 @@ import * as Layer from "effect/Layer";
 
 import type { CheckpointStoreError } from "./Errors.ts";
 import type { VcsCheckpointOps, VcsCheckpointRange } from "../vcs/VcsDriver.ts";
+import type { UndoOwnFilesInput } from "../team/undo/undoOwnFiles.ts"; // team-layer
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 
 export interface CaptureCheckpointInput {
@@ -101,6 +102,11 @@ export class CheckpointStore extends Context.Service<
       input: RestoreCheckpointInput,
     ) => Effect.Effect<boolean, CheckpointStoreError>;
 
+    /** team-layer: undoes one chat's files in a shared folder; answers with those it left. */
+    readonly undoOwnFiles: (
+      input: UndoOwnFilesInput,
+    ) => Effect.Effect<ReadonlyArray<string>, CheckpointStoreError>;
+
     readonly diffCheckpoints: (
       input: DiffCheckpointsInput,
     ) => Effect.Effect<string, CheckpointStoreError>;
@@ -184,6 +190,14 @@ export const make = Effect.gen(function* () {
     return yield* checkpoints.restoreCheckpoint(input);
   });
 
+  // team-layer
+  const undoOwnFiles: CheckpointStore["Service"]["undoOwnFiles"] = Effect.fn("undoOwnFiles")(
+    function* (input) {
+      const checkpoints = yield* resolveCheckpoints(input.cwd);
+      return yield* checkpoints.undoOwnFiles(input);
+    },
+  );
+
   const diffCheckpoints: CheckpointStore["Service"]["diffCheckpoints"] = Effect.fn(
     "diffCheckpoints",
   )(function* (input) {
@@ -214,6 +228,7 @@ export const make = Effect.gen(function* () {
     copyCheckpointRef,
     copyCheckpointRefIfUnchanged,
     restoreCheckpoint,
+    undoOwnFiles,
     diffCheckpoints,
     listAuthoredPaths,
     deleteCheckpointRefs,

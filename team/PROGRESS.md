@@ -1,3 +1,14 @@
+## 2026-12-22: "Undo this message" takes the files back in the project's own folder too
+
+Mouhssine tried the undo and "Revert files too" could not be pressed. It was only allowed in chats with their own copy; his chats work directly in the project's folder.
+
+- **Only this chat's files** (`apps/server/src/team/undo/`): `ownFiles.ts` picks them, `folderActivity.ts` reads who edited what meanwhile, `undoOwnFiles.ts` does the Git steps. A file that changed after the chat's last reply, or that another chat worked on, stays and is named in a notice. When another chat worked at the same time, only files this chat reported editing go back.
+- **Upstream files touched:** `CheckpointRollbackService`, `CheckpointService`, `CheckpointStore`, `GitVcsDriver`, `Orchestrator` (no refusal without a worktree), `rollbackUnrestored.files`. Chats that share a separate worktree are still refused.
+- **Dialog:** says what goes back, or why the button is off (no saved copy from before the message). New texts in all languages.
+- **Checked:** 11 new tests, 10 of them with rules or real Git and one through the whole rollback; checkpoint, Git, team, runtime and screen tests; typecheck, lint, knip, i18n. Live with Claude Haiku 5.5 in the project's folder: two messages undone one after the other, a file added by hand kept, a file edited afterwards kept and named.
+- **Not checked:** the installed Windows app; two chats at once live (covered by a test only); mobile.
+- **Known limit:** edits made by hand while the undone messages ran cannot be told apart from the chat's own when no other chat worked there, so they go back too.
+
 ## 2026-12-22: Share, slice 1: work anytime, press Share when happy
 
 The design Mouhssine approved after dropping turn-taking: nobody waits; everyone's AI works in its own copy and one press puts the change in the project. The blocking card stays until this passes a test on a bigger project.

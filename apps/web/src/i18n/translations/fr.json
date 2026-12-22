@@ -9545,6 +9545,13 @@
   "c4280e2f9ff0e319": "Changer de branche",
   "2b1d18424b74302f": "Annuler ce message ?",
   "987f9aa263ef7cfd": "Ramène la discussion avant ce message. Votre prompt et vos pièces jointes reviennent dans la zone de saisie. « Annuler aussi les dépôts » annule également vos propres modifications dans les worktrees de dépôt de ce fil. Les fichiers du dossier du projet lui-même restent tels quels.",
+  "3b7fd32e6b10845b": "Votre message revient dans la zone de saisie. Ses modifications de fichiers restent : il n’existe pas de copie enregistrée des fichiers d’avant ce message.",
+  "f80f9567c16bb3df": "Votre message revient dans la zone de saisie. « Annuler aussi les fichiers » annule également les modifications de fichiers faites par cette discussion depuis. Les fichiers sur lesquels une autre discussion a travaillé, ou modifiés après la dernière réponse de cette discussion, restent tels quels.",
+  "5a6b9835b8ff9d14": "Certains fichiers ont été laissés tels quels",
+  "3127d4d7f0209ad6": [
+    "Vous ou une autre discussion les avez peut-être aussi modifiés : ",
+    ["files"]
+  ],
   "2028c02df18f2ccd": "Ramène la discussion avant ce message. Votre prompt et vos pièces jointes reviennent dans la zone de saisie. « Annuler aussi les fichiers » annule également vos propres modifications.",
   "cf29d70fe35f9529": "Annuler aussi les dépôts",
   "95021203628e2378": "Annuler aussi les fichiers",

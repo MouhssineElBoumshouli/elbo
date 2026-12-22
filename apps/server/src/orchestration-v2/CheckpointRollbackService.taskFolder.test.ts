@@ -15,11 +15,13 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
+  TurnItemId,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as TestClock from "effect/testing/TestClock";
 
@@ -61,6 +63,8 @@ interface Options {
   readonly projectIsRepository: boolean;
   /** The worktrees directory is reached through a symlink. */
   readonly symlinkedWorktrees?: boolean;
+  /** team-layer: the thread works in the project's own folder, which other threads share. */
+  readonly inProjectFolder?: boolean;
 }
 
 /** What the test supplies before the layer is built; the last commit's events land in `committed`. */
@@ -99,7 +103,12 @@ const layerFor = (state: State, options: Options) => {
     Layer.provideMerge(SqlitePersistence.layerMemory),
   );
   const layerProjects = Layer.mock(ProjectStore.ProjectStoreV2)({
-    get: () => Effect.succeedNone,
+    get: () =>
+      Effect.succeed(
+        options.inProjectFolder === true
+          ? Option.some({ workspaceRoot: state.workspaceRoot, trackedFolders: [] } as never)
+          : Option.none(),
+      ),
   });
   const layerCheckpointStore = CheckpointStore.layer.pipe(
     Layer.provide(
@@ -252,10 +261,11 @@ const taskFolderThread = Effect.fn(function* (state: State, options: Options) {
       projectCommands: "permitted",
     })
     .pipe(Effect.provide(TestClock.layer()));
-  const worktreePath = taskFolder.projectPath;
+  const cwd = options.inProjectFolder === true ? shop : taskFolder.projectPath;
+  const worktreePath = options.inProjectFolder === true ? null : cwd;
   const folders = {
-    shop: worktreePath,
-    api: path.join(worktreePath, "api"),
+    shop: cwd,
+    api: path.join(cwd, "api"),
     web: path.join(taskFolder.root, "web"),
   };
 
@@ -264,48 +274,53 @@ const taskFolderThread = Effect.fn(function* (state: State, options: Options) {
     runId: RunId.make("run:rewind:1"),
     rootNodeId: NodeId.make("node:rewind:1"),
     providerThreadId,
-    cwd: worktreePath,
+    cwd,
     createdAt: now,
   });
   let sequence = 0;
   type EventInput<Event = OrchestrationV2DomainEvent> = Event extends OrchestrationV2DomainEvent
     ? Omit<Event, "id" | "occurredAt" | "threadId">
     : never;
-  const apply = (event: EventInput) =>
+  const apply = (event: EventInput, inThread = threadId) =>
     store
       .apply({
         ...event,
         id: EventId.make(`event:rewind:${sequence++}`),
-        threadId,
+        threadId: inThread,
         occurredAt: now,
       } as OrchestrationV2DomainEvent)
       .pipe(Effect.orDie);
-  yield* apply({
-    type: "thread.created",
-    payload: {
-      id: threadId,
-      createdBy: "user",
-      creationSource: "web",
-      projectId,
-      title: "Rewind",
-      providerInstanceId,
-      modelSelection,
-      runtimeMode: "full-access",
-      interactionMode: "default",
-      branch,
-      worktreePath,
-      activeProviderThreadId: providerThreadId,
-      lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
-      forkedFrom: null,
-      createdAt: now,
-      updatedAt: now,
-      archivedAt: null,
-      settledOverride: null,
-      settledAt: null,
-      lastVisitedAt: null,
-      deletedAt: null,
-    },
-  });
+  const createThread = (id: ThreadId) =>
+    apply(
+      {
+        type: "thread.created",
+        payload: {
+          id,
+          createdBy: "user",
+          creationSource: "web",
+          projectId,
+          title: "Rewind",
+          providerInstanceId,
+          modelSelection,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch,
+          worktreePath,
+          activeProviderThreadId: providerThreadId,
+          lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: id },
+          forkedFrom: null,
+          createdAt: now,
+          updatedAt: now,
+          archivedAt: null,
+          settledOverride: null,
+          settledAt: null,
+          lastVisitedAt: null,
+          deletedAt: null,
+        },
+      },
+      id,
+    );
+  yield* createThread(threadId);
   yield* apply({
     type: "provider-thread.updated",
     payload: {
@@ -429,6 +444,62 @@ const taskFolderThread = Effect.fn(function* (state: State, options: Options) {
       ),
     );
   });
+  /** Records that `inThread` said it edited these files in run `ordinal`. */
+  const edited = (inThread: ThreadId, ordinal: number, names: ReadonlyArray<string>) =>
+    apply(
+      {
+        type: "turn-item.updated",
+        payload: {
+          type: "file_change",
+          id: TurnItemId.make(`item:${inThread}:${ordinal}`),
+          threadId: inThread,
+          runId: RunId.make(inThread === threadId ? `run:rewind:${ordinal}` : `run:${inThread}`),
+          nodeId: null,
+          providerThreadId: null,
+          providerTurnId: null,
+          nativeItemRef: null,
+          parentItemId: null,
+          ordinal,
+          status: "completed",
+          title: null,
+          startedAt: now,
+          completedAt: now,
+          updatedAt: now,
+          fileName: names[0]!,
+          changes: names.map((name) => ({ operation: "update", path: path.join(cwd, name) })),
+        },
+      },
+      inThread,
+    );
+  /** Another thread of the same project edits files at the same time. */
+  const otherThreadEdited = Effect.fnUntraced(function* (names: ReadonlyArray<string>) {
+    const other = ThreadId.make("thread:other");
+    yield* createThread(other);
+    yield* apply(
+      {
+        type: "run.created",
+        payload: {
+          id: RunId.make(`run:${other}`),
+          threadId: other,
+          ordinal: 1,
+          providerInstanceId,
+          modelSelection,
+          providerThreadId: null,
+          userMessageId: MessageId.make("message:other"),
+          rootNodeId: null,
+          activeAttemptId: null,
+          status: "completed",
+          requestedAt: now,
+          startedAt: now,
+          completedAt: now,
+          checkpointId: null,
+          contextHandoffId: null,
+        },
+      },
+      other,
+    );
+    yield* edited(other, 1, names);
+  });
   const records = store
     .getThreadRecords(threadId, ["runs", "checkpoints", "checkpointScopes"])
     .pipe(Effect.orDie);
@@ -478,6 +549,8 @@ const taskFolderThread = Effect.fn(function* (state: State, options: Options) {
     folders,
     taskFolder,
     turn,
+    edited,
+    otherThreadEdited,
     rewind,
     recorded,
     records,
@@ -709,4 +782,38 @@ it.live.each([{ projectIsRepository: true }])(
         assert.equal(yield* thread.run(folders.web, "rev-parse", "--abbrev-ref", "HEAD"), branch);
       }),
     ),
+);
+
+// team-layer
+it.live("in the project's own folder, takes back only this thread's files and names the rest", () =>
+  withThread({ projectIsRepository: true, inProjectFolder: true }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, write, read } = thread;
+      const file = (name: string) => path.join(folders.shop, name);
+      yield* thread.turn(1, write(file("app.js"), "1"));
+      yield* thread.turn(
+        2,
+        Effect.all([
+          write(file("app.js"), "2"),
+          write(file("both.js"), "2"),
+          write(file("theirs.js"), "other"),
+          thread.edited(threadId, 2, ["app.js", "both.js"]),
+          thread.otherThreadEdited(["both.js", "theirs.js"]),
+        ]),
+      );
+      yield* write(file("later.js"), "by hand");
+
+      yield* thread.rewind(1, CommandId.make("command:rewind"));
+
+      assert.deepEqual(
+        yield* Effect.forEach(["app.js", "both.js", "theirs.js", "later.js"], (name) =>
+          read(file(name)),
+        ),
+        ["1", "2", "other", "by hand"],
+      );
+      assert.deepEqual((yield* thread.recorded).runs, ["completed", "rolled_back"]);
+      const store = yield* ProjectionStore.ProjectionStoreV2;
+      assert.deepEqual((yield* store.getThread(threadId)).rollbackUnrestored?.files, ["both.js"]);
+    }),
+  ),
 );

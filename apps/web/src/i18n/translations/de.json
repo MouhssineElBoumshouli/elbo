@@ -9573,6 +9573,13 @@
   "c4280e2f9ff0e319": "Branch wechseln",
   "2b1d18424b74302f": "Diese Nachricht rückgängig machen?",
   "987f9aa263ef7cfd": "Chat auf den Stand vor dieser Nachricht zurückspulen. Dein Prompt und deine Anhänge kehren ins Eingabefeld zurück. „Auch Repositorys zurücksetzen“ macht auch deine eigenen Änderungen in den Repository-Worktrees dieses Threads rückgängig. Dateien im Projektordner selbst bleiben unverändert.",
+  "3b7fd32e6b10845b": "Deine Nachricht kehrt ins Eingabefeld zurück. Ihre Dateiänderungen bleiben bestehen: Vom Stand davor gibt es keine gespeicherte Kopie der Dateien.",
+  "f80f9567c16bb3df": "Deine Nachricht kehrt ins Eingabefeld zurück. „Auch Dateien zurücksetzen“ macht auch die Dateiänderungen dieses Chats seitdem rückgängig. Dateien, an denen ein anderer Chat gearbeitet hat oder die nach der letzten Antwort dieses Chats geändert wurden, bleiben unverändert.",
+  "5a6b9835b8ff9d14": "Einige Dateien wurden nicht verändert",
+  "3127d4d7f0209ad6": [
+    "Du oder ein anderer Chat haben sie möglicherweise auch geändert: ",
+    ["files"]
+  ],
   "2028c02df18f2ccd": "Chat auf den Stand vor dieser Nachricht zurückspulen. Dein Prompt und deine Anhänge kehren ins Eingabefeld zurück. „Auch Dateien zurücksetzen“ macht auch deine eigenen Änderungen rückgängig.",
   "cf29d70fe35f9529": "Auch Repositorys zurücksetzen",
   "95021203628e2378": "Auch Dateien zurücksetzen",

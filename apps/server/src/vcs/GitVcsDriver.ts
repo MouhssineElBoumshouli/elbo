@@ -55,6 +55,7 @@ import * as VcsDriver from "./VcsDriver.ts";
 import * as VcsProcess from "./VcsProcess.ts";
 import { isBelowHomeRepository } from "../team/homeRepository.ts";
 import { followRewind } from "../team/share/followRewind.ts"; // team-layer
+import { undoOwnFiles } from "../team/undo/undoOwnFiles.ts"; // team-layer
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer // team-layer
 
 export interface ExecuteGitInput {
@@ -2731,6 +2732,14 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
 
       return result.stdout;
     }),
+
+    // team-layer
+    undoOwnFiles: (input) =>
+      undoOwnFiles(
+        { execute, listAuthoredPaths: checkpoints.listAuthoredPaths },
+        { fileSystem, path },
+        input,
+      ),
 
     listAuthoredPaths: Effect.fn("GitVcsDriver.checkpoints.listAuthoredPaths")(function* (input) {
       const operation = "GitVcsDriver.checkpoints.listAuthoredPaths";

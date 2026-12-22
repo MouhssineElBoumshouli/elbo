@@ -34,6 +34,7 @@ import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { CHECKPOINT_REFS_PREFIX } from "../vcs/VcsDriver.ts";
 import * as WorkspaceFolders from "../workspace/WorkspaceFolders.ts";
+import type { FolderActivity } from "../team/undo/ownFiles.ts"; // team-layer
 
 const ROOT_CHECKPOINT_SCOPE_NAME = "root";
 // The provider turn waits on the baseline, so a workspace too slow for this starts without one.
@@ -264,6 +265,13 @@ export interface CheckpointServiceV2Shape {
     /** Every folder of the thread with checkpoints of its own; a restore leaves the others' alone. */
     readonly scopes: ReadonlyArray<Pick<OrchestrationV2CheckpointScope, "id" | "cwd">>;
   }) => Effect.Effect<void, CheckpointServiceV2Error>;
+  /** team-layer: undoes one chat's files in a shared folder; answers with those it left. */
+  readonly undoOwnFiles: (input: {
+    readonly scope: Pick<OrchestrationV2CheckpointScope, "id" | "cwd">;
+    readonly before: Pick<OrchestrationV2Checkpoint, "id" | "ref">;
+    readonly after: CheckpointRef | null;
+    readonly activity: FolderActivity;
+  }) => Effect.Effect<ReadonlyArray<string>, CheckpointServiceV2Error>;
   readonly deleteStaleRefs: (input: {
     readonly scope: OrchestrationV2CheckpointScope;
     readonly checkpoints: ReadonlyArray<OrchestrationV2Checkpoint>;
@@ -981,6 +989,27 @@ export const layer: Layer.Layer<
       },
     );
 
+    // team-layer
+    const undoOwnFiles: CheckpointServiceV2Shape["undoOwnFiles"] = (input) =>
+      withWorkspaceLock(
+        input.scope.cwd,
+        checkpointStore.undoOwnFiles({
+          cwd: input.scope.cwd,
+          before: input.before.ref,
+          after: input.after,
+          activity: input.activity,
+        }),
+      ).pipe(
+        Effect.mapError(
+          (cause) =>
+            new CheckpointRestoreError({
+              scopeId: input.scope.id,
+              checkpointId: input.before.id,
+              cause,
+            }),
+        ),
+      );
+
     const repositoryScopesIfReadable: CheckpointServiceV2Shape["repositoryScopesIfReadable"] =
       Effect.fn("CheckpointService.repositoryScopes")(
         function* (input) {
@@ -1262,6 +1291,7 @@ export const layer: Layer.Layer<
       capturesSoFar: (cwd: string) => Effect.sync(() => capturesSoFar(cwd)),
       captureRepository,
       restore,
+      undoOwnFiles,
       deleteStaleRefs,
       discardRepositorySnapshots,
     } satisfies CheckpointServiceV2Shape);

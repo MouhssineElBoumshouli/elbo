@@ -219,7 +219,7 @@ export async function rewindToMessage(input: {
       );
     }
     const commandId = CommandId.make(randomUUID());
-    const unrestored = await waitForRevertedMessage(
+    const { repositories: unrestored, files: leftFiles } = await waitForRevertedMessage(
       input.routeThreadRef,
       input.turnCount,
       commandId,
@@ -252,6 +252,15 @@ export async function rewindToMessage(input: {
             },
           )}`,
         ),
+      });
+    }
+    // team-layer: files of a shared folder that were not surely this chat's alone.
+    if (leftFiles.length > 0) {
+      const files = leftFiles.slice(0, 3).join(", ") + (leftFiles.length > 3 ? ", …" : "");
+      toastManager.add({
+        type: "warning",
+        title: m(msg("Some files were left as they are")),
+        description: m(msg`You or another chat may have changed them too: ${{ files }}`),
       });
     }
     const images: ComposerImageAttachment[] = [];
