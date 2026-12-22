@@ -13,7 +13,7 @@ import * as ProjectService from "../../project/ProjectService.ts";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { unsafeTeamRoot } from "../folders.ts";
 import { porcelainPaths } from "../planning/planPublish.ts";
-import { parseIncoming, pullSafety, teamUpdate } from "./teamLatest.logic.ts";
+import { gitReason, parseIncoming, pullSafety, teamUpdate } from "./teamLatest.logic.ts";
 
 const GIT_ENV = { GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", GCM_INTERACTIVE: "never" };
 type Latest = {
