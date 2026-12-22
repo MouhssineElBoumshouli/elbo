@@ -1,3 +1,4 @@
+import { readTeamSimpleModeNow } from "../team/simple/simpleMode"; // team-layer
 import type { KeybindingCommand } from "@t3tools/contracts";
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import type { BranchToolbarHandle } from "../BranchToolbar";
@@ -52,7 +53,10 @@ export function composerShortcutCommands(
       if (!event.repeat) branchToolbarRef.current?.openBranchPicker();
     },
     "composer.previousWorktree": ({ event }) => {
-      if (!event.repeat) branchToolbarRef.current?.usePreviousWorktree();
+      // team-layer: simple mode hides which copy a chat uses, so a key must not change it unseen.
+      if (!event.repeat && !readTeamSimpleModeNow()) {
+        branchToolbarRef.current?.usePreviousWorktree();
+      }
     },
   } satisfies Record<(typeof COMPOSER_SHORTCUT_KEYS)[number], ChatShortcutHandler>;
 }

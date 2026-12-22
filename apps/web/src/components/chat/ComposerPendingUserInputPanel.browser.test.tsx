@@ -170,3 +170,23 @@ it("lets active option digits answer the question before type-to-focus types int
   expect(onToggleOption.mock.calls).toEqual([["question", "Incremental"]]);
   expect(composerKeys).toEqual(["2", "a", "1"]);
 });
+
+it("lets a person who does not know hand the choice to the AI", async () => {
+  const onLetAgentChoose = vi.fn();
+  await using screen = await render(
+    <ComposerPendingUserInputPanel
+      pendingUserInputs={[prompt]}
+      cwd={undefined}
+      threadRef={threadRef}
+      respondingRequestIds={[]}
+      answers={{}}
+      questionIndex={0}
+      onToggleOption={vi.fn(() => true)}
+      onAdvance={vi.fn()}
+      onDismiss={vi.fn()}
+      onLetAgentChoose={onLetAgentChoose}
+    />,
+  );
+  await screen.getByRole("button", { name: "I don't know, you choose" }).click();
+  expect(onLetAgentChoose).toHaveBeenCalledWith("question");
+});

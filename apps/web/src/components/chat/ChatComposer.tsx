@@ -1,4 +1,5 @@
 import { copySnapshot } from "./copySnapshot";
+import { YOU_CHOOSE } from "../team/planning/planAnswers.logic"; // team-layer
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
@@ -4256,6 +4257,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     onToggleOption={onSelectActivePendingUserInputOption}
                     onAdvance={onAdvanceActivePendingUserInput}
                     onDismiss={onDismissActivePendingUserInput}
+                    // team-layer
+                    onLetAgentChoose={(questionId) => {
+                      const { length } = YOU_CHOOSE;
+                      onChangeActivePendingUserInputCustomAnswer(
+                        questionId,
+                        YOU_CHOOSE,
+                        length,
+                        length,
+                        true,
+                      );
+                      onAdvanceActivePendingUserInput();
+                    }}
                   />
                 ) : null}
               </ComposerBanner.Root>
