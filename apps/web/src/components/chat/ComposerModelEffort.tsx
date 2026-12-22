@@ -4,6 +4,8 @@ import {
   isReasoningControl,
   selectableProviderOptionChoices,
 } from "@t3tools/client-runtime/model-traits";
+import { useTeamSimpleMode } from "../team/simple/simpleMode"; // team-layer
+import { teamAccessWords } from "../team/simple/TeamPermissionList"; // team-layer
 import type { ProviderOptionDescriptor, RuntimeMode } from "@t3tools/contracts";
 import type { EffortDisplay } from "@t3tools/contracts/settings";
 import { getProviderOptionCurrentLabel } from "@t3tools/shared/model";
@@ -694,7 +696,9 @@ function PermissionsMenu(props: {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const current = props.options.find((option) => option.mode === props.runtimeMode);
+  const teamSimple = useTeamSimpleMode(); // team-layer
   if (!current) return null;
+  const label = teamSimple ? teamAccessWords(current.mode).label : current.label; // team-layer
   const CurrentIcon = current.icon;
   return (
     <Menu
@@ -710,13 +714,13 @@ function PermissionsMenu(props: {
             ref={triggerRef}
             type="button"
             data-composer-permissions-trigger
-            aria-label={gt`Permissions: ${{ mode: current.label }}`}
+            aria-label={gt`Permissions: ${{ mode: label }}`}
             className="ms-auto flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-muted-foreground text-xs outline-none hover:bg-foreground/[0.09] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-popup-open:bg-foreground/[0.09] data-popup-open:text-foreground"
           />
         }
       >
         <CurrentIcon aria-hidden="true" className="size-3.5" />
-        {current.label}
+        {label}
         <ChevronUpIcon aria-hidden="true" className="size-3" />
       </MenuTrigger>
       <MenuPopup
