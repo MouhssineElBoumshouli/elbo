@@ -7,6 +7,7 @@ import * as Option from "effect/Option";
 import type * as Path from "effect/Path";
 
 import type * as VcsDriver from "../../vcs/VcsDriver.ts";
+import { withFreeIndex } from "./freeIndex.ts";
 import { type FolderActivity, pickOwnFiles } from "./ownFiles.ts";
 
 export interface UndoOwnFilesInput {
@@ -38,10 +39,11 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
 ) {
   const { cwd, before, after, activity } = input;
   const { fileSystem, path } = files;
+  const execute = yield* withFreeIndex(git.execute, files, { operation, cwd });
   const list = (args: ReadonlyArray<string>, stdin?: string) =>
-    git
-      .execute({ operation, cwd, args, ...(stdin === undefined ? {} : { stdin }) })
-      .pipe(Effect.map((result) => result.stdout));
+    execute({ operation, cwd, args, ...(stdin === undefined ? {} : { stdin }) }).pipe(
+      Effect.map((result) => result.stdout),
+    );
 
   const prefix = (yield* list(["rev-parse", "--show-prefix"])).replace(/\r?\n$/, "");
 
@@ -120,7 +122,7 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
   /** Files Git was told to skip: no saved point holds them, so how they were is unknown. */
   const ignored = Effect.fnUntraced(function* (paths: ReadonlyArray<string>) {
     if (paths.length === 0) return new Set<string>();
-    const { stdout } = yield* git.execute({
+    const { stdout } = yield* execute({
       operation,
       cwd,
       args: ["check-ignore", "-z", "--stdin"],
@@ -218,4 +220,4 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
     );
   }
   return left;
-});
+}, Effect.scoped);

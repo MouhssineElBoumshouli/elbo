@@ -55,6 +55,7 @@ import * as VcsDriver from "./VcsDriver.ts";
 import * as VcsProcess from "./VcsProcess.ts";
 import { isBelowHomeRepository } from "../team/homeRepository.ts";
 import { followRewind } from "../team/share/followRewind.ts"; // team-layer
+import { withFreeIndex } from "../team/undo/freeIndex.ts"; // team-layer
 import { undoOwnFiles } from "../team/undo/undoOwnFiles.ts"; // team-layer
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer // team-layer
 
@@ -819,7 +820,7 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
   const isInsideWorkTree: VcsDriver.VcsDriver["Service"]["isInsideWorkTree"] = (cwd) =>
     detectRepository(cwd).pipe(Effect.map((repository) => repository !== null));
 
-  const execute: VcsDriver.VcsDriver["Service"]["execute"] = (input) =>
+  const executeGit: VcsDriver.VcsDriver["Service"]["execute"] = (input) =>
     gitCommand(vcsProcess, input.operation, input.cwd, input.args, {
       ...(input.stdin !== undefined ? { stdin: input.stdin } : {}),
       ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
@@ -832,6 +833,8 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
         ? { appendTruncationMarker: input.appendTruncationMarker }
         : {}),
     });
+
+  const execute = executeGit;
 
   // --diff-merges=remerge needs Git 2.36.
   let remergeDiffSupported: boolean | undefined;
@@ -2421,6 +2424,12 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
 
     restoreCheckpoint: Effect.fn("GitVcsDriver.checkpoints.restoreCheckpoint")(function* (input) {
       const operation = "GitVcsDriver.checkpoints.restoreCheckpoint";
+      // team-layer: a lock on the index stops this before any file changes, not halfway.
+      const execute = yield* withFreeIndex(
+        executeGit,
+        { fileSystem, path },
+        { operation, cwd: input.cwd },
+      );
 
       let commitOid = yield* resolveCheckpointCommit(input.cwd, input.checkpointRef);
 

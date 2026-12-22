@@ -1,3 +1,11 @@
+## 2026-12-22: Undo stopped halfway behind a leftover Git lock
+
+Mouhssine undid a message in a chat without a project: the file was gone, but the message did not return to the box. A Git that stopped on Dec 14 had left `index.lock` in the folder all such chats share. Undo removed the file first and met the lock afterwards, so the chat never went back.
+
+- **Fix** (`team/undo/freeIndex.ts`): the lock is looked for before any file is touched. An old one (10 minutes or more) is worked past with a copy of the index and stays where it is. A recent one is another Git at work: nothing changes and the chat says to try again.
+- **Live in the app:** OpenCode (Big Pickle) and Claude Haiku 5.5 with an old lock, OpenCode with a recent lock, and "Revert and keep changes" without Git. This was the first live Undo with OpenCode.
+- **Known limit:** when the folder for chats without a project is not a Git repository (the normal case), there is no saved copy, so only "Revert and keep changes" is offered.
+
 ## 2026-12-22: The whole app tested, and Neon's second round
 
 Mouhssine asked for a test of the entire app before the next Beta, with Neon. Neon re-checked the nine fixes and attacked the rest: nine more findings, eight confirmed in the code and fixed with tests.
