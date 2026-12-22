@@ -35,4 +35,13 @@ describe("pickOwnFiles", () => {
     const activity = { mine: ["A.js"], others: [], othersWorked: true };
     assert.deepEqual(pick({ activity, ignoreCase: true }).undo, ["a.js"]);
   });
+
+  it("on Windows, leaves a file whose name only changed its capitals", () => {
+    const changed = ["App.js", "app.js", "b.js"];
+    assert.deepEqual(pick({ changed, ignoreCase: true }), {
+      undo: ["b.js"],
+      left: ["App.js", "app.js"],
+    });
+    assert.deepEqual(pick({ changed }).undo, changed);
+  });
 });

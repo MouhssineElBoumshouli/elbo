@@ -31,12 +31,20 @@ export function pickOwnFiles(input: {
   const others = new Set(input.activity.others.map(key));
   const undo: string[] = [];
   const left: string[] = [];
+  const spellings = new Map<string, number>();
+  for (const file of input.changed) {
+    spellings.set(key(file), (spellings.get(key(file)) ?? 0) + 1);
+  }
   for (const file of input.changed) {
     if (input.authored !== null && !input.authored.has(file)) continue;
     const shared = others.has(key(file));
     if (shared && !mine.has(key(file))) continue;
-    if (shared || (input.activity.othersWorked && !mine.has(key(file)))) left.push(file);
-    else undo.push(file);
+    // Only the capitals of the name changed: both names are one file on disk, so removing the new
+    // name would remove the file itself.
+    const renamedOnly = (spellings.get(key(file)) ?? 0) > 1;
+    if (shared || renamedOnly || (input.activity.othersWorked && !mine.has(key(file)))) {
+      left.push(file);
+    } else undo.push(file);
   }
   return { undo, left };
 }

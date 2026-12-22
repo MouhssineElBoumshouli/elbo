@@ -78,20 +78,6 @@ const make = Effect.gen(function* () {
     return { host: loopbackUrlHostForAddress(address), port: address.port };
   });
 
-  const turnOn = (target: LocalTarget) =>
-    Ref.set(published, target).pipe(
-      Effect.andThen(
-        Effect.forEach(
-          GUEST_FUNNEL_PATHS,
-          (path) => runTailscaleFunnelCommand(funnelOnArgs(path, target)),
-          {
-            discard: true,
-          },
-        ),
-      ),
-      Effect.provide(context),
-    );
-
   // A path that is already off fails; the others still go.
   const turnOff = Effect.forEach(
     GUEST_FUNNEL_PATHS,
@@ -102,6 +88,18 @@ const make = Effect.gen(function* () {
     Effect.andThen(Ref.set(funnelHostCache, null)),
     Effect.provide(context),
   );
+
+  const turnOn = (target: LocalTarget) =>
+    Effect.forEach(
+      GUEST_FUNNEL_PATHS,
+      (path) => runTailscaleFunnelCommand(funnelOnArgs(path, target)),
+      { discard: true },
+    ).pipe(
+      Effect.provide(context),
+      // With some paths missing a link would open broken, and the next invite has to try again.
+      Effect.onError(() => turnOff),
+      Effect.andThen(Ref.set(published, target)),
+    );
 
   const readStoredShares = sql<{
     readonly host: string | null;
@@ -123,18 +121,18 @@ const make = Effect.gen(function* () {
     ),
   );
 
-  const reconcile = (first: boolean) =>
+  const reconcile = (when: "start" | "running" | "quit") =>
     lock.withPermits(1)(
       Effect.gen(function* () {
         const target = yield* Ref.get(published);
         // While Funnel is off only a restart can find shares that need it.
-        if (!first && target === null) return;
+        if (when !== "start" && target === null) return;
         const nowMs = DateTime.toEpochMillis(yield* DateTime.now);
         const openShares = openFunnelShares(yield* readStoredShares, nowMs);
         const recentlyEnsured = nowMs - (yield* Ref.get(lastEnsuredAt)) < ENSURE_GRACE_MS;
         const action = funnelAction({ openShares, published: target !== null });
         if (action === "off") {
-          if (!recentlyEnsured) yield* turnOff;
+          if (when === "quit" || !recentlyEnsured) yield* turnOff;
           return;
         }
         if (action === "none" && target === null) return;
@@ -146,9 +144,9 @@ const make = Effect.gen(function* () {
     );
 
   yield* forkParked(
-    reconcile(true).pipe(
+    reconcile("start").pipe(
       Effect.andThen(
-        reconcile(false).pipe(
+        reconcile("running").pipe(
           Effect.catchCause((cause) => Effect.logWarning("guest Funnel check failed", { cause })),
           Effect.repeat(Schedule.spaced(RECONCILE_INTERVAL)),
         ),
@@ -157,7 +155,7 @@ const make = Effect.gen(function* () {
     ),
   );
   // Closing the last invite and quitting before the next check would leave the paths up.
-  yield* Effect.addFinalizer(() => reconcile(false).pipe(Effect.ignore));
+  yield* Effect.addFinalizer(() => reconcile("quit").pipe(Effect.ignore));
 
   const serves = (host: string) =>
     isFunnelHost(host)

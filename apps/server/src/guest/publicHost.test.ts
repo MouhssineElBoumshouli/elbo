@@ -20,17 +20,23 @@ const READY_STATUS = JSON.stringify({
 });
 
 // A fake `tailscale`: never the real CLI, so no test can publish anything.
-function testLayer(input: { readonly status: string; readonly connectHostname?: string }) {
+function testLayer(input: {
+  readonly status: string;
+  readonly connectHostname?: string;
+  readonly failsAt?: number;
+}) {
   const calls: Array<ReadonlyArray<string>> = [];
   const spawner = ChildProcessSpawner.make((command) => {
     const { args } = command as unknown as { readonly args: ReadonlyArray<string> };
     calls.push(args);
+    const failed = funnelCalls(calls).length === input.failsAt && args[0] === "funnel";
+    const code = ChildProcessSpawner.ExitCode(failed ? 1 : 0);
     const stdout = args[0] === "status" ? input.status : "";
     return Effect.succeed(
       ChildProcessSpawner.makeHandle({
         pid: ChildProcessSpawner.ProcessId(1),
-        exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(0)),
-        exitStatus: Effect.succeed({ _tag: "Exited", code: ChildProcessSpawner.ExitCode(0) }),
+        exitCode: Effect.succeed(code),
+        exitStatus: Effect.succeed({ _tag: "Exited", code }),
         isRunning: Effect.succeed(false),
         kill: () => Effect.void,
         unref: Effect.succeed(Effect.void),
@@ -132,4 +138,26 @@ it.effect("turns the paths off once no open invite uses Funnel", () => {
     assert.deepEqual(turnedOff[0], ["funnel", "--https=8443", "--set-path=/guest", "off"]);
     assert.isFalse(yield* publicHost.serves("laptop.tail1234.ts.net:8443"));
   }).pipe(Effect.provide(layer));
+});
+
+it.effect("a half-finished start is taken down, and the next invite starts it again", () => {
+  const { calls, layer } = testLayer({ status: READY_STATUS, failsAt: 2 });
+  return Effect.gen(function* () {
+    const publicHost = yield* GuestPublicHost;
+    yield* Effect.flip(publicHost.ensure);
+    assert.equal(calls.filter((args) => args.at(-1) === "off").length, 6);
+    const before = calls.length;
+    assert.equal(yield* publicHost.ensure, "laptop.tail1234.ts.net:8443");
+    assert.equal(funnelCalls(calls.slice(before)).length, 6);
+  }).pipe(Effect.provide(layer));
+});
+
+it.effect("quitting takes the paths down at once when no invite is open", () => {
+  const { calls, layer } = testLayer({ status: READY_STATUS });
+  return Effect.gen(function* () {
+    yield* Effect.flatMap(GuestPublicHost, (publicHost) => publicHost.ensure).pipe(
+      Effect.provide(layer),
+    );
+    assert.equal(calls.filter((args) => args.at(-1) === "off").length, 6);
+  });
 });

@@ -177,6 +177,8 @@ export const approveMerge = (
     readonly message: string;
     /** The files that conflicted, relative to the worktree: checked for leftover markers. */
     readonly conflicts: ReadonlyArray<string>;
+    /** The caller shares it itself: no push of this branch, and no hook that could stop it. */
+    readonly keepLocal?: boolean;
   },
 ) => {
   const { run, must } = runner(git, input.folder, "TeamMergeFix.approve");
@@ -208,7 +210,11 @@ export const approveMerge = (
         });
       }
     }
-    yield* must(["commit", "-q", "-m", input.message], "Git could not commit the merge.");
+    yield* must(
+      ["commit", ...(input.keepLocal === true ? ["--no-verify"] : []), "-q", "-m", input.message],
+      "Git could not commit the merge.",
+    );
+    if (input.keepLocal === true) return { push: "notPushed" } satisfies PushOutcome;
     const upstream = yield* run(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]);
     if (upstream.exitCode !== 0) return { push: "notPushed" } satisfies PushOutcome;
     const pushed = yield* run(["push", "--quiet"]);

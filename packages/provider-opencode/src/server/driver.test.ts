@@ -640,6 +640,7 @@ it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
         "-g",
         "--prefix",
         v2Prefix,
+        "--prefer-online",
         "--allow-scripts=@opencode/cli",
         "@opencode/cli@latest",
       ]);

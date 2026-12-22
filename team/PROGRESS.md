@@ -1,3 +1,14 @@
+## 2026-12-22: Second look at Undo, Share and live invites
+
+Neon (Gemini 4) attacked the new work before the next Beta and found nine problems. Each was checked in the code and fixed, with tests.
+
+- **Undo** (`team/undo/undoOwnFiles.ts`): never deletes a folder, link or later file that stands where a file has to come back; new files go first, then files come back. Without a saved end (a failed message), ignored files such as `.env` and files changed after the message ended stay. On Windows a file whose name only changed its capitals stays.
+- **Share**: stops on a password file that was only staged. A combined version that lost what only others changed is refused (`fitKeeps.ts`); where both changed a file and only this chat's version is left, the bar says so. Cancel stops the AI first (`stopFitting.ts`). When sharing the combined version fails, "Go back to my version" is still there. No push of the chat's own branch and no commit hook on the way.
+- **Projects whose main branch is `master`** and that were not cloned: `sharedBranch.ts` finds it; also used by Wait and the coordinator's parts.
+- **Live invites** (`guest/publicHost.ts`): a half-finished start is taken down and tried again; quitting closes the public address at once.
+- `TeamShare.ts` was split: the chat it is about is now read in `shareChat.ts`.
+- **Tests that failed before these changes:** `provider-opencode` expected an old npm command (test updated). On this machine only: `bundledDev.test.ts`, the libsecret helper (no `pkg-config`), and two slow tests that pass with more time.
+
 ## 2026-12-22: "Undo this message" takes the files back in the project's own folder too
 
 Mouhssine tried the undo and "Revert files too" could not be pressed. It was only allowed in chats with their own copy; his chats work directly in the project's folder.

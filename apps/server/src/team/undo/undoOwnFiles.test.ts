@@ -47,10 +47,10 @@ const save = (checkpointRef: CheckpointRef) =>
     const points = yield* CheckpointStore.CheckpointStore;
     yield* points.captureCheckpoint({ cwd: folder, checkpointRef });
   });
-const undo = (activity: FolderActivity, after: CheckpointRef | null = AFTER) =>
+const undo = (activity: FolderActivity, after: CheckpointRef | null = AFTER, endedAt = Infinity) =>
   Effect.gen(function* () {
     const points = yield* CheckpointStore.CheckpointStore;
-    return yield* points.undoOwnFiles({ cwd: folder, before: BEFORE, after, activity });
+    return yield* points.undoOwnFiles({ cwd: folder, before: BEFORE, after, endedAt, activity });
   });
 
 describe("undoOwnFiles", () => {
@@ -128,6 +128,91 @@ describe("undoOwnFiles", () => {
       assert.deepEqual(yield* undo({ ...ALONE, mine: ["app.js"] }, null), []);
       assert.equal(read("app.js"), "app\n");
       assert.isTrue(exists("unknown.js"));
+    }).pipe(Effect.provide(TestLayer)),
+  );
+
+  it.effect("puts a file and a folder back that had taken each other's place", () =>
+    Effect.gen(function* () {
+      write("lib/nested.js", "nested\n");
+      yield* save(BEFORE);
+      NodeFS.rmSync(NodePath.join(folder, "app.js"));
+      write("app.js/child.js", "child\n");
+      NodeFS.rmSync(NodePath.join(folder, "lib"), { recursive: true });
+      write("lib", "now a file\n");
+      yield* save(AFTER);
+
+      assert.deepEqual(yield* undo(ALONE), []);
+      assert.equal(read("app.js"), "app\n");
+      assert.equal(read("lib/nested.js"), "nested\n");
+    }).pipe(Effect.provide(TestLayer)),
+  );
+
+  it.effect("never removes later work that stands where a file has to come back", () =>
+    Effect.gen(function* () {
+      write("lib/nested.js", "nested\n");
+      yield* save(BEFORE);
+      NodeFS.rmSync(NodePath.join(folder, "app.js"));
+      write("app.js/child.js", "child\n");
+      NodeFS.rmSync(NodePath.join(folder, "lib"), { recursive: true });
+      write("lib", "now a file\n");
+      NodeFS.rmSync(NodePath.join(folder, "gone.js"));
+      yield* save(AFTER);
+      write("app.js/user-work.txt", "by me\n");
+      write("lib", "edited by me\n");
+      write("gone.js/notes.md", "by me\n");
+
+      assert.sameMembers([...(yield* undo(ALONE))], ["app.js", "lib", "lib/nested.js", "gone.js"]);
+      assert.equal(read("app.js/user-work.txt"), "by me\n");
+      assert.equal(read("lib"), "edited by me\n");
+      assert.equal(read("gone.js/notes.md"), "by me\n");
+    }).pipe(Effect.provide(TestLayer)),
+  );
+
+  it.effect("never follows a link that replaced a file or its folder", () =>
+    Effect.gen(function* () {
+      write("lib/nested.js", "nested\n");
+      write("elsewhere/nested.js", "elsewhere\n");
+      yield* save(BEFORE);
+      write("lib/nested.js", "changed\n");
+      yield* save(AFTER);
+      NodeFS.rmSync(NodePath.join(folder, "lib"), { recursive: true });
+      write("elsewhere/nested.js", "changed\n");
+      NodeFS.symlinkSync("elsewhere", NodePath.join(folder, "lib"));
+
+      assert.deepEqual(yield* undo(ALONE), ["lib/nested.js"]);
+      assert.equal(read("elsewhere/nested.js"), "changed\n");
+    }).pipe(Effect.provide(TestLayer)),
+  );
+
+  it.effect("without a saved end, keeps ignored files and files changed after it", () =>
+    Effect.gen(function* () {
+      write(".gitignore", ".env\n");
+      write(".env", "KEY=mine\n");
+      yield* save(BEFORE);
+      write(".env", "KEY=changed\n");
+      write("app.js", "by the chat, then by me\n");
+      write("gone.js", "by the chat\n");
+      const ended = 1_800_000_000;
+      NodeFS.utimesSync(NodePath.join(folder, "gone.js"), ended, ended);
+      NodeFS.utimesSync(NodePath.join(folder, "app.js"), ended + 60, ended + 60);
+
+      const mine = [".env", "app.js", "gone.js"];
+      const left = yield* undo({ ...ALONE, mine }, null, ended * 1000);
+      assert.sameMembers([...left], [".env", "app.js"]);
+      assert.equal(read(".env"), "KEY=changed\n");
+      assert.equal(read("app.js"), "by the chat, then by me\n");
+      assert.equal(read("gone.js"), "gone\n");
+    }).pipe(Effect.provide(TestLayer)),
+  );
+
+  it.effect("puts back a file whose name starts with a colon", () =>
+    Effect.gen(function* () {
+      write(":odd.txt", "odd\n");
+      yield* save(BEFORE);
+      write(":odd.txt", "changed\n");
+      yield* save(AFTER);
+      assert.deepEqual(yield* undo(ALONE), []);
+      assert.equal(read(":odd.txt"), "odd\n");
     }).pipe(Effect.provide(TestLayer)),
   );
 });

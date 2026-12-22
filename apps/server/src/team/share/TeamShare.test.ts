@@ -84,6 +84,14 @@ const makeHarness = Effect.fn("makeTeamShareHarness")(
       });
     }).pipe(Effect.provide(orchestration));
 
+    let runs = 0;
+    const run = (status: "running" | "completed" | "interrupted") =>
+      TeamOrchestrator.setRun({
+        threadId: CHAT,
+        runId: RunId.make(`run-${runs}`),
+        ordinal: runs + 1,
+        status,
+      }).pipe(Effect.provide(orchestration));
     const problem = yield* Ref.make<string | undefined>(undefined);
     const dispatched = yield* Ref.make<ReadonlyArray<OrchestrationV2ServerCommand>>([]);
     const dependencies = Layer.mergeAll(
@@ -93,7 +101,9 @@ const makeHarness = Effect.fn("makeTeamShareHarness")(
       }),
       TestTeamGitLayer,
       Layer.succeedContext(orchestration),
-      TeamOrchestrator.layerRecordingDispatch(dispatched, orchestration),
+      TeamOrchestrator.layerRecordingDispatch(dispatched, orchestration, (command) =>
+        command.type === "run.interrupt" ? run("interrupted").pipe(Effect.orDie) : Effect.void,
+      ),
       Layer.mock(TeamCombineCheck.TeamCombineCheck)({
         checkResult: (request) =>
           Ref.get(problem).pipe(
@@ -118,16 +128,9 @@ const makeHarness = Effect.fn("makeTeamShareHarness")(
     const teams = yield* TeamService.TeamService.pipe(Effect.provide(context));
     yield* teams.ensureTeam({ teamFile: TEAM_FILE, checkout: root });
     const service = yield* TeamShare.TeamShare.pipe(Effect.provide(context));
-    let runs = 0;
-    const run = (status: "running" | "completed" | "interrupted") =>
-      TeamOrchestrator.setRun({
-        threadId: CHAT,
-        runId: RunId.make(`run-${runs}`),
-        ordinal: runs + 1,
-        status,
-      }).pipe(Effect.provide(orchestration));
     return {
       copy,
+      root,
       teams,
       act: (_tag: TeamShareInput["_tag"]) => service.act({ _tag, threadId: CHAT }),
       look: (threadId: ThreadId = CHAT) => service.stage(threadId),
@@ -412,6 +415,76 @@ describe("TeamShare", () => {
       h.yassinShares({ "sort.js": "sort\n" }, "Add sorting");
       assert.include(yield* h.refused("undo"), "Someone shared after you");
       assert.equal(h.shared("pin.js"), "pin");
+    }),
+  );
+
+  it.effect("a combined version that lost what only a friend changed is never shared", () =>
+    Effect.gen(function* () {
+      const h = yield* makeHarness();
+      writeFile(h.copy, "app.js", "mine\ntwo\nthree\nfour\nfive\n");
+      const his = { "app.js": "his\ntwo\nthree\nfour\nfive\n", "download.js": "download\n" };
+      h.yassinShares(his, "Add a Download button");
+      yield* h.act("share");
+      yield* h.aiStarts;
+      writeFile(h.copy, "app.js", "mine\ntwo\nthree\nfour\nfive\n");
+      NodeFS.rmSync(NodePath.join(h.copy, "download.js"));
+      yield* h.aiEnds;
+      assert.include(yield* h.refused("confirm"), "download.js is missing");
+      assert.equal(h.shared("download.js"), "download");
+
+      writeFile(h.copy, "download.js", "download\n");
+      // Both changed app.js and only mine is left: said, but the person's to decide.
+      assert.deepEqual(yield* h.look(), {
+        _tag: "QuickLook",
+        others: ["Yassin"],
+        finished: true,
+        replaced: ["app.js"],
+      });
+      assert.deepEqual(yield* h.act("confirm"), { _tag: "Shared" });
+      assert.equal(h.shared("download.js"), "download");
+    }),
+  );
+
+  it.effect("Cancel stops the AI first, then puts this chat's version back", () =>
+    Effect.gen(function* () {
+      const h = yield* makeHarness();
+      writeFile(h.copy, "app.js", "mine\ntwo\nthree\nfour\nfive\n");
+      h.yassinShares({ "app.js": "his\ntwo\nthree\nfour\nfive\n" }, "Add sorting");
+      yield* h.act("share");
+      yield* h.aiStarts;
+      writeFile(h.copy, "app.js", "half\n");
+      assert.deepEqual(yield* h.act("stop"), { _tag: "Unshared", files: 1 });
+      assert.equal(h.mine("app.js"), "mine\ntwo\nthree\nfour\nfive\n");
+    }),
+  );
+
+  it.effect("when sharing the combined version fails, going back is still possible", () =>
+    Effect.gen(function* () {
+      const h = yield* makeHarness();
+      writeFile(h.copy, "app.js", "mine\ntwo\nthree\nfour\nfive\n");
+      h.yassinShares({ "app.js": "his\ntwo\nthree\nfour\nfive\n" }, "Add sorting");
+      yield* h.act("share");
+      yield* h.aiStarts;
+      writeFile(h.copy, "app.js", "both\ntwo\nthree\nfour\nfive\n");
+      writeFile(h.copy, ".env", "KEY=1\n");
+      yield* h.aiEnds;
+      assert.include(yield* h.refused("confirm"), "passwords or keys");
+      assert.equal((yield* h.look())._tag, "QuickLook");
+      assert.deepEqual(yield* h.act("stop"), { _tag: "Unshared", files: 1 });
+      assert.equal(h.mine("app.js"), "mine\ntwo\nthree\nfour\nfive\n");
+    }),
+  );
+
+  it.effect("finds a shared project called master in a folder that was not cloned", () =>
+    Effect.gen(function* () {
+      const h = yield* makeHarness();
+      git(h.root, "push", "--quiet", "origin", "main:master");
+      git(NodePath.join(originRoot, "origin.git"), "symbolic-ref", "HEAD", "refs/heads/master");
+      git(h.root, "push", "--quiet", "origin", ":main");
+      git(h.root, "fetch", "--quiet", "--prune", "origin");
+      writeFile(h.copy, "app.js", "mine\ntwo\nthree\nfour\nfive\n");
+      assert.deepEqual(yield* h.look(), { _tag: "Unshared", files: 1 });
+      assert.deepEqual(yield* h.act("share"), { _tag: "Shared" });
     }),
   );
 });

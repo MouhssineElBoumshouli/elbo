@@ -34,7 +34,10 @@ export function shareBarWords(view: TeamShareView): ShareBarWords | null {
       return view.finished
         ? {
             title: "Does this still look right?",
-            detail: `It now includes the work of ${sharedByWords(view.others)}. Try it, then share.`,
+            detail:
+              view.replaced === undefined || view.replaced.length === 0
+                ? `It now includes the work of ${sharedByWords(view.others)}. Try it, then share.`
+                : `In ${view.replaced.slice(0, 3).join(", ")}, your version replaces the one from ${sharedByWords(view.others)}. If theirs should stay too, tell the AI.`,
           }
         : {
             title: "The AI stopped before it was done",

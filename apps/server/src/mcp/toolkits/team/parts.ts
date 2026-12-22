@@ -17,6 +17,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
 import type * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";
+import { sharedBranch } from "../../../team/share/sharedBranch.ts";
 import type * as TeamService from "../../../team/TeamService.ts";
 import type * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
 import { fromService, type TeamContext } from "./resolve.ts";
@@ -59,18 +60,13 @@ export const teamParts = (
  * side don't edit one folder. Without a remote, the checkout's own branch; with neither, none.
  */
 export function partsStartIn(git: {
-  readonly hasOrigin: boolean;
-  /** `origin/HEAD`'s short name, such as `origin/main`; null when unset. */
-  readonly originHead: string | null;
+  /** The shared project's branch on `origin`; null without a remote. */
+  readonly shared: string | null;
   /** The checkout's branch; null when detached or before the first commit. */
   readonly branch: string | null;
 }): OrchestrationV2ThreadLaunchWorkspaceStrategy | null {
-  if (git.hasOrigin) {
-    return {
-      type: "worktree",
-      baseRef: git.originHead?.startsWith("origin/") ? git.originHead : "origin/main",
-      startFromOrigin: true,
-    };
+  if (git.shared !== null) {
+    return { type: "worktree", baseRef: `origin/${git.shared}`, startFromOrigin: true };
   }
   return git.branch === null ? null : { type: "worktree", baseRef: git.branch };
 }
@@ -155,10 +151,10 @@ export const partToolsFor = (deps: {
 
   const startInOf = (cwd: string) =>
     Effect.all({
-      hasOrigin: gitLine(cwd, ["remote", "get-url", "origin"]).pipe(
-        Effect.map((url) => url !== null),
+      shared: sharedBranch(deps.git, cwd).pipe(
+        Effect.map((branch) => branch ?? null),
+        Effect.orElseSucceed(() => null),
       ),
-      originHead: gitLine(cwd, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]),
       branch: gitLine(cwd, ["symbolic-ref", "--quiet", "--short", "HEAD"]),
     }).pipe(Effect.map(partsStartIn));
 

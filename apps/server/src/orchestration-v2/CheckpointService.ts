@@ -270,6 +270,7 @@ export interface CheckpointServiceV2Shape {
     readonly scope: Pick<OrchestrationV2CheckpointScope, "id" | "cwd">;
     readonly before: Pick<OrchestrationV2Checkpoint, "id" | "ref">;
     readonly after: CheckpointRef | null;
+    readonly endedAt: number;
     readonly activity: FolderActivity;
   }) => Effect.Effect<ReadonlyArray<string>, CheckpointServiceV2Error>;
   readonly deleteStaleRefs: (input: {
@@ -997,6 +998,7 @@ export const layer: Layer.Layer<
           cwd: input.scope.cwd,
           before: input.before.ref,
           after: input.after,
+          endedAt: input.endedAt,
           activity: input.activity,
         }),
       ).pipe(

@@ -32,6 +32,7 @@ import { forkParked } from "../serverActivation.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { makeChatHolders } from "./chatHolders.ts";
 import { holdersOf, sameThread } from "./heldElsewhere.ts";
+import { sharedBranch } from "./share/sharedBranch.ts";
 import * as TeamChoices from "./TeamChoices.ts";
 import { waitDoneInstruction } from "./teamChoiceWords.ts";
 import { type CopyMove, moveCopyOnto } from "./teamCopy.ts";
@@ -54,14 +55,14 @@ export const make = Effect.gen(function* () {
   const { resolve } = yield* makeTeamResolver;
   const chatHolders = yield* makeChatHolders;
 
-  /** Merges the fetched base branch (`origin/HEAD`, else `origin/main`) into a clean worktree. */
+  /** Merges the fetched shared branch into a clean worktree. */
   const updateCopy = (folder: string, paths: ReadonlyArray<string>) =>
     moveCopyOnto(git, {
       folder,
       fetch: ["origin"],
-      onto: (run) =>
-        run(["rev-parse", "--abbrev-ref", "origin/HEAD"]).pipe(
-          Effect.map((head) => (head.exitCode === 0 ? head.stdout.trim() : "origin/main")),
+      onto: () =>
+        sharedBranch(git, folder).pipe(
+          Effect.map((branch) => (branch === undefined ? undefined : `origin/${branch}`)),
         ),
       paths,
       operation: "TeamWait.updateCopy",

@@ -16,4 +16,12 @@ describe("share bar words", () => {
       "The AI stopped before it was done",
     );
   });
+
+  it("says when only this chat's version of a file is left", () => {
+    const view = { _tag: "QuickLook", others: ["Sara"], finished: true } as const;
+    expect(shareBarWords(view)?.detail).toContain("now includes the work of Sara");
+    expect(shareBarWords({ ...view, replaced: ["app.js"] })?.detail).toBe(
+      "In app.js, your version replaces the one from Sara. If theirs should stay too, tell the AI.",
+    );
+  });
 });

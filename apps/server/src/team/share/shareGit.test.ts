@@ -207,6 +207,9 @@ describe("shareGit", () => {
         writeFile(me, ".env", "KEY=1\n");
         const unsaved = yield* prepare(me);
         assert.deepEqual(unsaved, { _tag: "Secrets", files: [".env"] });
+        git(me, "add", ".env");
+        const staged = yield* prepare(me);
+        assert.deepEqual(staged, { _tag: "Secrets", files: [".env"] });
         writeFile(yassin, "keys/server.pem", "x\n");
         commitAll(yassin, "keys");
         const saved = yield* prepare(yassin);

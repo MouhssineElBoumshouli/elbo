@@ -311,6 +311,8 @@ export const setRun = (input: {
 export const layerRecordingDispatch = (
   dispatched: Ref.Ref<ReadonlyArray<OrchestrationV2ServerCommand>>,
   orchestration: Context.Context<ThreadManagementService.ThreadManagementService>,
+  /** What the command brings about in the test, such as a stop that ends the run. */
+  effectOf: (command: OrchestrationV2ServerCommand) => Effect.Effect<void> = () => Effect.void,
 ) =>
   Layer.effect(
     ThreadManagementService.ThreadManagementService,
@@ -319,6 +321,7 @@ export const layerRecordingDispatch = (
         ...threads,
         dispatch: (command) =>
           Ref.update(dispatched, (commands) => [...commands, command]).pipe(
+            Effect.andThen(effectOf(command)),
             Effect.as({ sequence: 1, storedEvents: [] }),
           ),
       }),

@@ -103,19 +103,15 @@ const decodeStrategy = Schema.decodeUnknownSync(OrchestrationV2ThreadLaunchWorks
 
 it("starts a part's chat in its own copy of the team's main branch", () => {
   const fromRemote = partsStartIn({
-    hasOrigin: true,
-    originHead: "origin/trunk",
+    shared: "trunk",
     branch: "feature",
   });
   expect(fromRemote).toEqual({ type: "worktree", baseRef: "origin/trunk", startFromOrigin: true });
   expect(decodeStrategy(fromRemote)).toEqual(fromRemote);
-  expect(partsStartIn({ hasOrigin: true, originHead: null, branch: null })).toMatchObject({
-    baseRef: "origin/main",
-  });
 });
 
 it("starts from the checkout's branch without a remote, and nowhere without a branch", () => {
-  const local = partsStartIn({ hasOrigin: false, originHead: null, branch: "main" });
+  const local = partsStartIn({ shared: null, branch: "main" });
   expect(decodeStrategy(local)).toEqual({ type: "worktree", baseRef: "main" });
-  expect(partsStartIn({ hasOrigin: false, originHead: null, branch: null })).toBeNull();
+  expect(partsStartIn({ shared: null, branch: null })).toBeNull();
 });

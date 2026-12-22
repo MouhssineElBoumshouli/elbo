@@ -472,12 +472,13 @@ export const layer: Layer.Layer<
             stale.ordinalWithinScope === last.ordinal &&
             stale.status === "ready",
         );
+        const window = undoneWindow(checkpoint, runsToRollback);
         const activity = yield* readFolderActivity(
           { projections, projects, path },
           {
             thread: context.thread,
             cwd: scope.cwd,
-            window: undoneWindow(checkpoint, runsToRollback),
+            window,
             runIds: runsToRollback.map((run) => run.id),
           },
         );
@@ -485,6 +486,7 @@ export const layer: Layer.Layer<
           scope,
           before: checkpoint,
           after: after?.ref ?? null,
+          endedAt: window.to,
           activity,
         });
       } else if (restoreFiles) {

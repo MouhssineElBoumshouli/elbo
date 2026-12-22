@@ -30,6 +30,8 @@ export const TeamShareView = Schema.Union([
     others: Schema.Array(Schema.String),
     /** False when the AI was cut off before it was done. */
     finished: Schema.Boolean,
+    /** Files both changed where only this chat's version is left. */
+    replaced: Schema.optional(Schema.Array(Schema.String)),
   }),
   Schema.TaggedStruct("Shared", {}),
 ]);

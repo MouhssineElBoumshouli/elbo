@@ -140,8 +140,17 @@ export const prepareShare = Effect.fn("TeamShare.prepare")(function* (
     "-z",
     `${base}...HEAD`,
   ]);
+  // Added with `git add` but not saved yet: in neither list above.
+  const staged = yield* run([
+    "diff",
+    "--cached",
+    "--name-only",
+    "--no-renames",
+    "--diff-filter=A",
+    "-z",
+  ]);
   const files = secretFiles(
-    `${unsaved}\0${saved.stdout}`.split("\0").filter((path) => path.length > 0),
+    `${unsaved}\0${saved.stdout}\0${staged.stdout}`.split("\0").filter((path) => path.length > 0),
   );
   if (files.length > 0) return { _tag: "Secrets", files } satisfies PreparedShare;
 

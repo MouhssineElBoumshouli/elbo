@@ -96,7 +96,7 @@ function ShareBarActions(props: Parameters<typeof ShareBarView>[0]) {
     case "Fitting":
       return (
         <Button size="compact" variant="outline" disabled={busy} onClick={() => onAct("stop")}>
-          Cancel
+          {pending === "stop" ? "Stopping…" : "Cancel"}
         </Button>
       );
     case "QuickLook":

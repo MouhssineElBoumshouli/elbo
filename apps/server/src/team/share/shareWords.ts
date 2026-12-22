@@ -9,5 +9,8 @@ export const asShareError = (error: { readonly detail: string }) =>
 export const secretWords = (files: ReadonlyArray<string>) =>
   `Not shared: ${files.slice(0, 3).join(", ")} may hold passwords or keys. Ask the AI to keep ${files.length === 1 ? "it" : "them"} out of the project, then share again.`;
 
+export const lostWords = (files: ReadonlyArray<string>) =>
+  `Not shared: what others changed in ${files.slice(0, 3).join(", ")} is missing from the combined version. Ask the AI to put it back, then share again.`;
+
 export const checkWords = (check: TeamCombinedCheck) =>
   `Not shared yet: together, the two versions have ${check.errorCount === 1 ? "a problem" : `${check.errorCount} problems`} (${check.errors[0]?.message ?? "see the project's check"}). Ask the AI to fix it, then share again.`;

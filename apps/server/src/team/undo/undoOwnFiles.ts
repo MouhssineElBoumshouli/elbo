@@ -3,6 +3,7 @@ import type { CheckpointRef } from "@t3tools/contracts";
 import * as Arr from "effect/Array";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
+import * as Option from "effect/Option";
 import type * as Path from "effect/Path";
 
 import type * as VcsDriver from "../../vcs/VcsDriver.ts";
@@ -14,12 +15,16 @@ export interface UndoOwnFilesInput {
   readonly before: CheckpointRef;
   /** How it was when the last of them ended; null when that was not saved. */
   readonly after: CheckpointRef | null;
+  /** When that last message ended, in milliseconds. */
+  readonly endedAt: number;
   readonly activity: FolderActivity;
 }
 
 const operation = "TeamUndo.ownFiles";
 /** Keeps each command line well under Windows' limit. */
 const PATHS_PER_COMMAND = 100;
+/** A file the AI wrote last can carry a slightly later time than the message's own end. */
+const CLOCK_SLACK_MS = 2_000;
 const REGULAR_FILE = /^100/;
 
 /** Puts this chat's files back; answers with the changed files it left as they are. */
@@ -43,7 +48,15 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
   const versions = Effect.fnUntraced(function* (ref: CheckpointRef, paths: ReadonlyArray<string>) {
     const found = new Map<string, { readonly mode: string; readonly id: string }>();
     for (const chunk of Arr.chunksOf(paths, PATHS_PER_COMMAND)) {
-      const output = yield* list(["ls-tree", "-r", "-z", `${ref}^{tree}`, "--", ...chunk]);
+      const output = yield* list([
+        "--literal-pathspecs",
+        "ls-tree",
+        "-r",
+        "-z",
+        `${ref}^{tree}`,
+        "--",
+        ...chunk,
+      ]);
       for (const line of output.split("\0")) {
         const [info = "", file] = line.split("\t");
         const [mode = "", , id = ""] = info.split(" ");
@@ -52,19 +65,70 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
     }
     return found;
   });
-  /** What each file holds now, as Git would save it; undefined when it is gone or not a file. */
+  const isLink = (target: string) => fileSystem.readLink(target).pipe(Effect.isSuccess);
+  const kindOf = Effect.fnUntraced(function* (file: string) {
+    const target = path.join(cwd, file);
+    if (yield* isLink(target)) return { kind: "other", changedAt: 0 } as const;
+    const info = yield* fileSystem.stat(target).pipe(Effect.option);
+    if (Option.isNone(info)) return { kind: "gone", changedAt: 0 } as const;
+    return {
+      kind:
+        info.value.type === "File" ? "file" : info.value.type === "Directory" ? "folder" : "other",
+      changedAt: Option.match(info.value.mtime, { onNone: () => 0, onSome: (at) => at.getTime() }),
+    } as const;
+  });
+  /**
+   * What stands at each path now. Nothing there: no entry. No `id`: something Git would not save
+   * as a plain file here, such as a folder, a link, or anything behind a link.
+   */
   const current = Effect.fnUntraced(function* (paths: ReadonlyArray<string>) {
-    const present = yield* Effect.filter(paths, (file) =>
-      fileSystem.stat(path.join(cwd, file)).pipe(
-        Effect.map((info) => info.type === "File"),
-        Effect.orElseSucceed(() => false),
-      ),
-    );
-    if (present.length === 0) return new Map<string, string>();
+    const found = new Map<string, { readonly id?: string; readonly changedAt: number }>();
+    const folders = new Map<string, "folder" | "gone" | "other">();
+    const parentOf = Effect.fnUntraced(function* (file: string) {
+      const parts = file.split("/").slice(0, -1);
+      for (let depth = 1; depth <= parts.length; depth++) {
+        const folder = parts.slice(0, depth).join("/");
+        const known = folders.get(folder);
+        const kind = known ?? (yield* kindOf(folder)).kind;
+        const state = kind === "file" ? "other" : kind;
+        folders.set(folder, state);
+        if (state !== "folder") return state;
+      }
+      return "folder" as const;
+    });
+    const present: Array<{ readonly file: string; readonly changedAt: number }> = [];
+    for (const file of paths) {
+      const parent = yield* parentOf(file);
+      if (parent === "gone") continue;
+      if (parent === "other") {
+        found.set(file, { changedAt: 0 });
+        continue;
+      }
+      const { kind, changedAt } = yield* kindOf(file);
+      if (kind === "file") present.push({ file, changedAt });
+      else if (kind !== "gone") found.set(file, { changedAt });
+    }
+    if (present.length === 0) return found;
     // Git reads these names from the repository's root, wherever the command runs.
-    const names = present.map((file) => `${prefix}${file}\n`).join("");
+    const names = present.map(({ file }) => `${prefix}${file}\n`).join("");
     const ids = (yield* list(["hash-object", "--stdin-paths"], names)).trim().split("\n");
-    return new Map(present.map((file, index) => [file, ids[index] ?? ""]));
+    for (const [index, { file, changedAt }] of present.entries()) {
+      found.set(file, { id: ids[index] ?? "", changedAt });
+    }
+    return found;
+  });
+  /** Files Git was told to skip: no saved point holds them, so how they were is unknown. */
+  const ignored = Effect.fnUntraced(function* (paths: ReadonlyArray<string>) {
+    if (paths.length === 0) return new Set<string>();
+    const { stdout } = yield* git.execute({
+      operation,
+      cwd,
+      args: ["check-ignore", "-z", "--stdin"],
+      stdin: paths.map((file) => `${file}\0`).join(""),
+      // Git answers 1 when it ignores none of them.
+      allowNonZeroExit: true,
+    });
+    return new Set(stdout.split("\0"));
   });
 
   let changed: ReadonlyArray<string> = activity.mine;
@@ -93,36 +157,34 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
   const old = yield* versions(before, picked.undo);
   const ended = after === null ? undefined : yield* versions(after, picked.undo);
   // One name per line, so a name with a line break in it cannot be asked about.
-  const now = yield* current(picked.undo.filter((file) => !file.includes("\n")));
+  const askable = picked.undo.filter((file) => !file.includes("\n"));
+  left.push(...picked.undo.filter((file) => file.includes("\n")));
+  const now = yield* current(askable);
+  const unsaved =
+    ended === undefined ? yield* ignored(askable.filter((file) => !old.has(file))) : new Set();
+  const changedLater = (file: string) => {
+    const present = now.get(file);
+    if (ended === undefined) {
+      return present !== undefined && present.changedAt > input.endedAt + CLOCK_SLACK_MS;
+    }
+    const then = ended.get(file);
+    // Something other than a file may only be in the way; whether it is shows after removing.
+    return then === undefined ? present?.id !== undefined : present?.id !== then.id;
+  };
   const putBack: string[] = [];
   const remove: string[] = [];
-  for (const file of picked.undo) {
+  for (const file of askable) {
     const was = old.get(file);
-    const then = ended?.get(file);
-    const plain = [was, then].every(
+    const plain = [was, ended?.get(file)].every(
       (entry) => entry === undefined || REGULAR_FILE.test(entry.mode),
     );
-    if (!plain || file.includes("\n") || (ended !== undefined && now.get(file) !== then?.id)) {
-      left.push(file);
-    } else if (was === undefined) {
-      if (now.has(file)) remove.push(file);
-    } else if (now.get(file) !== was.id) {
-      putBack.push(file);
-    }
+    if (!plain || unsaved.has(file) || changedLater(file)) left.push(file);
+    else if (was !== undefined) {
+      if (now.get(file)?.id !== was.id) putBack.push(file);
+    } else if (now.get(file)?.id !== undefined) remove.push(file);
+    else if (now.has(file)) left.push(file);
   }
 
-  if (putBack.length > 0) {
-    yield* list(
-      [
-        "restore",
-        `--source=${before}`,
-        "--worktree",
-        "--pathspec-from-file=-",
-        "--pathspec-file-nul",
-      ],
-      putBack.map((file) => `:(literal)${file}\0`).join(""),
-    );
-  }
   for (const file of remove) {
     yield* fileSystem.remove(path.join(cwd, file), { force: true }).pipe(Effect.ignore);
     // Folders the message made for its files go with them; one with something in it stays.
@@ -135,6 +197,25 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
       yield* fileSystem.remove(path.join(cwd, folder), { recursive: true }).pipe(Effect.ignore);
       folder = path.dirname(folder);
     }
+  }
+  // Git would delete a folder standing where a file has to come back, with everything in it.
+  const blocked = new Set(
+    [...(yield* current(putBack))].flatMap(([file, { id }]) => (id === undefined ? [file] : [])),
+  );
+  left.push(...blocked);
+  const free = putBack.filter((file) => !blocked.has(file));
+  if (free.length > 0) {
+    yield* list(
+      [
+        "--literal-pathspecs",
+        "restore",
+        `--source=${before}`,
+        "--worktree",
+        "--pathspec-from-file=-",
+        "--pathspec-file-nul",
+      ],
+      free.map((file) => `${file}\0`).join(""),
+    );
   }
   return left;
 });
