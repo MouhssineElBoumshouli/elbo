@@ -9338,7 +9338,7 @@
   ],
   "2ce5b965862599cc": "You have uncommitted changes. They'll carry over to the other branch, or block the switch if they conflict.",
   "c4280e2f9ff0e319": "Switch branch",
-  "2369e92930d2d529": "Edit from here?",
+  "2b1d18424b74302f": "Undo this message?",
   "987f9aa263ef7cfd": "Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert repositories too” also undoes your own edits in this thread’s repository worktrees. Files in the project folder itself stay as they are.",
   "2028c02df18f2ccd": "Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert files too” also undoes your own edits.",
   "cf29d70fe35f9529": "Revert repositories too",
@@ -10834,7 +10834,7 @@
   "ad7ed8b0d622f0f2": "Steered the active turn",
   "3c8fb655333edfe8": "Steered · waiting for agent",
   "561926c01e2b6278": "Steered",
-  "6e597eeb80483dda": "Edit from here",
+  "c49c6a22a05f055e": "Undo this message",
   "5b30ae788fdc4fd0": "Sending…",
   "835b802a3c6cb7ef": [
     "Download ",
@@ -10844,7 +10844,7 @@
     }
   ],
   "de5c52c3f47ff209": "Sent by T3 Code",
-  "31c5a7eb89641aba": "Edit from here",
+  "bbd1f69b13ea197c": "Undo this message",
   "918cd5477d0c0e9b": "Show full message",
   "b11d48e47593e6a3": ["Tool input\n", ["input"]],
   "7a9c5b35707022e9": [

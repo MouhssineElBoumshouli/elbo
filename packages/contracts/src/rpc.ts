@@ -578,6 +578,7 @@ import {
   TeamProjectOverviewResult,
   TeamSetCoordinatorInput,
 } from "./teamProjects.ts"; // team-layer
+import { TeamShareError, TeamShareInput, TeamShareStageInput, TeamShareView } from "./teamShare.ts"; // team-layer
 import {
   TeamChatCopiesInput,
   TeamChatCopiesResult,
@@ -882,6 +883,8 @@ export const WS_METHODS = {
   teamSortChats: "team.sortChats",
   teamProjectOverview: "team.projectOverview", // team-layer: project page
   teamSetCoordinator: "team.setCoordinator", // team-layer: the coordinator chat
+  teamShare: "team.share", // team-layer: share a chat's work
+  teamShareStage: "team.shareStage", // team-layer
   teamSendChatCopy: "team.sendChatCopy", // team-layer: send a copy of a chat
   teamChatCopies: "team.chatCopies", // team-layer
   teamOpenChatCopy: "team.openChatCopy", // team-layer
@@ -2868,6 +2871,17 @@ const WsTeamSetCoordinatorRpc = Rpc.make(WS_METHODS.teamSetCoordinator, {
   success: Schema.Void,
   error: Schema.Union([TeamCoordinatorError, EnvironmentAuthorizationError]),
 });
+// team-layer: "Share", its quick look and its undo.
+const WsTeamShareRpc = Rpc.make(WS_METHODS.teamShare, {
+  payload: TeamShareInput,
+  success: TeamShareView,
+  error: Schema.Union([TeamShareError, EnvironmentAuthorizationError]),
+});
+const WsTeamShareStageRpc = Rpc.make(WS_METHODS.teamShareStage, {
+  payload: TeamShareStageInput,
+  success: TeamShareView,
+  error: Schema.Union([TeamShareError, EnvironmentAuthorizationError]),
+});
 // team-layer: a copy of a chat for one teammate, the copies sent to me, and opening one.
 const WsTeamSendChatCopyRpc = Rpc.make(WS_METHODS.teamSendChatCopy, {
   payload: TeamSendChatCopyInput,
@@ -3292,6 +3306,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamSortChatsRpc, // team-layer
   WsTeamProjectOverviewRpc, // team-layer
   WsTeamSetCoordinatorRpc, // team-layer
+  WsTeamShareRpc, // team-layer
+  WsTeamShareStageRpc, // team-layer
   WsTeamSendChatCopyRpc, // team-layer
   WsTeamChatCopiesRpc, // team-layer
   WsTeamOpenChatCopyRpc, // team-layer

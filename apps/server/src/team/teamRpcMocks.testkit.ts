@@ -14,6 +14,7 @@ import * as TeamPlanning from "./planning/TeamPlanning.ts";
 import * as TeamPlanShared from "./planning/TeamPlanShared.ts";
 import * as TeamProjectOverview from "./projects/TeamProjectOverview.ts";
 import * as TeamCoordinators from "./projects/TeamCoordinators.ts";
+import * as TeamShare from "./share/TeamShare.ts";
 import * as TeamChatCopies from "./projects/TeamChatCopies.ts";
 import * as TeamSortChats from "./sorting/TeamSortChats.ts";
 import * as TeamSetup from "./setup/TeamSetup.ts";
@@ -32,6 +33,7 @@ export const layerTeamRpcMocks = Layer.mergeAll(
   Layer.mock(TeamSortChats.TeamSortChats)({}),
   Layer.mock(TeamProjectOverview.TeamProjectOverview)({}),
   Layer.mock(TeamCoordinators.TeamCoordinators)({}),
+  Layer.mock(TeamShare.TeamShare)({}),
   Layer.mock(TeamChatCopies.TeamChatCopies)({}),
   Layer.mock(TeamPlanShared.TeamPlanShared)({}),
   Layer.mock(TeamFinishLine.TeamFinishLine)({}),

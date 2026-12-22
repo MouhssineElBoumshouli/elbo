@@ -54,6 +54,7 @@ import * as CheckpointCaptureIndex from "./checkpointCaptureIndex.ts";
 import * as VcsDriver from "./VcsDriver.ts";
 import * as VcsProcess from "./VcsProcess.ts";
 import { isBelowHomeRepository } from "../team/homeRepository.ts";
+import { followRewind } from "../team/share/followRewind.ts"; // team-layer
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer // team-layer
 
 export interface ExecuteGitInput {
@@ -2622,6 +2623,7 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
         }
       }
       yield* resetIndex;
+      yield* followRewind(execute, { cwd: input.cwd, checkpoint: commitOid }); // team-layer
 
       // A submodule without this ref was not captured, and restoring it to HEAD would lose edits.
       // The root is already restored, so a failing submodule must not hide that from the caller.

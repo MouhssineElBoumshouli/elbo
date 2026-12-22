@@ -131,6 +131,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   // team-layer: a plan runs AI turns and writes the project's .team files and tasks.
   [WS_METHODS.teamSortChats]: AuthOrchestrationOperateScope,
   [WS_METHODS.teamSetCoordinator]: AuthOrchestrationOperateScope, // team-layer
+  [WS_METHODS.teamShare]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamSendChatCopy]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamOpenChatCopy]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamPlanAsk]: AuthOrchestrationOperateScope,

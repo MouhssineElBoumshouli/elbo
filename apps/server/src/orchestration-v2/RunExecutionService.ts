@@ -63,6 +63,7 @@ import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import * as TurnItemPositionStore from "./TurnItemPositionStore.ts";
 import { userFacingDatabaseErrorMessage } from "./UserFacingErrors.ts";
 import { withTeamTurnText } from "../team/teamTurnText.ts"; // team-layer
+import { takeLatestBeforeTurn } from "../team/share/latestBeforeTurn.ts"; // team-layer
 
 export interface ProviderEventRoutingState {
   readonly ownedThreadIds: ReadonlySet<ThreadId>;
@@ -1100,6 +1101,7 @@ export const layer: Layer.Layer<
     ) {
       // Side chats share the parent's worktree; a snapshot would capture the parent's edits.
       if (input.appThread.lineage.sideChat === true) return;
+      yield* takeLatestBeforeTurn(input.appThread.id); // team-layer: start from what others shared.
       yield* checkpointService
         .captureBaseline({
           scope: input.checkpointScope,

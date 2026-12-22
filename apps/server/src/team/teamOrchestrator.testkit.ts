@@ -229,7 +229,7 @@ export const setRun = (input: {
   readonly threadId: ThreadId;
   readonly runId: RunId;
   readonly ordinal: number;
-  readonly status: "running" | "completed";
+  readonly status: "running" | "completed" | "interrupted";
   /** ISO times; now when left out. */
   readonly startedAt?: string;
   readonly completedAt?: string;

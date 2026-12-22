@@ -8,6 +8,7 @@ import {
 } from "./chat/runtimeModeConfig";
 import { ElboBackdropCanvas } from "./team/look/ElboBackdropCanvas"; // team-layer
 import { TurnPermissions } from "./team/simple/TurnPermissions"; // team-layer
+import { ShareBar } from "./team/share/ShareBar"; // team-layer
 import { useLimitCard } from "./team/limits/useLimitCard"; // team-layer
 import type { OrchestrationV2LimitRecoveryUpdate } from "@t3tools/contracts"; // team-layer
 import { workspaceAreaProps } from "../lib/workspaceFocus";
@@ -4202,6 +4203,15 @@ export default function ChatView(props: ChatViewProps) {
                     }
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
+                    {/* team-layer: whether everyone has this chat's change, and Share. */}
+                    {isServerThread && activeThreadRef ? (
+                      <ShareBar
+                        key={activeThreadRef.threadId}
+                        environmentId={activeThreadRef.environmentId}
+                        threadId={activeThreadRef.threadId}
+                        onTellAgent={scheduleComposerFocusStable}
+                      />
+                    ) : null}
                     {/* team-layer: steering cannot change the permissions of an existing attempt. */}
                     {activeRunningTurnId && composerRuntimeMode ? (
                       <TurnPermissions

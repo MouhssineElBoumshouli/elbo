@@ -1,0 +1,396 @@
+// @effect-diagnostics effectFnOpportunity:off - the steps of one act; `act` is the traced one.
+// team-layer: "Share": a chat's finished work goes into the shared project, for everyone.
+//
+// - Nobody shared meanwhile: it goes straight in (shareGit.ts).
+// - Someone did: the chat's AI first fits the two together in the chat's own copy, also when Git
+//   sees no clash, since separate changes can still leave each other out. The person looks at the
+//   result and confirms. Nothing is shared before that.
+// - A share lets go of the chat's files, so nobody waits for finished work.
+//
+// Which stage a chat is in is read from its runs and from Git each time; only a version being
+// fitted and the last share are remembered (shareRecords.ts).
+import {
+  CommandId,
+  MessageId,
+  TeamShareError,
+  type TeamShareInput,
+  type TeamShareView,
+  type ThreadId,
+} from "@t3tools/contracts";
+import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Path from "effect/Path";
+import * as Semaphore from "effect/Semaphore";
+
+import * as ServerConfig from "../../config.ts";
+import * as ServerEnvironment from "../../environment/ServerEnvironment.ts";
+import { makeTeamResolver } from "../../mcp/toolkits/team/resolve.ts";
+import { readCheckCommand } from "../../mcp/toolkits/team/rulebook.ts";
+import * as Orchestrator from "../../orchestration-v2/Orchestrator.ts";
+import * as ThreadManagementService from "../../orchestration-v2/ThreadManagementService.ts";
+import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
+import { approveMerge, workingTree } from "../mergeFixGit.ts";
+import * as TeamCombineCheck from "../TeamCombineCheck.ts";
+import * as TeamService from "../TeamService.ts";
+import { buildFitPrompt } from "./fitPrompt.ts";
+import { installTakeLatest } from "./latestBeforeTurn.ts";
+import { sharedBranch } from "./sharedBranch.ts";
+import {
+  addsToShared,
+  holdsFit,
+  isNewestShared,
+  leaveFit,
+  mergingWith,
+  type PreparedShare,
+  prepareShare,
+  publishShare,
+  sharedSince,
+  startFit,
+  takeLatest,
+  undoShare,
+  unsharedFiles,
+} from "./shareGit.ts";
+import { type FittingRecord, openShareRecords } from "./shareRecords.ts";
+import { asShareError, checkWords, fail, secretWords } from "./shareWords.ts";
+
+/** Others sharing at the same moment: start over this often before asking to try again. */
+const SHARE_TRIES = 3;
+/** A slow connection never holds a request up longer than this. */
+const TAKE_LATEST_TIMEOUT = "5 seconds";
+const NOTHING: TeamShareView = { _tag: "Nothing" };
+const RELEASE_REASON = "its work was shared";
+
+export class TeamShare extends Context.Service<
+  TeamShare,
+  {
+    readonly stage: (threadId: ThreadId) => Effect.Effect<TeamShareView, TeamShareError>;
+    /** Does what the person asked, then says where the chat stands. */
+    readonly act: (input: TeamShareInput) => Effect.Effect<TeamShareView, TeamShareError>;
+  }
+>()("t3/team/share/TeamShare") {}
+
+const make = Effect.gen(function* () {
+  const teams = yield* TeamService.TeamService;
+  const combineCheck = yield* TeamCombineCheck.TeamCombineCheck;
+  const orchestrator = yield* Orchestrator.OrchestratorV2;
+  const threads = yield* ThreadManagementService.ThreadManagementService;
+  const git = yield* GitVcsDriver.GitVcsDriver;
+  const environmentId = yield* (yield* ServerEnvironment.ServerEnvironment).getEnvironmentId;
+  const { resolve } = yield* makeTeamResolver;
+  const files = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
+  const records = yield* openShareRecords((yield* ServerConfig.ServerConfig).stateDir);
+  const lock = yield* Semaphore.make(1);
+
+  /** A team chat with its own copy of a project that has a remote; anything else cannot share. */
+  const chatOf = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const shell = yield* orchestrator.getThreadShell(threadId);
+      if (shell === null || shell.archivedAt !== null || shell.worktreePath === null) return null;
+      const resolved = yield* resolve({ environmentId, threadId });
+      if (resolved._tag !== "InTeam" || resolved.context.solo) return null;
+      const folder = shell.worktreePath;
+      const branch = yield* sharedBranch(git, folder);
+      return branch === undefined
+        ? null
+        : { shell, copy: { folder, branch }, context: resolved.context };
+    }).pipe(Effect.mapError(() => new TeamShareError({ detail: "This chat could not be read." })));
+  type Chat = NonNullable<Effect.Success<ReturnType<typeof chatOf>>>;
+
+  /** Whether the AI ended its last turn by itself, not cut off by a limit, an error or a stop. */
+  const finished = (shell: Chat["shell"]) =>
+    shell.status === "completed" || shell.status === "idle";
+
+  /** The chat, once its AI is not in the middle of something. */
+  const idleChat = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const chat = yield* chatOf(threadId);
+      if (chat === null) return yield* fail("This chat has no copy of a team project to share.");
+      if (chat.shell.activeRunId !== null) {
+        return yield* fail("The AI is still working. Wait until it is done, or stop it.");
+      }
+      return chat;
+    });
+
+  const look = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const chat = yield* chatOf(threadId);
+      if (chat === null) return NOTHING;
+      const { shell, copy } = chat;
+      const record = records.get(threadId);
+      if (record?._tag === "Fitting") {
+        const { others } = record;
+        if (shell.activeRunId !== null || shell.latestRunId === record.runBefore) {
+          return { _tag: "Fitting", others } satisfies TeamShareView;
+        }
+        return { _tag: "QuickLook", others, finished: finished(shell) } satisfies TeamShareView;
+      }
+      if (shell.activeRunId !== null) return NOTHING;
+      const count = yield* unsharedFiles(git, copy).pipe(Effect.mapError(asShareError));
+      if (count > 0) return { _tag: "Unshared", files: count } satisfies TeamShareView;
+      if (record === undefined) return NOTHING;
+      const newest = yield* isNewestShared(git, { ...copy, commit: record.commit }).pipe(
+        Effect.mapError(asShareError),
+      );
+      return newest ? ({ _tag: "Shared" } satisfies TeamShareView) : NOTHING;
+    });
+
+  const askToFit = (
+    chat: Chat,
+    prepared: Extract<PreparedShare, { readonly _tag: "Ready" | "Clash" }>,
+  ) =>
+    Effect.gen(function* () {
+      const { shell, copy, context } = chat;
+      const kind = prepared._tag === "Clash" ? "clash" : "clean";
+      const { base, work } = prepared;
+      const since = yield* sharedSince(git, { folder: copy.folder, base, work });
+      const record: FittingRecord = {
+        _tag: "Fitting",
+        base,
+        work,
+        files: prepared._tag === "Clash" ? prepared.files : [],
+        others: since.others,
+        runBefore: shell.latestRunId,
+      };
+      const check = yield* readCheckCommand({
+        teamRoot: context.teamRoot,
+        workingFolder: copy.folder,
+      }).pipe(Effect.provide(files));
+      // Remembered first: if the server stops in between, "stop" can still put the copy back.
+      yield* records.set(shell.id, record);
+      const text = buildFitPrompt({
+        kind,
+        base,
+        work,
+        files: record.files,
+        shared: since.shared,
+        check,
+      });
+      const key = `team-share:${shell.id}:${DateTime.toEpochMillis(yield* DateTime.now)}`;
+      yield* startFit(git, { folder: copy.folder, base, work, kind }).pipe(
+        Effect.andThen(
+          threads.dispatch({
+            type: "message.dispatch",
+            commandId: CommandId.make(`server:${key}:turn`),
+            threadId: shell.id,
+            messageId: MessageId.make(`${key}:message`),
+            text,
+            attachments: [],
+            notification: {
+              source: { kind: "system" },
+              outcome: "updated",
+              summary: "Fit this change together with what others shared",
+              detail: text,
+            },
+            dispatchMode: { type: "queue_after_active" },
+            createdBy: "agent",
+            creationSource: "server",
+          }),
+        ),
+        Effect.catchCause((cause) =>
+          Effect.gen(function* () {
+            yield* Effect.logWarning("Team share: fitting could not start.", { cause });
+            yield* putBack(chat, record);
+            return yield* fail("The AI could not be started. Your work is as it was; try again.");
+          }),
+        ),
+      );
+    });
+
+  /** The chat's own version again, before it was fitted together. */
+  const putBack = (chat: Chat, record: FittingRecord) =>
+    Effect.gen(function* () {
+      yield* leaveFit(git, { folder: chat.copy.folder, work: record.work });
+      yield* records.remove(chat.shell.id);
+    }).pipe(Effect.mapError(asShareError));
+
+  const share = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const chat = yield* idleChat(threadId);
+      if (records.get(threadId)?._tag === "Fitting") {
+        return yield* fail("Look at the combined version first.");
+      }
+      for (let tries = 0; tries < SHARE_TRIES; tries++) {
+        const prepared = yield* prepareShare(git, {
+          ...chat.copy,
+          message: `Share: ${chat.shell.title}`,
+        });
+        if (prepared._tag === "Secrets") return yield* fail(secretWords(prepared.files));
+        if (prepared._tag === "NothingToShare") return;
+        if (prepared._tag === "Clash" || prepared.othersShared) {
+          return yield* askToFit(chat, prepared);
+        }
+        const answer = yield* publishShare(git, { ...chat.copy, share: prepared });
+        switch (answer._tag) {
+          case "Pushed":
+            yield* records.set(threadId, { _tag: "Shared", commit: prepared.commit });
+            yield* teams
+              .releaseThreadClaims({ thread: chat.context.thread, reason: RELEASE_REASON })
+              .pipe(
+                Effect.catchCause((cause) =>
+                  Effect.logWarning("Team share: the chat's files stay held.", { cause }),
+                ),
+              );
+            return;
+          case "NotAllowed":
+            return yield* fail(
+              "This project does not let you change it directly. Make a pull request instead, or ask its owner for access.",
+            );
+          case "Failed":
+            return yield* fail(`Not shared: ${answer.detail}`);
+          case "Moved":
+        }
+      }
+      return yield* fail("Others are sharing right now. Try again in a moment.");
+    }).pipe(Effect.catchTag("ShareGitError", (error) => Effect.fail(asShareError(error))));
+
+  /** The combined version, once its turn ended. */
+  const fitted = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const chat = yield* idleChat(threadId);
+      const record = records.get(threadId);
+      if (record?._tag !== "Fitting" || chat.shell.latestRunId === record.runBefore) {
+        return yield* fail("There is no combined version to look at yet.");
+      }
+      if (!finished(chat.shell)) {
+        return yield* fail("The AI stopped before it was done. Ask it to continue first.");
+      }
+      return { chat, record };
+    });
+
+  /** Runs before the lock: a check can take minutes. */
+  const checkFitted = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const { chat, record } = yield* fitted(threadId);
+      const tree = yield* workingTree(git, chat.copy.folder).pipe(Effect.provide(files));
+      if (tree === undefined) return yield* fail("The combined version could not be read.");
+      if (
+        !(yield* addsToShared(git, {
+          folder: chat.copy.folder,
+          base: record.base,
+          tree,
+        }).pipe(Effect.mapError(asShareError)))
+      ) {
+        return yield* fail(
+          "Not shared: your change is missing from the combined version. Ask the AI to add it.",
+        );
+      }
+      const check = yield* combineCheck.checkResult({
+        projectId: chat.shell.projectId,
+        tree,
+        mineCommit: record.work,
+        otherCommit: record.base,
+      });
+      if (check.status === "broken") return yield* fail(checkWords(check));
+    });
+
+  const confirm = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const { chat, record } = yield* fitted(threadId);
+      // Not waiting any more when the AI committed it itself; sharing then finds what is there.
+      if ((yield* mergingWith(git, chat.copy.folder)) !== undefined) {
+        yield* approveMerge(git, {
+          folder: chat.copy.folder,
+          message: "Combine with the shared project",
+          conflicts: record.files,
+        });
+      }
+      yield* records.remove(threadId);
+    }).pipe(
+      Effect.mapError((error) => (error._tag === "TeamShareError" ? error : asShareError(error))),
+      Effect.andThen(share(threadId)),
+    );
+
+  const undo = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const chat = yield* idleChat(threadId);
+      const record = records.get(threadId);
+      if (record?._tag !== "Shared") return yield* fail("There is no share to undo in this chat.");
+      const answer = yield* undoShare(git, {
+        ...chat.copy,
+        commit: record.commit,
+        message: `Undo: ${chat.shell.title}`,
+      }).pipe(Effect.mapError(asShareError));
+      switch (answer._tag) {
+        case "Undone":
+          return yield* records.remove(threadId);
+        case "OthersSharedSince":
+          return yield* fail(
+            "Someone shared after you, so taking this out could break their work. Ask the AI here to remove your change carefully, then share again.",
+          );
+        case "NotAllowed":
+          return yield* fail("This project does not let you change it directly.");
+        case "Failed":
+          return yield* fail(`Not undone: ${answer.detail}`);
+      }
+    });
+
+  const stop = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const chat = yield* idleChat(threadId);
+      const record = records.get(threadId);
+      if (record?._tag === "Fitting") yield* putBack(chat, record);
+    });
+
+  /** Going back to an earlier message can undo a fitting; what is left is the chat's own version. */
+  const forgetRewoundFit = (threadId: ThreadId) =>
+    Effect.gen(function* () {
+      const record = records.get(threadId);
+      if (record?._tag !== "Fitting") return;
+      const chat = yield* chatOf(threadId);
+      if (chat === null) return;
+      const held = yield* holdsFit(git, { folder: chat.copy.folder, base: record.base });
+      if (!held) yield* records.remove(threadId);
+    }).pipe(
+      Effect.catchTag("ShareGitError", (error) => Effect.fail(asShareError(error))),
+      lock.withPermits(1),
+    );
+
+  const uninstall = installTakeLatest((threadId) =>
+    Effect.gen(function* () {
+      const chat = yield* chatOf(threadId);
+      // A subagent works in its parent's copy, while the parent is busy there.
+      if (chat === null || chat.shell.lineage.relationshipToParent === "subagent") return;
+      yield* takeLatest(git, chat.copy);
+    }).pipe(
+      lock.withPermits(1),
+      Effect.timeoutOption(TAKE_LATEST_TIMEOUT),
+      Effect.catchCause((cause) =>
+        Effect.logDebug("Team share: the newest shared version was not taken in.", { cause }),
+      ),
+      Effect.asVoid,
+    ),
+  );
+  yield* Effect.addFinalizer(() => Effect.sync(uninstall));
+
+  const change = (input: TeamShareInput): Effect.Effect<void, TeamShareError> => {
+    switch (input._tag) {
+      case "share":
+        return lock.withPermits(1)(share(input.threadId));
+      case "confirm":
+        return checkFitted(input.threadId).pipe(
+          Effect.andThen(lock.withPermits(1)(confirm(input.threadId))),
+        );
+      case "stop":
+        return lock.withPermits(1)(stop(input.threadId));
+      case "undo":
+        return lock.withPermits(1)(undo(input.threadId));
+    }
+  };
+
+  const stage = (threadId: ThreadId) =>
+    forgetRewoundFit(threadId).pipe(Effect.andThen(look(threadId)));
+
+  return TeamShare.of({
+    stage,
+    act: (input) =>
+      forgetRewoundFit(input.threadId).pipe(
+        Effect.andThen(change(input)),
+        Effect.andThen(look(input.threadId)),
+      ),
+  });
+});
+
+export const layer = Layer.effect(TeamShare, make);

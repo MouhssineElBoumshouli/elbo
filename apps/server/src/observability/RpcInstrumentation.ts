@@ -303,6 +303,8 @@ const RPC_AGGREGATES = {
   [WS_METHODS.teamSortChats]: "team", // team-layer
   [WS_METHODS.teamProjectOverview]: "team", // team-layer
   [WS_METHODS.teamSetCoordinator]: "team", // team-layer
+  [WS_METHODS.teamShare]: "team", // team-layer
+  [WS_METHODS.teamShareStage]: "team", // team-layer
   [WS_METHODS.teamSendChatCopy]: "team", // team-layer
   [WS_METHODS.teamChatCopies]: "team", // team-layer
   [WS_METHODS.teamOpenChatCopy]: "team", // team-layer

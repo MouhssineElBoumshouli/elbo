@@ -102,7 +102,7 @@ const restore = (
           stale: true,
         });
       }
-      yield* must(["merge", "--abort"], "Git could not safely abort the merge.");
+      // Not `git merge --abort`: it refuses files the agent staged and then edited again.
       // Only after verifying HEAD and MERGE_HEAD match this exact active merge fix:
       // discard any edits or new files created by the fix-it agent during the merge.
       yield* must(["reset", "-q", "--hard", targetHead], "Could not revert the merge fix changes.");

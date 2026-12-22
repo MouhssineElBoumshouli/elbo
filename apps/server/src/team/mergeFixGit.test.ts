@@ -122,6 +122,8 @@ describe("mergeFixGit", () => {
         const started = yield* start(root, theirs);
         // The agent's turn: resolves, edits another file, adds one.
         writeFile(root, "src/greet.ts", "resolved\nworld\n");
+        git(root, "add", "-A");
+        writeFile(root, "src/greet.ts", "resolved better\nworld\n");
         writeFile(root, "src/other.ts", "changed by the fix\n");
         writeFile(root, "src/new.ts", "new\n");
         yield* undoMerge(yield* GitVcsDriver.GitVcsDriver, {

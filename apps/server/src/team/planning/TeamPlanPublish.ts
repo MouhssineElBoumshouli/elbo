@@ -6,9 +6,8 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
+import { QUIET_GIT_ENV } from "../quietGit.ts";
 import { porcelainPaths, shareCommit, sharePaths } from "./planPublish.ts";
-
-const GIT_ENV = { GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", GCM_INTERACTIVE: "never" };
 
 export class TeamPlanPublish extends Context.Service<
   TeamPlanPublish,
@@ -38,7 +37,7 @@ const make = Effect.gen(function* () {
         operation: `TeamPlanPublish.${operation}`,
         cwd,
         args,
-        env: GIT_ENV,
+        env: QUIET_GIT_ENV,
         allowNonZeroExit: true,
         timeoutMs,
       })

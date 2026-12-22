@@ -326,7 +326,7 @@ it("opens Edit on the first destination prompt and only offers a conversation re
       />
     </RegistryContext>,
   );
-  const edits = screen.getByRole("button", { name: "Edit from here" });
+  const edits = screen.getByRole("button", { name: "Undo this message" });
   await expect.element(edits.nth(1)).toBeEnabled();
   await edits.first().click();
   await expect.element(page.getByRole("button", { name: "Revert files too" })).toBeDisabled();

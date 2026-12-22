@@ -1,3 +1,17 @@
+## 2026-12-22: Share, slice 1: work anytime, press Share when happy
+
+The design Mouhssine approved after dropping turn-taking: nobody waits; everyone's AI works in its own copy and one press puts the change in the project. The blocking card stays until this passes a test on a bigger project.
+
+- **Share bar** above the composer (`apps/web/src/components/team/share/`): "Only you have this change" with Share; "Fitting…" with Cancel; "Does this still look right?" with "Something's wrong" (tell the AI, or go back) and "Looks good, share"; "Shared" with Undo. Only in team chats with their own copy and a remote.
+- **Server** (`apps/server/src/team/share/`): `TeamShare.act` / `stage`. Nobody shared meanwhile: straight in, one plain push, never forced. Someone did: the chat's AI fits both together in the chat's copy, also without a Git clash, and the project's check runs before it goes in. A fit that was cut off, or that lost the chat's change, cannot be shared. A share releases the chat's files.
+- **Undo** a share while it is the newest one; the change stays in the chat. After someone else shared, it says to ask the AI to take it out.
+- **Latest first** (`latestBeforeTurn.ts`, called from `RunExecutionService`): a copy with nothing unshared takes in the shared version before each request; at most 5 seconds.
+- **Going back to an earlier message** (`followRewind.ts`, called from `GitVcsDriver.restoreCheckpoint`): the branch goes back with the files. Without it, the next share would have deleted what others shared since.
+- **"Edit from here" is now "Undo this message"** with an undo icon, in all languages. Same action and dialog.
+- **Fixed on the way:** Undo of "Fix it" failed when the AI had staged a file and edited it again (`git merge --abort`).
+- **Checked:** 30 new server tests with real Git and a second person; all server team, Git, checkpoint and auth tests; screen tests; typecheck, lint, knip, i18n. Live in the dev app with Claude Haiku 5.5 and a scripted second clone: a clash fitted and shared, undone, shared again, the newest version taken in, a message undone.
+- **Not checked:** two real people; a project on GitHub; a bigger project. A project that only takes pull requests gets a plain message, not a pull request. Mobile has no Share bar.
+
 ## 2026-12-21: A helper no longer waits for its own main chat
 
 Mouhssine's friend, alone at work in a team project, got the "another chat is editing this file" card inside a helper. Wait (recommended) ended the helper as "blocked"; the main chat started another helper, which got the same card.

@@ -1,0 +1,23 @@
+// team-layer: where a chat stands with "Share", asked again each time its AI starts or stops.
+import { createEnvironmentRpcQueryAtomFamily } from "@t3tools/client-runtime/state/runtime";
+import { WS_METHODS } from "@t3tools/contracts";
+import { Atom } from "effect/reactivity";
+
+import { connectionAtomRuntime } from "../connection/runtime";
+import { environmentThreadShells } from "./threads";
+
+const runState = Atom.family((key: string) => {
+  const [environmentId, threadId] = JSON.parse(key);
+  return Atom.make((get) => {
+    const shell = get(environmentThreadShells.threadShellAtom({ environmentId, threadId }));
+    return `${shell?.latestRun?.runId ?? ""} ${shell?.latestRun?.status ?? ""}`;
+  });
+});
+
+export const teamShareStage = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
+  label: "web:team-share-stage",
+  tag: WS_METHODS.teamShareStage,
+  staleTimeMs: 0,
+  refreshTrigger: ({ environmentId, input }) =>
+    runState(JSON.stringify([environmentId, input.threadId])),
+});

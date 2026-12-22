@@ -19,7 +19,7 @@ test(
 
     // The seeded message came from the CLI, which the timeline attributes to an agent: only the
     // message sent here offers Edit from here.
-    const editFromHere = screen.getByRole("button", "Edit from here");
+    const editFromHere = screen.getByRole("button", "Undo this message");
     await expect(editFromHere).toHaveCount(1, { timeout: 60_000 });
     await expect(editFromHere).toBeEnabled({ timeout: 60_000 });
     await editFromHere.tap();

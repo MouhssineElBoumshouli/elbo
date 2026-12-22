@@ -87,6 +87,7 @@ import {
   parseGitVersion,
   supportsMergeTree,
 } from "./mergeTree.ts";
+import { sharedBranch, sharedVersionRef } from "./share/sharedBranch.ts";
 import { soloTeamIdOf } from "./state/SoloTeam.ts";
 import { diffToTeamPaths } from "./TeamAutoNotes.ts";
 import { claimPullRequestOf, mergeOrder, type MergeOrderSide } from "./mergeOrder.ts";
@@ -120,7 +121,6 @@ const GIT_TIMEOUT_MS = 60_000;
 const RESULT_CACHE_SIZE = 500;
 const PEER_REFS = "refs/t3-team/peers";
 const FIXED_REFS = "refs/t3-team/fixed";
-const BASE_REFS = "refs/t3-team/base";
 
 export class TeamMergeCheck extends Context.Service<
   TeamMergeCheck,
@@ -388,19 +388,9 @@ const make = Effect.gen(function* () {
   /** The base branch's hidden ref, fetched at most every two minutes; undefined without a remote. */
   const baseRef = (repoRoot: string) =>
     Effect.gen(function* () {
-      if ((yield* run(repoRoot, ["remote", "get-url", "origin"], "TeamMerging.base")).exitCode) {
-        return undefined;
-      }
-      const head = yield* run(
-        repoRoot,
-        ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"],
-        "TeamMerging.base",
-      );
-      const branch =
-        head.exitCode === 0 && head.stdout.trim().startsWith("origin/")
-          ? head.stdout.trim().slice("origin/".length)
-          : "main";
-      const ref = `${BASE_REFS}/${branch}`;
+      const branch = yield* sharedBranch(git, repoRoot);
+      if (branch === undefined) return undefined;
+      const ref = sharedVersionRef(branch);
       const now = yield* Clock.currentTimeMillis;
       const last = baseFetchedAt.get(repoRoot);
       if (last === undefined || now - last >= Duration.toMillis(BASE_CHECK_INTERVAL)) {

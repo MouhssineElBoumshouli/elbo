@@ -44,8 +44,8 @@ import {
   MessagesSquareIcon,
   MonitorUpIcon,
   Redo2Icon,
-  PencilIcon,
   LinkIcon,
+  Undo2Icon,
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
 import { TimelineSystemDivider } from "./TimelineSystemDivider";
@@ -1251,16 +1251,17 @@ function RevertUserMessageButton({
           variant="ghost"
           disabled={activity.isRevertingCheckpoint || activity.isWorking}
           onClick={() => ctx.onRevertToTurnCount(turnCount, messageId)}
-          aria-label={gt`Edit from here`}
+          aria-label={gt`Undo this message`}
         />
       }
       label={
         <>
-          <T>Edit from here</T>
+          <T>Undo this message</T>
         </>
       }
     >
-      <PencilIcon className="size-3" />
+      {/* team-layer: named and drawn as the undo it is. */}
+      <Undo2Icon className="size-3" />
     </SharedTooltipTrigger>
   );
 }

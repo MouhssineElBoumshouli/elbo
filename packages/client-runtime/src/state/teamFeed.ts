@@ -46,6 +46,11 @@ export function createTeamFeedAtoms<R, E>(runtime: Atom.AtomRuntime<EnvironmentR
       label: "environment-data:team:task",
       tag: WS_METHODS.teamTask,
     }),
+    /** Sharing a chat's work, its quick look and its undo (contracts teamShare.ts). */
+    share: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:share",
+      tag: WS_METHODS.teamShare,
+    }),
     /** "Fix it" on a merge clash, then approve or undo (MERGE_HELP_PLAN.md section 5). */
     mergeFix: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:merge-fix",

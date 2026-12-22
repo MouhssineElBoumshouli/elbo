@@ -21,11 +21,11 @@ test(
     await browser.keyboard.press("Enter");
 
     // The seeded message came from the CLI, so only the message sent here offers Edit from here.
-    const editFromHere = screen.getByRole("button", "Editar a partir daqui");
+    const editFromHere = screen.getByRole("button", "Desfazer esta mensagem");
     await expect(editFromHere).toHaveCount(1, { timeout: 60_000 });
     await expect(editFromHere).toBeEnabled({ timeout: 60_000 });
     await editFromHere.tap();
-    await screen.getByText("Editar a partir daqui?", { exact: true }).waitFor();
+    await screen.getByText("Desfazer esta mensagem?", { exact: true }).waitFor();
     // Measure and capture the settled dialog, not its entrance animation.
     await browser.evaluate(() => {
       const popup = document.querySelector('[data-slot="alert-dialog-popup"]');

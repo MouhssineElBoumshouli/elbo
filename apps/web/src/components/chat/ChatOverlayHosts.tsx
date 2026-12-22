@@ -261,7 +261,7 @@ export function RevertConfirmHost(props: {
       <AlertDialogPopup>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            <T>Edit from here?</T>
+            <T>Undo this message?</T>
           </AlertDialogTitle>
           <AlertDialogDescription>
             {fileRestore === "repositories" ? (
