@@ -214,6 +214,7 @@ const make = Effect.gen(function* () {
       result: null,
       pending: null,
       saved: false,
+      savedTasks: [],
       updatedAt: DateTime.formatIso(yield* DateTime.now),
       fiber: null,
       stopRequested: false,
@@ -279,6 +280,7 @@ const make = Effect.gen(function* () {
         teamId: opened.context.teamFile.teamId,
         member: opened.context.member,
         plan: run.result,
+        savedTasks: run.savedTasks,
         tellAgents: input.tellAgents,
         sharedJson: share
           ? yield* encodeSharedPlan({ brief: run.brief, plan: run.result }).pipe(Effect.orDie)
@@ -320,6 +322,7 @@ const make = Effect.gen(function* () {
       });
     }
     run.saved = true;
+    run.savedTasks = target.plan.plan.tasks.map((task) => task.title);
     yield* persist(run);
     return savePreviewView(target.teamRoot, true, outcome.preview);
   });
@@ -418,11 +421,14 @@ const make = Effect.gen(function* () {
   const latest = Effect.fn("TeamPlanning.latest")(function* (input: TeamPlanLatestInput) {
     const own = yield* Effect.forEach([...runs.values()], (run) =>
       SubscriptionRef.get(run.state).pipe(
-        Effect.map((state) => (state.projectId === input.projectId && !run.saved ? [run] : [])),
+        Effect.map((state) =>
+          state.projectId === input.projectId && state.status !== "stopped" ? [run] : [],
+        ),
       ),
     );
     const newest = own.flat().toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-    return { runId: newest?.runId ?? null };
+    // Once the newest plan is saved, an older one left unfinished is not what comes next.
+    return { runId: newest === undefined || newest.saved ? null : newest.runId };
   });
 
   return TeamPlanning.of({ ask, start, subscribe, stop, previewSave, save, decide, retry, latest });

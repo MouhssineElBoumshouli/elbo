@@ -10015,6 +10015,8 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             if (status.status === "connected") announcedMcpSignIns.delete(key);
             // Every claude.ai connector the user never connected reports this too.
             if (status.scope === "claudeai") continue;
+            // team-layer: so does every tool a plugin brings along, five lines after each answer.
+            if (status.name.startsWith("plugin:")) continue;
             const needsSignIn =
               status.status === "needs-auth" ||
               (status.status === "failed" &&

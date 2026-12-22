@@ -16,6 +16,8 @@ export interface UndoOwnFilesInput {
   readonly before: CheckpointRef;
   /** How it was when the last of them ended; null when that was not saved. */
   readonly after: CheckpointRef | null;
+  /** From the end of one undone message until the next was sent: what changed then is not theirs. */
+  readonly gaps: ReadonlyArray<{ readonly ended: CheckpointRef; readonly sent: CheckpointRef }>;
   /** When that last message ended, in milliseconds. */
   readonly endedAt: number;
   readonly activity: FolderActivity;
@@ -133,13 +135,25 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
     return new Set(stdout.split("\0"));
   });
 
+  const changedBetween = (from: CheckpointRef, to: CheckpointRef) =>
+    list([
+      "diff",
+      "--name-only",
+      "-z",
+      "--no-renames",
+      "--no-ext-diff",
+      "--relative",
+      `${from}^{commit}`,
+      `${to}^{commit}`,
+    ]).pipe(Effect.map((output) => output.split("\0").filter((file) => file !== "")));
+  const inGaps = yield* Effect.forEach(input.gaps, ({ ended, sent }) =>
+    changedBetween(ended, sent),
+  );
+
   let changed: ReadonlyArray<string> = activity.mine;
   let authored: ReadonlySet<string> | null = null;
   if (after !== null) {
-    const diff = ["diff", "--name-only", "-z", "--no-renames", "--no-ext-diff", "--relative"];
-    changed = (yield* list([...diff, `${before}^{commit}`, `${after}^{commit}`]))
-      .split("\0")
-      .filter((file) => file !== "");
+    changed = yield* changedBetween(before, after);
     const inRepository = yield* git.listAuthoredPaths({
       cwd,
       fromCheckpointRef: before,
@@ -153,7 +167,13 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
       );
     }
   }
-  const picked = pickOwnFiles({ changed, authored, activity, ignoreCase: path.sep === "\\" });
+  const picked = pickOwnFiles({
+    changed,
+    authored,
+    inGaps: new Set(inGaps.flat()),
+    activity,
+    ignoreCase: path.sep === "\\",
+  });
   const left = [...picked.left];
 
   const old = yield* versions(before, picked.undo);

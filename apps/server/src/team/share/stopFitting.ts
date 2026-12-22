@@ -8,12 +8,10 @@ import * as Schedule from "effect/Schedule";
 
 import type * as Orchestrator from "../../orchestration-v2/Orchestrator.ts";
 import type * as ThreadManagementService from "../../orchestration-v2/ThreadManagementService.ts";
+import { fitMessageStart } from "./fitRun.ts";
 
 const CHECK_EVERY = "250 millis";
 const GIVE_UP_AFTER = "20 seconds";
-
-/** How the id of the message that asks for a fitting begins; `stopFitting` finds it by that. */
-export const fitMessageStart = (threadId: ThreadId) => `team-share:${threadId}:`;
 
 /** Ends quietly also when the AI did not stop in time: the caller looks at the chat again. */
 export const stopFitting = (

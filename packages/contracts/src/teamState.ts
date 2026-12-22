@@ -103,6 +103,8 @@ export const TeamStateTask = Schema.Struct({
   thread: Schema.NullOr(TeamThreadRef),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
+  /** Set on a deleted task: the entry stays, so no older version of it comes back. */
+  deletedAt: Schema.optionalKey(IsoDateTime),
 });
 export type TeamStateTask = typeof TeamStateTask.Type;
 

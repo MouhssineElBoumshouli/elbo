@@ -8,7 +8,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 
-import { git, initRepo, writeFile } from "../testing/gitRepo.ts";
+import { commitAll, git, initRepo, writeFile } from "../testing/gitRepo.ts";
 import { TestTeamGitLayer, makeTeamOrigin } from "../testing/teamState.ts";
 import { make, TeamPlanPublish } from "./TeamPlanPublish.ts";
 
@@ -47,5 +47,46 @@ it.effect("a save Git refused is put back, so the next try sends every file", ()
     yield* publish.publish(root, paths, "Plan");
     assert.equal(git(root, "show", "origin/main:.team/plan.md"), "plan");
     assert.equal(git(root, "show", "origin/main:.team/rulebook.md"), "new");
+  }).pipe(Effect.scoped, Effect.provide(layer)),
+);
+
+const PLAN = [".team/plan.md"];
+const sharedFolder = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const dir = (prefix: string) => fs.makeTempDirectoryScoped({ prefix });
+  const root = yield* dir("t3-plan-publish-");
+  const origin = makeTeamOrigin(yield* dir("t3-plan-origin-"));
+  initRepo(root, { "app.txt": "one\n", "mine.txt": "mine\n" });
+  git(root, "remote", "add", "origin", origin);
+  git(root, "push", "-q", "origin", "main");
+  const teammate = NodePath.join(yield* dir("t3-plan-mate-"), "copy");
+  git(root, "clone", "-q", origin, teammate);
+  writeFile(teammate, "app.txt", "two\n");
+  commitAll(teammate, "Teammate's share");
+  git(teammate, "push", "-q", "origin", "HEAD:main");
+  writeFile(root, ".team/plan.md", "plan\n");
+  return { root, publish: yield* TeamPlanPublish };
+});
+
+it.effect("a plan reaches the team after a teammate shared", () =>
+  Effect.gen(function* () {
+    const { root, publish } = yield* sharedFolder;
+    writeFile(root, "mine.txt", "still being written\n");
+    yield* publish.publish(root, PLAN, "Plan");
+    assert.equal(git(root, "show", "origin/main:.team/plan.md"), "plan");
+    assert.equal(git(root, "show", "origin/main:app.txt"), "two");
+    assert.equal(git(root, "status", "--porcelain").trim(), "M mine.txt");
+  }).pipe(Effect.scoped, Effect.provide(layer)),
+);
+
+it.effect("a plan that could not be sent is not kept as saved, and own work stays", () =>
+  Effect.gen(function* () {
+    const { root, publish } = yield* sharedFolder;
+    const before = git(root, "rev-parse", "HEAD");
+    writeFile(root, "app.txt", "my own\n");
+    const error = yield* Effect.flip(publish.publish(root, PLAN, "Plan"));
+    assert.include(error.detail, "files you also changed");
+    assert.equal(git(root, "rev-parse", "HEAD"), before);
+    assert.equal(git(root, "status", "--porcelain").trim(), "M app.txt");
   }).pipe(Effect.scoped, Effect.provide(layer)),
 );

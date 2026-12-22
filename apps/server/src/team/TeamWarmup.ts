@@ -10,7 +10,8 @@
  * warm-up still runs waits for it instead of asking gh again (the per-team
  * open lock in `GitTeamService`).
  *
- * Opening never starts the team state (only `t3 team init` does). A failure is
+ * Opening never starts the state of a shared team (only `t3 team init` does); a project without
+ * one gets its solo state here, on this computer. A failure is
  * logged and changes nothing: the turn opens the team itself, as before.
  *
  * @module TeamWarmup
@@ -47,10 +48,14 @@ const make = Effect.gen(function* () {
   const projects = yield* ProjectService.ProjectService;
   const fileContext = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
 
-  const warm = (workspaceRoot: string) =>
+  const warm = ({ workspaceRoot, title }: { workspaceRoot: string; title: string }) =>
     Effect.gen(function* () {
       const found = yield* findTeamFile(workspaceRoot);
-      if (Option.isNone(found)) return;
+      if (Option.isNone(found)) {
+        // Its tasks, notes and plan are on the Team page before the first chat.
+        yield* teams.openSolo({ projectRoot: workspaceRoot, name: title });
+        return;
+      }
       const { teamFile, teamRoot } = found.value;
       const membership = yield* teams.openTeam({ teamFile, checkout: teamRoot });
       yield* Effect.logDebug("Team opened at warm-up.", {
@@ -80,7 +85,7 @@ const make = Effect.gen(function* () {
         ),
         (project) => {
           seen.add(project.workspaceRoot);
-          return worker.enqueue(project.workspaceRoot);
+          return worker.enqueue({ workspaceRoot: project.workspaceRoot, title: project.title });
         },
         { discard: true },
       ),

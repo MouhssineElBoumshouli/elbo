@@ -19,14 +19,18 @@
  *
  * @module TeamWait
  */
-import type { TeamPlanHolder, TeamChoiceActivityPayload } from "@t3tools/contracts";
+import {
+  type TeamChoiceActivityPayload,
+  type TeamPlanHolder,
+  teamPathsOverlap,
+} from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schedule from "effect/Schedule";
 
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
-import { makeTeamResolver } from "../mcp/toolkits/team/resolve.ts";
+import { makeTeamResolver, type TeamContext } from "../mcp/toolkits/team/resolve.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
@@ -68,6 +72,46 @@ export const make = Effect.gen(function* () {
       operation: "TeamWait.updateCopy",
     });
 
+  /** Whether a holder named on the card still holds one of its files. */
+  const isHeld = Effect.fn("TeamWait.isHeld")(function* (
+    context: TeamContext,
+    card: TeamChoiceActivityPayload,
+  ) {
+    const teamId = context.teamFile.teamId;
+    const [claims, members] = yield* Effect.all([
+      teams.listActiveClaims(teamId),
+      teams.listMembers(teamId),
+    ]);
+    const relevant = claims.filter(
+      (claim) =>
+        sameThread(claim.thread, context.thread) ||
+        card.files.some((file) => claim.paths.some((held) => teamPathsOverlap(file.path, held))),
+    );
+    const holding = yield* chatHolders.stillHolding(context, relevant, (claim) => claim);
+    const others = holding.filter((claim) => !sameThread(claim.thread, context.thread));
+    const names = new Map(members.map((member) => [member.memberId, member.displayName]));
+    const viewer = { memberId: context.member.memberId, solo: context.solo };
+    return card.files.some((file) => {
+      const now = holdersOf(file.path, others, viewer, names);
+      return file.holders.some((was) => now.some((is) => sameHolder(was, is)));
+    });
+  });
+
+  /**
+   * A card nobody answered, about a holder who let go meanwhile, asks nothing any more. It goes on
+   * the way "Wait" would, which ends right away.
+   */
+  const closeStale = Effect.gen(function* () {
+    for (const card of yield* choices.openCards) {
+      if (card.edited === true) continue;
+      const resolved = yield* resolve({ environmentId, threadId: card.threadId });
+      if (resolved._tag === "NotInTeam" || (yield* isHeld(resolved.context, card))) continue;
+      yield* choices.choose({ threadId: card.threadId, choiceId: card.choiceId, choice: "wait" });
+    }
+  }).pipe(
+    Effect.catchCause((cause) => Effect.logWarning("Team wait skipped the open cards.", { cause })),
+  );
+
   /** Ends the card's wait if its holders let go; true when it ended. */
   const checkCard = (card: TeamChoiceActivityPayload) =>
     Effect.gen(function* () {
@@ -78,20 +122,7 @@ export const make = Effect.gen(function* () {
       const resolved = yield* resolve({ environmentId, threadId: card.threadId });
       if (resolved._tag === "NotInTeam") return false;
       const { context } = resolved;
-      const teamId = context.teamFile.teamId;
-      const [claims, members] = yield* Effect.all([
-        teams.listActiveClaims(teamId),
-        teams.listMembers(teamId),
-      ]);
-      const holding = yield* chatHolders.stillHolding(context, claims, (claim) => claim.thread);
-      const others = holding.filter((claim) => !sameThread(claim.thread, context.thread));
-      const names = new Map(members.map((member) => [member.memberId, member.displayName]));
-      const viewer = { memberId: context.member.memberId, solo: context.solo };
-      const stillHeld = card.files.some((file) => {
-        const now = holdersOf(file.path, others, viewer, names);
-        return file.holders.some((was) => now.some((is) => sameHolder(was, is)));
-      });
-      if (stillHeld) return false;
+      if (yield* isHeld(context, card)) return false;
 
       const folder = shell.worktreePath;
       const copy: CopyMove =
@@ -125,6 +156,7 @@ export const make = Effect.gen(function* () {
 
   /** One round over every waiting card; returns the cards whose wait ended. */
   const checkWaits = Effect.gen(function* () {
+    yield* closeStale;
     const cards = yield* choices.waitingCards;
     const ended: Array<string> = [];
     for (const card of cards) {

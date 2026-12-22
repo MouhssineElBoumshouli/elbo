@@ -9544,14 +9544,9 @@
   "2ce5b965862599cc": "Vous avez des modifications non commitées. Elles seront reportées sur l’autre branche, ou bloqueront le changement en cas de conflit.",
   "c4280e2f9ff0e319": "Changer de branche",
   "2b1d18424b74302f": "Annuler ce message ?",
-  "987f9aa263ef7cfd": "Ramène la discussion avant ce message. Votre prompt et vos pièces jointes reviennent dans la zone de saisie. « Annuler aussi les dépôts » annule également vos propres modifications dans les worktrees de dépôt de ce fil. Les fichiers du dossier du projet lui-même restent tels quels.",
   "3b7fd32e6b10845b": "Votre message revient dans la zone de saisie. Ses modifications de fichiers restent : il n’existe pas de copie enregistrée des fichiers d’avant ce message.",
   "f80f9567c16bb3df": "Votre message revient dans la zone de saisie. « Annuler aussi les fichiers » annule également les modifications de fichiers faites par cette discussion depuis. Les fichiers sur lesquels une autre discussion a travaillé, ou modifiés après la dernière réponse de cette discussion, restent tels quels.",
-  "5a6b9835b8ff9d14": "Certains fichiers ont été laissés tels quels",
-  "3127d4d7f0209ad6": [
-    "Vous ou une autre discussion les avez peut-être aussi modifiés : ",
-    ["files"]
-  ],
+  "987f9aa263ef7cfd": "Ramène la discussion avant ce message. Votre prompt et vos pièces jointes reviennent dans la zone de saisie. « Annuler aussi les dépôts » annule également vos propres modifications dans les worktrees de dépôt de ce fil. Les fichiers du dossier du projet lui-même restent tels quels.",
   "2028c02df18f2ccd": "Ramène la discussion avant ce message. Votre prompt et vos pièces jointes reviennent dans la zone de saisie. « Annuler aussi les fichiers » annule également vos propres modifications.",
   "cf29d70fe35f9529": "Annuler aussi les dépôts",
   "95021203628e2378": "Annuler aussi les fichiers",
@@ -11411,6 +11406,11 @@
         ]
       }
     ]
+  ],
+  "5a6b9835b8ff9d14": "Certains fichiers ont été laissés tels quels",
+  "3127d4d7f0209ad6": [
+    "Vous ou une autre discussion les avez peut-être aussi modifiés : ",
+    ["files"]
   ],
   "9148aa99d92e4736": "Échec de la restauration de l’état du fil.",
   "c1432981b7df3abf": ["Le fournisseur de ", ["model"], " est indisponible."],
@@ -13621,7 +13621,7 @@
   "3e2baa73d40b4fe6": "Impossible d’ouvrir cette adresse",
   "c51251c6922d0597": "Saisissez une URL http ou https.",
   "2f9542c477979901": "Impossible de changer l’onglet du navigateur",
-  "b689fecbf96f33a1": "La recherche dans la page n’est pas disponible pour cette page",
+  "d67808df37bc9eb4": "Find on page works in the desktop app, on an open web page",
   "44a1fc45caa3f78e": "Ouvrir dans le navigateur de l’environnement",
   "22c2d1815cdc19fc": ["Ouvrir dans le navigateur de ", ["environment"]],
   "c0c5d11e62f78c5a": "Ouvrir sur cet ordinateur",
@@ -20549,6 +20549,7 @@
   "bd4222786f070821": "Supprime les captures du navigateur enregistrées après ce nombre de jours. Les liens vers les anciennes captures ne s’ouvriront plus.",
   "2c7c50c2fa083703": "Supprimer les anciens journaux archivés",
   "9b4cb2120752a649": "Supprime les fichiers journaux archivés inactifs après ce nombre de jours. Les journaux actuels sont conservés.",
+  "25f46b3b1b89ce70": "Press Enter to save",
   "80d58a3fd4e4212a": "Projet",
   "de770505be25f1ff": "Dossier",
   "ada7b9a4d96959d2": "Fil",

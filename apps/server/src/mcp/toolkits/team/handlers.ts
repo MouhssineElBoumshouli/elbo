@@ -318,7 +318,7 @@ const make = Effect.gen(function* () {
           ...(yield* ownBranchOf(context)),
         })
         .pipe(Effect.mapError(fromService("claim")));
-      const overlaps = yield* chatHolders.stillHolding(context, allOverlaps, (o) => o.claim.thread);
+      const overlaps = yield* chatHolders.stillHolding(context, allOverlaps, (o) => o.claim);
       const names = overlaps.length === 0 ? new Map<string, string>() : yield* namesOf(context);
       const tasks =
         overlaps.length === 0

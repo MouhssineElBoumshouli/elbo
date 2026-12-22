@@ -44,6 +44,8 @@ export interface PlanSaveInput {
   readonly rulebook: string | null;
   readonly decisions: ReadonlyArray<ExistingDecision>;
   readonly tasks: ReadonlyArray<TeamTask>;
+  /** Task titles this same plan saved before it was changed; those it no longer has go. */
+  readonly savedTasks: ReadonlyArray<string>;
   readonly members: ReadonlyArray<TeamMember>;
   /** Who saves the plan; the decisions say they decided them. */
   readonly author: string;
@@ -67,7 +69,7 @@ export interface FileChange {
 }
 
 export interface TaskChange {
-  readonly action: "create" | "update" | "keep";
+  readonly action: "create" | "update" | "keep" | "remove";
   readonly title: string;
   readonly ownerMemberId: TeamMemberId | null;
   /** The owner's name from the plan, kept in the note when no team member has it. */
@@ -172,6 +174,31 @@ function planTasks(input: PlanSaveInput): ReadonlyArray<TaskChange> {
   });
 }
 
+/** Tasks this plan made before it was changed and no longer has, unless someone began one. */
+function droppedTasks(input: PlanSaveInput): ReadonlyArray<TaskChange> {
+  const has = (titles: ReadonlyArray<string>, title: string) =>
+    titles.some((candidate) => sameText(candidate, title));
+  const planned = input.plan.plan.tasks.map((task) => task.title);
+  return input.tasks
+    .filter(
+      (task) =>
+        task.note?.startsWith(TASK_NOTE_START) === true &&
+        task.status === "todo" &&
+        task.thread === null &&
+        has(input.savedTasks, task.title) &&
+        !has(planned, task.title),
+    )
+    .map((task) => ({
+      action: "remove",
+      title: task.title,
+      ownerMemberId: task.ownerMemberId,
+      owner: "",
+      paths: [],
+      note: task.note ?? "",
+      taskId: task.taskId,
+    }));
+}
+
 /** Everything a save would write, without writing it. Saving the same plan again changes nothing. */
 export function previewPlanSave(input: PlanSaveInput): PlanSavePreview {
   const decisions = planDecisionFiles({
@@ -243,7 +270,7 @@ export function previewPlanSave(input: PlanSaveInput): PlanSavePreview {
           ]),
     ],
     rules: { added, removed, held },
-    tasks: planTasks(input),
+    tasks: [...planTasks(input), ...droppedTasks(input)],
     kept: decisions.kept,
     numbers: decisions.active.map(({ number, decision }) => ({ number, title: decision.title })),
   };

@@ -81,6 +81,9 @@ const make = Effect.gen(function* () {
       "-c",
       "core.quotePath=false",
       "log",
+      // One entry per share: a share is a merge, and its chat's own saves mean nothing to a person.
+      "--first-parent",
+      "-m",
       "--format=%x1e%an%x1f%s",
       "--name-only",
       `HEAD..${upstream}`,

@@ -7,7 +7,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import {
   EnvironmentId,
-  type MessageId,
+  MessageId,
   type OrchestrationV2ServerCommand,
   ProjectId,
   RunId,
@@ -31,6 +31,7 @@ import * as Schema from "effect/Schema";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import { heldElsewhere } from "./heldElsewhere.ts";
 import { commitAll, git, writeFile } from "./testing/gitRepo.ts";
+import { fitMessageStart } from "./share/fitRun.ts";
 import * as TeamCards from "./TeamCards.ts";
 import * as TeamChoices from "./TeamChoices.ts";
 import { checkTeamEdit, claudeTeamEditHooks } from "./teamEditCheck.ts";
@@ -160,6 +161,14 @@ const makeHarness = Effect.fn("makeTeamGuardHarness")(
           paths: paths as ReadonlyArray<TeamPath>,
         })
         .pipe(Effect.andThen(teams.refresh(TEAM_ID)));
+    /** The same person's other computer. */
+    const claimElsewhere = (paths: ReadonlyArray<string>) =>
+      teams.claimPaths({
+        teamId: TEAM_ID,
+        memberId: ME,
+        thread: { environmentId: EnvironmentId.make("my-laptop"), threadId: THREAD_B },
+        paths: paths as ReadonlyArray<TeamPath>,
+      });
     const claimAs = (threadId: ThreadId, paths: ReadonlyArray<string>) =>
       teams.claimPaths({
         teamId: TEAM_ID,
@@ -216,6 +225,7 @@ const makeHarness = Effect.fn("makeTeamGuardHarness")(
       run,
       omarClaims,
       claimAs,
+      claimElsewhere,
       turnDiff,
       startClickTurn,
     };
@@ -275,6 +285,27 @@ describe("TeamGuard", () => {
       const edit = (file: string) => guard.checkEdit(HELPER, [NodePath.join(root, file)]);
       assert.isUndefined(yield* edit("src/a.ts"));
       assert.include(yield* edit("src/b.ts"), "held by another chat");
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("never stops a chat that fits its work together with what others shared", () =>
+    Effect.gen(function* () {
+      const { root, guard, run, omarClaims } = yield* makeHarness();
+      yield* omarClaims(["src/auth/login.ts"]);
+      const edit = guard.checkEdit(THREAD_A, [NodePath.join(root, "src/auth/login.ts")]);
+      assert.isDefined(yield* edit);
+      yield* run(THREAD_A, "turn-fit", 20, null, MessageId.make(`${fitMessageStart(THREAD_A)}1`));
+      assert.isUndefined(yield* edit);
+      yield* run(THREAD_A, "turn-next", 30, null);
+      assert.isDefined(yield* edit);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("is not stopped by this person's own chats on another computer", () =>
+    Effect.gen(function* () {
+      const { root, guard, claimElsewhere } = yield* makeHarness();
+      yield* claimElsewhere(["src/a.ts"]);
+      assert.isUndefined(yield* guard.checkEdit(THREAD_A, [NodePath.join(root, "src/a.ts")]));
     }).pipe(Effect.scoped),
   );
 

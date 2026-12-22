@@ -238,6 +238,7 @@ export const ComposerCodeExtension = Code.extend({
           undoable: rule.undoable,
           handler: (props) => {
             if (
+              !typedLastCharacter(props) || // team-layer
               literalBackticksBefore(props.state.doc.resolve(props.range.from)) % 2 === 1 ||
               touchesMarkdownSource(props.state, props.range.from, props.range.to)
             ) {
@@ -250,6 +251,23 @@ export const ComposerCodeExtension = Code.extend({
     );
   },
 });
+
+/**
+ * team-layer: whether everything the rule matched but its last character is already in the document.
+ * Dictation, text expanders and autocomplete insert many at once. Tiptap then hands the rule
+ * positions past the end of the text, and the error drops the whole insert.
+ */
+function typedLastCharacter({
+  state,
+  range,
+  match,
+}: {
+  readonly state: EditorState;
+  readonly range: { readonly from: number };
+  readonly match: { readonly 0: string };
+}): boolean {
+  return state.selection.from - range.from === match[0].length - 1;
+}
 
 /** Counts backticks typed as plain text before `$pos` in its textblock; code text never pairs. */
 function literalBackticksBefore($pos: ResolvedPos): number {
@@ -287,6 +305,7 @@ function markInputRuleOutsideCode(find: RegExp, type: MarkType) {
     find,
     handler: (props) => {
       const { state, range, match } = props;
+      if (!typedLastCharacter(props)) return null; // team-layer
       const code = state.schema.marks.code;
       const content = match[match.length - 1] ?? "";
       const textStart = range.from + match[0].indexOf(content);

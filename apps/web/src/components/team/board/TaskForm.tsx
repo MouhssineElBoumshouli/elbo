@@ -1,27 +1,37 @@
-// team-layer: adding a task to the board by hand.
-import { TEAM_TASK_LIMITS, type TeamFeedTeam, type TeamMemberId } from "@t3tools/contracts";
+// team-layer: writing a task by hand, a new one or one already on the board.
+import {
+  TEAM_TASK_LIMITS,
+  type TeamFeedTeam,
+  type TeamMemberId,
+  type TeamTask,
+} from "@t3tools/contracts";
 import { useState } from "react";
 
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../../ui/select";
 import { Textarea } from "../../ui/textarea";
+import { isTooLong, TooLong } from "../TooLong";
 
 const NOBODY = "nobody";
 
-export function AddTaskForm(props: {
+export function TaskForm(props: {
   readonly team: TeamFeedTeam;
-  readonly onAdd: (task: {
+  /** The task to change; without it the form writes new ones, one after another. */
+  readonly task?: Pick<TeamTask, "title" | "note" | "ownerMemberId">;
+  readonly onSave: (task: {
     readonly title: string;
     readonly note: string;
     readonly ownerMemberId: TeamMemberId | null;
   }) => Promise<boolean>;
   readonly onClose: () => void;
 }) {
-  const { team } = props;
-  const [title, setTitle] = useState("");
-  const [note, setNote] = useState("");
-  const [owner, setOwner] = useState<string>(team.me ?? NOBODY);
+  const { team, task } = props;
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [note, setNote] = useState(task?.note ?? "");
+  const [owner, setOwner] = useState<string>(
+    (task === undefined ? team.me : task.ownerMemberId) ?? NOBODY,
+  );
   const [saving, setSaving] = useState(false);
   const people = [
     ...team.members.map((member) => ({
@@ -31,16 +41,22 @@ export function AddTaskForm(props: {
     { id: NOBODY, name: "Nobody yet" },
   ];
 
-  const add = async () => {
-    if (title.trim() === "" || saving) return;
+  const complete =
+    title.trim() !== "" &&
+    !isTooLong(title, TEAM_TASK_LIMITS.title) &&
+    !isTooLong(note, TEAM_TASK_LIMITS.note);
+
+  const save = async () => {
+    if (!complete || saving) return;
     setSaving(true);
-    const added = await props.onAdd({
+    const saved = await props.onSave({
       title: title.trim(),
       note: note.trim(),
       ownerMemberId: team.members.find((member) => member.memberId === owner)?.memberId ?? null,
     });
     setSaving(false);
-    if (!added) return;
+    if (!saved) return;
+    if (task !== undefined) return props.onClose();
     setTitle("");
     setNote("");
   };
@@ -50,7 +66,7 @@ export function AddTaskForm(props: {
       className="flex flex-col gap-2 rounded-lg bg-muted/40 p-2.5"
       onSubmit={(event) => {
         event.preventDefault();
-        void add();
+        void save();
       }}
     >
       <Input
@@ -58,21 +74,21 @@ export function AddTaskForm(props: {
         size="compact"
         placeholder="What needs doing?"
         aria-label="Task"
-        maxLength={TEAM_TASK_LIMITS.title}
         value={title}
         disabled={saving}
         onValueChange={setTitle}
       />
+      <TooLong text={title} limit={TEAM_TASK_LIMITS.title} />
       <Textarea
         size="sm"
         rows={2}
         placeholder="Details the AI should know (optional)"
         aria-label="Details (optional)"
-        maxLength={TEAM_TASK_LIMITS.note}
         value={note}
         disabled={saving}
         onChange={(event) => setNote(event.target.value)}
       />
+      <TooLong text={note} limit={TEAM_TASK_LIMITS.note} />
       <div className="flex flex-wrap items-center gap-2">
         {team.solo ? null : (
           <div className="w-40">
@@ -96,10 +112,10 @@ export function AddTaskForm(props: {
         )}
         <span className="grow" />
         <Button type="button" size="compact" variant="ghost" onClick={props.onClose}>
-          Close
+          {task === undefined ? "Close" : "Cancel"}
         </Button>
-        <Button type="submit" size="compact" disabled={saving || title.trim() === ""}>
-          {saving ? "Adding…" : "Add"}
+        <Button type="submit" size="compact" disabled={saving || !complete}>
+          {task === undefined ? (saving ? "Adding…" : "Add") : saving ? "Saving…" : "Save"}
         </Button>
       </div>
     </form>

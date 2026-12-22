@@ -59,6 +59,7 @@ const ways = {
         cwd: folder,
         before: BEFORE,
         after: AFTER,
+        gaps: [],
         endedAt: Infinity,
         activity: { mine: [], others: [], othersWorked: false },
       })

@@ -11,7 +11,11 @@ export type TeamShareStageInput = typeof TeamShareStageInput.Type;
 export const TeamShareInput = Schema.Union([
   Schema.TaggedStruct("share", { threadId: ThreadId }),
   /** The combined version looks right: put it in the project. */
-  Schema.TaggedStruct("confirm", { threadId: ThreadId }),
+  Schema.TaggedStruct("confirm", {
+    threadId: ThreadId,
+    /** The person saw that what others changed in `lost` files is gone, and wants it so. */
+    withoutLost: Schema.optionalKey(Schema.Boolean),
+  }),
   /** Back to this chat's own version, before it was fitted together. */
   Schema.TaggedStruct("stop", { threadId: ThreadId }),
   /** Take the last share out of the project again. */
@@ -24,7 +28,11 @@ export const TeamShareView = Schema.Union([
   Schema.TaggedStruct("Nothing", {}),
   Schema.TaggedStruct("Unshared", { files: Schema.Number }),
   /** The AI fits this chat's change together with what others shared. */
-  Schema.TaggedStruct("Fitting", { others: Schema.Array(Schema.String) }),
+  Schema.TaggedStruct("Fitting", {
+    others: Schema.Array(Schema.String),
+    /** The AI asked for a permission or an answer, and does nothing until it gets one. */
+    waitsForYou: Schema.optionalKey(Schema.Boolean),
+  }),
   /** The combined version waits for the person. No `others`: another chat of their own. */
   Schema.TaggedStruct("QuickLook", {
     others: Schema.Array(Schema.String),
@@ -32,6 +40,12 @@ export const TeamShareView = Schema.Union([
     finished: Schema.Boolean,
     /** Files both changed where only this chat's version is left. */
     replaced: Schema.optional(Schema.Array(Schema.String)),
+    /** Files where everything others changed is gone. */
+    lost: Schema.optionalKey(Schema.Array(Schema.String)),
+    /** Lines others wrote that the combined version has no more, first ones only. */
+    dropped: Schema.optionalKey(
+      Schema.Array(Schema.Struct({ file: Schema.String, line: Schema.String })),
+    ),
   }),
   Schema.TaggedStruct("Shared", {}),
 ]);

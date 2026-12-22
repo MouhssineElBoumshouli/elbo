@@ -32,7 +32,19 @@ export const make = Effect.gen(function* () {
     for (const task of yield* teams.listTasks(teamId)) {
       if (task.status === "done" || task.thread?.environmentId !== environmentId) continue;
       const shell = yield* orchestrator.getThreadShell(task.thread.threadId);
-      if (shell === null) continue;
+      if (shell === null || shell.deletedAt != null) {
+        // Its chat was deleted, so nobody is doing it any more.
+        if (task.status === "in_progress") {
+          yield* teams.updateTask({
+            teamId,
+            taskId: task.taskId,
+            actorMemberId: me.value.memberId,
+            status: "todo",
+            thread: null,
+          });
+        }
+        continue;
+      }
       const signal = taskSignal({
         startedAt:
           shell.latestRunId === null || shell.latestRunRequestedAt == null

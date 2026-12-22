@@ -124,6 +124,7 @@ function inputFor(
       .filter(([path]) => path.startsWith(".team/decisions/"))
       .map(([path, raw]) => ({ fileName: path.slice(".team/decisions/".length), raw })),
     tasks: project.tasks,
+    savedTasks: [],
     members: [sara],
     author: "Sara El Amrani",
     date: "2026-11-23",
@@ -297,6 +298,28 @@ describe("previewPlanSave", () => {
     assert.deepStrictEqual(
       again.tasks.map((task) => task.action),
       ["keep", "keep", "keep", "keep"],
+    );
+  });
+
+  it("takes away its own tasks that a changed plan no longer has, unless someone began one", () => {
+    const plan = planWith([stack, storage]);
+    const saved = apply(empty, previewPlanSave(inputFor(empty, plan)));
+    const [first, second, third, ...rest] = plan.plan.tasks;
+    const changed = { ...plan, plan: { ...plan.plan, tasks: rest } };
+    const input = inputFor(saved, changed);
+    const begun = input.tasks.map((task) =>
+      task.title === second!.title ? { ...task, status: "in_progress" as const } : task,
+    );
+    const again = previewPlanSave({
+      ...input,
+      tasks: begun,
+      savedTasks: [first!.title, second!.title],
+    });
+    // The third was not this plan's own, so it stays too.
+    assert.notStrictEqual(third, undefined);
+    assert.deepStrictEqual(
+      again.tasks.filter((task) => task.action === "remove").map((task) => task.title),
+      [first!.title],
     );
   });
 

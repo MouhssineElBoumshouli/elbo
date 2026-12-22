@@ -17,7 +17,10 @@ vi.mock("~/rpc/atomRegistry", async () => {
     }),
   };
 });
+import { fileContentSha256 } from "./fileContentRevision";
 import {
+  acceptProjectFileOverwrite,
+  beginProjectFileWrite,
   clearProjectFileQueryData,
   confirmProjectFileQueryData,
   getOptimisticProjectFileQueryData,
@@ -72,5 +75,27 @@ describe("project files queries", () => {
     expect(
       confirmProjectFileQueryData(environmentId, "/repo", "convex.json", '{"nodeVersion":"22"}'),
     ).toBe(true);
+  });
+
+  it("only lets a save replace texts this client wrote or read", () => {
+    vi.stubGlobal("window", {});
+    const file = [environmentId, "/repo", "convex.json"] as const;
+    setProjectFileQueryData(...file, "one");
+    expect(beginProjectFileWrite(...file, "one")).toBeUndefined();
+    setProjectFileQueryData(...file, "two");
+    confirmProjectFileQueryData(...file, "one");
+
+    expect(beginProjectFileWrite(...file, "two")).toEqual([fileContentSha256("one")]);
+    setProjectFileQueryData(...file, "three");
+    expect(beginProjectFileWrite(...file, "three")).toEqual([
+      fileContentSha256("one"),
+      fileContentSha256("two"),
+    ]);
+
+    acceptProjectFileOverwrite(...file);
+    expect(beginProjectFileWrite(...file, "three")).toBeUndefined();
+    confirmProjectFileQueryData(...file, "three");
+    setProjectFileQueryData(...file, "four");
+    expect(beginProjectFileWrite(...file, "four")).toEqual([fileContentSha256("three")]);
   });
 });

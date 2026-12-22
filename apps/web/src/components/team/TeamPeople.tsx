@@ -8,10 +8,9 @@ import {
 } from "@t3tools/client-runtime/state/teamMarkers";
 import type { TeamFeedTeam, TeamMember } from "@t3tools/contracts";
 
-import { formatRelativeTimeLabel } from "~/timestampFormat";
-
 import { pathList } from "./TeamHomeParts";
 import { TeamFace } from "./TeamHolderMarks";
+import { seenText } from "./seenText";
 
 export function TeamPeople(props: { readonly team: TeamFeedTeam; readonly pathPrefix: string }) {
   const { team } = props;
@@ -71,11 +70,7 @@ function PersonRow(props: {
         <div className="line-clamp-2 break-words text-muted-foreground">
           {doing.length === 0 ? "Nothing right now" : doing.join(" · ")}
         </div>
-        {isMe ? null : (
-          <div className="text-muted-foreground">
-            seen {formatRelativeTimeLabel(member.lastSeenAt)}
-          </div>
-        )}
+        {isMe ? null : <div className="text-muted-foreground">{seenText(member.lastSeenAt)}</div>}
       </div>
     </li>
   );

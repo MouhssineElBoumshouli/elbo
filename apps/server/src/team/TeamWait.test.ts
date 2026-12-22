@@ -277,6 +277,26 @@ const omarHolds = (path: string): TeamPlanFile => ({
 });
 
 describe("TeamWait", () => {
+  it.effect("a card nobody answered goes on by itself once Omar let go", () =>
+    Effect.gen(function* () {
+      const h = yield* makeHarness(true);
+      const omar = yield* omarHolding(h.root, [LOGIN]);
+      yield* h.teams.refresh(TEAM_ID);
+      const { call, choiceId } = yield* h.plan([omarHolds(LOGIN)]);
+      yield* h.checkWaits;
+      assert.isTrue((yield* h.choices.openPaths(THREAD_A)).has(LOGIN), "Omar still holds it");
+
+      yield* omar.releaseOnly;
+      yield* h.teams.refresh(TEAM_ID);
+      yield* h.checkWaits;
+      assert.equal((yield* Fiber.join(call))._tag, "Chosen");
+      assert.isFalse((yield* h.choices.openPaths(THREAD_A)).has(LOGIN));
+      yield* h.endTurn;
+      assert.deepEqual(yield* h.checkWaits, [choiceId]);
+      assert.equal((yield* h.turnStarts).length, 1);
+    }),
+  );
+
   it.effect("waits for Omar, can stop and wait again, then goes on top of his merged work", () =>
     Effect.gen(function* () {
       const h = yield* makeHarness(true);

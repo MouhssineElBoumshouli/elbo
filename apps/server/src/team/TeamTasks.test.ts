@@ -135,6 +135,38 @@ describe("the task board", () => {
     }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
   );
 
+  it.effect("changes the words of a task, and deletes it for good", () =>
+    Effect.gen(function* () {
+      const board = yield* harness;
+      yield* board.act({ _tag: "add", teamId, title: "Logn", note: "a", ownerMemberId: null });
+      const { taskId } = yield* board.only;
+      yield* board.act({ _tag: "change", teamId, taskId, title: "Login", note: "" });
+      const changed = yield* board.only;
+      assert.strictEqual(changed.title, "Login");
+      assert.isNull(changed.note);
+
+      yield* board.act({ _tag: "delete", teamId, taskId });
+      assert.isUndefined(yield* board.only);
+      const again = yield* Effect.flip(board.act({ _tag: "delete", teamId, taskId }));
+      assert.strictEqual(again.message, "This task is gone.");
+    }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+  );
+
+  it.effect("a task whose chat was deleted can be started again", () =>
+    Effect.gen(function* () {
+      const board = yield* harness;
+      yield* board.act({ _tag: "add", teamId, title: "Login", note: "", ownerMemberId: null });
+      const { taskId } = yield* board.only;
+      yield* board.act({ _tag: "start", teamId, taskId, thread });
+      yield* board.act({ _tag: "change", teamId, taskId, status: "in_progress" });
+      board.setShell({ deletedAt: yield* DateTime.now });
+      yield* board.check;
+      const open = yield* board.only;
+      assert.strictEqual(open.status, "todo");
+      assert.isNull(open.thread);
+    }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+  );
+
   it("does not let two people start the same task", () => {
     const sara = TeamMemberId.make("sara");
     const omar = TeamMemberId.make("omar");

@@ -25,9 +25,15 @@ export const TeamTaskInput = Schema.Union([
   Schema.TaggedStruct("change", {
     teamId: TeamId,
     taskId: TeamTaskId,
+    title: Schema.optionalKey(
+      TrimmedNonEmptyString.check(Schema.isMaxLength(TEAM_TASK_LIMITS.title)),
+    ),
+    note: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(TEAM_TASK_LIMITS.note))),
     status: Schema.optionalKey(TeamTaskStatus),
     ownerMemberId: Schema.optionalKey(Schema.NullOr(TeamMemberId)),
   }),
+  /** Takes it off the board for everyone. */
+  Schema.TaggedStruct("delete", { teamId: TeamId, taskId: TeamTaskId }),
   /** The person works on it in this chat; it counts as being done once the chat's first message is sent. */
   Schema.TaggedStruct("start", { teamId: TeamId, taskId: TeamTaskId, thread: TeamThreadRef }),
 ]);

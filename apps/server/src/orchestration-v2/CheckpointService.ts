@@ -268,8 +268,10 @@ export interface CheckpointServiceV2Shape {
   /** team-layer: undoes one chat's files in a shared folder; answers with those it left. */
   readonly undoOwnFiles: (input: {
     readonly scope: Pick<OrchestrationV2CheckpointScope, "id" | "cwd">;
-    readonly before: Pick<OrchestrationV2Checkpoint, "id" | "ref">;
+    readonly before: Pick<OrchestrationV2Checkpoint, "id" | "ref" | "ordinalWithinScope">;
     readonly after: CheckpointRef | null;
+    /** The saved points between the undone messages. */
+    readonly between: ReadonlyArray<Pick<OrchestrationV2Checkpoint, "ref" | "ordinalWithinScope">>;
     readonly endedAt: number;
     readonly activity: FolderActivity;
   }) => Effect.Effect<ReadonlyArray<string>, CheckpointServiceV2Error>;
@@ -307,6 +309,10 @@ export const checkpointRefForScopeOrdinal = Effect.fn("checkpointRefForScopeOrdi
   (input: { readonly scopeId: CheckpointScopeId; readonly ordinalWithinScope: number }) =>
     scopeRef(input.scopeId, `ordinal/${input.ordinalWithinScope}`),
 );
+
+/** team-layer: the folder when the message after that ordinal was sent, with edits made meanwhile. */
+const sentRefForScopeOrdinal = (input: Parameters<typeof checkpointRefForScopeOrdinal>[0]) =>
+  scopeRef(input.scopeId, `ordinal/${input.ordinalWithinScope}-sent`);
 
 function checkpointIdForScopeOrdinal(
   idAllocator: IdAllocator.IdAllocatorV2["Service"],
@@ -397,6 +403,9 @@ export const layer: Layer.Layer<
     const crypto = yield* Digest.Digest;
     const checkpointRefFor = (input: Parameters<typeof checkpointRefForScopeOrdinal>[0]) =>
       checkpointRefForScopeOrdinal(input).pipe(Effect.provideService(Digest.Digest, crypto));
+    // team-layer
+    const sentRefFor = (input: Parameters<typeof sentRefForScopeOrdinal>[0]) =>
+      sentRefForScopeOrdinal(input).pipe(Effect.provideService(Digest.Digest, crypto));
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
     const workspaceLocks = yield* KeyedLock.make<string>();
     const withWorkspaceLock = <A, E, R>(cwd: string, effect: Effect.Effect<A, E, R>) =>
@@ -504,6 +513,7 @@ export const layer: Layer.Layer<
       readonly ordinalWithinScope: number;
       readonly sourceOrdinalWithinScope?: number | undefined;
       readonly excludePaths: ReadonlyArray<string> | undefined;
+      readonly thread?: Pick<OrchestrationV2AppThread, "worktreePath">;
     }) =>
       withWorkspaceLock(
         input.scope.cwd,
@@ -520,9 +530,28 @@ export const layer: Layer.Layer<
             cwd: input.scope.cwd,
             checkpointRef,
           });
-          if (exists) {
-            return;
-          }
+          // team-layer: "Undo this message" must tell the person's own edits from the message's.
+          const captureSent = Effect.gen(function* () {
+            if (input.thread?.worktreePath !== null) return;
+            const sentRef = yield* sentRefFor({
+              scopeId: input.scope.id,
+              ordinalWithinScope: input.ordinalWithinScope,
+            });
+            yield* checkpointStore.deleteCheckpointRefs({
+              cwd: input.scope.cwd,
+              checkpointRefs: [sentRef],
+            });
+            if (yield* skipBaselineAfterRepeatedTimeouts(input)) return;
+            yield* captureWorkspaceCheckpoint(
+              {
+                cwd: input.scope.cwd,
+                checkpointRef: sentRef,
+                ...(input.excludePaths === undefined ? {} : { excludePaths: input.excludePaths }),
+              },
+              true,
+            );
+          });
+          if (exists) return yield* captureSent;
           const copied =
             input.sourceOrdinalWithinScope !== undefined &&
             (yield* checkpointStore
@@ -538,7 +567,7 @@ export const layer: Layer.Layer<
                 Effect.timeout(BASELINE_CAPTURE_BUDGET),
                 Effect.orElseSucceed(() => false),
               ));
-          if (copied) return;
+          if (copied) return yield* captureSent;
 
           if (yield* skipBaselineAfterRepeatedTimeouts(input)) return;
 
@@ -991,21 +1020,41 @@ export const layer: Layer.Layer<
     );
 
     // team-layer
-    const undoOwnFiles: CheckpointServiceV2Shape["undoOwnFiles"] = (input) =>
+    // team-layer
+    const sentAfter = Effect.fnUntraced(function* (
+      scope: Pick<OrchestrationV2CheckpointScope, "id" | "cwd">,
+      point: Pick<OrchestrationV2Checkpoint, "ordinalWithinScope">,
+    ) {
+      const checkpointRef = yield* sentRefFor({
+        scopeId: scope.id,
+        ordinalWithinScope: point.ordinalWithinScope,
+      });
+      const saved = yield* checkpointStore.hasCheckpointRef({ cwd: scope.cwd, checkpointRef });
+      return saved ? checkpointRef : null;
+    });
+    const undoOwnFiles: CheckpointServiceV2Shape["undoOwnFiles"] = ({ scope, ...input }) =>
       withWorkspaceLock(
-        input.scope.cwd,
-        checkpointStore.undoOwnFiles({
-          cwd: input.scope.cwd,
-          before: input.before.ref,
-          after: input.after,
-          endedAt: input.endedAt,
-          activity: input.activity,
+        scope.cwd,
+        Effect.gen(function* () {
+          const gaps = yield* Effect.forEach(input.between, (point) =>
+            sentAfter(scope, point).pipe(
+              Effect.map((sent) => (sent === null ? [] : [{ ended: point.ref, sent }])),
+            ),
+          );
+          return yield* checkpointStore.undoOwnFiles({
+            cwd: scope.cwd,
+            before: (yield* sentAfter(scope, input.before)) ?? input.before.ref,
+            after: input.after,
+            gaps: gaps.flat(),
+            endedAt: input.endedAt,
+            activity: input.activity,
+          });
         }),
       ).pipe(
         Effect.mapError(
           (cause) =>
             new CheckpointRestoreError({
-              scopeId: input.scope.id,
+              scopeId: scope.id,
               checkpointId: input.before.id,
               cause,
             }),
@@ -1257,9 +1306,18 @@ export const layer: Layer.Layer<
     const deleteStaleRefs: CheckpointServiceV2Shape["deleteStaleRefs"] = (input) =>
       withWorkspaceLock(
         input.scope.cwd,
-        checkpointStore.deleteCheckpointRefs({
-          cwd: input.scope.cwd,
-          checkpointRefs: input.checkpoints.map((checkpoint) => checkpoint.ref),
+        Effect.gen(function* () {
+          // team-layer: a message's sent state goes with the point its answer ended at.
+          const sentRefs = yield* Effect.forEach(input.checkpoints, (checkpoint) =>
+            sentRefFor({
+              scopeId: input.scope.id,
+              ordinalWithinScope: checkpoint.ordinalWithinScope - 1,
+            }),
+          );
+          yield* checkpointStore.deleteCheckpointRefs({
+            cwd: input.scope.cwd,
+            checkpointRefs: [...input.checkpoints.map((checkpoint) => checkpoint.ref), ...sentRefs],
+          });
         }),
       ).pipe(
         Effect.mapError(

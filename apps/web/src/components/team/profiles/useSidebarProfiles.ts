@@ -13,6 +13,7 @@ import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 import { attentionReason } from "../rail/attention";
 import {
   currentProfile,
+  draftInCurrentProfile,
   fileNewChats,
   followChat,
   hasProfiles,
@@ -99,6 +100,8 @@ export function useSidebarProfiles(input: {
     /** The chats of the profile on screen. */
     own: (listed: readonly EnvironmentThreadShell[]) =>
       listed.filter((thread) => inCurrentProfile(state, thread)),
+    ownDraft: (draft: { readonly environmentId: string; readonly projectId: string }) =>
+      draftInCurrentProfile(state, draft),
     /** Chats that wait or work now on top, the rest in their folders. No chat is in both. */
     arrange: (
       groups: readonly SidebarProjectSnapshot[],

@@ -15,7 +15,7 @@ import { TeamId, TeamMemberId, TeamPath } from "./team.ts";
 
 export const TEAM_NOTE_LIMITS = {
   /** Characters in a note or a reply. */
-  text: 500,
+  text: 2000,
   /** A done note folds away, and its author's server drops it this long after. */
   doneDays: 7,
   /** Per writer file, the newest kept: notes, marks, replies. */

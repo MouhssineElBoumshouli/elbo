@@ -570,6 +570,19 @@ describe("Markdown markers around styled text", () => {
     expect(textWithMark(editor, "italic")).toEqual(["b"]);
     expect(serializeEditorDoc(editor.state.doc).value).toBe(value);
   });
+
+  // team-layer
+  it.each(["make it **big**", "**big**", "very *much*", "use `code`"])(
+    "keeps %j inserted in one go, as dictation does",
+    async (text) => {
+      await using screen = await mountEditor("");
+      await focusAt(screen.editor, 1);
+      await act(async () => {
+        document.execCommand("insertText", false, text);
+      });
+      await vi.waitFor(() => expect(serializeEditorDoc(screen.editor.state.doc).value).toBe(text));
+    },
+  );
 });
 
 const file = {

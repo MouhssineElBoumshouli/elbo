@@ -142,6 +142,7 @@ export interface UpdateTaskInput {
   readonly teamId: TeamId;
   readonly taskId: TeamTaskId;
   readonly actorMemberId: TeamMemberId;
+  readonly title?: string | undefined;
   readonly status?: TeamTaskStatus | undefined;
   /** Null clears the note. */
   readonly note?: string | null | undefined;
@@ -254,6 +255,9 @@ export class TeamService extends Context.Service<
     ) => Effect.Effect<ReadonlyArray<ThreadId>>;
     readonly createTask: (input: CreateTaskInput) => Effect.Effect<TeamTask, TeamServiceError>;
     readonly updateTask: (input: UpdateTaskInput) => Effect.Effect<TeamTask, TeamServiceError>;
+    readonly deleteTask: (
+      input: Pick<UpdateTaskInput, "teamId" | "taskId" | "actorMemberId">,
+    ) => Effect.Effect<void, TeamServiceError>;
     readonly getTask: (
       teamId: TeamId,
       taskId: TeamTaskId,

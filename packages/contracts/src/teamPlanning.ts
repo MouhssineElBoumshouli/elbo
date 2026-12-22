@@ -251,7 +251,7 @@ export const TeamPlanSaveFile = Schema.Struct({
 });
 
 export const TeamPlanSaveTask = Schema.Struct({
-  action: Schema.Literals(["create", "update", "keep"]),
+  action: Schema.Literals(["create", "update", "keep", "remove"]),
   title: Schema.String,
   owner: Schema.String,
   paths: Schema.Array(Schema.String),

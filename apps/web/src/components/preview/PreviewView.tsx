@@ -406,7 +406,10 @@ export function PreviewView({
     !isUnreachable;
   const handleFind = () => {
     if (!canFindInPage) {
-      toastManager.add({ type: "info", title: gt`Find on page isn't available for this page` });
+      toastManager.add({
+        type: "info",
+        title: gt`Find on page works in the desktop app, on an open web page`,
+      });
       return;
     }
     setFind((previous) => ({ tabId: runtimeTabId, requestId: (previous?.requestId ?? 0) + 1 }));

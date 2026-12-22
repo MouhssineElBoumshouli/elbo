@@ -41,6 +41,8 @@ export type {
 
 export type OptimisticProjectFile = {
   readonly data: ProjectReadFileResult;
+  // team-layer: hashes of the texts the file may hold on disk; absent when it was never read.
+  readonly onDiskSha256?: ReadonlyArray<string>;
 } & (
   | { readonly saved: false }
   | {

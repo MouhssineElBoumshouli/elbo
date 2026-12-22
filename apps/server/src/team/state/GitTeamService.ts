@@ -47,6 +47,7 @@ import {
   type TeamLogin,
   type TeamMember,
   TEAM_HANDOFF_MAX_WORDS,
+  TEAM_PRESENCE_MINUTES,
   TEAM_STATE_FORMAT,
   TEAM_STATE_TEAM_FILE,
   TeamMemberId,
@@ -116,6 +117,8 @@ const TEAM_CLAIM_NETWORK_TIMEOUT_MS = 3_000;
 const TEAM_POLL_INTERVAL = Duration.seconds(15);
 /** Without gh (or a remote on no Git host), `git ls-remote`, which GitHub does count. */
 const TEAM_POLL_FALLBACK_INTERVAL = Duration.seconds(60);
+/** With nothing to share, this server still says it is running this often ("here now"). */
+const TEAM_PRESENCE_INTERVAL_MS = TEAM_PRESENCE_MINUTES * 60_000;
 /** After a failed check the wait doubles from this, up to the max (upstream's SourceControlRateLimit). */
 const TEAM_POLL_BACKOFF = Duration.seconds(30);
 const TEAM_POLL_MAX_BACKOFF = Duration.minutes(15);
@@ -472,6 +475,17 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
       return synced.confirmed ? "pushed" : "failed";
     });
 
+  /** Keeps "last seen" true for someone who has the app open but changes nothing. */
+  const refreshPresence = (entry: TeamEntry) =>
+    Effect.gen(function* () {
+      const login = entry.me?.login;
+      const mine = login === undefined ? undefined : myFile(entry, login);
+      if (mine === undefined) return;
+      if ((yield* nowMillis) - Date.parse(mine.lastSyncAt) < TEAM_PRESENCE_INTERVAL_MS) return;
+      yield* entry.lock.withPermits(1)(saveMyFile(entry, myFile(entry, mine.login) ?? mine));
+      yield* scheduleSync(entry);
+    });
+
   /** Checks a team every 15 seconds (60 with `ls-remote`), slower after failures, until the server stops. */
   const pollEntry = (entry: TeamEntry) =>
     Effect.gen(function* () {
@@ -487,6 +501,13 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
         );
         failures = outcome === "failed" ? failures + 1 : 0;
         if (outcome !== "idle") yield* setOnline(entry, outcome !== "failed");
+        if (outcome !== "failed" && entry.remoteUrl !== null) {
+          yield* refreshPresence(entry).pipe(
+            Effect.catch((error) =>
+              Effect.logWarning(`team ${entry.teamId}: could not say this person is here`, error),
+            ),
+          );
+        }
         if (options.onPoll !== undefined) yield* options.onPoll(entry.teamId, outcome);
       }
     });
@@ -1267,7 +1288,10 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
       return task;
     });
 
-  const updateTask = Effect.fn("GitTeamService.updateTask")(function* (input: UpdateTaskInput) {
+  const writeTask = Effect.fn("GitTeamService.writeTask")(function* (
+    input: UpdateTaskInput,
+    deleted: boolean,
+  ) {
     const { entry } = yield* requireEntry(input.teamId);
     const activityId = TeamActivityId.make(yield* newId);
     yield* entry.lock.withPermits(1)(
@@ -1289,23 +1313,27 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
           : yield* nowMillis;
         const ownerMemberId =
           input.ownerMemberId === undefined ? current.ownerMemberId : input.ownerMemberId;
+        const updatedAt = DateTime.formatIso(DateTime.makeUnsafe(now));
         const task: TeamStateTask = {
           taskId: current.taskId,
-          title: current.title,
+          title: optionalText(input.title) ?? current.title,
           status: input.status ?? current.status,
           note: input.note === undefined ? current.note : optionalText(input.note),
           paths: current.paths,
           owner: ownerMemberId,
           thread: input.thread === undefined ? current.thread : input.thread,
           createdAt: current.createdAt,
-          updatedAt: DateTime.formatIso(DateTime.makeUnsafe(now)),
+          updatedAt,
+          ...(deleted ? { deletedAt: updatedAt } : {}),
         };
         yield* saveMyFile(entry, Model.saveTask(file, { task, previous: current, activityId }));
       }),
     );
     yield* scheduleSync(entry);
-    return yield* findTask(input.teamId, input.taskId);
   });
+
+  const updateTask = (input: UpdateTaskInput) =>
+    writeTask(input, false).pipe(Effect.andThen(findTask(input.teamId, input.taskId)));
 
   const writeHandoff = Effect.fn("GitTeamService.writeHandoff")(function* (
     input: WriteHandoffInput,
@@ -1453,6 +1481,7 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
       }),
     createTask,
     updateTask,
+    deleteTask: (input) => writeTask(input, true),
     getTask: (teamId, taskId) =>
       view(teamId).pipe(
         Effect.map((found) =>

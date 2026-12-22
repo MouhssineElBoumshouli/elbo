@@ -63,7 +63,7 @@ export function NotesSection(props: {
   return (
     <Section title="Notes">
       {props.team === null ? (
-        <Muted>Notes appear once this project&apos;s workspace state is initialized.</Muted>
+        <Muted>This project is still being opened. Notes show here in a moment.</Muted>
       ) : (
         <TeamNotes
           environmentId={props.environmentId}

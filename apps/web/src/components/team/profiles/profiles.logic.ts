@@ -49,6 +49,16 @@ export function inCurrentProfile(state: SidebarProfiles, thread: ProfileThread):
   return current === null || profileIdOf(state, thread) === current.id;
 }
 
+/** An unsent draft is filed nowhere until it is sent, so one without a profile shows in all of them. */
+export function draftInCurrentProfile(
+  state: SidebarProfiles,
+  draft: { readonly environmentId: string; readonly projectId: string },
+): boolean {
+  const current = currentProfile(state);
+  const own = profileById(state, state.projects[projectKeyOf(draft)] ?? null);
+  return current === null || own === null || own.id === current.id;
+}
+
 /** The chat group a folder key stands for, or null for a project with a folder. */
 export const groupIdOfFolder = (folderKey: string) =>
   folderKey.startsWith(GROUP_KEY) ? folderKey.slice(GROUP_KEY.length) : null;

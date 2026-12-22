@@ -153,6 +153,8 @@ export class TeamChoices extends Context.Service<
     readonly openPaths: (threadId: ThreadId) => Effect.Effect<ReadonlySet<string>>;
     /** Paths on the cards of this thread and its family that wait for their holder (slice 3c). */
     readonly waitingPaths: (threadId: ThreadId) => Effect.Effect<ReadonlySet<string>>;
+    /** Every card without an answer, in any thread. */
+    readonly openCards: Effect.Effect<ReadonlyArray<TeamChoiceActivityPayload>>;
     /** Every card that waits for its holder, in any thread. */
     readonly waitingCards: Effect.Effect<ReadonlyArray<TeamChoiceActivityPayload>>;
     /**
@@ -841,10 +843,13 @@ const make = Effect.gen(function* () {
   const openPaths = (threadId: ThreadId) => pathsWhere(threadId, teamChoiceIsOpen);
   const waitingPaths = (threadId: ThreadId) => familyPathsWhere(threadId, teamChoiceIsWaiting);
 
-  const waitingCards = Effect.gen(function* () {
-    const made = yield* madeChoices;
-    return (yield* allChoices).filter((card) => teamChoiceIsWaiting(made.get(card.choiceId)));
-  }).pipe(Effect.orElseSucceed((): ReadonlyArray<TeamChoiceActivityPayload> => []));
+  const cardsWhere = (state: (made: TeamChoiceMadePayload | undefined) => boolean) =>
+    Effect.gen(function* () {
+      const made = yield* madeChoices;
+      return (yield* allChoices).filter((card) => state(made.get(card.choiceId)));
+    }).pipe(Effect.orElseSucceed((): ReadonlyArray<TeamChoiceActivityPayload> => []));
+  const openCards = cardsWhere(teamChoiceIsOpen);
+  const waitingCards = cardsWhere(teamChoiceIsWaiting);
 
   const askedCards = Effect.gen(function* () {
     const made = yield* madeChoices;
@@ -910,6 +915,7 @@ const make = Effect.gen(function* () {
     undoRequests,
     openPaths,
     waitingPaths,
+    openCards,
     waitingCards,
     endWait,
     askedCards,

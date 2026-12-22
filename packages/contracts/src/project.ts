@@ -503,6 +503,8 @@ export const ProjectFileFailure = Schema.Literals([
   "path_not_file",
   "binary_file",
   "operation_failed",
+  // team-layer: the file no longer holds any of the texts in `expectedSha256`.
+  "changed_on_disk",
 ]);
 export type ProjectFileFailure = typeof ProjectFileFailure.Type;
 
@@ -558,6 +560,10 @@ export const ProjectWriteFileInput = Schema.Struct({
   cwd: TrimmedNonEmptyString,
   relativePath: Schema.NonEmptyString.check(Schema.isMaxLength(PROJECT_FILE_PATH_MAX_LENGTH)),
   contents: Schema.String,
+  // team-layer: every text this client knows the file may hold; any other text refuses the write.
+  expectedSha256: Schema.optionalKey(
+    Schema.Array(Schema.String.check(Schema.isMaxLength(64))).check(Schema.isMaxLength(32)),
+  ),
 });
 export type ProjectWriteFileInput = typeof ProjectWriteFileInput.Type;
 

@@ -25,6 +25,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { TeamFace } from "./TeamHolderMarks";
 import { MergePairList } from "./TeamMerging";
 import { TeamAnswerForm, TeamQuestionText } from "./TeamQuestionCard";
+import { seenText } from "./seenText";
 
 /** What the chip says about the team state. */
 export function syncLabel(sync: TeamFeedTeam["sync"]): { text: string; warn: boolean } {
@@ -202,7 +203,7 @@ export const TeamPresenceChip = memo(function TeamPresenceChip(props: {
                         {teammate.member.displayName}
                       </span>
                       <span className="shrink-0 text-muted-foreground">
-                        seen {formatRelativeTimeLabel(teammate.member.lastSeenAt)}
+                        {seenText(teammate.member.lastSeenAt)}
                       </span>
                     </div>
                     {teammate.tasks.map((task) => (

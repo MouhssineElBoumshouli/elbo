@@ -23,12 +23,13 @@ export const KEPT_RUNS = 20;
 
 export interface Run extends Omit<
   StoredPlanRun,
-  "state" | "result" | "pending" | "saved" | "updatedAt"
+  "state" | "result" | "pending" | "saved" | "savedTasks" | "updatedAt"
 > {
   readonly state: SubscriptionRef.SubscriptionRef<TeamPlanRunState>;
   result: StoredPlanRun["result"];
   pending: StoredPlanRun["pending"];
   saved: boolean;
+  savedTasks: ReadonlyArray<string>;
   updatedAt: string;
   fiber: Fiber.Fiber<unknown, unknown> | null;
   /** The person pressed Stop; any other interruption is the app shutting down. */
@@ -56,6 +57,7 @@ export const makePlanRuns = Effect.fn("planning.makePlanRuns")(function* (folder
         result: run.result,
         pending: run.pending,
         saved: run.saved,
+        savedTasks: run.savedTasks,
         updatedAt: run.updatedAt,
       });
     },
@@ -78,7 +80,7 @@ export const makePlanRuns = Effect.fn("planning.makePlanRuns")(function* (folder
   });
 
   const restore = Effect.fn("planning.restoreRun")(function* (stored: StoredPlanRun) {
-    const { state, result, pending, saved, updatedAt, ...fixed } = stored;
+    const { state, result, pending, saved, savedTasks, updatedAt, ...fixed } = stored;
     const restored = restoredState(stored);
     const run: Run = {
       ...fixed,
@@ -86,6 +88,7 @@ export const makePlanRuns = Effect.fn("planning.makePlanRuns")(function* (folder
       result,
       pending,
       saved,
+      savedTasks: savedTasks ?? [],
       updatedAt,
       fiber: null,
       stopRequested: false,

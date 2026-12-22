@@ -24,6 +24,7 @@ const TASK_ACTION: Record<TeamPlanSavePreview["tasks"][number]["action"], string
   create: "new",
   update: "changes",
   keep: "same",
+  remove: "removed",
 };
 
 export function PlanSaveDialog(props: {
@@ -112,7 +113,9 @@ export function PlanSaveDialog(props: {
               </section>
             ) : null}
             <section aria-label="Tasks">
-              <h3 className="mb-1 font-medium">Tasks ({preview.tasks.length})</h3>
+              <h3 className="mb-1 font-medium">
+                Tasks ({preview.tasks.filter((task) => task.action !== "remove").length})
+              </h3>
               <ul className="space-y-0.5">
                 {preview.tasks.map((task) => (
                   <li key={task.title} className="flex gap-2">

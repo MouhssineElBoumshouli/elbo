@@ -293,35 +293,39 @@ describe.each([
     },
   ],
 ])("useNewThreadHandler with a %s draft", (_, draft) => {
-  it("opens the draft before the project file is read, then applies its workspace default", async () => {
-    testState.reset(draft, { envMode: null, startFromOrigin: false });
-    const opened = await useNewThreadHandler()({
-      environmentId: "environment-ssh",
-      projectId: "project-remote",
-    } as never);
+  it.each([true, false])(
+    "opens the draft before the project file is read, then applies its workspace default (connected: %s)",
+    async (connected) => {
+      testState.reset(draft, { envMode: null, startFromOrigin: false });
+      if (!connected) testState.disconnect("environment-ssh");
+      const opened = await useNewThreadHandler()({
+        environmentId: "environment-ssh",
+        projectId: "project-remote",
+      } as never);
 
-    expect(testState.router.navigate).toHaveBeenCalledOnce();
-    expect(testState.draftStore.setLogicalProjectDraftThreadId).toHaveBeenCalledWith(
-      "remote-project",
-      expect.anything(),
-      opened?.draftId,
-      expect.objectContaining({ envMode: "local" }),
-    );
-    testState.draftStore.setDraftThreadContext.mockClear();
+      expect(testState.router.navigate).toHaveBeenCalledOnce();
+      expect(testState.draftStore.setLogicalProjectDraftThreadId).toHaveBeenCalledWith(
+        "remote-project",
+        expect.anything(),
+        opened?.draftId,
+        expect.objectContaining({ envMode: "local" }),
+      );
+      testState.draftStore.setDraftThreadContext.mockClear();
 
-    testState.discoverBranch("main");
-    const pendingDefault = readPendingWorkspaceDefault(opened!.draftId);
-    expect(pendingDefault).not.toBeNull();
-    testState.completeProjectFileRead({ defaultThreadEnvMode: "worktree" });
-    await pendingDefault;
+      testState.discoverBranch("main");
+      const pendingDefault = readPendingWorkspaceDefault(opened!.draftId);
+      expect(pendingDefault).not.toBeNull();
+      testState.completeProjectFileRead({ defaultThreadEnvMode: "worktree" });
+      await pendingDefault;
 
-    expect(readPendingWorkspaceDefault(opened!.draftId)).toBeNull();
+      expect(readPendingWorkspaceDefault(opened!.draftId)).toBeNull();
 
-    expect(testState.draftStore.setDraftThreadContext).toHaveBeenCalledWith(opened?.draftId, {
-      envMode: "worktree",
-      startFromOrigin: false,
-    });
-  });
+      expect(testState.draftStore.setDraftThreadContext).toHaveBeenCalledWith(opened?.draftId, {
+        envMode: "worktree",
+        startFromOrigin: false,
+      });
+    },
+  );
 });
 
 describe("useNewThreadHandler", () => {

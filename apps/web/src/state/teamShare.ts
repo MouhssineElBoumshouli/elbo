@@ -10,7 +10,8 @@ const runState = Atom.family((key: string) => {
   const [environmentId, threadId] = JSON.parse(key);
   return Atom.make((get) => {
     const shell = get(environmentThreadShells.threadShellAtom({ environmentId, threadId }));
-    return `${shell?.latestRun?.runId ?? ""} ${shell?.latestRun?.status ?? ""}`;
+    const asks = shell?.hasPendingApprovals || shell?.hasPendingUserInput ? "asks" : "";
+    return `${shell?.latestRun?.runId ?? ""} ${shell?.latestRun?.status ?? ""} ${asks}`;
   });
 });
 

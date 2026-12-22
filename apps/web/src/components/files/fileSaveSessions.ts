@@ -9,6 +9,10 @@ import {
 import { msg } from "gt-react";
 import { useEffect } from "react";
 
+import {
+  isFileChangedFailure,
+  showFileChangedToast,
+} from "~/components/team/files/fileChangedToast";
 import { toastManager } from "~/components/ui/toast";
 import { m } from "~/i18n/messages";
 
@@ -18,8 +22,11 @@ import { environmentSession, readEnvironmentScope, sessionHasScope } from "~/sta
 
 import { FileSaveCoordinator } from "./fileSaveCoordinator";
 import {
+  acceptProjectFileOverwrite,
+  beginProjectFileWrite,
   confirmProjectFileQueryData,
   getUnsavedProjectFileQueryData,
+  reloadProjectFileQueryData,
 } from "./projectFilesQueryState";
 
 export interface FileSaveTarget {
@@ -164,6 +171,17 @@ export function createFileSaveSessions(deps: FileSaveSessionDeps) {
       const session = sessions.get(fileSaveKey(target));
       if (session && session.leases > 0) session.coordinator.change(contents);
     },
+    /** team-layer: writes the unsaved draft again, also when the file's surface is closed. */
+    retry(target: FileSaveTarget): void {
+      const release = acquire(target, () => {});
+      const unsaved = deps.readUnsaved(target);
+      if (unsaved !== null) sessions.get(fileSaveKey(target))?.coordinator.change(unsaved);
+      release();
+    },
+    /** team-layer: drops the draft, so no later flush writes it. */
+    discard(target: FileSaveTarget): void {
+      sessions.get(fileSaveKey(target))?.coordinator.discard();
+    },
   };
 }
 
@@ -171,7 +189,7 @@ function fileSaveKey({ environmentId, cwd, relativePath }: FileSaveTarget): stri
   return `${environmentId}\u0000${cwd}\u0000${relativePath}`;
 }
 
-const fileSaveSessions = createFileSaveSessions({
+const fileSaveSessions: ReturnType<typeof createFileSaveSessions> = createFileSaveSessions({
   debounceMs: 500,
   canPersist: ({ environmentId }) => readEnvironmentScope(environmentId, AuthFilesystemWriteScope),
   subscribeWritable: ({ environmentId }, onWritable) => {
@@ -185,14 +203,36 @@ const fileSaveSessions = createFileSaveSessions({
       },
     );
   },
-  persist: ({ environmentId, cwd, relativePath }, contents) =>
-    runAtomCommand(appAtomRegistry, projectEnvironment.writeFile, {
+  persist: ({ environmentId, cwd, relativePath }, contents) => {
+    const expected = beginProjectFileWrite(environmentId, cwd, relativePath, contents);
+    return runAtomCommand(appAtomRegistry, projectEnvironment.writeFile, {
       environmentId,
-      input: { cwd, relativePath, contents },
-    }),
+      input: {
+        cwd,
+        relativePath,
+        contents,
+        ...(expected === undefined ? {} : { expectedSha256: expected }),
+      },
+    });
+  },
   confirm: ({ environmentId, cwd, relativePath }, contents) =>
     confirmProjectFileQueryData(environmentId, cwd, relativePath, contents),
-  reportFailure: (_target, result, onDismissed) => {
+  reportFailure: (target, result, onDismissed) => {
+    if (isFileChangedFailure(result)) {
+      const { environmentId, cwd, relativePath } = target;
+      return showFileChangedToast({
+        relativePath,
+        onKeepMine: () => {
+          acceptProjectFileOverwrite(environmentId, cwd, relativePath);
+          fileSaveSessions.retry(target);
+        },
+        onLoadTheirs: () => {
+          fileSaveSessions.discard(target);
+          reloadProjectFileQueryData(environmentId, cwd, relativePath);
+        },
+        onDismissed,
+      });
+    }
     const reason =
       result._tag === "Failure" && !isAtomCommandInterrupted(result)
         ? thrownErrorMessage(squashAtomCommandFailure(result), m)

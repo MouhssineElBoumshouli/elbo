@@ -7,6 +7,7 @@ const pick = (over: Partial<Parameters<typeof pickOwnFiles>[0]>) =>
   pickOwnFiles({
     changed: ["a.js", "b.js"],
     authored: null,
+    inGaps: new Set(),
     activity: quiet,
     ignoreCase: false,
     ...over,
@@ -25,6 +26,11 @@ describe("pickOwnFiles", () => {
   it("leaves a file both edited, and says nothing about one that is only the other's", () => {
     const activity = { mine: ["a.js"], others: ["a.js", "b.js"], othersWorked: true };
     assert.deepEqual(pick({ activity }), { undo: [], left: ["a.js"] });
+  });
+
+  it("names a file another chat edited when this chat's AI never says what it edits", () => {
+    const activity = { mine: [], others: ["a.js"], othersWorked: true };
+    assert.deepEqual(pick({ activity }), { undo: [], left: ["a.js", "b.js"] });
   });
 
   it("never undoes what a pull brought in", () => {

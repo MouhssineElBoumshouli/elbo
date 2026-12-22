@@ -28,10 +28,19 @@ export function parseIncoming(output: string): ReadonlyArray<IncomingCommit> {
     });
 }
 
-/** "New plan from Mouhssine. Get it", or null when no shared file changed. */
+/** "New plan from Mouhssine. Get it", or null when this folder has everything. */
 export function teamUpdate(commits: ReadonlyArray<IncomingCommit>) {
+  if (commits.length === 0) return null;
   const shared = commits.filter((commit) => commit.files.some(isShared));
-  if (shared.length === 0) return null;
+  if (shared.length === 0) {
+    const [newest] = commits;
+    const more = commits.length - 1;
+    const title = newest!.subject.replace(/^Share: /u, "");
+    return {
+      from: newest!.author,
+      text: `${newest!.author} shared “${title}”${more === 0 ? "" : ` and ${more} more`}. This project's folder does not have it yet.`,
+    };
+  }
   const from = shared[0]!.author;
   const plan = shared.some((commit) => commit.files.includes(".team/plan.md"));
   return { from, text: plan ? `New plan from ${from}.` : `New team files from ${from}.` };

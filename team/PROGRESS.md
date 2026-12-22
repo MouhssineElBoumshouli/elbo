@@ -1,3 +1,20 @@
+## 2026-12-22: Every feature tested by hand, first batch of fixes
+
+Mouhssine asked for every single feature to be tested, by three testers who do not see each other's results: the main agent (233 of 233 checks), Neon (45, then its plan limit) and Opus (still running). This batch fixes what lost work or left someone stuck. Everything below has a test; the live re-check comes after the build.
+
+- **Lost work.** Undo kept an older version of files the person changed between two messages (a snapshot is now taken when a message is sent). The file panel overwrote a file an AI had changed meanwhile (it now asks: "Load the new version" or "Keep mine"). Text inserted in one go that ends in bold, italic or code emptied the message box.
+- **Share.** Says which lines a combined version dropped, keeps both changes to one line, survives two people sharing in the same second, and names the real reason when sending fails. The project's own folder now gets what is shared, never over unsaved work; for others' shares the Team page offers "Get it".
+- **"Someone is editing" card.** Ignores finished work, the same person's other computer, and chats that are combining. An unanswered card goes on by itself once the other chat lets go.
+- **Plans.** The plan card has "Go ahead" and "Change it". Saving a plan after a teammate shared brings their work in first; a plan that could not be sent is no longer called saved. Changing a saved plan removes its dropped tasks instead of doubling them.
+- **Tasks and notes.** Tasks can be edited and deleted (`deletedAt` in the writer file, so no older version comes back). Sharing finishes the chat's task, undoing reopens it, deleting the chat frees it. Notes hold 2,000 characters and say when a text is too long instead of cutting it.
+- **People.** "here now" for a teammate with the app open: each server refreshes its own entry every 5 minutes.
+- **Browser panel.** After Enter in the address bar the keyboard stays in the panel. Before, the next address went to the AI as a message.
+- **Small.** Copied chat and prompt links open Elbo, not T3's site. Notices show at the top, away from Share, cards and Send. Workflows no longer leaves the side menu closed. Add task and Add note work without a saved plan.
+- **Joining and making a team** give the reason when GitHub says no, instead of "Asking GitHub…" for ever.
+- **Team dot** on the left rail also for questions and new notes. A teammate's answer reaches the AI as information, never as an order.
+- **Profiles** list only their own unsent drafts; a draft that belongs to no profile yet shows in all. The error bar is solid, so the messages under it no longer show through.
+- **Known limit:** a plan waiting for an answer is not marked in the side menu.
+
 ## 2026-12-22: Undo stopped halfway behind a leftover Git lock
 
 Mouhssine undid a message in a chat without a project: the file was gone, but the message did not return to the box. A Git that stopped on Dec 14 had left `index.lock` in the folder all such chats share. Undo removed the file first and met the lock afterwards, so the chat never went back.

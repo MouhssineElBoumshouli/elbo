@@ -25,7 +25,7 @@ import { Button } from "../../ui/button";
 import { toastManager } from "../../ui/toast";
 import { useOpenPlan } from "../planning/useOpenPlan";
 import { Section } from "../TeamHomeParts";
-import { AddTaskForm } from "./AddTaskForm";
+import { TaskForm } from "./TaskForm";
 import { type TaskChat, TaskRow } from "./TaskRow";
 
 const LIST_ORDER = ["in_progress", "in_review", "todo", "done"] as const;
@@ -112,9 +112,9 @@ export function TeamTaskBoard(props: {
       }
     >
       {adding ? (
-        <AddTaskForm
+        <TaskForm
           team={team}
-          onAdd={(task) => act({ _tag: "add", teamId, ...task })}
+          onSave={(task) => act({ _tag: "add", teamId, ...task })}
           onClose={() => setAdding(false)}
         />
       ) : null}
@@ -163,6 +163,7 @@ export function TeamTaskBoard(props: {
                       onChange={(change) =>
                         act({ _tag: "change", teamId, taskId: task.taskId, ...change })
                       }
+                      onDelete={() => act({ _tag: "delete", teamId, taskId: task.taskId })}
                     />
                   ))}
                 </ul>

@@ -13,6 +13,12 @@ export function taskDetail(task: Pick<TeamTask, "note">): string | null {
   return note?.trim() ? note.trim() : null;
 }
 
+/** The task's note with new details, still marked as a plan's when it was one. */
+export function taskNoteWith(task: Pick<TeamTask, "note">, detail: string): string {
+  if (task.note?.startsWith(TEAM_PLAN_TASK_NOTE_START) !== true) return detail;
+  return detail === "" ? TEAM_PLAN_TASK_NOTE_START : `${TEAM_PLAN_TASK_NOTE_START} · ${detail}`;
+}
+
 /** The plan's first task: the small version that runs. */
 export const isFirstVersionTask = (task: Pick<TeamTask, "note">) =>
   task.note?.startsWith(TEAM_PLAN_TASK_NOTE_START) === true &&
@@ -30,7 +36,7 @@ export function taskStartMessage(
       `Details: ${detail}`,
       "",
       "Read .team/plan.md first and follow its decisions. Build only the smallest thing that really runs from start to end; leave everything else for later. Make the technical choices yourself and tell me in plain words what you chose.",
-      `When it runs, open it for me, and tell me exactly what to click and what I should see. ${solo ? "Then wait for me to say it works." : "Once I say it works, open a pull request so the others can start from it."}`,
+      `When it runs, open it for me, and tell me exactly what to click and what I should see. ${solo ? "Then wait for me to say it works." : "Once I say it works, tell me it is ready to share, so the others can start from it."}`,
     ].join("\n");
   }
   return [
@@ -41,6 +47,6 @@ export function taskStartMessage(
     "Read .team/plan.md first if it is there, and follow its decisions so this fits the rest of the project. Before you build, tell me in a few plain sentences what you will do.",
     solo
       ? "When it works, run the whole project, not only this part. Tell me in plain words whether everything still works, and how to try it."
-      : "If this needs another task that is not merged yet, stop and tell me. When it works, bring in the team's newest version and run the whole project, not only this part. Tell me in plain words whether everything still works and how to try it, then open a pull request so a teammate can check it.",
+      : "If this needs another task that is not merged yet, stop and tell me. When it works, run the whole project, not only this part. Tell me in plain words whether everything still works and how to try it, and that it is ready to share with the team.",
   ].join("\n");
 }

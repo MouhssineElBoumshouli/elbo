@@ -6,6 +6,7 @@ import {
 } from "@t3tools/shared/composerContextClipboard";
 import { msg } from "gt-react";
 
+import { elboAppLink } from "../components/team/appLinks"; // team-layer
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { writeTextToClipboard } from "../hooks/useCopyToClipboard";
 import { m } from "../i18n/messages";
@@ -14,7 +15,7 @@ export async function copyThreadReference(target: ThreadReferenceCopyTarget): Pr
   const fragment = target.fragment ? encodeComposerContextFragment(target.fragment) : null;
   try {
     await writeTextToClipboard(
-      target.value,
+      elboAppLink(target.value), // team-layer
       target.kind === "pull-request"
         ? {
             target: target.clipboardTarget,

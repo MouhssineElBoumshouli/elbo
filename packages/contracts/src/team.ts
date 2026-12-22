@@ -135,6 +135,9 @@ export type TeamClaimOverlap = typeof TeamClaimOverlap.Type;
 export const TeamTaskStatus = Schema.Literals(["todo", "in_progress", "in_review", "done"]);
 export type TeamTaskStatus = typeof TeamTaskStatus.Type;
 
+/** An open app says it is there this often; "here now" allows a little more for the sync. */
+export const TEAM_PRESENCE_MINUTES = 5;
+
 export const TeamTask = Schema.Struct({
   taskId: TeamTaskId,
   teamId: TeamId,

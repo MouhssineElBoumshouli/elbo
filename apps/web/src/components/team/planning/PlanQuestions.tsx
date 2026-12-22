@@ -146,7 +146,7 @@ export function PlanQuestions(props: {
             className="w-24"
             aria-label="Deadline amount"
             value={answers.deadlineAmount}
-            onChange={(event) => set({ deadlineAmount: event.target.value })}
+            onChange={(event) => set({ deadlineAmount: event.target.value.replace("-", "") })}
           />
           {UNITS.map((unit) => (
             <Toggle

@@ -2,9 +2,12 @@
 // team-layer: whether a combined version still has what others shared. The AI can put this chat's
 // own files back over theirs; Git then sees a finished merge and would take their work out.
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Path from "effect/Path";
 
 import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { QUIET_GIT_ENV } from "../quietGit.ts";
+import { droppedLines } from "./droppedLines.ts";
 import { ShareGitError } from "./shareGitError.ts";
 
 interface LeftOut {
@@ -13,6 +16,10 @@ interface LeftOut {
   /** Changed by both, and only this chat's version is there: the person decides. */
   readonly replaced: ReadonlyArray<string>;
 }
+
+/** Bigger files are looked at by name only. */
+const MAX_COMPARED_CHARS = 400_000;
+const MAX_COMPARED_FILES = 20;
 
 /** `changedSince` lists the files that differ from this chat's version before the fitting. */
 function leftOut(input: {
@@ -74,5 +81,53 @@ export const fitLeavesOut = (
     changedByOthers: files([`${work}...${base}`]),
     sharedDiffers: files([work, base]),
     changedSince: files([work, ...now]),
-  }).pipe(Effect.map((changes) => leftOut({ ...changes, clashes: input.clashes })));
+  }).pipe(
+    Effect.map((changes) => {
+      const out = leftOut({ ...changes, clashes: input.clashes });
+      const named = new Set([...out.lost, ...out.replaced]);
+      return { ...out, rest: changes.changedByOthers.filter((file) => !named.has(file)) };
+    }),
+  );
 };
+
+/** Lines others wrote in `files` that the combined version, as the folder has it now, lacks. */
+export const fitDropsLines = (
+  git: GitVcsDriver.GitVcsDriver["Service"],
+  input: {
+    readonly folder: string;
+    readonly base: string;
+    readonly work: string;
+    readonly files: ReadonlyArray<string>;
+  },
+) =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const run = (args: ReadonlyArray<string>) =>
+      git
+        .execute({
+          operation: "TeamShare.fitDropsLines",
+          cwd: input.folder,
+          args,
+          env: QUIET_GIT_ENV,
+          allowNonZeroExit: true,
+        })
+        .pipe(Effect.map((result) => (result.exitCode === 0 ? result.stdout : "")));
+    const start = (yield* run(["merge-base", input.base, input.work])).trim();
+    if (start === "") return [];
+    const root = (yield* run(["rev-parse", "--show-toplevel"])).trim() || input.folder;
+    const found = yield* Effect.forEach(
+      input.files.slice(0, MAX_COMPARED_FILES),
+      (file) =>
+        Effect.gen(function* () {
+          const theirs = yield* run(["show", `${input.base}:${file}`]);
+          if (theirs === "" || theirs.length > MAX_COMPARED_CHARS || theirs.includes("\0"))
+            return [];
+          const combined = yield* fs.readFileString(path.join(root, file));
+          const before = yield* run(["show", `${start}:${file}`]);
+          return droppedLines({ before, theirs, combined }).map((line) => ({ file, line }));
+        }).pipe(Effect.orElseSucceed(() => [])),
+      { concurrency: 4 },
+    );
+    return found.flat();
+  }).pipe(Effect.orElseSucceed(() => []));

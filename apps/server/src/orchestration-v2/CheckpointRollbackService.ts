@@ -486,6 +486,13 @@ export const layer: Layer.Layer<
           scope,
           before: checkpoint,
           after: after?.ref ?? null,
+          between: staleCheckpoints.filter(
+            (stale) =>
+              stale.scopeId === scope.id &&
+              stale.status === "ready" &&
+              stale.ordinalWithinScope > checkpoint.ordinalWithinScope &&
+              stale.ordinalWithinScope < last.ordinal,
+          ),
           endedAt: window.to,
           activity,
         });

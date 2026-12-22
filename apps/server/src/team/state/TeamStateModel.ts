@@ -326,6 +326,7 @@ export const buildTeamView = (
     }
   }
   const tasks = [...newestTask.values()]
+    .filter(({ task }) => task.deletedAt === undefined)
     .map(({ task }) => toTask(team, task))
     .toSorted(
       (a, b) => timeOf(a.createdAt) - timeOf(b.createdAt) || compareText(a.taskId, b.taskId),
@@ -724,9 +725,11 @@ export const saveTask = (
   const summary =
     previous === null
       ? `${file.displayName} created task "${task.title}".`
-      : task.status === previous.status
-        ? `${file.displayName} updated task "${previous.title}".`
-        : `${file.displayName} moved task "${previous.title}" to ${task.status}.`;
+      : task.deletedAt !== undefined
+        ? `${file.displayName} deleted task "${previous.title}".`
+        : task.status === previous.status
+          ? `${file.displayName} updated task "${previous.title}".`
+          : `${file.displayName} moved task "${previous.title}" to ${task.status}.`;
   return withActivity(
     { ...file, tasks: [...file.tasks.filter((own) => own.taskId !== task.taskId), task] },
     {

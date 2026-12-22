@@ -8,7 +8,7 @@ const log = [
 ].join("");
 
 describe("Get the latest", () => {
-  it("names the teammate when shared files changed, and stays quiet for code only", () => {
+  it("names the teammate when shared files changed, and the newest share otherwise", () => {
     const commits = parseIncoming(log);
     assert.deepStrictEqual(commits[1], {
       author: "Omar",
@@ -19,7 +19,10 @@ describe("Get the latest", () => {
       from: "Mouhssine",
       text: "New plan from Mouhssine.",
     });
-    assert.isNull(teamUpdate([commits[1]!]));
+    assert.isNull(teamUpdate([]));
+    const work = { author: "Omar", subject: "Share: Fix login", files: ["a.ts"] };
+    assert.include(teamUpdate([work])?.text, "Omar shared “Fix login”.");
+    assert.include(teamUpdate([work, commits[1]!])?.text, "“Fix login” and 1 more.");
     assert.deepStrictEqual(
       teamUpdate([{ author: "Sara", subject: "Rule", files: [".team/rulebook.md"] }])?.text,
       "New team files from Sara.",

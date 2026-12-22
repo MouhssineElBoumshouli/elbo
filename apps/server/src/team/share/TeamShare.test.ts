@@ -41,6 +41,46 @@ describe("TeamShare", () => {
     }),
   );
 
+  it.effect("the project's own folder gets a share, but never over unsaved work", () =>
+    Effect.gen(function* () {
+      const h = yield* makeHarness();
+      const inProject = (file: string) => git(h.root, "show", `HEAD:${file}`);
+      writeFile(h.root, "notes.txt", "mine\n");
+      writeFile(h.copy, "pin.js", "pin\n");
+      yield* h.act("share");
+      assert.equal(inProject("pin.js"), "pin");
+      assert.equal(git(h.root, "status", "--porcelain"), "?? notes.txt");
+
+      writeFile(h.root, "pin.js", "being written\n");
+      writeFile(h.copy, "pin.js", "pin 2\n");
+      assert.deepEqual(yield* h.act("share"), { _tag: "Shared" });
+      assert.equal(inProject("pin.js"), "pin");
+      assert.equal(git(h.root, "diff", "--name-only"), "pin.js");
+    }),
+  );
+
+  it.effect("a shared chat's task is done, and open again after an undo", () =>
+    Effect.gen(function* () {
+      const h = yield* makeHarness();
+      const me = Option.getOrThrow(yield* h.teams.currentMember(TEAM_ID));
+      const { taskId } = yield* h.teams.createTask({
+        teamId: TEAM_ID,
+        actorMemberId: me.memberId,
+        title: "Pins",
+        status: "in_progress",
+        thread: { environmentId: ENVIRONMENT_ID, threadId: CHAT },
+      });
+      const status = h.teams
+        .getTask(TEAM_ID, taskId)
+        .pipe(Effect.map((task) => Option.getOrThrow(task).status));
+      writeFile(h.copy, "pin.js", "pin\n");
+      yield* h.act("share");
+      assert.equal(yield* status, "done");
+      yield* h.act("undo");
+      assert.equal(yield* status, "in_progress");
+    }),
+  );
+
   it.effect("a clash: the AI fits it onto the friend's version, then the person confirms", () =>
     Effect.gen(function* () {
       const h = yield* makeHarness();
@@ -266,6 +306,8 @@ describe("TeamShare", () => {
       writeFile(h.copy, "app.js", "mine\ntwo\nthree\nfour\nfive\n");
       NodeFS.rmSync(NodePath.join(h.copy, "download.js"));
       yield* h.aiEnds;
+      const look = yield* h.look();
+      assert.deepEqual(look._tag === "QuickLook" ? look.lost : undefined, ["download.js"]);
       assert.include(yield* h.refused("confirm"), "download.js is missing");
       assert.equal(h.shared("download.js"), "download");
 

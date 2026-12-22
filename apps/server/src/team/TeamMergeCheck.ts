@@ -87,6 +87,7 @@ import {
   parseGitVersion,
   supportsMergeTree,
 } from "./mergeTree.ts";
+import { hasUnshared } from "./share/hasUnshared.ts";
 import { mergingWith } from "./share/shareGit.ts";
 import { sharedBranch, sharedVersionRef } from "./share/sharedBranch.ts";
 import { soloTeamIdOf } from "./state/SoloTeam.ts";
@@ -449,6 +450,8 @@ const make = Effect.gen(function* () {
       for (const thread of candidates) {
         if (mineRefs.length >= MAX_CHATS) break;
         if (thread.worktreePath === null && checkoutTaken) continue;
+        // Shared or taken back since its last turn: its checkpoint is history, not work to merge.
+        if (!(yield* hasUnshared(git, thread.worktreePath ?? repoRoot))) continue;
         const ref = yield* checkpointRefOf(thread);
         if (ref === null) continue;
         if (thread.worktreePath === null) checkoutTaken = true;

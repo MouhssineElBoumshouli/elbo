@@ -152,4 +152,23 @@ describe("file save sessions", () => {
     expect(h.writes()).toEqual([[target, "pending edit"]]);
     expect(h.onPendingChange).toHaveBeenLastCalledWith("file.txt", false);
   });
+
+  it("writes a refused draft again after the file was closed", async () => {
+    using h = setup();
+    h.state.unsaved = "mine";
+    h.sessions.retry(target);
+    await vi.runAllTimersAsync();
+    expect(h.writes()).toEqual([[target, "mine"]]);
+  });
+
+  it("never writes a discarded draft", async () => {
+    using h = setup();
+    const release = h.sessions.acquire(target, h.onPendingChange);
+    h.sessions.change(target, "mine");
+    h.sessions.discard(target);
+    expect(h.onPendingChange).toHaveBeenLastCalledWith("file.txt", false);
+    release();
+    await vi.runAllTimersAsync();
+    expect(h.writes()).toEqual([]);
+  });
 });

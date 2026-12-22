@@ -46,7 +46,6 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { trackPendingWorkspaceDefault } from "../lib/draftWorkspaceDefaults";
 import { peekT3ProjectFile, readT3ProjectFile } from "../lib/t3ProjectFileDefaults";
 import { appAtomRegistry } from "../rpc/atomRegistry";
-import { environmentSummaries } from "../state/presentation";
 import { environmentServerConfigsAtom } from "../state/server";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import { legacyProjectCwdPreferenceKey, useUiStateStore } from "../uiStateStore";
@@ -207,7 +206,9 @@ export function createNewThreadHandler(router: AnyRouter) {
     const envModeFor = (projectFile: T3ProjectFile | null): DraftThreadEnvMode =>
       resolveNewThreadEnvMode({
         projectSettings: resolveProjectSettings(
-          targetServerSettings,
+          // team-layer: read again, as a machine still connecting sends its settings later.
+          appAtomRegistry.get(environmentServerConfigsAtom).get(projectRef.environmentId)
+            ?.settings ?? DEFAULT_SERVER_SETTINGS,
           project?.id ?? null,
           project,
           projectFile,
@@ -233,13 +234,10 @@ export function createNewThreadHandler(router: AnyRouter) {
     // The draft opens without waiting on t3.json: a cold read takes seconds on a loaded host.
     // Its workspace default lands afterwards unless the user picked a workspace or sent first.
     const resolveDefaultEnvMode = () => {
-      // Environment queries wait for a connection, so an offline machine's file is never read.
+      // team-layer: also while the machine is still connecting, when the read waits for it. Skipping
+      // it there put the first chat after a start in the shared folder instead of its own copy.
       const consultProjectFile =
-        project !== undefined &&
-        projectSettings.settings.defaultThreadEnvMode === null &&
-        appAtomRegistry
-          .get(environmentSummaries.connectedEnvironmentIdsAtom)
-          .includes(project.environmentId);
+        project !== undefined && projectSettings.settings.defaultThreadEnvMode === null;
       if (!consultProjectFile) return { envMode: envModeFor(null), applyProjectFile: () => {} };
       const projectFileRead = readT3ProjectFile(project.environmentId, project.workspaceRoot);
       const cachedProjectFile = peekT3ProjectFile(project.environmentId, project.workspaceRoot);

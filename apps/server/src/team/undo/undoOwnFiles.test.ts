@@ -47,10 +47,22 @@ const save = (checkpointRef: CheckpointRef) =>
     const points = yield* CheckpointStore.CheckpointStore;
     yield* points.captureCheckpoint({ cwd: folder, checkpointRef });
   });
-const undo = (activity: FolderActivity, after: CheckpointRef | null = AFTER, endedAt = Infinity) =>
+const undo = (
+  activity: FolderActivity,
+  after: CheckpointRef | null = AFTER,
+  endedAt = Infinity,
+  gaps: ReadonlyArray<{ readonly ended: CheckpointRef; readonly sent: CheckpointRef }> = [],
+) =>
   Effect.gen(function* () {
     const points = yield* CheckpointStore.CheckpointStore;
-    return yield* points.undoOwnFiles({ cwd: folder, before: BEFORE, after, endedAt, activity });
+    return yield* points.undoOwnFiles({
+      cwd: folder,
+      before: BEFORE,
+      after,
+      gaps,
+      endedAt,
+      activity,
+    });
   });
 
 describe("undoOwnFiles", () => {
@@ -87,6 +99,25 @@ describe("undoOwnFiles", () => {
       assert.equal(read("app.js"), "by the chat, then by me\n");
       assert.equal(read("later.js"), "by another chat\n");
       assert.isFalse(exists("mine.js"));
+    }).pipe(Effect.provide(TestLayer)),
+  );
+
+  it.effect("keeps and names what the person made between two undone messages", () =>
+    Effect.gen(function* () {
+      const ended = CheckpointRef.make("refs/t3/checkpoints/test/first-ended");
+      const sent = CheckpointRef.make("refs/t3/checkpoints/test/second-sent");
+      yield* save(BEFORE);
+      write("app.js", "by the chat\n");
+      yield* save(ended);
+      write("notes.txt", "mine\n");
+      yield* save(sent);
+      write("page.js", "by the chat\n");
+      yield* save(AFTER);
+
+      assert.deepEqual(yield* undo(ALONE, AFTER, Infinity, [{ ended, sent }]), ["notes.txt"]);
+      assert.equal(read("notes.txt"), "mine\n");
+      assert.equal(read("app.js"), "app\n");
+      assert.isFalse(exists("page.js"));
     }).pipe(Effect.provide(TestLayer)),
   );
 

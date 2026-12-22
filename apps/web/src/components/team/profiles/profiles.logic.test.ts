@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   deleteGroup,
   deleteProfile,
+  draftInCurrentProfile,
   fileNewChats,
   followChat,
   inCurrentProfile,
@@ -162,5 +163,19 @@ describe("sorting", () => {
       ["Work", [null]],
       [null, [null]],
     ]);
+  });
+});
+
+describe("draftInCurrentProfile", () => {
+  const draft = (projectId: string) => ({ environmentId: "e", projectId });
+
+  it("keeps another profile's draft out, and shows it again under everything", () => {
+    expect(draftInCurrentProfile(state, draft("site"))).toBe(false);
+    expect(draftInCurrentProfile({ ...state, current: "w" }, draft("site"))).toBe(true);
+    expect(draftInCurrentProfile({ ...state, current: null }, draft("site"))).toBe(true);
+  });
+
+  it("never hides a draft that belongs to no profile yet", () => {
+    expect(draftInCurrentProfile(state, draft("scratch"))).toBe(true);
   });
 });

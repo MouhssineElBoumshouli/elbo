@@ -189,10 +189,15 @@ const withoutHistory = (
 /** Puts a prepared share into the shared project, then moves the chat's copy onto it. */
 export const publishShare = Effect.fn("TeamShare.publish")(function* (
   git: Git,
-  input: ShareCopy & { readonly share: Pick<ReadyShare, "commit" | "work"> },
+  input: ShareCopy & { readonly share: Pick<ReadyShare, "base" | "commit" | "work"> },
 ) {
   const { run, push, isAncestor } = steps(git, input.folder);
   const answer = yield* push(input.share.commit, input.branch);
+  if (answer._tag === "Failed") {
+    // Servers word "someone was first" in many ways; the shared version itself tells.
+    const tip = yield* fetchShared(git, input).pipe(Effect.orElseSucceed(() => input.share.base));
+    if (tip !== input.share.base) return { _tag: "Moved" } satisfies PushAnswer;
+  }
   if (answer._tag === "Pushed") {
     yield* run(["update-ref", sharedVersionRef(input.branch), input.share.commit]);
     // Both are refused when the chat edited one of these files meanwhile: the next share brings it.
@@ -240,6 +245,24 @@ export const takeLatest = Effect.fn("TeamShare.takeLatest")(function* (git: Git,
   yield* fetchShared(git, copy);
   // Not only fast-forward: a copy can have versions of its own that hold nothing new.
   yield* run(["merge", "--quiet", "--no-verify", "--no-edit", sharedVersionRef(copy.branch)]);
+});
+
+/**
+ * Brings the project's own folder to a version just shared, so opening the project shows it. Only
+ * forward, and Git refuses when that would touch a file with unsaved changes; then it stays behind
+ * and the Team page offers it.
+ */
+export const followInProjectFolder = Effect.fn("TeamShare.followInProject")(function* (
+  git: Git,
+  input: ShareCopy & { readonly commit: string },
+) {
+  const list = yield* steps(git, input.folder).run(["worktree", "list", "--porcelain"]);
+  const folder = /^worktree (.+)$/mu.exec(list.stdout)?.[1];
+  if (folder === undefined) return;
+  const { run } = steps(git, folder);
+  const current = yield* run(["symbolic-ref", "--quiet", "--short", "HEAD"]);
+  if (current.stdout.trim() !== input.branch) return;
+  yield* run(["merge", "--ff-only", "--quiet", input.commit]);
 });
 
 /** How many files differ from the shared version this chat started from; no network. */

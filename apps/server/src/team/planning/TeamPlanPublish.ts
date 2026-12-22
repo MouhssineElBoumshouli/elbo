@@ -7,6 +7,7 @@ import * as Layer from "effect/Layer";
 
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { QUIET_GIT_ENV } from "../quietGit.ts";
+import { readPush } from "../share/shareRules.ts";
 import { porcelainPaths, shareCommit, sharePaths } from "./planPublish.ts";
 
 export class TeamPlanPublish extends Context.Service<
@@ -115,17 +116,80 @@ export const make = Effect.gen(function* () {
     yield* must("save the plan files", teamRoot, ["commit", "-m", message, "--", ...paths]);
   });
 
+  const head = (teamRoot: string) =>
+    run("read the version", teamRoot, ["rev-parse", "--verify", "-q", "HEAD"]).pipe(
+      Effect.map((out) => out.stdout.trim()),
+    );
+
+  /**
+   * Undoes the commit of a plan that never reached the team, so the next try sends it again. Left
+   * in place, the plan would count as saved here while no teammate ever gets it.
+   */
+  const takeBack = Effect.fn("TeamPlanPublish.takeBack")(function* (
+    teamRoot: string,
+    before: string,
+    paths: ReadonlyArray<string>,
+  ) {
+    if (before === "" || (yield* head(teamRoot)) === before) return;
+    yield* run("take back", teamRoot, ["reset", "-q", "--soft", before]);
+    yield* putBack(teamRoot, paths);
+  });
+
+  const push = (teamRoot: string) =>
+    run("upload", teamRoot, ["push", "origin", "HEAD"], 120_000).pipe(Effect.map(readPush));
+
+  /** Pushes the branch; when teammates shared since, their work is brought in first. */
+  const upload = Effect.fn("TeamPlanPublish.upload")(function* (teamRoot: string) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const answer = yield* push(teamRoot);
+      if (answer._tag === "Pushed") return;
+      if (answer._tag === "NotAllowed") {
+        return yield* new TeamPlanningError({
+          detail:
+            "The plan was not shared: this project does not let you change it directly. Ask its owner for access.",
+        });
+      }
+      if (answer._tag === "Failed") {
+        return yield* new TeamPlanningError({
+          detail: `The plan was not shared: ${answer.detail}`,
+        });
+      }
+      const branch = (yield* run("read the branch", teamRoot, ["branch", "--show-current"])).stdout;
+      yield* must("get the team's latest work", teamRoot, ["fetch", "-q", "origin", branch.trim()]);
+      const joined = yield* run("combine", teamRoot, [
+        "merge",
+        "-q",
+        "--no-edit",
+        "--no-verify",
+        "FETCH_HEAD",
+      ]);
+      if (joined.exitCode !== 0) {
+        yield* run("stop combining", teamRoot, ["merge", "--abort"]);
+        return yield* new TeamPlanningError({
+          detail:
+            "The plan was not shared: your teammates shared changes to files you also changed in the project folder. Share or undo your own changes there, then save the plan again.",
+        });
+      }
+    }
+    return yield* new TeamPlanningError({
+      detail: "The plan was not shared: teammates are sharing right now. Try again in a moment.",
+    });
+  });
+
   const publish = Effect.fn("TeamPlanPublish.publish")(function* (
     teamRoot: string,
     paths: ReadonlyArray<string>,
     message: string,
   ) {
+    const before = yield* head(teamRoot);
     if (paths.length > 0) {
       yield* commit(teamRoot, paths, message).pipe(
         Effect.onError(() => putBack(teamRoot, paths).pipe(Effect.ignore)),
       );
     }
-    yield* must("upload the plan", teamRoot, ["push", "origin", "HEAD"], 120_000);
+    yield* upload(teamRoot).pipe(
+      Effect.onError(() => takeBack(teamRoot, before, paths).pipe(Effect.ignore)),
+    );
   });
 
   return TeamPlanPublish.of({ check, publish });

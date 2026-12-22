@@ -22,6 +22,8 @@ export function pickOwnFiles(input: {
   readonly changed: ReadonlyArray<string>;
   /** After a pull or a branch switch: the changes that did not come from there. Null: all. */
   readonly authored: ReadonlySet<string> | null;
+  /** Changed between the undone messages, by the person or another program. */
+  readonly inGaps: ReadonlySet<string>;
   readonly activity: FolderActivity;
   /** Windows: two spellings of one name are one file. */
   readonly ignoreCase: boolean;
@@ -38,11 +40,17 @@ export function pickOwnFiles(input: {
   for (const file of input.changed) {
     if (input.authored !== null && !input.authored.has(file)) continue;
     const shared = others.has(key(file));
-    if (shared && !mine.has(key(file))) continue;
+    // Some AIs never say which files they edited: then this one could be the chat's as well.
+    if (shared && mine.size > 0 && !mine.has(key(file))) continue;
     // Only the capitals of the name changed: both names are one file on disk, so removing the new
     // name would remove the file itself.
     const renamedOnly = (spellings.get(key(file)) ?? 0) > 1;
-    if (shared || renamedOnly || (input.activity.othersWorked && !mine.has(key(file)))) {
+    if (
+      shared ||
+      renamedOnly ||
+      input.inGaps.has(file) ||
+      (input.activity.othersWorked && !mine.has(key(file)))
+    ) {
       left.push(file);
     } else undo.push(file);
   }

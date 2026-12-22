@@ -32,6 +32,7 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 
 import { NoteItem, useNoteAction } from "./TeamNoteItem";
+import { isTooLong, TooLong } from "./TooLong";
 
 const EVERYONE = "everyone";
 
@@ -196,11 +197,11 @@ function NoteForm(props: {
         rows={2}
         placeholder={team.solo ? "A note to future you" : "A note to the team or one teammate"}
         aria-label="Note"
-        maxLength={TEAM_NOTE_LIMITS.text}
         value={text}
         disabled={pending}
         onChange={(event) => setText(event.target.value)}
       />
+      <TooLong text={text} limit={TEAM_NOTE_LIMITS.text} />
       <div className="flex flex-wrap items-center gap-2">
         {team.solo ? null : (
           <div className="w-44">
@@ -250,7 +251,11 @@ function NoteForm(props: {
               : "· add a file or folder above first"}
           </span>
         </label>
-        <Button size="compact" disabled={pending || text.trim().length === 0} onClick={send}>
+        <Button
+          size="compact"
+          disabled={pending || text.trim().length === 0 || isTooLong(text, TEAM_NOTE_LIMITS.text)}
+          onClick={send}
+        >
           {pending ? "Saving…" : "Add note"}
         </Button>
       </div>

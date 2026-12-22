@@ -282,6 +282,12 @@ function RetentionControl({
           <T>Off</T>
         </span>
       )}
+      {/* team-layer: a rule just switched on is not saved yet, and leaving the field drops it. */}
+      {typeof enabling === "string" ? (
+        <span className="text-xs text-muted-foreground">
+          <T>Press Enter to save</T>
+        </span>
+      ) : null}
       <Switch
         aria-label={label}
         checked={on}

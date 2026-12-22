@@ -62,9 +62,14 @@ const make = Effect.gen(function* () {
             teamId,
             taskId: input.taskId,
             actorMemberId,
+            title: input.title,
+            note: input.note,
             status: input.status,
             ownerMemberId: input.ownerMemberId,
           });
+          break;
+        case "delete":
+          yield* teams.deleteTask({ teamId, taskId: input.taskId, actorMemberId });
           break;
         case "start": {
           const task = yield* teams.getTask(teamId, input.taskId);

@@ -56,6 +56,14 @@ interface Props {
 
 const NOOP = () => {};
 
+// team-layer: leaving the address keeps the keyboard in the browser panel. With focus on nothing,
+// Ctrl+L did nothing and the next address typed went to the AI as a message.
+function leaveAddress(input: HTMLInputElement | null) {
+  const panel = input?.closest<HTMLElement>("[data-preview-panel-mode]");
+  input?.blur();
+  panel?.focus({ preventScroll: true });
+}
+
 export function PreviewChromeRow({
   url,
   loading,
@@ -92,7 +100,7 @@ export function PreviewChromeRow({
     const next = draft.trim();
     if (next.length === 0) return;
     onSubmit(next);
-    inputRef.current?.blur();
+    leaveAddress(inputRef.current);
   };
 
   return (
@@ -186,7 +194,7 @@ export function PreviewChromeRow({
                     if (event.key === "Escape") {
                       event.preventDefault();
                       setDraft(url);
-                      inputRef.current?.blur();
+                      leaveAddress(inputRef.current);
                     }
                   }}
                   placeholder={gt`Search or enter URL`}

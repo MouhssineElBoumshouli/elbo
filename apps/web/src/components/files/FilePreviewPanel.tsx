@@ -77,6 +77,7 @@ import { useTheme } from "~/hooks/useTheme";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { getLocalStorageItem, setLocalStorageItem, useLocalStorage } from "~/hooks/useLocalStorage";
 import { useDiffThemeName } from "~/lib/diffRendering";
+import { subscribeDocumentReturn } from "~/lib/documentActivity";
 import { observeResize } from "~/lib/observeResize";
 import { PREFERRED_HIGHLIGHTER } from "~/lib/syntaxHighlighting";
 import { cn } from "~/lib/utils";
@@ -1408,6 +1409,10 @@ function FilePreviewPanelContent({
     attachment === undefined && relativePath !== null,
     m,
   );
+  // team-layer: another app may have changed the file while this window was in the background.
+  const refreshFile = file.refresh;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- team-layer: another app may have changed the file while this window was away
+  useEffect(() => subscribeDocumentReturn(refreshFile), [refreshFile]);
   const [fileRefreshRevision, setFileRefreshRevision] = useState(0);
   const attemptedPath = file.readError?.resolvedPath ?? file.readError?.operationPath;
   // Folder links fail file reads; retain mutation refresh to detect conversion to files. Host folders own

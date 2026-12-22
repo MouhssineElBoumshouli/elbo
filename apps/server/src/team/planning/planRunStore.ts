@@ -43,6 +43,8 @@ export const StoredPlanRun = Schema.Struct({
     }),
   ),
   saved: Schema.Boolean,
+  /** Titles of the tasks its last save made. */
+  savedTasks: Schema.optionalKey(Schema.Array(Schema.String)),
   updatedAt: Schema.String,
 });
 export type StoredPlanRun = typeof StoredPlanRun.Type;

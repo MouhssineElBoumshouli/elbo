@@ -43,8 +43,18 @@ export const readPush = (result: {
   ) {
     return { _tag: "NotAllowed" };
   }
-  if (/non-fast-forward|fetch first|cannot lock ref|stale info/iu.test(text)) {
+  // The last three are what two pushes at the same instant get.
+  if (
+    /non-fast-forward|fetch first|cannot lock ref|stale info|failed to update ref|incorrect old value|reference already exists/iu.test(
+      text,
+    )
+  ) {
     return { _tag: "Moved" };
   }
-  return { _tag: "Failed", detail: text.trim().split("\n").at(-1)?.trim() || "git push failed." };
+  // Git ends with "failed to push some refs", which says nothing; the reason is above it.
+  const reasons = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && !/^(hint:|error: failed to push some refs)/u.test(line));
+  return { _tag: "Failed", detail: reasons.at(-1) ?? "Git could not send it. Try again." };
 };

@@ -18,6 +18,7 @@ import { captureAssistantMessageOpening } from "~/lib/assistantTextSelection";
 import { responseContextRecord } from "~/lib/composerContextRecords";
 import { Button } from "../ui/button";
 import { ProposedPlanCard } from "./ProposedPlanCard";
+import { PlanAnswer } from "../team/planCard/PlanAnswer"; // team-layer
 import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
 import { readResponseSubagents, useAssistantMessageText } from "../../state/entities";
@@ -362,6 +363,14 @@ export function ProposedPlanTimelineRow({
   row: Extract<TimelineRow, { kind: "proposed-plan" }>;
 }) {
   const ctx = use(TimelineRowCtx);
+  const { isWorking, latestRunId } = use(TimelineRowActivityCtx);
+  // team-layer: only the newest plan, once the AI has stopped, waits for an answer.
+  const waits =
+    ctx.canOperateThread &&
+    !isWorking &&
+    row.proposedPlan.status === "active" &&
+    row.proposedPlan.runId !== null &&
+    row.proposedPlan.runId === latestRunId;
 
   return (
     <div className="min-w-0 px-1 py-0.5">
@@ -380,6 +389,7 @@ export function ProposedPlanTimelineRow({
           listRef: ctx.listRef,
         }}
       />
+      {waits && ctx.onSendAppMessage ? <PlanAnswer onSend={ctx.onSendAppMessage} /> : null}
     </div>
   );
 }

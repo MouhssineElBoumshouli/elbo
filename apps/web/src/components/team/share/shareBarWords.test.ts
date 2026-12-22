@@ -23,5 +23,11 @@ describe("share bar words", () => {
     expect(shareBarWords({ ...view, replaced: ["app.js"] })?.detail).toBe(
       "In app.js, your version replaces the one from Sara. If theirs should stay too, tell the AI.",
     );
+    expect(
+      shareBarWords({ ...view, dropped: [{ file: "style.css", line: "border: 0;" }] })?.detail,
+    ).toBe(
+      "In style.css, this from Sara is not there as they wrote it: “border: 0;”. If it should stay, tell the AI.",
+    );
+    expect(shareBarWords({ ...view, lost: ["app.js"] })?.title).toBe("The work of Sara is missing");
   });
 });

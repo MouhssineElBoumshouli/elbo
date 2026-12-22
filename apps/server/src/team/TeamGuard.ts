@@ -50,7 +50,7 @@ import { forkParked } from "../serverActivation.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { folderKey, realFolder } from "./folders.ts";
 import { makeChatHolders } from "./chatHolders.ts";
-import { heldElsewhere } from "./heldElsewhere.ts";
+import { heldElsewhere, sameThread } from "./heldElsewhere.ts";
 import { diffToTeamPaths } from "./TeamAutoNotes.ts";
 import * as TeamChoices from "./TeamChoices.ts";
 import { holderWords } from "./teamChoiceWords.ts";
@@ -169,7 +169,15 @@ export const make = Effect.gen(function* () {
       ]);
       return heldElsewhere({
         paths: checked,
-        claims: yield* chatHolders.stillHolding(context, claims, (claim) => claim.thread),
+        claims: yield* chatHolders.stillHolding(
+          context,
+          claims.filter(
+            (claim) =>
+              sameThread(claim.thread, context.thread) ||
+              checked.some((file) => claim.paths.some((held) => teamPathsOverlap(file, held))),
+          ),
+          (claim) => claim,
+        ),
         viewer: { thread: context.thread, memberId: context.member.memberId, solo: context.solo },
         names: new Map(members.map((member) => [member.memberId, member.displayName])),
         wentAhead: new Set([...wentAhead, ...undo]),

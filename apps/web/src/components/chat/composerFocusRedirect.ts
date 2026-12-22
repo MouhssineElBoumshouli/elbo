@@ -1,3 +1,4 @@
+import { isBrowserSurfaceFocused } from "~/lib/previewFocus"; // team-layer
 import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
 
 export const TYPE_TO_FOCUS_EDITABLE_SELECTOR = [
@@ -104,6 +105,8 @@ export function shouldRedirectInputToComposer(event: Event): boolean {
   if (eventPathContainsSelector(event, TYPE_TO_FOCUS_INTERACTIVE_SELECTOR)) return false;
   if (document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR)) return false;
   if (document.querySelector('[data-chat-column-maximized-away="true"]')) return false;
+  // team-layer: keys meant for a web page never become a message to the AI.
+  if (isBrowserSurfaceFocused()) return false;
   return true;
 }
 

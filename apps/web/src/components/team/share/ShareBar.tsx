@@ -5,11 +5,12 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, TeamShareInput, TeamShareView, ThreadId } from "@t3tools/contracts";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "~/components/ui/menu";
 import { toastManager } from "~/components/ui/toast";
+import { subscribeDocumentReturn } from "~/lib/documentActivity";
 import { useEnvironmentQuery } from "~/state/query";
 import { teamFeed } from "~/state/teamFeed";
 import { teamShareStage } from "~/state/teamShare";
@@ -35,11 +36,20 @@ export function ShareBar(props: {
   const run = useAtomCommand(teamFeed.share, { reportFailure: false });
   const allowed = useAtomValue(teamFeed.share.permissionAtom(environmentId));
   const [pending, setPending] = useState<ShareAction | null>(null);
+  // The person may have changed the files in another app.
+  const refresh = stage.refresh;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- others may have shared while this window was away
+  useEffect(() => subscribeDocumentReturn(refresh), [refresh]);
   if (stage.data === null || !allowed) return null;
 
+  const lost = stage.data._tag === "QuickLook" && (stage.data.lost?.length ?? 0) > 0;
   const act = (action: ShareAction) => {
     setPending(action);
-    void run({ environmentId, input: { _tag: action, threadId } }).then((result) => {
+    const input: TeamShareInput =
+      action === "confirm" && lost
+        ? { _tag: action, threadId, withoutLost: true }
+        : { _tag: action, threadId };
+    void run({ environmentId, input }).then((result) => {
       setPending(null);
       stage.refresh();
       if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
@@ -84,6 +94,7 @@ export function ShareBarView(props: {
 function ShareBarActions(props: Parameters<typeof ShareBarView>[0]) {
   const { view, pending, onAct } = props;
   const busy = pending !== null;
+  const lost = view._tag === "QuickLook" && (view.lost?.length ?? 0) > 0;
   switch (view._tag) {
     case "Nothing":
       return null;
@@ -112,8 +123,17 @@ function ShareBarActions(props: Parameters<typeof ShareBarView>[0]) {
             </MenuPopup>
           </Menu>
           {view.finished ? (
-            <Button size="compact" disabled={busy} onClick={() => onAct("confirm")}>
-              {pending === "confirm" ? "Checking…" : "Looks good, share"}
+            <Button
+              size="compact"
+              variant={lost ? "outline" : "default"}
+              disabled={busy}
+              onClick={() => onAct("confirm")}
+            >
+              {pending === "confirm"
+                ? "Checking…"
+                : lost
+                  ? "Share without it"
+                  : "Looks good, share"}
             </Button>
           ) : null}
         </>

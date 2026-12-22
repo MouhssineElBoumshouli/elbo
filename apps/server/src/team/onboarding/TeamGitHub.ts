@@ -14,7 +14,12 @@ const GH_ENV = { GH_PROMPT_DISABLED: "1", GH_NO_UPDATE_NOTIFIER: "1" };
 
 export class TeamGitHubError extends Schema.TaggedError<TeamGitHubError>()("TeamGitHubError", {
   detail: Schema.String,
-}) {}
+}) {
+  /** TeamOnboarding shows this to the person; without it every GitHub refusal has no reason. */
+  override get message(): string {
+    return this.detail;
+  }
+}
 
 const Invitation = Schema.Struct({
   id: Schema.Number,

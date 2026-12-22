@@ -41,6 +41,26 @@ describe("readPush", () => {
     );
   });
 
+  it("starts over after two shares at the same instant", () => {
+    assert.equal(
+      refused(
+        " ! [remote rejected] abc -> main (failed to update ref)\nerror: failed to push some refs",
+      ),
+      "Moved",
+    );
+  });
+
+  it("gives the reason instead of Git's empty last line", () => {
+    assert.deepEqual(
+      readPush({
+        exitCode: 1,
+        stderr:
+          " ! [remote rejected] abc -> main (disk full)\nerror: failed to push some refs to 'x'\n",
+      }),
+      { _tag: "Failed", detail: "! [remote rejected] abc -> main (disk full)" },
+    );
+  });
+
   it("keeps Git's last line for anything else", () => {
     assert.deepEqual(readPush({ exitCode: 128, stderr: "warning: x\nfatal: no route to host\n" }), {
       _tag: "Failed",

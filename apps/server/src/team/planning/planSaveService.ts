@@ -51,6 +51,8 @@ export interface PlanSaveTarget {
   readonly tellAgents: boolean;
   /** `.team/plan.json` when the plan is shared for the team's votes; else null. */
   readonly sharedJson?: string | null | undefined;
+  /** Titles of the tasks this same plan saved last time. */
+  readonly savedTasks?: ReadonlyArray<string> | undefined;
 }
 
 export interface PlanSaveOutcome {
@@ -66,8 +68,7 @@ export class TeamPlanSave extends Context.Service<
     readonly preview: (target: PlanSaveTarget) => Effect.Effect<PlanSaveOutcome, TeamPlanSaveError>;
     /**
      * Writes the plan, its decisions, rule lines and tasks, all or nothing: everything is checked
-     * first, and a write that still fails puts the files back and names any tasks already added
-     * (tasks can't be deleted). Saving again changes nothing.
+     * first, and a write that still fails puts the files back and names any tasks already added. Saving again changes nothing.
      */
     readonly save: (target: PlanSaveTarget) => Effect.Effect<PlanSaveOutcome, TeamPlanSaveError>;
   }
@@ -119,6 +120,7 @@ const make = Effect.gen(function* () {
       rulebook: yield* readOptional(path.join(team, TEAM_RULEBOOK_FILE_NAME)),
       decisions: decisions.flat(),
       tasks,
+      savedTasks: target.savedTasks ?? [],
       members,
       author: target.member.displayName,
       date: DateTime.formatIsoDateUtc(yield* DateTime.now),
@@ -225,6 +227,14 @@ const make = Effect.gen(function* () {
             Effect.tap(() => Effect.sync(() => added.push(`${task.title} (updated)`))),
             Effect.catch(stopped(`Could not update the task "${task.title}"`)),
           );
+      } else if (task.action === "remove" && task.taskId !== null) {
+        yield* teams
+          .deleteTask({
+            teamId: target.teamId,
+            taskId: task.taskId,
+            actorMemberId: target.member.memberId,
+          })
+          .pipe(Effect.catch(stopped(`Could not remove the task "${task.title}"`)));
       }
     }
     return outcome;

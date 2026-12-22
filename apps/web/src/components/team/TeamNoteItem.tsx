@@ -32,6 +32,7 @@ import { formatRelativeTimeLabel } from "~/timestampFormat";
 
 import { TeamDecisionCard } from "./TeamDecisionCard";
 import { TeamFace } from "./TeamHolderMarks";
+import { isTooLong, TooLong } from "./TooLong";
 
 export function useNoteAction(environmentId: EnvironmentId) {
   const note = useAtomCommand(teamFeed.note, { reportFailure: false });
@@ -89,7 +90,7 @@ export function NoteItem(props: {
   };
   const sendReply = () => {
     const text = reply.trim();
-    if (text.length === 0) return;
+    if (text.length === 0 || isTooLong(text, TEAM_NOTE_LIMITS.text)) return;
     void run(
       { _tag: "reply", teamId: team.teamId, noteId: note.noteId, text },
       "Your reply was not sent",
@@ -174,7 +175,6 @@ export function NoteItem(props: {
             className="min-w-40 flex-1"
             placeholder={answering ? "Your answer" : "Reply"}
             aria-label={answering ? "Your answer" : "Your reply"}
-            maxLength={TEAM_NOTE_LIMITS.text}
             value={reply}
             disabled={pending}
             autoFocus
@@ -187,6 +187,7 @@ export function NoteItem(props: {
           <Button size="compact" variant="outline" disabled={pending} onClick={sendReply}>
             Send
           </Button>
+          <TooLong text={reply} limit={TEAM_NOTE_LIMITS.text} />
         </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-1">

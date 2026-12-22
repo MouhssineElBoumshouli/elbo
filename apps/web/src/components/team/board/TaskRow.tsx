@@ -12,6 +12,7 @@ import {
 } from "@t3tools/client-runtime/state/teamMarkers";
 import {
   taskDetail,
+  taskNoteWith,
   type TeamFeedTeam,
   type TeamMemberId,
   type TeamTask,
@@ -21,10 +22,12 @@ import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "~/lib/utils";
+import { ensureLocalApi } from "~/localApi";
 
 import { Button } from "../../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../../ui/menu";
 import { TeamFace } from "../TeamHolderMarks";
+import { TaskForm } from "./TaskForm";
 
 export interface TaskChat {
   readonly id: string;
@@ -33,6 +36,8 @@ export interface TaskChat {
 }
 
 export interface TaskChange {
+  readonly title?: string;
+  readonly note?: string;
   readonly status?: TeamTaskStatus;
   readonly ownerMemberId?: TeamMemberId | null;
 }
@@ -46,11 +51,13 @@ interface TaskRowProps {
   readonly onOpenChat: (threadId: string) => void;
   readonly onReview: () => void;
   readonly onChange: (change: TaskChange) => Promise<boolean>;
+  readonly onDelete: () => Promise<boolean>;
 }
 
 export function TaskRow(props: TaskRowProps) {
   const { task, team, chat } = props;
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   const during = (work: Promise<unknown>) => {
     setBusy(true);
     void work.finally(() => setBusy(false));
@@ -76,6 +83,27 @@ export function TaskRow(props: TaskRowProps) {
       : live.awaitsYou
         ? "Waiting for you"
         : "Working";
+  const remove = async () => {
+    const others = team.solo ? "" : " It goes away for everyone in the team.";
+    const confirmed = await ensureLocalApi().dialogs.confirm(
+      `Delete the task "${task.title}"?\nIts chat and files stay.${others}`,
+    );
+    if (confirmed) during(props.onDelete());
+  };
+  if (editing) {
+    return (
+      <li className="py-2.5">
+        <TaskForm
+          team={team}
+          task={{ ...task, note: detail }}
+          onSave={({ note, ...change }) =>
+            props.onChange({ ...change, note: taskNoteWith(task, note) })
+          }
+          onClose={() => setEditing(false)}
+        />
+      </li>
+    );
+  }
   const facts = [status, pullRequest === null ? null : `#${pullRequest.number}`].filter(Boolean);
 
   return (
@@ -120,6 +148,8 @@ export function TaskRow(props: TaskRowProps) {
         team={team}
         busy={busy}
         onChange={(change) => during(props.onChange(change))}
+        onEdit={() => setEditing(true)}
+        onDelete={() => void remove()}
       />
     </li>
   );
@@ -164,6 +194,8 @@ function TaskMenu(props: {
   readonly team: TeamFeedTeam;
   readonly busy: boolean;
   readonly onChange: (change: TaskChange) => void;
+  readonly onEdit: () => void;
+  readonly onDelete: () => void;
 }) {
   const { task, team } = props;
   return (
@@ -181,6 +213,8 @@ function TaskMenu(props: {
         <EllipsisIcon className="size-3.5" />
       </MenuTrigger>
       <MenuPopup align="end">
+        <MenuItem onClick={props.onEdit}>Edit</MenuItem>
+        <MenuSeparator />
         {TASK_STATUSES.filter((status) => status !== task.status).map((status) => (
           <MenuItem key={status} onClick={() => props.onChange({ status })}>
             Move to “{TASK_STATUS_WORDS[status]}”
@@ -204,6 +238,10 @@ function TaskMenu(props: {
             Give to nobody
           </MenuItem>
         )}
+        <MenuSeparator />
+        <MenuItem variant="destructive" onClick={props.onDelete}>
+          Delete
+        </MenuItem>
       </MenuPopup>
     </Menu>
   );

@@ -4,11 +4,7 @@
  * places, words under the icons. Wide windows only; phones keep the sidebar sheet. Below
  * {@link NARROW_QUERY} the chat list folds away: "Chats" opens it and opening a chat folds it again.
  */
-import {
-  type EnvironmentId,
-  teamDecisionsWaiting,
-  teamDecisionsWaitingText,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   HouseIcon,
@@ -29,7 +25,7 @@ import { useSidebar } from "../../ui/sidebar";
 import { ElboIcon } from "../look/ElboIcon";
 import { useTeamSetupRows } from "../setup/TeamSetupPanel";
 import { useOpenTeamProject } from "../useOpenTeamProject";
-import { TEAM_SETUP_PATH, teamRailActive, teamSetupNeedsYou } from "./teamRail";
+import { TEAM_SETUP_PATH, teamRailActive, teamSetupNeedsYou, teamWaitingText } from "./teamRail";
 
 function RailButton(props: {
   readonly label: string;
@@ -109,11 +105,7 @@ export const TeamRail = memo(function TeamRail() {
   const { open, setOpen } = useSidebar();
   const narrow = useMediaQuery(NARROW_QUERY);
   const { target, projectTeam, isTeam } = useOpenTeamProject();
-  // team-layer: shared plan decisions waiting for this person (planning slice 6).
-  const decisionsWaiting =
-    projectTeam?.me == null
-      ? null
-      : teamDecisionsWaitingText(teamDecisionsWaiting(projectTeam.notes ?? [], projectTeam.me));
+  const waiting = projectTeam == null ? null : teamWaitingText(projectTeam);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- remembers the last open chat from the router, so Chats leads back to it
   useEffect(() => {
@@ -130,10 +122,10 @@ export const TeamRail = memo(function TeamRail() {
     if (narrow) {
       if (!open) return;
       foldedOpenList = true;
-      setOpen(false);
+      setOpen(false, { remember: false });
     } else if (foldedOpenList) {
       foldedOpenList = false;
-      setOpen(true);
+      setOpen(true, { remember: false });
     }
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- reacts to the width only; the user may open the list while narrow
   }, [narrow]);
@@ -142,7 +134,7 @@ export const TeamRail = memo(function TeamRail() {
   useEffect(() => {
     if (!narrow) return;
     return router.subscribe("onResolved", () => {
-      setOpen(openListAfterNavigation);
+      setOpen(openListAfterNavigation, { remember: false });
       openListAfterNavigation = false;
     });
   }, [narrow, router, setOpen]);
@@ -175,7 +167,7 @@ export const TeamRail = memo(function TeamRail() {
         label={isTeam ? "Team" : "Today"}
         icon={isTeam ? UsersIcon : HouseIcon}
         active={active === "team"}
-        dot={decisionsWaiting ?? undefined}
+        dot={waiting ?? undefined}
         onClick={() => void navigate({ to: "/team", search: target })}
       />
       {environmentId === null ? null : (

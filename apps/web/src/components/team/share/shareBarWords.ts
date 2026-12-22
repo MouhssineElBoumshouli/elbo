@@ -15,6 +15,19 @@ export function sharedByWords(others: ReadonlyArray<string>): string {
   return `${first}, ${second} and ${rest.length} other${rest.length === 1 ? "" : "s"}`;
 }
 
+function quickLookDetail(view: Extract<TeamShareView, { readonly _tag: "QuickLook" }>): string {
+  const others = sharedByWords(view.others);
+  if (view.replaced !== undefined && view.replaced.length > 0) {
+    return `In ${view.replaced.slice(0, 3).join(", ")}, your version replaces the one from ${others}. If theirs should stay too, tell the AI.`;
+  }
+  const [first, ...more] = view.dropped ?? [];
+  if (first !== undefined) {
+    const rest = more.length === 0 ? "" : ` and ${more.length} more`;
+    return `In ${first.file}, this from ${others} is not there as they wrote it: “${first.line}”${rest}. If it should stay, tell the AI.`;
+  }
+  return `It now includes the work of ${others}. Try it, then share.`;
+}
+
 /** Null: there is nothing to say, so no bar. */
 export function shareBarWords(view: TeamShareView): ShareBarWords | null {
   switch (view._tag) {
@@ -28,17 +41,18 @@ export function shareBarWords(view: TeamShareView): ShareBarWords | null {
     case "Fitting":
       return {
         title: `Fitting your change together with the work of ${sharedByWords(view.others)}`,
-        detail: "Nothing is shared yet. You can keep working in other chats.",
+        detail: view.waitsForYou
+          ? "The AI is waiting for your answer in this chat before it can go on."
+          : "Nothing is shared yet. You can keep working in other chats.",
       };
     case "QuickLook":
       return view.finished
-        ? {
-            title: "Does this still look right?",
-            detail:
-              view.replaced === undefined || view.replaced.length === 0
-                ? `It now includes the work of ${sharedByWords(view.others)}. Try it, then share.`
-                : `In ${view.replaced.slice(0, 3).join(", ")}, your version replaces the one from ${sharedByWords(view.others)}. If theirs should stay too, tell the AI.`,
-          }
+        ? view.lost !== undefined && view.lost.length > 0
+          ? {
+              title: `The work of ${sharedByWords(view.others)} is missing`,
+              detail: `What they changed in ${view.lost.slice(0, 3).join(", ")} is not in this version. If it should stay, tell the AI to put it back.`,
+            }
+          : { title: "Does this still look right?", detail: quickLookDetail(view) }
         : {
             title: "The AI stopped before it was done",
             detail: "Ask it to continue, or go back to your version.",

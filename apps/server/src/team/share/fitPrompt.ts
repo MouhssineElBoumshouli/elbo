@@ -42,7 +42,8 @@ export const buildFitPrompt = (input: FitPromptInput): string =>
           `See what others changed with \`git diff ${input.work}...${input.base}\`, and this chat's change with \`git diff ${input.base}...${input.work}\`.`,
           "Look for places where one side should now take the other into account, such as a new field that an export, a filter or a copy leaves out. Change only those; if there are none, change nothing.",
         ]),
-    "Keep everything others shared working.",
+    "Keep everything others shared working. Where both sides changed one line, keep both changes in it unless they contradict each other, and then say what of theirs you left out.",
+    "If something others shared is broken, repair it instead of taking it out, and say so.",
     input.check === undefined
       ? "Then try it the way this project is normally run or tested, if you can."
       : `Then run \`${oneLine(input.check)}\` and fix what fails because of combining them.`,

@@ -174,6 +174,11 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
         const fs = yield* FileSystem.FileSystem;
         const saved = yield* fs.readFile(`${cwd}/bom.ts`);
         expect([...saved]).toEqual([...new TextEncoder().encode(bomContents.replace("42", "43"))]);
+        const blind = yield* workspaceFileSystem
+          .writeFile({ cwd, relativePath: "bom.ts", contents: "mine", expectedSha256: ["old"] })
+          .pipe(Effect.flip);
+        expect(blind._tag).toBe("WorkspaceFileChangedError");
+        expect([...(yield* fs.readFile(`${cwd}/bom.ts`))]).toEqual([...saved]);
 
         yield* writeTextFile(cwd, "report.txt", "ordinary file");
         for (const relativePath of whitespaceFilePaths) {

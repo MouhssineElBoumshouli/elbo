@@ -2,6 +2,7 @@
 // you, and a box for a link. One click accepts the invite, downloads the repo into Elbo projects
 // and opens it as a team project.
 import type { EnvironmentId, TeamJoinable } from "@t3tools/contracts";
+import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -30,7 +31,15 @@ export function JoinTeamPage(props: { readonly environmentId: EnvironmentId }) {
   useEffect(() => {
     let live = true;
     void loadJoinable({ environmentId, input: {} }).then((result) => {
-      if (live && result._tag === "Success") setJoinable(result.value);
+      if (!live) return;
+      if (result._tag === "Success") return setJoinable(result.value);
+      const error = squashAtomCommandFailure(result);
+      const reason = error instanceof Error ? error.message : "GitHub did not answer.";
+      setJoinable({
+        problem: `${reason} You can still paste a link below, or open this page again to retry.`,
+        invites: [],
+        repos: [],
+      });
     });
     return () => {
       live = false;

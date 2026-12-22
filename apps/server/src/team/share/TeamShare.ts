@@ -35,12 +35,13 @@ import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { approveMerge, workingTree } from "../mergeFixGit.ts";
 import * as TeamCombineCheck from "../TeamCombineCheck.ts";
 import * as TeamService from "../TeamService.ts";
-import { fitLeavesOut } from "./fitKeeps.ts";
+import { fitDropsLines, fitLeavesOut } from "./fitKeeps.ts";
 import { buildFitPrompt } from "./fitPrompt.ts";
 import { installTakeLatest } from "./latestBeforeTurn.ts";
 import { finished, readShareChats, type ShareChat } from "./shareChat.ts";
 import {
   addsToShared,
+  followInProjectFolder,
   holdsFit,
   isNewestShared,
   leaveFit,
@@ -57,12 +58,17 @@ import {
 import { secretsNow } from "./newSecrets.ts";
 import { type FittingRecord, openShareRecords } from "./shareRecords.ts";
 import { asShareError, checkWords, fail, lostWords, secretWords } from "./shareWords.ts";
-import { fitMessageStart, stopFitting } from "./stopFitting.ts";
+import { fitMessageStart } from "./fitRun.ts";
+import { stopFitting } from "./stopFitting.ts";
+import { moveTaskOfShare } from "./taskOfShare.ts";
 
 /** Others sharing at the same moment: start over this often before asking to try again. */
 const SHARE_TRIES = 3;
 /** A slow connection never holds a request up longer than this. */
 const TAKE_LATEST_TIMEOUT = "5 seconds";
+/** The bar has room for these; the rest is in the chat's changes. */
+const SHOWN_DROPPED = 3;
+const DROPPED_LINE_CHARS = 120;
 const NOTHING: TeamShareView = { _tag: "Nothing" };
 const RELEASE_REASON = "its work was shared";
 
@@ -89,6 +95,31 @@ const make = Effect.gen(function* () {
 
   const { chatOf, idleChat } = readShareChats({ orchestrator, git, environmentId, resolve });
 
+  /** Left alone while an AI works in it: its files must not change under it. */
+  const updateProjectFolder = ({ shell, copy }: ShareChat, commit: string) =>
+    Effect.gen(function* () {
+      const { threads: chats } = yield* orchestrator.getShellSnapshot();
+      const busy = chats.some(
+        (other) =>
+          other.projectId === shell.projectId &&
+          other.worktreePath === null &&
+          other.activeRunId !== null,
+      );
+      if (!busy) yield* followInProjectFolder(git, { ...copy, commit });
+    }).pipe(
+      Effect.catchCause((cause) =>
+        Effect.logWarning("Team share: the project folder stays behind.", { cause }),
+      ),
+    );
+
+  const moveTask = ({ context }: ShareChat, to: "done" | "in_progress") =>
+    moveTaskOfShare(teams, {
+      teamId: context.teamFile.teamId,
+      memberId: context.member.memberId,
+      thread: context.thread,
+      to,
+    });
+
   const look = (threadId: ThreadId) =>
     Effect.gen(function* () {
       const chat = yield* chatOf(threadId);
@@ -98,20 +129,39 @@ const make = Effect.gen(function* () {
       if (record?._tag === "Fitting") {
         const { others } = record;
         if (shell.activeRunId !== null || shell.latestRunId === record.runBefore) {
-          return { _tag: "Fitting", others } satisfies TeamShareView;
+          return {
+            _tag: "Fitting",
+            others,
+            ...(shell.pendingRuntimeRequest === null ? {} : { waitsForYou: true }),
+          } satisfies TeamShareView;
         }
         const { base, work, files: clashes } = record;
-        const { replaced } = yield* fitLeavesOut(git, {
+        const { replaced, lost, rest } = yield* fitLeavesOut(git, {
           folder: copy.folder,
           base,
           work,
           clashes,
         }).pipe(Effect.mapError(asShareError));
+        const dropped = yield* fitDropsLines(git, {
+          folder: copy.folder,
+          base,
+          work,
+          files: rest,
+        }).pipe(Effect.provide(files));
         return {
           _tag: "QuickLook",
           others,
           finished: finished(shell),
           ...(replaced.length === 0 ? {} : { replaced }),
+          ...(lost.length === 0 ? {} : { lost }),
+          ...(dropped.length === 0
+            ? {}
+            : {
+                dropped: dropped.slice(0, SHOWN_DROPPED).map(({ file, line }) => ({
+                  file,
+                  line: line.slice(0, DROPPED_LINE_CHARS),
+                })),
+              }),
         } satisfies TeamShareView;
       }
       if (shell.activeRunId !== null) return NOTHING;
@@ -226,7 +276,8 @@ const make = Effect.gen(function* () {
                   Effect.logWarning("Team share: the chat's files stay held.", { cause }),
                 ),
               );
-            return;
+            yield* updateProjectFolder(chat, prepared.commit);
+            return yield* moveTask(chat, "done");
           case "NotAllowed":
             return yield* fail(
               "This project does not let you change it directly. Make a pull request instead, or ask its owner for access.",
@@ -254,7 +305,7 @@ const make = Effect.gen(function* () {
     });
 
   /** Runs before the lock: a check can take minutes. */
-  const checkFitted = (threadId: ThreadId) =>
+  const checkFitted = (threadId: ThreadId, withoutLost: boolean) =>
     Effect.gen(function* () {
       const { chat, record } = yield* fitted(threadId);
       const tree = yield* workingTree(git, chat.copy.folder).pipe(Effect.provide(files));
@@ -277,7 +328,7 @@ const make = Effect.gen(function* () {
         clashes: record.files,
         tree,
       }).pipe(Effect.mapError(asShareError));
-      if (lost.length > 0) return yield* fail(lostWords(lost));
+      if (lost.length > 0 && !withoutLost) return yield* fail(lostWords(lost));
       const check = yield* combineCheck.checkResult({
         projectId: chat.shell.projectId,
         tree,
@@ -320,7 +371,8 @@ const make = Effect.gen(function* () {
       }).pipe(Effect.mapError(asShareError));
       switch (answer._tag) {
         case "Undone":
-          return yield* records.remove(threadId);
+          yield* records.remove(threadId);
+          return yield* moveTask(chat, "in_progress");
         case "OthersSharedSince":
           return yield* fail(
             "Someone shared after you, so taking this out could break their work. Ask the AI here to remove your change carefully, then share again.",
@@ -375,7 +427,7 @@ const make = Effect.gen(function* () {
       case "share":
         return lock.withPermits(1)(share(input.threadId));
       case "confirm":
-        return checkFitted(input.threadId).pipe(
+        return checkFitted(input.threadId, input.withoutLost === true).pipe(
           Effect.andThen(lock.withPermits(1)(confirm(input.threadId))),
         );
       case "stop":

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { teamRailActive, teamSetupNeedsYou } from "./teamRail";
+import type { TeamFeedTeam } from "@t3tools/contracts";
+
+import { teamRailActive, teamSetupNeedsYou, teamWaitingText } from "./teamRail";
 
 describe("teamRailActive", () => {
   it.each([
@@ -31,5 +33,32 @@ describe("teamSetupNeedsYou", () => {
       ]),
     ).toBe(2);
     expect(teamSetupNeedsYou([{ state: "ready" }, { state: "info" }])).toBe(0);
+  });
+});
+
+describe("teamWaitingText", () => {
+  const note = (noteId: string, fields: object) => ({
+    noteId,
+    from: "sara",
+    to: "me",
+    doneAt: null,
+    seenBy: [],
+    replies: [],
+    decision: null,
+    acts: [],
+    ...fields,
+  });
+  const team = (notes: ReadonlyArray<object>) =>
+    ({ me: "me", solo: false, notes }) as unknown as TeamFeedTeam;
+
+  it("counts a new note once, and a question until it is answered", () => {
+    expect(teamWaitingText(team([]))).toBeNull();
+    expect(teamWaitingText(team([note("a", {}), note("b", { to: null })]))).toBe(
+      "2 new notes for you",
+    );
+    expect(teamWaitingText(team([note("a", { seenBy: ["me"] })]))).toBeNull();
+    const question = { question: { threadId: "t" }, seenBy: ["me"] };
+    expect(teamWaitingText(team([note("q", question)]))).toBe("1 question for you");
+    expect(teamWaitingText(team([note("q", { ...question, replies: [{ by: "me" }] })]))).toBeNull();
   });
 });

@@ -192,6 +192,31 @@ it("takes, moves and reviews tasks, and answers the waiting chat", async () => {
   expect(openChat).toHaveBeenCalledWith("mesh");
 });
 
+it("changes a task's words without losing that the plan made it", async () => {
+  await using screen = await showBoard(full);
+  await userEvent.click(screen.getByRole("button", { name: 'Change "Write the README"' }));
+  await userEvent.click(page.getByRole("menuitem", { name: "Edit" }));
+  const title = screen.getByRole("textbox", { name: "Task", exact: true });
+  await expect.element(title).toHaveValue("Write the README");
+
+  await userEvent.fill(title, "x".repeat(161));
+  await expect.element(screen.getByText("1 character too long. Shorten it to save.")).toBeVisible();
+  await expect.element(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+
+  await userEvent.fill(title, "Write the guide");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await expect
+    .poll(() => taskMock.mock.calls[0]?.[0].input)
+    .toEqual({
+      _tag: "change",
+      teamId,
+      taskId: "Write the README",
+      title: "Write the guide",
+      note: "From the plan · Week 1 · 2 h",
+      ownerMemberId: ME,
+    });
+});
+
 it("offers the plan first when there are no tasks, and adds one by hand", async () => {
   await using screen = await showBoard(team({}));
   await userEvent.click(screen.getByRole("button", { name: "Plan it together" }));
