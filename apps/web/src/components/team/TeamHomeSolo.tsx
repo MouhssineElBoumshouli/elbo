@@ -4,6 +4,7 @@ import { threadHolders } from "@t3tools/client-runtime/state/teamMarkers";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, ProjectId, TeamFeedTeam } from "@t3tools/contracts";
 import { ArrowUpRightIcon, UserPlusIcon } from "lucide-react";
+import { useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { formatRelativeTimeLabel } from "~/timestampFormat";
@@ -30,6 +31,7 @@ export function SoloChats(props: {
   readonly openChat: (threadId: string) => void;
 }) {
   const { team } = props;
+  const [showAll, setShowAll] = useState(false);
   const titles = new Map(props.chats.map((entry) => [entry.chat.key, entry.chat.title]));
   // Sort priority: waiting for you -> actively running -> most recently active.
   const sorted = [...props.chats].sort((a, b) => {
@@ -39,7 +41,7 @@ export function SoloChats(props: {
     if (diff !== 0) return diff;
     return threadActivityMs(b.shell) - threadActivityMs(a.shell);
   });
-  const shown = sorted.slice(0, MAX_RECENT_CHATS);
+  const shown = showAll ? sorted : sorted.slice(0, MAX_RECENT_CHATS);
 
   if (shown.length === 0) {
     return (
@@ -133,6 +135,17 @@ export function SoloChats(props: {
           </button>
         );
       })}
+      {sorted.length > MAX_RECENT_CHATS ? (
+        <Button
+          size="xs"
+          variant="ghost-muted"
+          className="col-span-full justify-self-start"
+          aria-expanded={showAll}
+          onClick={() => setShowAll((all) => !all)}
+        >
+          {showAll ? "Show fewer" : `Show all ${sorted.length} chats`}
+        </Button>
+      ) : null}
     </div>
   );
 }

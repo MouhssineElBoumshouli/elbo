@@ -126,7 +126,9 @@ export function TaskRow(props: TaskRowProps) {
         >
           {task.title}
         </p>
-        {detail === null || done ? null : <p className="line-clamp-2 break-words">{detail}</p>}
+        {detail === null || done ? null : (
+          <p className="line-clamp-3 whitespace-pre-line break-words">{detail}</p>
+        )}
         {facts.length === 0 ? null : (
           <p className="flex items-center gap-1.5">
             {live === null ? null : (

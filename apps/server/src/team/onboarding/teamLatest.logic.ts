@@ -46,6 +46,17 @@ export function teamUpdate(commits: ReadonlyArray<IncomingCommit>) {
   return { from, text: plan ? `New plan from ${from}.` : `New team files from ${from}.` };
 }
 
+/** What Git said, on one line; its last line is only "Aborting". */
+export function gitReason(stderr: string): string {
+  const said = stderr
+    .split("\n")
+    .map((line) => line.replace(/^(?:error|fatal|hint):\s*/u, "").trim())
+    .filter((line) => line !== "" && line !== "Aborting");
+  return said.length === 0
+    ? "Git could not bring the team's files in. Try again."
+    : said.slice(0, 5).join(" ");
+}
+
 export type PullSafety =
   | { readonly safe: true }
   | { readonly safe: false; readonly reason: string; readonly files: ReadonlyArray<string> };

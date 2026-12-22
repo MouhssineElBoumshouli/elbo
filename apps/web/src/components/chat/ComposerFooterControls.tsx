@@ -19,7 +19,7 @@ import {
 } from "../../state/runtimeModeLimits";
 import { ChevronDownIcon } from "lucide-react"; // team-layer
 import { readTeamSimpleModeNow, useTeamSimpleMode } from "../team/simple/simpleMode"; // team-layer
-import { teamAccessLabel, TeamPermissionList } from "../team/simple/TeamPermissionList"; // team-layer
+import { teamAccessWords, TeamPermissionList } from "../team/simple/TeamPermissionList"; // team-layer
 
 export type RuntimeModeOption = ReturnType<typeof resolveRuntimeModeOption>;
 export const ComposerFooterModeControls = memo(function ComposerFooterModeControls(props: {
@@ -46,7 +46,9 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
     resolveRuntimeModeOption("approval-required", messages);
   const RuntimeModeIcon = runtimeModeOption.icon;
   // The chip opens the same Permissions toggle used in the model picker and the overflow menu.
-  const permissionsTooltip = gt`Permissions: ${{ mode: runtimeModeOption.label }}. ${{ description: runtimeModeOption.description }}`;
+  // team-layer: simple mode's names everywhere, so one setting never has two.
+  const modeWords = teamSimple ? teamAccessWords(runtimeModeOption.mode) : runtimeModeOption;
+  const permissionsTooltip = gt`Permissions: ${{ mode: modeWords.label }}. ${{ description: modeWords.description }}`;
   const permissionsChip = (
     <Menu
       open={open}
@@ -66,7 +68,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
                   size={size}
                   // Mirrors the model trigger's trailing pe-1 so the gaps on both sides of the chip match.
                   className="ps-1.5"
-                  aria-label={gt`Permissions: ${{ mode: runtimeModeOption.label }}`}
+                  aria-label={gt`Permissions: ${{ mode: modeWords.label }}`}
                 />
               }
             />
@@ -82,7 +84,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
             data-composer-control-label
             className={accessDisplay === "icon" ? "sr-only" : undefined}
           >
-            {teamSimple ? teamAccessLabel(runtimeModeOption.mode) : runtimeModeOption.label}
+            {modeWords.label}
           </span>
           {/* team-layer: simple mode marks the chip as a menu, so it never reads as plain text. */}
           {teamSimple && accessDisplay === "label" ? (

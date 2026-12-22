@@ -6624,8 +6624,8 @@
   "dbc0288da29ce1d4": "Searching messages…",
   "360702bf29668cf7": "Loading folders...",
   "4ed38c1a6fa4aa3a": "Host for the new repository",
-  "7c3adb711cde1998": ["Creates ", ["path"]],
-  "14bbcad4e392e8f7": ["Creates ", ["path"], " on ", ["environment"]],
+  "08299e632d0cde05": ["Folder: ", ["path"]],
+  "31ce109abf7ab9a9": ["Folder: ", ["path"], " on ", ["environment"]],
   "72aebfb2f222b3ce": ["Goes in ", ["root"], ". Type a full path for another folder."],
   "d682e53284e0651f": [
     "Goes in ",
@@ -8952,6 +8952,7 @@
     },
     " to change its settings."
   ],
+  "3a46ab0d6855490b": "There is no settings page at this address. Choose one from the list.",
   "886648d451e3a22e": "Preview is desktop-only",
   "5941315e5a7107f4": "Open T3 Code in the desktop app to use the in-app preview.",
   "ea57f4b5a0a6b25f": [

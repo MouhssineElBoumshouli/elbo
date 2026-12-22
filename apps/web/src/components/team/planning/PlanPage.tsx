@@ -2,11 +2,12 @@
 // before the plan (PlanBefore.tsx), writing and review, the plan and its decisions, and saving it.
 import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import type {
-  EnvironmentId,
-  ProjectId,
-  TeamPlanDecideInput,
-  TeamPlanRunState,
+import {
+  type EnvironmentId,
+  type ProjectId,
+  type TeamPlanDecideInput,
+  teamPlanNeedsAnswer,
+  type TeamPlanRunState,
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { ListChecksIcon } from "lucide-react";
@@ -271,6 +272,7 @@ export function PlanPage(props: {
           tellAgents={saving.tellAgents}
           onTellAgents={(tell) => void saving.setTellAgents(tell)}
           share={saving.inTeam ? saving.share : null}
+          openDecisions={(run?.view?.decisions ?? []).filter(teamPlanNeedsAnswer).length}
           onShare={(share) => void saving.setShare(share)}
           onSave={() => void saving.confirm()}
           onClose={saving.close}

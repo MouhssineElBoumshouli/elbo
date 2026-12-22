@@ -163,7 +163,7 @@ const make = Effect.gen(function* () {
     );
     if (merged.exitCode !== 0) {
       return yield* new TeamOnboardingError({
-        detail: `Nothing was changed: Git could not lay the team's files on top (${merged.stderr.trim().split("\n").at(-1) ?? ""}).`,
+        detail: `Nothing was changed: ${gitReason(merged.stderr)}`,
       });
     }
     return yield* check(projectId);

@@ -194,9 +194,12 @@ export function TeamHomePage(props: {
                   <TeamProjectPicker
                     projectId={projectId}
                     projects={realProjects}
-                    scratchProjects={envProjects.filter((entry) =>
-                      isScratchProject(entry, scratchRoot),
-                    )}
+                    scratchProjects={
+                      // Today always opens a real project when there is one.
+                      realProjects.length > 0
+                        ? []
+                        : envProjects.filter((entry) => isScratchProject(entry, scratchRoot))
+                    }
                     teams={teams}
                     onSwitch={switchProject}
                   />

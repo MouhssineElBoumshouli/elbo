@@ -292,6 +292,7 @@ import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { INVITE_MENU_LABEL } from "./team/projects/guestInvite.logic"; // team-layer
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { openUseInAnotherApp } from "./mcp/useInAnotherAppDialogStore";
+import { hasCloudPublicConfig } from "~/cloud/publicConfig"; // team-layer
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
@@ -1926,7 +1927,9 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  actionItems.push({
+  // team-layer: this build has no T3 Connect, so the window would only say it cannot help.
+  const appItems: typeof actionItems = hasCloudPublicConfig() ? actionItems : [];
+  appItems.push({
     kind: "action",
     value: "action:use-in-another-app",
     searchTerms: [

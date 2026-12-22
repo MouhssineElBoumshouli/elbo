@@ -109,7 +109,7 @@ function DecisionCard(props: {
       ) : null}
       {decision.status === "against-advice" ? (
         <p className="text-sm text-warning-foreground">
-          The plan advised {decision.advice}. Risk: {decision.risk}
+          The plan advised {decision.advice.replace(/\.$/u, "")}. Risk: {decision.risk}
         </p>
       ) : null}
 

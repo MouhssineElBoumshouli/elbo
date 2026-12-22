@@ -13,6 +13,7 @@ Mouhssine asked for every single feature to be tested, by three testers who do n
 - **Joining and making a team** give the reason when GitHub says no, instead of "Asking GitHub…" for ever.
 - **Team dot** on the left rail also for questions and new notes. A teammate's answer reaches the AI as information, never as an order.
 - **Profiles** list only their own unsent drafts; a draft that belongs to no profile yet shows in all. The error bar is solid, so the messages under it no longer show through.
+- **Second batch, things that confused.** The "@" menu puts a file named like the typed text before chats. Today says when a plan is written but not saved, shows all chats on request, and no longer offers "No project", which it could not open. The save window promises a vote only when a decision is still open. Going back to the advised option no longer reads "Chosen against advice". One permission has one name. "Get it" names the file in the way. Unknown settings addresses and `/plan` without a project say what to do. "Use Elbo in another app" is hidden, since this build cannot do it.
 - **Known limit:** a plan waiting for an answer is not marked in the side menu.
 
 ## 2026-12-22: Undo stopped halfway behind a leftover Git lock

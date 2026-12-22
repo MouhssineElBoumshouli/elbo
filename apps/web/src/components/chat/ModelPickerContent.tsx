@@ -820,7 +820,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
             ) &&
             (selectedEntry
               ? entry.instanceId === selectedEntry.instanceId
-              : filteredModels.length === 0),
+              : // team-layer: an empty Favorites tab has nothing to set up while other models exist.
+                (selectedInstanceId === "favorites" ? flatModels : filteredModels).length === 0),
         )
       : [];
 

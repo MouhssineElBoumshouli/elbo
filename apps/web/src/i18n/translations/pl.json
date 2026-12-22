@@ -7488,8 +7488,8 @@
   "dbc0288da29ce1d4": "Przeszukiwanie wiadomości…",
   "360702bf29668cf7": "Wczytywanie folderów...",
   "4ed38c1a6fa4aa3a": "Host nowego repozytorium",
-  "7c3adb711cde1998": ["Tworzy ", ["path"]],
-  "14bbcad4e392e8f7": ["Tworzy ", ["path"], " na ", ["environment"]],
+  "08299e632d0cde05": ["Folder: ", ["path"]],
+  "31ce109abf7ab9a9": ["Folder: ", ["path"], " on ", ["environment"]],
   "72aebfb2f222b3ce": ["Goes in ", ["root"], ". Type a full path for another folder."],
   "d682e53284e0651f": [
     "Goes in ",
@@ -10048,6 +10048,7 @@
     },
     " aby zmienić jego ustawienia."
   ],
+  "3a46ab0d6855490b": "There is no settings page at this address. Choose one from the list.",
   "886648d451e3a22e": "Podgląd tylko na desktopie",
   "5941315e5a7107f4": "Otwórz T3 Code w aplikacji desktopowej, aby korzystać z podglądu w aplikacji.",
   "ea57f4b5a0a6b25f": [

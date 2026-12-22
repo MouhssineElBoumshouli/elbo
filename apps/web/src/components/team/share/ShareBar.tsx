@@ -73,6 +73,7 @@ export function ShareBarView(props: {
   readonly onTellAgent: () => void;
 }) {
   const words = shareBarWords(props.view);
+  const [toldAt, setToldAt] = useState<TeamShareView | null>(null);
   if (words === null) return null;
   return (
     <section
@@ -82,10 +83,20 @@ export function ShareBarView(props: {
     >
       <div role="status" className="min-w-0 flex-1 basis-56">
         <p className="font-semibold text-foreground">{words.title}</p>
-        <p className="text-muted-foreground">{words.detail}</p>
+        <p className="text-muted-foreground">
+          {toldAt === props.view
+            ? "Write what is wrong in the message box below and send it."
+            : words.detail}
+        </p>
       </div>
       <div className="ms-auto flex items-center gap-2">
-        <ShareBarActions {...props} />
+        <ShareBarActions
+          {...props}
+          onTellAgent={() => {
+            setToldAt(props.view);
+            props.onTellAgent();
+          }}
+        />
       </div>
     </section>
   );

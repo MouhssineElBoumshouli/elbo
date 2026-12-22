@@ -336,12 +336,12 @@ export function TeamSetupRows({
                     }
                   }}
                   className={cn(
-                    "flex items-center gap-3.5 px-4 py-3.5",
+                    "flex flex-wrap items-center gap-3.5 px-4 py-3.5",
                     row.id === focusRow && "bg-primary/6 ring-2 ring-primary/30 ring-inset",
                   )}
                 >
                   <RowBadge row={row} />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-40">
                     <div className="text-sm font-semibold">{row.name}</div>
                     <div className="mt-0.5 text-sm text-muted-foreground">{row.message}</div>
                     {row.note ? (
@@ -363,7 +363,7 @@ export function TeamSetupRows({
                     <StatusPill state={row.state} />
                   ) : null}
                   {row.actions.length === 0 ? null : (
-                    <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                    <div className="ms-auto flex max-w-full flex-wrap justify-end gap-2">
                       {row.actions.map((action, index) => (
                         <Button
                           key={`${action.kind}:${action.label}`}

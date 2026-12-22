@@ -37,8 +37,8 @@ export function AboutVersionTitle() {
           render={
             <InlineButton
               tone="muted"
-              aria-label={gt`Copy version ${{ version: APP_VERSION }}`}
-              onClick={() => copyToClipboard(APP_VERSION, undefined)}
+              aria-label={gt`Copy version ${{ version: shownVersion }}`}
+              onClick={() => copyToClipboard(shownVersion, undefined)}
             >
               {shownVersion}
             </InlineButton>

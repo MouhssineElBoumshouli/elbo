@@ -146,6 +146,14 @@ describe("decision states", () => {
       ...common,
     });
     assert.deepStrictEqual([back.status, back.advice, back.risk], ["agreed", "", ""]);
+
+    const backByLongerName = answered({
+      record: flask,
+      ask: { kind: "pick", option: "Django, a Python web framework" },
+      reply: reply({ verdict: "change" }),
+      ...common,
+    });
+    assert.strictEqual(backByLongerName.status, "agreed");
   });
 
   it("the plan saves only when no decision is still open", () => {

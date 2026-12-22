@@ -30,6 +30,7 @@ const ACCESS_WORDS: Readonly<Record<RuntimeMode, { label: string; description: s
 };
 
 export const teamAccessLabel = (mode: RuntimeMode): string => ACCESS_WORDS[mode].label;
+export const teamAccessWords = (mode: RuntimeMode) => ACCESS_WORDS[mode];
 
 export function TeamPermissionList(props: {
   readonly runtimeMode: RuntimeMode;

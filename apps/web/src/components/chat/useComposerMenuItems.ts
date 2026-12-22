@@ -1,4 +1,5 @@
 import { useGT, useMessages } from "gt-react";
+import { filesFirst } from "~/components/team/simple/filesFirst"; // team-layer
 import {
   legacyThreadPullRequestKey,
   threadPullRequestKeyOf,
@@ -213,7 +214,19 @@ export function useComposerMenuItems({
   const items = ((): ComposerCommandItem[] => {
     if (!composerTrigger) return [];
     if (composerTrigger.kind === "path") {
+      // team-layer: files named like the typed text come before chats.
+      const files = filesFirst(workspaceEntries.entries, composerTrigger.query);
+      const fileItem = (entry: (typeof workspaceEntries.entries)[number]) => ({
+        id: `path:${entry.kind}:${entry.path}`,
+        type: "path" as const,
+        path: entry.path,
+        pathKind: entry.kind,
+        searchTarget: workspaceEntries.searchedTarget,
+        label: basenameOfPath(entry.path).normalize("NFC"),
+        description: entry.path.slice(0, Math.max(0, entry.path.lastIndexOf("/"))).normalize("NFC"),
+      });
       return [
+        ...files.first.map(fileItem),
         ...matchComposerThreadItems(
           {
             shells: environmentThreadShells,
@@ -251,17 +264,7 @@ export function useComposerMenuItems({
           pathKind: "directory" as const,
           searchTarget: { environmentId, cwd: gitCwd, query: composerTrigger.query.trim() },
         })),
-        ...workspaceEntries.entries.map((entry) => ({
-          id: `path:${entry.kind}:${entry.path}`,
-          type: "path" as const,
-          path: entry.path,
-          pathKind: entry.kind,
-          searchTarget: workspaceEntries.searchedTarget,
-          label: basenameOfPath(entry.path).normalize("NFC"),
-          description: entry.path
-            .slice(0, Math.max(0, entry.path.lastIndexOf("/")))
-            .normalize("NFC"),
-        })),
+        ...files.rest.map(fileItem),
       ];
     }
     if (composerTrigger.kind === "slash-command") {

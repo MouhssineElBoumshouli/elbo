@@ -143,8 +143,8 @@ export function NewProjectSummary(props: {
             <span className="truncate text-muted-foreground/85 text-xs">
               {props.name.length > 0
                 ? environment === null
-                  ? gt`Creates ${{ path: props.pathPreview }}`
-                  : gt`Creates ${{ path: props.pathPreview }} on ${{ environment }}`
+                  ? gt`Folder: ${{ path: props.pathPreview }}`
+                  : gt`Folder: ${{ path: props.pathPreview }} on ${{ environment }}`
                 : environment === null
                   ? // team-layer: says a typed path chooses the folder
                     gt`Goes in ${{ root: String(props.projectsRoot) }}. Type a full path for another folder.`

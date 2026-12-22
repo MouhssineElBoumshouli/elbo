@@ -223,4 +223,15 @@ export const Route = createFileRoute("/_chat/settings")({
     if (moved) throw redirect({ to: moved, search: true, hash: true, replace: true });
   },
   component: SettingsRouteLayout,
+  notFoundComponent: SettingsPageNotFound, // team-layer
 });
+
+function SettingsPageNotFound() {
+  return (
+    <SettingsPageContainer>
+      <p className="text-sm text-muted-foreground">
+        <T>There is no settings page at this address. Choose one from the list.</T>
+      </p>
+    </SettingsPageContainer>
+  );
+}

@@ -24,6 +24,7 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { Button } from "../../ui/button";
 import { toastManager } from "../../ui/toast";
 import { useOpenPlan } from "../planning/useOpenPlan";
+import { useUnsavedPlan } from "../planning/useUnsavedPlan";
 import { Section } from "../TeamHomeParts";
 import { TaskForm } from "./TaskForm";
 import { type TaskChat, TaskRow } from "./TaskRow";
@@ -69,6 +70,7 @@ export function TeamTaskBoard(props: {
     columns.filter((column) => column.status === status && column.tasks.length > 0),
   );
   const empty = shownColumns.length === 0;
+  const planWaits = useUnsavedPlan(environmentId, projectId);
 
   const start = async (task: TeamTask) => {
     const opened = await newThread(
@@ -90,11 +92,13 @@ export function TeamTaskBoard(props: {
       variant={empty ? "default" : "ghost"}
       onClick={() => void openPlan(environmentId, projectId)}
     >
-      {boardHasPlan(team)
-        ? "Plan the next part"
-        : team.solo
-          ? "Plan the project"
-          : "Plan it together"}
+      {planWaits
+        ? "Open your unsaved plan"
+        : boardHasPlan(team)
+          ? "Plan the next part"
+          : team.solo
+            ? "Plan the project"
+            : "Plan it together"}
     </Button>
   );
 
@@ -120,11 +124,15 @@ export function TeamTaskBoard(props: {
       ) : null}
       {empty ? (
         <div className="flex flex-col items-start gap-2 text-xs" data-team-board="empty">
-          <p className="text-sm font-medium">Start with a plan</p>
+          <p className="text-sm font-medium">
+            {planWaits ? "Your plan is not saved yet" : "Start with a plan"}
+          </p>
           <p className="max-w-prose leading-relaxed text-muted-foreground">
-            {team.solo
-              ? "Say what you want to make in your own words, then answer a few questions, one at a time. The AI makes the technical choices and a second check looks for mistakes. It starts with a small version you can open and try; the rest becomes the tasks here."
-              : "One person says what you want to make in their own words, then answers a few questions, one at a time. The AI makes the technical choices and a second check looks for mistakes. It starts with a small version you can open and try. Once that runs, everyone has a task here, split so two people do not work in the same place at the same time."}
+            {planWaits
+              ? "Its tasks appear here once you look it over and save it."
+              : team.solo
+                ? "Say what you want to make in your own words, then answer a few questions, one at a time. The AI makes the technical choices and a second check looks for mistakes. It starts with a small version you can open and try; the rest becomes the tasks here."
+                : "One person says what you want to make in their own words, then answers a few questions, one at a time. The AI makes the technical choices and a second check looks for mistakes. It starts with a small version you can open and try. Once that runs, everyone has a task here, split so two people do not work in the same place at the same time."}
           </p>
           {planButton}
         </div>

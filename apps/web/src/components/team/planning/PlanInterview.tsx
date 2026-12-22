@@ -48,6 +48,12 @@ export function PlanInterview(props: {
               </Button>
             </li>
           ))}
+          {answered.length > 1 ? (
+            <li className="text-xs text-muted-foreground">
+              Each question builds on the answers before it, so changing one asks the later ones
+              again.
+            </li>
+          ) : null}
         </ul>
       ) : null}
 

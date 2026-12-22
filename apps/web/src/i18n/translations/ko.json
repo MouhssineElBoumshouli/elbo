@@ -6295,8 +6295,8 @@
   "dbc0288da29ce1d4": "메시지를 검색하는 중…",
   "360702bf29668cf7": "폴더를 불러오는 중...",
   "4ed38c1a6fa4aa3a": "새 저장소의 호스트",
-  "7c3adb711cde1998": [["path"], " 생성"],
-  "14bbcad4e392e8f7": [["environment"], "에 ", ["path"], " 생성"],
+  "08299e632d0cde05": ["Folder: ", ["path"]],
+  "31ce109abf7ab9a9": ["Folder: ", ["path"], " on ", ["environment"]],
   "72aebfb2f222b3ce": ["Goes in ", ["root"], ". Type a full path for another folder."],
   "d682e53284e0651f": [
     "Goes in ",
@@ -8511,6 +8511,7 @@
     },
     "을(를) 다시 연결하세요."
   ],
+  "3a46ab0d6855490b": "There is no settings page at this address. Choose one from the list.",
   "886648d451e3a22e": "미리 보기는 데스크톱 전용입니다",
   "5941315e5a7107f4": "앱 내 미리 보기를 사용하려면 데스크톱 앱에서 T3 Code를 여세요.",
   "ea57f4b5a0a6b25f": [

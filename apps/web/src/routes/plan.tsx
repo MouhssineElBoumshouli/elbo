@@ -1,8 +1,10 @@
 // team-layer: planning a project (team/PLANNING_FEATURE_PLAN.md slice 4).
 import { EnvironmentId, ProjectId } from "@t3tools/contracts";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
 import { PlanPage } from "../components/team/planning/PlanPage";
+import { Button } from "../components/ui/button";
+import { SidebarInset } from "../components/ui/sidebar";
 
 export interface PlanSearch {
   readonly environmentId?: EnvironmentId;
@@ -42,9 +44,16 @@ function PlanRouteView() {
   const search = Route.useSearch();
   if (search.environmentId === undefined || search.projectId === undefined) {
     return (
-      <p className="p-6 text-sm text-muted-foreground">
-        Open a project first, then choose Plan the next part.
-      </p>
+      <SidebarInset className="h-dvh min-h-0 items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <p className="text-sm text-muted-foreground">
+            Choose the project you want to plan first.
+          </p>
+          <Button size="compact" render={<Link to="/team" />}>
+            Choose a project
+          </Button>
+        </div>
+      </SidebarInset>
     );
   }
   return (

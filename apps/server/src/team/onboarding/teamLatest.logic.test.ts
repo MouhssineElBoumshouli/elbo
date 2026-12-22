@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 
-import { parseIncoming, pullSafety, teamUpdate } from "./teamLatest.logic.ts";
+import { gitReason, parseIncoming, pullSafety, teamUpdate } from "./teamLatest.logic.ts";
 
 const log = [
   "\x1eMouhssine\x1fPlan: Saved pins\n.team/plan.md\n.team/decisions/0002-release.md\nAGENTS.md\n",
@@ -49,5 +49,16 @@ describe("Get the latest", () => {
       diverged.safe ? "" : diverged.reason,
       /2 saved versions that GitHub doesn't have/u,
     );
+  });
+});
+
+describe("gitReason", () => {
+  it("names the file in the way instead of only 'Aborting'", () => {
+    const said = gitReason(
+      "error: Your local changes to the following files would be overwritten by merge:\n\tapp.js\nPlease commit your changes or stash them before you merge.\nAborting\n",
+    );
+    assert.include(said, "app.js");
+    assert.notInclude(said, "Aborting");
+    assert.include(gitReason(""), "Try again");
   });
 });

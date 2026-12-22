@@ -34,6 +34,8 @@ export function PlanSaveDialog(props: {
   readonly onTellAgents: (tell: boolean) => void;
   /** Team projects: share for votes instead of deciding alone. */
   readonly share: boolean | null;
+  /** Decisions nobody settled yet: only those are voted on. */
+  readonly openDecisions: number;
   readonly onShare: (share: boolean) => void;
   readonly onSave: () => void;
   readonly onClose: () => void;
@@ -152,8 +154,9 @@ export function PlanSaveDialog(props: {
                   disabled={props.saving}
                   onCheckedChange={props.onShare}
                 />
-                Share with the team: everyone votes on each decision, and its rule is written once
-                you decide
+                {props.openDecisions === 0
+                  ? "Share with the team: everyone gets the plan, its decisions and its tasks"
+                  : "Share with the team: everyone can vote on the decisions still open, and you decide"}
               </label>
             )}
             {preview.share === null ? null : preview.share.blocked !== null ? (

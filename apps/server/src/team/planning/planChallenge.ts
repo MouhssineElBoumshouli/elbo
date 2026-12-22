@@ -182,7 +182,7 @@ export function answered(input: {
     };
   }
   const advice = record.advice || record.decision.picked;
-  const backToAdvice = ask.option === advice;
+  const backToAdvice = sameOption(ask.option, advice);
   return {
     ...record,
     decision: { ...decision, picked: ask.option, options: options(ask.option) },
