@@ -5,6 +5,7 @@ import * as Effect from "effect/Effect";
 
 import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { QUIET_GIT_ENV } from "../quietGit.ts";
+import { keysInHistory, keysNow } from "./keysInFiles.ts";
 import { ShareGitError } from "./shareGitError.ts";
 import { secretFiles } from "./shareRules.ts";
 
@@ -33,8 +34,9 @@ export const secretsNow = (git: GitVcsDriver.GitVcsDriver["Service"], input: Sin
     const unsaved = yield* read(["ls-files", "--others", "--exclude-standard", "-z"]);
     // Saved by an agent already, or added with `git add`, and still in the folder.
     const tracked = yield* read(["diff", ...LIST, "--merge-base", input.base]);
+    const withKeys = yield* keysNow(git, input);
     const found = secretFiles([...new Set([...unsaved, ...tracked])]);
-    if (found.length === 0) return found;
+    if (found.length === 0) return withKeys;
     const shared = new Set(
       yield* read([
         "--literal-pathspecs",
@@ -47,7 +49,7 @@ export const secretsNow = (git: GitVcsDriver.GitVcsDriver["Service"], input: Sin
         ...found,
       ]),
     );
-    return found.filter((path) => !shared.has(path));
+    return [...new Set([...found.filter((path) => !shared.has(path)), ...withKeys])];
   });
 
 /** Whether one of the chat's saved versions holds a new secret, also one deleted since. */
@@ -58,4 +60,5 @@ export const secretsInHistory = (git: GitVcsDriver.GitVcsDriver["Service"], inpu
   )(["log", "--format=", "--diff-merges=combined", ...LIST, `${input.base}..HEAD`]).pipe(
     // `-z` leaves the line break after each version on the first name.
     Effect.map((paths) => secretFiles(paths.map((path) => path.trimStart())).length > 0),
+    Effect.flatMap((found) => (found ? Effect.succeed(true) : keysInHistory(git, input))),
   );

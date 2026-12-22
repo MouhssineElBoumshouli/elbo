@@ -344,6 +344,7 @@ import * as AgentSessionImporter from "./project/AgentSessionImporter.ts";
 import * as UsageLimitSources from "./usage/UsageLimitSources.ts";
 import { requestUrl } from "./requestUrl.ts";
 import * as TeamFeed from "./team/TeamFeed.ts"; // team-layer
+import { projectErrorWords } from "./team/projects/projectErrorWords.ts"; // team-layer
 import * as TeamChoices from "./team/TeamChoices.ts"; // team-layer
 import * as TeamQuestions from "./team/TeamQuestions.ts"; // team-layer
 import { elboProjectsRoot } from "./team/newProjectFolder.ts"; // team-layer
@@ -4055,10 +4056,7 @@ export const layerWsRpc = (
               (cause) =>
                 new ProjectMutationError({
                   commandId: mutation.commandId,
-                  message:
-                    cause._tag === "ProjectNotEmptyError" || cause._tag === "ProjectInvalidError"
-                      ? cause.message
-                      : "Failed to mutate project.",
+                  message: projectErrorWords(cause), // team-layer
                   cause,
                 }),
             ),

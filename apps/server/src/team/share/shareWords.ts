@@ -7,7 +7,7 @@ export const asShareError = (error: { readonly detail: string }) =>
   new TeamShareError({ detail: error.detail });
 
 export const secretWords = (files: ReadonlyArray<string>) =>
-  `Not shared: ${files.slice(0, 3).join(", ")} may hold passwords or keys. Ask the AI to keep ${files.length === 1 ? "it" : "them"} out of the project, then share again.`;
+  `Not shared: ${files.slice(0, 3).join(", ")} may hold passwords or keys. Ask the AI to take the secret out of the project, then share again.`;
 
 export const lostWords = (files: ReadonlyArray<string>) =>
   `Not shared: what others changed in ${files.slice(0, 3).join(", ")} is missing from the combined version. Ask the AI to put it back, then share again.`;

@@ -29,6 +29,11 @@ function modelMentionsAsSlugs(value: string): string {
   return result + value.slice(cursor);
 }
 
+/** team-layer: a title is plain text, so "make it **big**" loses the marks and keeps the words. */
+function withoutEmphasis(value: string): string {
+  return value.replace(/(\*\*|`)(?=\S)([^*`\n]+?)\1/gu, "$2");
+}
+
 function attachedImagesTitle(count: number, resolve: M): string {
   return count === 1 ? resolve(msg("Attached image")) : resolve(msg("Attached images"));
 }
@@ -43,8 +48,9 @@ export function threadTitleTextFromPrompt(value: string, resolve: M = mFallback)
     return reference.label;
   });
   return (
-    normalizeTitleSeed(modelMentionsAsSlugs(composerFileLinksToPlainText(prose))) ||
-    (imageIds.size > 0 ? attachedImagesTitle(imageIds.size, resolve) : "")
+    normalizeTitleSeed(
+      withoutEmphasis(modelMentionsAsSlugs(composerFileLinksToPlainText(prose))), // team-layer
+    ) || (imageIds.size > 0 ? attachedImagesTitle(imageIds.size, resolve) : "")
   );
 }
 

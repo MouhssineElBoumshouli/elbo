@@ -200,6 +200,26 @@ describe("shareGit", () => {
       }),
     );
 
+    it.effect("never sends a key typed inside an ordinary file, but leaves old ones alone", () =>
+      Effect.gen(function* () {
+        const { me, yassin } = yield* twoPeople;
+        // Put together here, so no scanner takes this test for a leak.
+        const key = ["ghp", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"].join("_");
+        writeFile(me, "app.js", `const token = "${key}";\n`);
+        assert.deepEqual(yield* prepare(me), { _tag: "Secrets", files: ["app.js"] });
+        writeFile(me, "app.js", "const token = process.env.TOKEN;\n");
+        assert.equal((yield* prepare(me))._tag, "Ready");
+
+        // A key that is in the project already, brought by someone else, is not this chat's.
+        writeFile(yassin, "old.js", `const token = "${key}";\n`);
+        commitAll(yassin, "old key");
+        git(yassin, "push", "--quiet", "origin", "HEAD:main");
+        git(me, "fetch", "--quiet", "origin");
+        writeFile(me, "style.css", "body { color: green }\n");
+        assert.notEqual((yield* prepare(me))._tag, "Secrets");
+      }),
+    );
+
     it.effect("never sends a password file, saved or not", () =>
       Effect.gen(function* () {
         const { me, yassin, sharedTip } = yield* twoPeople;
