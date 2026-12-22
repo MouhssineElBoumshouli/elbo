@@ -25,6 +25,12 @@ it("lets the chat opened longest ago go when the list is full", () => {
   expect(keys(list)).toEqual(["c0", ...names.slice(2), "new"]);
 });
 
+it("lets a chat that is gone leave before one still in use", () => {
+  const names = Array.from({ length: MAX_OPEN_CHATS }, (_, index) => `c${index}`);
+  const list = openChat(opened(...names), "new", (key) => key === "c3" || key === "c4");
+  expect(keys(list)).toEqual(["c0", "c1", "c2", ...names.slice(4), "new"]);
+});
+
 it("closes a chat", () => {
   expect(keys(closeChat(opened("a", "b"), "a"))).toEqual(["b"]);
 });

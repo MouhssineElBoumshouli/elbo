@@ -54,9 +54,10 @@ import {
   undoShare,
   unsharedFiles,
 } from "./shareGit.ts";
+import { secretsNow } from "./newSecrets.ts";
 import { type FittingRecord, openShareRecords } from "./shareRecords.ts";
 import { asShareError, checkWords, fail, lostWords, secretWords } from "./shareWords.ts";
-import { stopFitting } from "./stopFitting.ts";
+import { fitMessageStart, stopFitting } from "./stopFitting.ts";
 
 /** Others sharing at the same moment: start over this often before asking to try again. */
 const SHARE_TRIES = 3;
@@ -154,7 +155,7 @@ const make = Effect.gen(function* () {
         shared: since.shared,
         check,
       });
-      const key = `team-share:${shell.id}:${DateTime.toEpochMillis(yield* DateTime.now)}`;
+      const key = `${fitMessageStart(shell.id)}${DateTime.toEpochMillis(yield* DateTime.now)}`;
       yield* startFit(git, { folder: copy.folder, base, work, kind }).pipe(
         Effect.andThen(
           threads.dispatch({
@@ -291,6 +292,9 @@ const make = Effect.gen(function* () {
       const { chat, record } = yield* fitted(threadId);
       // Not waiting any more when the AI committed it itself; sharing then finds what is there.
       if ((yield* mergingWith(git, chat.copy.folder)) !== undefined) {
+        // Before it is saved: a saved version would bring the file along even after it is deleted.
+        const secrets = yield* secretsNow(git, { folder: chat.copy.folder, base: record.base });
+        if (secrets.length > 0) return yield* fail(secretWords(secrets));
         yield* approveMerge(git, {
           folder: chat.copy.folder,
           message: "Combine with the shared project",

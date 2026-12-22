@@ -95,7 +95,7 @@ export function MakeTeamProject(props: {
         toastManager.add({
           type: "success",
           title: `Team "${result.value.teamName}" is ready`,
-          description: "Invite your teammates from Team home.",
+          description: "Invite your teammates from the Team page.",
         });
       }
     } catch (error) {

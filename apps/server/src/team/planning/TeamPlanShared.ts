@@ -195,7 +195,7 @@ const make = Effect.gen(function* () {
       const fileName = findPlanDecisionFile(existing, note.decision);
       if (fileName === undefined) {
         return yield* fail(
-          `Decision ${note.decision.number}'s file is not in this folder yet: click Get it on Team home first.`,
+          `Decision ${note.decision.number}'s file is not in this folder yet: click Get it on the Team page first.`,
         );
       }
       const file = path.join(folder, fileName);
@@ -368,7 +368,7 @@ const make = Effect.gen(function* () {
       Effect.provide(fileContext),
       Effect.mapError(() =>
         fail(
-          `Get the plan first: click Get it on Team home (${PLAN_DATA_FILE} is not in this folder yet).`,
+          `Get the plan first: click Get it on the Team page (${PLAN_DATA_FILE} is not in this folder yet).`,
         ),
       ),
     );

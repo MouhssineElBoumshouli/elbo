@@ -5,10 +5,10 @@ import * as Effect from "effect/Effect";
 
 import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { QUIET_GIT_ENV } from "../quietGit.ts";
-import { ShareGitError } from "./shareGit.ts";
+import { ShareGitError } from "./shareGitError.ts";
 
 interface LeftOut {
-  /** Changed only by others, and gone from the combined version: never right. */
+  /** What others did there is gone, or the whole file is: never right. */
   readonly lost: ReadonlyArray<string>;
   /** Changed by both, and only this chat's version is there: the person decides. */
   readonly replaced: ReadonlyArray<string>;
@@ -20,15 +20,21 @@ function leftOut(input: {
   /** Where the shared version differs from this chat's: elsewhere both already had the same. */
   readonly sharedDiffers: ReadonlyArray<string>;
   readonly changedSince: ReadonlyArray<string>;
+  /** Files of the shared version that the combined one no longer has, and this chat did not delete itself. */
+  readonly deleted: ReadonlyArray<string>;
   readonly clashes: ReadonlyArray<string>;
 }): LeftOut {
   const differs = new Set(input.sharedDiffers);
   const since = new Set(input.changedSince);
   const clashes = new Set(input.clashes);
   const missing = input.changedByOthers.filter((file) => differs.has(file) && !since.has(file));
+  const deleted = new Set(input.deleted);
   return {
-    lost: missing.filter((file) => !clashes.has(file)),
-    replaced: missing.filter((file) => clashes.has(file)),
+    // Without a clash Git had both changes in; only the AI can have taken theirs out again.
+    lost: input.changedByOthers.filter(
+      (file) => deleted.has(file) || (missing.includes(file) && !clashes.has(file)),
+    ),
+    replaced: missing.filter((file) => clashes.has(file) && !deleted.has(file)),
   };
 }
 
@@ -58,9 +64,15 @@ export const fitLeavesOut = (
           () => new ShareGitError({ detail: "The combined version could not be compared." }),
         ),
       );
+  const now = input.tree === undefined ? [] : [input.tree];
+  const deletedNow = files(["--diff-filter=D", base, ...now]);
+  const deletedByMe = files(["--diff-filter=D", `${base}...${work}`]);
   return Effect.all({
+    deleted: Effect.zipWith(deletedNow, deletedByMe, (gone, mine) =>
+      gone.filter((file) => !mine.includes(file)),
+    ),
     changedByOthers: files([`${work}...${base}`]),
     sharedDiffers: files([work, base]),
-    changedSince: files(input.tree === undefined ? [work] : [work, input.tree]),
+    changedSince: files([work, ...now]),
   }).pipe(Effect.map((changes) => leftOut({ ...changes, clashes: input.clashes })));
 };

@@ -23,6 +23,7 @@ import {
   threadKeyOf,
   waitingByProfile,
 } from "./profiles.logic";
+import { isPutAway } from "./openChats.logic";
 import { noteChatOpened, takeStaysInProfile } from "./openChatsStore";
 import { changeProfiles, startedFromFolder } from "./profileStore";
 
@@ -59,7 +60,10 @@ export function useSidebarProfiles(input: {
         : known.find((thread) => threadKeyOf(thread) === routeThreadKey);
     if (opened) {
       followedChat = routeThreadKey;
-      noteChatOpened(threadKeyOf(opened));
+      const here = new Set(
+        known.filter((thread) => !isPutAway(thread)).map((thread) => threadKeyOf(thread)),
+      );
+      noteChatOpened(threadKeyOf(opened), (key) => !here.has(key));
     }
     if (appeared.length === 0 && !opened) return;
     const follows = opened !== undefined && !takeStaysInProfile(routeThreadKey);

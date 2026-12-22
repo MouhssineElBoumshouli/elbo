@@ -19,7 +19,7 @@ import { Button } from "../../ui/button";
 import { attentionReason } from "../rail/attention";
 import { ProfileIcon } from "./profileLook";
 import { profileById, profileIdOf, threadKeyOf } from "./profiles.logic";
-import { neighbourChat } from "./openChats.logic";
+import { isPutAway, neighbourChat } from "./openChats.logic";
 import { closeOpenChat, stayInProfileFor, useOpenChats } from "./openChatsStore";
 import type { SidebarProfilesView } from "./useSidebarProfiles";
 
@@ -121,8 +121,7 @@ export function OpenChats(props: {
   const byKey = new Map(view.roots.map((thread) => [threadKeyOf(thread), thread]));
   const chats = list.flatMap(({ key }) => {
     const thread = byKey.get(key);
-    const finished = thread?.archivedAt != null || thread?.settledOverride === "settled";
-    return thread === undefined || (finished && key !== routeThreadKey) ? [] : [thread];
+    return thread === undefined || (isPutAway(thread) && key !== routeThreadKey) ? [] : [thread];
   });
   const shown = view.on && chats.length > 1;
 

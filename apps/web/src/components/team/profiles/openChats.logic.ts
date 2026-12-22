@@ -10,16 +10,28 @@ export interface OpenChat {
 
 export const MAX_OPEN_CHATS = 6;
 
-export function openChat(list: ReadonlyArray<OpenChat>, key: string): ReadonlyArray<OpenChat> {
+/** `isGone` tells a chat that was deleted, archived or finished: it leaves before any other. */
+export function openChat(
+  list: ReadonlyArray<OpenChat>,
+  key: string,
+  isGone: (key: string) => boolean = () => false,
+): ReadonlyArray<OpenChat> {
   const last = Math.max(0, ...list.map((entry) => entry.used));
   const known = list.find((entry) => entry.key === key);
   if (known !== undefined && known.used === last) return list;
   const opened = { key, used: last + 1 };
   if (known !== undefined) return list.map((entry) => (entry.key === key ? opened : entry));
-  const oldest = Math.min(...list.map((entry) => entry.used));
-  const kept = list.length < MAX_OPEN_CHATS ? list : list.filter((entry) => entry.used !== oldest);
-  return [...kept, opened];
+  if (list.length < MAX_OPEN_CHATS) return [...list, opened];
+  const gone = list.filter((entry) => isGone(entry.key));
+  const leaves = Math.min(...(gone.length > 0 ? gone : list).map((entry) => entry.used));
+  return [...list.filter((entry) => entry.used !== leaves), opened];
 }
+
+/** A chat the person put away; it stays on the list only while it is the one on screen. */
+export const isPutAway = (chat: {
+  readonly archivedAt?: unknown;
+  readonly settledOverride?: string | null;
+}) => chat.archivedAt != null || chat.settledOverride === "settled";
 
 export const closeChat = (list: ReadonlyArray<OpenChat>, key: string): ReadonlyArray<OpenChat> =>
   list.filter((entry) => entry.key !== key);

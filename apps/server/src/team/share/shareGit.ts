@@ -9,21 +9,18 @@
 // Each step reads what is there before acting: a share that stopped halfway is finished, not
 // repeated, by the next one.
 import * as Effect from "effect/Effect";
-import * as Schema from "effect/Schema";
 
 import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { fetchIntoHiddenRef, mergeTree } from "../mergeTree.ts";
 import { QUIET_GIT_ENV } from "../quietGit.ts";
 import { sharedVersionRef } from "./sharedBranch.ts";
-import { type PushAnswer, readPush, secretFiles } from "./shareRules.ts";
+import { secretsInHistory, secretsNow } from "./newSecrets.ts";
+import { ShareGitError } from "./shareGitError.ts";
+import { type PushAnswer, readPush } from "./shareRules.ts";
 
 const GIT_TIMEOUT_MS = 120_000;
 
 type Git = GitVcsDriver.GitVcsDriver["Service"];
-
-export class ShareGitError extends Schema.TaggedError<ShareGitError>()("ShareGitError", {
-  detail: Schema.String,
-}) {}
 
 export interface ShareCopy {
   /** The chat's own worktree. */
@@ -127,31 +124,7 @@ export const prepareShare = Effect.fn("TeamShare.prepare")(function* (
     });
   }
   const base = yield* fetchShared(git, input);
-  const unsaved = yield* must(
-    ["ls-files", "--others", "--exclude-standard", "-z"],
-    "The chat's new files could not be read.",
-  );
-  // Files an agent already committed in this chat, too.
-  const saved = yield* run([
-    "diff",
-    "--name-only",
-    "--no-renames",
-    "--diff-filter=A",
-    "-z",
-    `${base}...HEAD`,
-  ]);
-  // Added with `git add` but not saved yet: in neither list above.
-  const staged = yield* run([
-    "diff",
-    "--cached",
-    "--name-only",
-    "--no-renames",
-    "--diff-filter=A",
-    "-z",
-  ]);
-  const files = secretFiles(
-    `${unsaved}\0${saved.stdout}\0${staged.stdout}`.split("\0").filter((path) => path.length > 0),
-  );
+  const files = yield* secretsNow(git, { folder: input.folder, base });
   if (files.length > 0) return { _tag: "Secrets", files } satisfies PreparedShare;
 
   const status = yield* must(["status", "--porcelain"], "The chat's changes could not be read.");
@@ -184,8 +157,11 @@ export const prepareShare = Effect.fn("TeamShare.prepare")(function* (
     );
     return { _tag: "NothingToShare" } satisfies PreparedShare;
   }
+  const saved = (yield* secretsInHistory(git, { folder: input.folder, base }))
+    ? yield* withoutHistory(git, { folder: input.folder, base, message: input.message })
+    : work;
   const commit = yield* must(
-    ["commit-tree", merged.tree, "-p", base, "-p", work, "-m", input.message],
+    ["commit-tree", merged.tree, "-p", base, "-p", saved, "-m", input.message],
     "The share could not be prepared.",
   );
   return {
@@ -198,17 +174,34 @@ export const prepareShare = Effect.fn("TeamShare.prepare")(function* (
   } satisfies PreparedShare;
 });
 
+/** The chat's work as one version, without the ones before it: one of those holds a secret. */
+const withoutHistory = (
+  git: Git,
+  input: Omit<ShareCopy, "branch"> & { readonly base: string; readonly message: string },
+) =>
+  Effect.gen(function* () {
+    const { must } = steps(git, input.folder);
+    const detail = "The share could not be prepared.";
+    const from = yield* must(["merge-base", input.base, "HEAD"], detail);
+    return yield* must(["commit-tree", "HEAD^{tree}", "-p", from, "-m", input.message], detail);
+  });
+
 /** Puts a prepared share into the shared project, then moves the chat's copy onto it. */
 export const publishShare = Effect.fn("TeamShare.publish")(function* (
   git: Git,
-  input: ShareCopy & { readonly share: Pick<ReadyShare, "commit"> },
+  input: ShareCopy & { readonly share: Pick<ReadyShare, "commit" | "work"> },
 ) {
-  const { run, push } = steps(git, input.folder);
+  const { run, push, isAncestor } = steps(git, input.folder);
   const answer = yield* push(input.share.commit, input.branch);
   if (answer._tag === "Pushed") {
     yield* run(["update-ref", sharedVersionRef(input.branch), input.share.commit]);
-    // Refused when the chat edited one of these files meanwhile: the next share brings it along.
-    yield* run(["merge", "--ff-only", "--quiet", input.share.commit]);
+    // Both are refused when the chat edited one of these files meanwhile: the next share brings it.
+    const follows = yield* isAncestor(input.share.work, input.share.commit);
+    yield* run(
+      follows
+        ? ["merge", "--ff-only", "--quiet", input.share.commit]
+        : ["reset", "--keep", "--quiet", input.share.commit],
+    );
   }
   return answer;
 });

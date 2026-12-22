@@ -2844,3 +2844,13 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* team-layer: a notice sits above the message box, never on its Send button. */
+@supports (bottom: anchor(top)) {
+  [data-chat-composer-stack="true"] {
+    anchor-name: --message-box;
+  }
+  [data-slot="toast-viewport"][data-position*="bottom"] {
+    bottom: calc(anchor(--message-box top, --spacing(6)) + --spacing(2));
+  }
+}

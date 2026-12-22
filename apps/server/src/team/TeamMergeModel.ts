@@ -204,7 +204,7 @@ export function clashLine(input: {
   const clashes = input.pairs
     .map((pair) => `${otherSideOf(pair, input.threadId, input.nameOf)} in ${where(pair)}`)
     .join("; and with ");
-  return `<team_merge>Merge check: this chat's work clashes with ${clashes}. Tell the user; they can choose "Fix it" on ${input.solo ? "Today" : "Team home"}.</team_merge>`;
+  return `<team_merge>Merge check: this chat's work clashes with ${clashes}. Tell the user; they can choose "Fix it" on ${input.solo ? "Today" : "the Team page"}.</team_merge>`;
 }
 
 /** Combined checks are kept by their two commits, either way round. */

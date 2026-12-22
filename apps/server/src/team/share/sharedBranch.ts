@@ -10,10 +10,15 @@ export const SHARED_VERSION_REFS = "refs/t3-team/base/";
 /** Where the newest shared version is kept locally; the person's own remote branches stay as they were. */
 export const sharedVersionRef = (branch: string) => `${SHARED_VERSION_REFS}${branch}`;
 
-/**
- * `origin`'s default branch; undefined without a remote. A folder that was not cloned does not
- * know the default: then the usual names that exist there, `main` first.
- */
+const ORIGIN_BRANCHES = "refs/remotes/origin/";
+const USUAL_NAMES = ["main", "master", "trunk", "develop"];
+
+/** The default branch by its name, for a folder that was not cloned and so does not know it. */
+export const likelyDefault = (branches: ReadonlyArray<string>) =>
+  USUAL_NAMES.find((name) => branches.includes(name)) ??
+  (branches.length === 1 ? branches[0]! : "main");
+
+/** `origin`'s default branch; undefined without a remote. */
 export const sharedBranch = (git: GitVcsDriver.GitVcsDriver["Service"], cwd: string) =>
   Effect.gen(function* () {
     const run = (args: ReadonlyArray<string>) =>
@@ -22,9 +27,6 @@ export const sharedBranch = (git: GitVcsDriver.GitVcsDriver["Service"], cwd: str
     const head = yield* run(["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
     const name = head.stdout.trim();
     if (head.exitCode === 0 && name.startsWith("origin/")) return name.slice("origin/".length);
-    for (const usual of ["main", "master"]) {
-      const ref = `refs/remotes/origin/${usual}`;
-      if ((yield* run(["rev-parse", "--verify", "--quiet", ref])).exitCode === 0) return usual;
-    }
-    return "main";
+    const known = yield* run(["for-each-ref", "--format=%(refname:lstrip=3)", ORIGIN_BRANCHES]);
+    return likelyDefault(known.stdout.split("\n").filter((branch) => branch !== ""));
   });

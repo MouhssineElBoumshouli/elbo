@@ -145,6 +145,9 @@ const make = Effect.gen(function* () {
 
   yield* forkParked(
     reconcile("start").pipe(
+      // Until it worked once: open invites from before the restart need it, and so does closing them.
+      Effect.tapCause((cause) => Effect.logWarning("guest Funnel check failed", { cause })),
+      Effect.retry(Schedule.spaced(RECONCILE_INTERVAL)),
       Effect.andThen(
         reconcile("running").pipe(
           Effect.catchCause((cause) => Effect.logWarning("guest Funnel check failed", { cause })),

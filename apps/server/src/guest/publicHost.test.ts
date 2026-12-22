@@ -8,6 +8,7 @@ import * as TestClock from "effect/testing/TestClock";
 import { HttpServer } from "effect/http";
 import * as NetAddress from "effect/net/NetAddress";
 import { ChildProcessSpawner } from "effect/process";
+import * as SqlClient from "effect/sql/SqlClient";
 
 import { CloudManagedEndpointRuntime } from "../cloud/ManagedEndpointRuntime.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
@@ -19,11 +20,30 @@ const READY_STATUS = JSON.stringify({
   Self: { DNSName: "laptop.tail1234.ts.net.", CapMap: { https: null, funnel: null } },
 });
 
+const storeInvite = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  const payload = JSON.stringify({
+    guestShare: {
+      id: "g1",
+      host: "laptop.tail1234.ts.net:8443",
+      expiresAt: "2099-01-01T00:00:00Z",
+    },
+  });
+  yield* sql`
+    INSERT INTO orchestration_v2_projection_threads
+      (thread_id, project_id, title, default_provider, runtime_mode, interaction_mode,
+       created_at, updated_at, payload_json)
+    VALUES ('t1', 'p1', 'Chat', 'codex', 'full-access', 'default', '', '', ${payload})
+  `;
+});
+
 // A fake `tailscale`: never the real CLI, so no test can publish anything.
 function testLayer(input: {
   readonly status: string;
   readonly connectHostname?: string;
   readonly failsAt?: number;
+  /** An invite from before a restart, still open. */
+  readonly openInvite?: boolean;
 }) {
   const calls: Array<ReadonlyArray<string>> = [];
   const spawner = ChildProcessSpawner.make((command) => {
@@ -68,7 +88,9 @@ function testLayer(input: {
             },
       ),
     }),
-    SqlitePersistence.layerMemory,
+    (input.openInvite === true ? Layer.effectDiscard(storeInvite) : Layer.empty).pipe(
+      Layer.provideMerge(SqlitePersistence.layerMemory),
+    ),
   );
   return { calls, layer: layer.pipe(Layer.provide(dependencies)) };
 }
@@ -149,6 +171,19 @@ it.effect("a half-finished start is taken down, and the next invite starts it ag
     const before = calls.length;
     assert.equal(yield* publicHost.ensure, "laptop.tail1234.ts.net:8443");
     assert.equal(funnelCalls(calls.slice(before)).length, 6);
+  }).pipe(Effect.provide(layer));
+});
+
+it.effect("an open invite works again after a restart whose first try failed", () => {
+  const { calls, layer } = testLayer({ status: READY_STATUS, failsAt: 2, openInvite: true });
+  return Effect.gen(function* () {
+    const publicHost = yield* GuestPublicHost;
+    yield* TestClock.adjust("1 second");
+    assert.isAbove(funnelCalls(calls).length, 0);
+    const before = calls.length;
+    yield* TestClock.adjust("30 seconds");
+    assert.isTrue(calls.slice(before).some((args) => args.includes("--set-path=/guest")));
+    assert.isTrue(yield* publicHost.serves("laptop.tail1234.ts.net:8443"));
   }).pipe(Effect.provide(layer));
 });
 

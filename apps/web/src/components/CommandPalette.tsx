@@ -2043,7 +2043,7 @@ function OpenCommandPaletteDialog(props: {
     value: "action:team-home",
     searchTerms: ["team", "home", "today", "catch up", "teammates", "tasks", "handoffs"],
     // oxlint-disable-next-line t3code/no-untranslated-copy -- team-layer: English-only
-    title: "Open Team home / Today",
+    title: "Open Team / Today",
     icon: <UsersIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({

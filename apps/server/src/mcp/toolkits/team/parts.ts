@@ -47,6 +47,13 @@ function teamPart(task: TeamTask, viewer: PartViewer): TeamPart {
   };
 }
 
+/** A part whose chat is gone, or whose draft was never sent: free to start again. */
+const withoutChat = (task: TeamTask): TeamTask => ({
+  ...task,
+  thread: null,
+  status: task.status === "in_progress" ? "todo" : task.status,
+});
+
 export const teamParts = (
   tasks: ReadonlyArray<TeamTask>,
   viewer: PartViewer,
@@ -131,7 +138,9 @@ export const partToolsFor = (deps: {
     orchestrator
       .getThreadShell(threadId)
       .pipe(
-        Effect.mapError((cause) => new TeamToolFailedError({ operation: "assign part", cause })),
+        Effect.mapError(
+          (cause) => new TeamToolFailedError({ operation: "read a part's chat", cause }),
+        ),
       );
 
   // A git failure reads as "no answer": the parts list matters more than where they start.
@@ -158,10 +167,18 @@ export const partToolsFor = (deps: {
       branch: gitLine(cwd, ["symbolic-ref", "--quiet", "--short", "HEAD"]),
     }).pipe(Effect.map(partsStartIn));
 
+  const withoutGoneChat = (context: TeamContext) => (task: TeamTask) =>
+    task.thread === null || task.thread.environmentId !== context.thread.environmentId
+      ? Effect.succeed(task)
+      : shellOf(task.thread.threadId).pipe(
+          Effect.map((shell) => (shell === null ? withoutChat(task) : task)),
+        );
+
   const parts = Effect.fn("TeamTools.parts")(function* (context: TeamContext) {
-    const tasks = yield* teams
+    const listed = yield* teams
       .listTasks(context.teamFile.teamId)
       .pipe(Effect.mapError(fromService("parts")));
+    const tasks = yield* Effect.forEach(listed, withoutGoneChat(context));
     return {
       parts: teamParts(tasks, yield* viewerOf(context)),
       startIn: yield* startInOf(context.workingFolder),

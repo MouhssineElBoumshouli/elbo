@@ -192,7 +192,7 @@ describe("TeamMergeModel", () => {
     );
     assert.equal(
       clashLine({ pairs: [clash.pair], threadId: "login", nameOf: () => "Sara", solo: false }),
-      "<team_merge>Merge check: this chat's work clashes with Sara's pushed branch `search` in `src/routes.ts`. Tell the user; they can choose \"Fix it\" on Team home.</team_merge>",
+      "<team_merge>Merge check: this chat's work clashes with Sara's pushed branch `search` in `src/routes.ts`. Tell the user; they can choose \"Fix it\" on the Team page.</team_merge>",
     );
   });
 

@@ -12,6 +12,9 @@ import type * as ThreadManagementService from "../../orchestration-v2/ThreadMana
 const CHECK_EVERY = "250 millis";
 const GIVE_UP_AFTER = "20 seconds";
 
+/** How the id of the message that asks for a fitting begins; `stopFitting` finds it by that. */
+export const fitMessageStart = (threadId: ThreadId) => `team-share:${threadId}:`;
+
 /** Ends quietly also when the AI did not stop in time: the caller looks at the chat again. */
 export const stopFitting = (
   services: {
@@ -21,23 +24,33 @@ export const stopFitting = (
   threadId: ThreadId,
 ) =>
   Effect.gen(function* () {
-    const activeRun = services.orchestrator
-      .getThreadShell(threadId)
-      .pipe(Effect.map((shell) => shell?.activeRunId ?? null));
-    const runId = yield* activeRun;
-    if (runId === null) return;
-    yield* services.threads.dispatch({
-      type: "run.interrupt",
-      commandId: CommandId.make(
-        `server:team-share-stop:${runId}:${DateTime.toEpochMillis(yield* DateTime.now)}`,
-      ),
+    const { orchestrator, threads } = services;
+    const key = `server:team-share-stop:${threadId}:${DateTime.toEpochMillis(yield* DateTime.now)}`;
+    // Still waiting its turn: it would start on files that no longer hold the fitting.
+    const { runs } = yield* orchestrator.getThreadRecords(threadId, ["runs"]);
+    for (const run of runs) {
+      if (run.status !== "queued" || !run.userMessageId.startsWith(fitMessageStart(threadId))) {
+        continue;
+      }
+      yield* threads.dispatch({
+        type: "queued-run.cancel",
+        commandId: CommandId.make(`${key}:${run.id}`),
+        threadId,
+        runId: run.id,
+      });
+    }
+    // Stops the helpers it started too; they work in the same files.
+    yield* threads.dispatch({
+      type: "thread.stop",
+      commandId: CommandId.make(key),
       threadId,
-      runId,
       reason: "Fitting two versions together was cancelled.",
-      holdQueue: true,
     });
-    yield* activeRun.pipe(
-      Effect.repeat({ until: (active) => active === null, schedule: Schedule.spaced(CHECK_EVERY) }),
+    yield* orchestrator.getThreadShell(threadId).pipe(
+      Effect.repeat({
+        until: (shell) => (shell?.activeRunId ?? null) === null,
+        schedule: Schedule.spaced(CHECK_EVERY),
+      }),
       Effect.timeoutOption(GIVE_UP_AFTER),
     );
   });

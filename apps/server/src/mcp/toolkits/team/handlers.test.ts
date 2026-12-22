@@ -588,6 +588,30 @@ describe("team toolkit", () => {
     }),
   );
 
+  it.effect("offers a part again when its chat is gone or was never sent", () =>
+    Effect.gen(function* () {
+      const root = yield* makeProjectFolder(true);
+      const { call, teams } = yield* makeHarness({ workspaceRoot: root });
+      yield* call("team_status", {});
+      const [owner] = yield* teams.listMembers(TEAM_ID);
+      const task = yield* teams.createTask({
+        teamId: TEAM_ID,
+        actorMemberId: owner!.memberId,
+        title: "Login",
+      });
+      yield* teams.updateTask({
+        teamId: TEAM_ID,
+        taskId: task.taskId,
+        actorMemberId: owner!.memberId,
+        status: "in_progress",
+        thread: { environmentId: ENVIRONMENT_ID, threadId: ThreadId.make("thread-gone") },
+      });
+      const [part] = inTeam(yield* call("team_parts", {})).parts;
+      assert.equal(part?.chat, null);
+      assert.include(part?.startMessage ?? "", "Our task: Login");
+    }),
+  );
+
   // team-layer: the coordinator (PROJECTS_PLAN.md slice 2).
   it.effect("lists the parts and ties a part to the chat started for it, once", () =>
     Effect.gen(function* () {

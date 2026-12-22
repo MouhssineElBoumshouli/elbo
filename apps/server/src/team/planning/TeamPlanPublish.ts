@@ -29,7 +29,7 @@ export class TeamPlanPublish extends Context.Service<
   }
 >()("t3/team/planning/TeamPlanPublish") {}
 
-const make = Effect.gen(function* () {
+export const make = Effect.gen(function* () {
   const git = yield* GitVcsDriver.GitVcsDriver;
   const run = (operation: string, cwd: string, args: ReadonlyArray<string>, timeoutMs = 60_000) =>
     git
@@ -51,7 +51,7 @@ const make = Effect.gen(function* () {
     const out = yield* run(what, cwd, args, timeoutMs);
     if (out.exitCode !== 0) {
       return yield* new TeamPlanningError({
-        detail: `The plan was saved here, but Git could not ${what}: ${out.stderr.trim().split("\n").at(-1) ?? ""}`,
+        detail: `The plan was not shared: Git could not ${what}: ${out.stderr.trim().split("\n").at(-1) ?? ""}`,
       });
     }
   });
@@ -79,24 +79,51 @@ const make = Effect.gen(function* () {
     return shareCommit(paths, porcelainPaths(status.stdout));
   });
 
+  /**
+   * The plan files as they were before this save, so the next try writes and sends them again.
+   * `check` found them without changes of the person's own, so the last version is what was there.
+   */
+  const putBack = Effect.fn("TeamPlanPublish.putBack")(function* (
+    teamRoot: string,
+    paths: ReadonlyArray<string>,
+  ) {
+    const git = (...args: ReadonlyArray<string>) =>
+      run("put back", teamRoot, ["--literal-pathspecs", ...args]);
+    yield* git("reset", "-q", "--", ...paths);
+    const known = yield* git("ls-tree", "-r", "--name-only", "-z", "HEAD", "--", ...paths);
+    const before = known.stdout.split("\0").filter((path) => path !== "");
+    if (before.length > 0) yield* git("checkout", "-q", "HEAD", "--", ...before);
+    const added = paths.filter((path) => !before.includes(path));
+    if (added.length > 0) yield* git("clean", "-fq", "--", ...added);
+  });
+
+  const commit = Effect.fn("TeamPlanPublish.commit")(function* (
+    teamRoot: string,
+    paths: ReadonlyArray<string>,
+    message: string,
+  ) {
+    yield* must("add the plan files", teamRoot, ["add", "--", ...paths]);
+    const staged = yield* run("check staged plan files", teamRoot, [
+      "diff",
+      "--cached",
+      "--quiet",
+      "--",
+      ...paths,
+    ]);
+    if (staged.exitCode === 0) return;
+    // `commit -- paths` commits only these paths, whatever else the person has staged.
+    yield* must("save the plan files", teamRoot, ["commit", "-m", message, "--", ...paths]);
+  });
+
   const publish = Effect.fn("TeamPlanPublish.publish")(function* (
     teamRoot: string,
     paths: ReadonlyArray<string>,
     message: string,
   ) {
     if (paths.length > 0) {
-      yield* must("add the plan files", teamRoot, ["add", "--", ...paths]);
-      const staged = yield* run("check staged plan files", teamRoot, [
-        "diff",
-        "--cached",
-        "--quiet",
-        "--",
-        ...paths,
-      ]);
-      if (staged.exitCode !== 0) {
-        // `commit -- paths` commits only these paths, whatever else the person has staged.
-        yield* must("save the plan files", teamRoot, ["commit", "-m", message, "--", ...paths]);
-      }
+      yield* commit(teamRoot, paths, message).pipe(
+        Effect.onError(() => putBack(teamRoot, paths).pipe(Effect.ignore)),
+      );
     }
     yield* must("upload the plan", teamRoot, ["push", "origin", "HEAD"], 120_000);
   });

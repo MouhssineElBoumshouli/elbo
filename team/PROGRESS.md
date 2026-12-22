@@ -1,3 +1,21 @@
+## 2026-12-22: The whole app tested, and Neon's second round
+
+Mouhssine asked for a test of the entire app before the next Beta, with Neon. Neon re-checked the nine fixes and attacked the rest: nine more findings, eight confirmed in the code and fixed with tests.
+
+- **Share and passwords** (`share/newSecrets.ts`): a password file is looked for before the combined version is saved, so deleting it is enough to go on. If a chat's saved versions once held one, only the finished work goes into the project, never those versions.
+- **Share and lost work** (`fitKeeps.ts`): a file others changed can no longer be deleted while fitting. A clean fit that drops a friend's part of a shared file is still refused, not only warned about: Git had both in, so only the AI can have taken it out.
+- **Cancel** also removes a fitting that is still waiting its turn and stops the helpers the AI started.
+- **Shared branch** with another name (`trunk`, `develop`, or the only one there is) is found in a folder that was not cloned.
+- **Plan and decisions**: when Git refuses to save, the files are put back, so the next try really sends them (`TeamPlanPublish.ts`).
+- **Live invites**: a failed check after a restart is tried again instead of never.
+- **Coordinator**: a part whose chat was deleted or never sent can be started again.
+- **Open chats**: chats that are gone leave the list before ones still in use.
+- **Found by using the app:** the pop-up covered Send (now above the message box); a chat fitting for Share told the person to fix a "merge clash"; "Team home" is called "the Team page" everywhere.
+- **Tests corrected:** a recorded Codex conversation with an old wording, and an Antigravity test that failed on computers with OpenCode installed.
+- **Left alone:** pressing Enter within milliseconds of opening the coordinator could send it before it is registered. Seen in the code only.
+- **Live with Claude Haiku 5.5:** Share with a clash (cancel, password file refused, confirm, undo), a task added, started and shown as being done, a note, the coordinator, all pages, profiles, light and dark.
+- **Not checked:** the installed Windows app, two real people, a GitHub project, switching AI mid-chat live (tests only), mobile.
+
 ## 2026-12-22: Second look at Undo, Share and live invites
 
 Neon (Gemini 4) attacked the new work before the next Beta and found nine problems. Each was checked in the code and fixed, with tests.

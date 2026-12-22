@@ -26,7 +26,8 @@ function change(next: ReadonlyArray<OpenChat>) {
   } catch {}
 }
 
-export const noteChatOpened = (key: string) => change(openChat(useOpenChats.getState().list, key));
+export const noteChatOpened = (key: string, isGone: (key: string) => boolean) =>
+  change(openChat(useOpenChats.getState().list, key, isGone));
 export const closeOpenChat = (key: string) => change(closeChat(useOpenChats.getState().list, key));
 
 let staysInProfile: string | null = null;

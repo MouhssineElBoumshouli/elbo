@@ -87,6 +87,7 @@ import {
   parseGitVersion,
   supportsMergeTree,
 } from "./mergeTree.ts";
+import { mergingWith } from "./share/shareGit.ts";
 import { sharedBranch, sharedVersionRef } from "./share/sharedBranch.ts";
 import { soloTeamIdOf } from "./state/SoloTeam.ts";
 import { diffToTeamPaths } from "./TeamAutoNotes.ts";
@@ -788,6 +789,10 @@ const make = Effect.gen(function* () {
       if (shell === null) return undefined;
       const state = byProject.get(shell.projectId);
       if (state === undefined) return undefined;
+      // The two are being put together right now ("Share" or "Fix it"): this is that clash.
+      if (shell.worktreePath !== null && (yield* mergingWith(git, shell.worktreePath))) {
+        return undefined;
+      }
       const seen = told.get(threadId) ?? new Set<string>();
       told.set(threadId, seen);
       const fresh = newClashes({
