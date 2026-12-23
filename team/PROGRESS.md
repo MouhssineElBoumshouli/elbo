@@ -23,7 +23,7 @@ Mouhssine asked for every single feature to be tested, by three testers who do n
 - **Waiting chats** (`team/rail/useAttention.ts`): a team card now counts as "Needs you" in the side menu, the profile counts and the Inbox, not only as a dot. With the list closed, "Chats" on the rail carries the dot. Today shows a failed chat as "Failed".
 - **Deleting a chat with its own folder** asked a second question whose Cancel still deleted the chat. The buttons now say "Keep folder" and "Delete folder", and the text says that unshared changes are lost.
 - **Setup** is done once one AI is ready: an AI that was never installed is an offer, not "1 thing needs you". The "Manual" project order is gone from the list, since nothing could set one.
-- **Small.** About has "What's new" as a button. The welcome page no longer ticks "show my usage stats" by itself. The skills list says how to change or delete a skill.
+- **Small.** About has "What's new" as a button. The welcome page no longer ticks "show my usage stats" by itself. The skills list says how to change or delete a skill. "Worktree location" refuses text that is not a full folder address. "Ask" on a team card tells the AI the question is sent, so the teammate gets one question, not two.
 - **Live, two people:** both changed one line and pressed Share in the same second. One went in; the other's AI fitted the two together and the bar named whose version is replaced. A teammate's line removed on request is quoted in the bar before sharing.
 - **Known limit:** a plan waiting for an answer is not marked in the side menu.
 

@@ -19470,6 +19470,8 @@
   "a075d846d0c9faef": "新しいワークツリーを作成するフォルダーです (D:\\worktrees や ~/worktrees など、どのドライブでも可)。既存のワークツリーは移動しません。空のままにすると T3 ホームフォルダーを使用します。",
   "d8db23c37e3b4683": "ワークツリーの場所をデフォルトにリセット",
   "06488e13efb35ebc": "ワークツリーの場所",
+  "99509c68d6664929": "That is not a full folder address",
+  "ec89eb0441272a87": "Write it from the start, such as D:\\worktrees or ~/worktrees. Nothing was changed.",
   "95e2dbc011342486": [["label"], " を減らす"],
   "d3f2820b22c3cd5c": [["label"], " (日)"],
   "878dfa56ffa95ed2": [["label"], " を増やす"],

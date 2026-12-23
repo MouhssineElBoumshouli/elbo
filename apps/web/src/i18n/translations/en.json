@@ -20146,6 +20146,8 @@
   "a075d846d0c9faef": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the T3 home folder.",
   "d8db23c37e3b4683": "Reset worktree location to default",
   "06488e13efb35ebc": "Worktree location",
+  "99509c68d6664929": "That is not a full folder address",
+  "ec89eb0441272a87": "Write it from the start, such as D:\\worktrees or ~/worktrees. Nothing was changed.",
   "95e2dbc011342486": ["Decrease ", ["label"]],
   "d3f2820b22c3cd5c": [["label"], " in days"],
   "878dfa56ffa95ed2": ["Increase ", ["label"]],

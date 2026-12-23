@@ -51,6 +51,7 @@ import {
   useUpdateScopedSettings,
 } from "./useScopedSettings";
 import { settingsScopeEnvironmentLabel } from "./settingsScopeAxis";
+import { isFolderAddress } from "./folderAddress";
 import { commitNumberFieldOnEnter } from "./commitNumberFieldOnEnter";
 
 export function WorktreesDirectoryRow() {
@@ -103,6 +104,17 @@ export function WorktreesDirectoryRow() {
           }}
           onBlur={(event) => {
             const value = event.target.value.trim();
+            // team-layer: any other text made every new chat with its own copy fail.
+            if (edited.current && !isFolderAddress(value)) {
+              event.target.value = mixed ? "" : settings.worktreesDirectory;
+              edited.current = false;
+              toastManager.add({
+                type: "error",
+                title: gt`That is not a full folder address`,
+                description: gt`Write it from the start, such as D:\\worktrees or ~/worktrees. Nothing was changed.`,
+              });
+              return;
+            }
             if (edited.current && (mixed || value !== settings.worktreesDirectory))
               updateSettings({ worktreesDirectory: value });
             edited.current = false;

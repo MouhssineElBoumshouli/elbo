@@ -20390,6 +20390,8 @@
   "a075d846d0c9faef": "Pasta onde os novos worktrees são criados, em qualquer unidade, como D:\\worktrees ou ~/worktrees. Os worktrees existentes ficam onde estão. Deixe vazio para usar a pasta T3 home.",
   "d8db23c37e3b4683": "Redefinir o local dos worktrees para o padrão",
   "06488e13efb35ebc": "Local dos worktrees",
+  "99509c68d6664929": "That is not a full folder address",
+  "ec89eb0441272a87": "Write it from the start, such as D:\\worktrees or ~/worktrees. Nothing was changed.",
   "95e2dbc011342486": ["Diminuir ", ["label"]],
   "d3f2820b22c3cd5c": [["label"], " em dias"],
   "878dfa56ffa95ed2": ["Aumentar ", ["label"]],

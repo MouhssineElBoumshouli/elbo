@@ -19339,6 +19339,8 @@
   "a075d846d0c9faef": "새 워크트리가 만들어지는 폴더로, D:\\worktrees 또는 ~/worktrees처럼 어느 드라이브든 지정할 수 있습니다. 기존 워크트리는 그대로 유지됩니다. T3 홈 폴더를 사용하려면 비워 두세요.",
   "d8db23c37e3b4683": "워크트리 위치 기본값으로 재설정",
   "06488e13efb35ebc": "워크트리 위치",
+  "99509c68d6664929": "That is not a full folder address",
+  "ec89eb0441272a87": "Write it from the start, such as D:\\worktrees or ~/worktrees. Nothing was changed.",
   "95e2dbc011342486": [["label"], " 줄이기"],
   "d3f2820b22c3cd5c": [["label"], "(일)"],
   "878dfa56ffa95ed2": [["label"], " 늘리기"],

@@ -20361,6 +20361,8 @@
   "a075d846d0c9faef": "Carpeta donde se crean los nuevos worktrees, en cualquier unidad, como D:\\worktrees o ~/worktrees. Los worktrees existentes se quedan donde están. Déjalo vacío para usar la carpeta de inicio de T3.",
   "d8db23c37e3b4683": "Restablecer la ubicación de los worktrees al valor predeterminado",
   "06488e13efb35ebc": "Ubicación de los worktrees",
+  "99509c68d6664929": "That is not a full folder address",
+  "ec89eb0441272a87": "Write it from the start, such as D:\\worktrees or ~/worktrees. Nothing was changed.",
   "95e2dbc011342486": ["Reducir ", ["label"]],
   "d3f2820b22c3cd5c": [["label"], " en días"],
   "878dfa56ffa95ed2": ["Aumentar ", ["label"]],

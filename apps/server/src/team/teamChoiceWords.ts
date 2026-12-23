@@ -86,7 +86,7 @@ export const choiceInstruction = (
     return `User chose: wait for ${waitee}. Do not edit ${paths}. End your turn now; T3 starts your next turn when ${waitee} ${waitee.includes(" and ") ? "let" : "lets"} go of ${it}.`;
   }
   if (choice === "ask") {
-    return `User chose: ask ${who} whether you may change ${paths}. Do not edit ${it}. End your turn now; T3 starts your next turn with the answer or the user's choice.`;
+    return `User chose: ask ${who} whether you may change ${paths}. The question is already sent, so do not ask it again. Do not edit ${it}. End your turn now; T3 starts your next turn with the answer or the user's choice.`;
   }
   if (choice === "buildOnTop" && details.onTopOf !== undefined) {
     const { name, branch } = details.onTopOf;

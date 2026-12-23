@@ -19033,6 +19033,8 @@
   "a075d846d0c9faef": "新工作树的创建位置，可选择任意磁盘，例如 D:\\worktrees 或 ~/worktrees。现有工作树的位置不变。留空时使用 T3 主目录。",
   "d8db23c37e3b4683": "重置工作树位置为默认值",
   "06488e13efb35ebc": "工作树位置",
+  "99509c68d6664929": "That is not a full folder address",
+  "ec89eb0441272a87": "Write it from the start, such as D:\\worktrees or ~/worktrees. Nothing was changed.",
   "95e2dbc011342486": ["减少 ", ["label"]],
   "d3f2820b22c3cd5c": [["label"], "（天）"],
   "878dfa56ffa95ed2": ["增加 ", ["label"]],

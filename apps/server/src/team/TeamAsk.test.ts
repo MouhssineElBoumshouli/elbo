@@ -244,7 +244,7 @@ describe("Ask", () => {
       assert.equal(answer._tag, "Chosen");
       assert.equal(
         answer.instruction,
-        "User chose: ask Omar whether you may change `src/auth/login.ts`. Do not edit it. End your turn now; T3 starts your next turn with the answer or the user's choice.",
+        "User chose: ask Omar whether you may change `src/auth/login.ts`. The question is already sent, so do not ask it again. Do not edit it. End your turn now; T3 starts your next turn with the answer or the user's choice.",
       );
       yield* h.endTurn;
       // Asked: the card still takes a click, but it waits on Omar, not on the user.

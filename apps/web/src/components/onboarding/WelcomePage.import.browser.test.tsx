@@ -388,6 +388,11 @@ it("reads no agent history until Find my projects is pressed, which can also all
   expect(pageText()).toContain("Bring in your projects");
   expect(state.scan).not.toHaveBeenCalled();
 
+  // team-layer: usage stats read an AI's sign-in, so the box starts empty.
+  const usage = document.querySelector<HTMLElement>('[role="checkbox"]')!;
+  expect(usage.getAttribute("aria-checked")).toBe("false");
+  await act(async () => usage.click());
+
   await click("Find my projects");
   expect(state.scan).toHaveBeenCalledWith({ environmentId: primaryId });
   expect(state.mutateProviderInstance).toHaveBeenCalledWith({
