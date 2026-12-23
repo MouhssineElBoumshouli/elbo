@@ -82,6 +82,7 @@ function providerState(provider: ServerProvider, facts: TeamSetupFacts | null): 
     return {
       ...base,
       state: "needsAction",
+      notInstalled: true,
       message: `${provider.driver === "opencode" ? "OpenCode" : name} is not set up on this computer. ${TEAM_IDENTITY.name} installs it for you.`,
       actions: [{ kind: "setUp", label: "Install" }],
     };
@@ -104,6 +105,7 @@ function providerState(provider: ServerProvider, facts: TeamSetupFacts | null): 
     return withWsl({
       ...base,
       state: "needsAction",
+      notInstalled: true,
       message: `${name} is not installed on this computer.`,
       actions: [{ kind: "setUp", label: "Install" }],
     });

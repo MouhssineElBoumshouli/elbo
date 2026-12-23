@@ -71,7 +71,13 @@ export function SoloChats(props: {
                   ? [titles.get(`${holder.environmentId}/${holder.threadId}`) ?? "another chat"]
                   : [],
               );
-        const status = chat.awaitsYou ? "Waiting for you" : chat.working ? "Running" : "Recent";
+        const status = chat.awaitsYou
+          ? "Waiting for you"
+          : chat.working
+            ? "Running"
+            : chat.failed
+              ? "Failed"
+              : "Recent";
         const updatedLabel = shell.updatedAt ? formatRelativeTimeLabel(shell.updatedAt) : null;
         return (
           <button
@@ -96,7 +102,9 @@ export function SoloChats(props: {
                     ? "bg-warning"
                     : chat.working
                       ? "bg-primary"
-                      : "bg-muted-foreground/35",
+                      : chat.failed
+                        ? "bg-destructive"
+                        : "bg-muted-foreground/35",
                 )}
               />
               <span className="grow truncate text-sm font-medium text-foreground">
@@ -115,7 +123,9 @@ export function SoloChats(props: {
                     ? "text-warning-foreground"
                     : chat.working
                       ? "text-primary"
-                      : "text-muted-foreground",
+                      : chat.failed
+                        ? "text-destructive"
+                        : "text-muted-foreground",
                 )}
               >
                 {status}

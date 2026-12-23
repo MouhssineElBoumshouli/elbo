@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
 import { useClientSettings } from "~/hooks/useSettings";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 
-import { attentionReason } from "../rail/attention";
+import { useAttention } from "../rail/useAttention";
 import {
   currentProfile,
   draftInCurrentProfile,
@@ -42,6 +42,7 @@ export function useSidebarProfiles(input: {
   const { threads, delegatedUnderParent, projectOf, routeThreadKey } = input;
   const state = useClientSettings((settings) => settings.sidebarProfiles);
   const on = hasProfiles(state);
+  const attention = useAttention();
   const roots = filterVisibleThreadListThreads(threads, {
     scopedProjectKeys: null,
     delegatedUnderParent,
@@ -92,7 +93,7 @@ export function useSidebarProfiles(input: {
     roots,
     waiting: waitingByProfile(
       state,
-      on ? roots.filter((thread) => attentionReason(thread) !== null) : [],
+      on ? roots.filter((thread) => attention(thread) !== null) : [],
     ),
     /** The profile a search result is in. */
     nameFor: (thread: EnvironmentThreadShell) =>
@@ -108,9 +109,8 @@ export function useSidebarProfiles(input: {
       active: readonly EnvironmentThreadShell[],
     ) => {
       const isNow = (thread: EnvironmentThreadShell) =>
-        attentionReason(thread) !== null || threadRuntimeIsActive(thread.runtime);
-      const waitingFirst = (thread: EnvironmentThreadShell) =>
-        attentionReason(thread) === null ? 1 : 0;
+        attention(thread) !== null || threadRuntimeIsActive(thread.runtime);
+      const waitingFirst = (thread: EnvironmentThreadShell) => (attention(thread) === null ? 1 : 0);
       const now = active.filter(isNow).toSorted((a, b) => waitingFirst(a) - waitingFirst(b));
       return {
         now,

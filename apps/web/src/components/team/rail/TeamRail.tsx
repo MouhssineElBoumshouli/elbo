@@ -25,6 +25,7 @@ import { useSidebar } from "../../ui/sidebar";
 import { ElboIcon } from "../look/ElboIcon";
 import { useTeamSetupRows } from "../setup/TeamSetupPanel";
 import { useOpenTeamProject } from "../useOpenTeamProject";
+import { useWaitingChatCount } from "./useAttention";
 import { TEAM_SETUP_PATH, teamRailActive, teamSetupNeedsYou, teamWaitingText } from "./teamRail";
 
 function RailButton(props: {
@@ -82,6 +83,30 @@ function SetupEntry(props: {
           : needsYou === 1
             ? "1 thing needs you"
             : `${needsYou} things need you`
+      }
+    />
+  );
+}
+
+/** The open list marks waiting chats itself; closed, only this dot can. */
+function ChatsEntry(props: {
+  readonly listShown: boolean;
+  readonly active: boolean;
+  readonly onClick: () => void;
+}) {
+  const waiting = useWaitingChatCount();
+  return (
+    <RailButton
+      label="Chats"
+      icon={MessagesSquareIcon}
+      active={props.active}
+      onClick={props.onClick}
+      dot={
+        props.listShown || waiting === 0
+          ? undefined
+          : waiting === 1
+            ? "1 chat needs you"
+            : `${waiting} chats need you`
       }
     />
   );
@@ -157,12 +182,7 @@ export const TeamRail = memo(function TeamRail() {
       className="sticky top-0 z-20 hidden h-dvh w-(--team-rail-width) shrink-0 flex-col items-center gap-1 border-e border-sidebar-border bg-sidebar pt-3 pb-3 text-sidebar-foreground md:flex"
     >
       <ElboIcon aria-hidden className="mb-3 size-8" />
-      <RailButton
-        label="Chats"
-        icon={MessagesSquareIcon}
-        active={active === "chats"}
-        onClick={openChats}
-      />
+      <ChatsEntry listShown={open} active={active === "chats"} onClick={openChats} />
       <RailButton
         label={isTeam ? "Team" : "Today"}
         icon={isTeam ? UsersIcon : HouseIcon}

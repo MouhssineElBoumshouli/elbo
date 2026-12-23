@@ -52,6 +52,7 @@ export interface TeamSetupRow {
   readonly instanceId?: ServerProvider["instanceId"];
   /** The agent a provider row is for, so the page can show its logo. */
   readonly driver?: ServerProvider["driver"];
+  readonly notInstalled?: boolean;
   /** The Codex tool a "Don't use" or "Use again" is for. */
   readonly codexTool?: string;
   readonly actions: ReadonlyArray<TeamSetupAction>;
@@ -227,6 +228,10 @@ function toolRows(facts: TeamSetupFacts): ReadonlyArray<TeamSetupRow> {
   return [git, gh, ...home];
 }
 
+/** One ready AI is enough, so another that was never installed is an offer. */
+const asOptional = (row: TeamSetupRow): TeamSetupRow =>
+  row.notInstalled === true && row.state === "needsAction" ? { ...row, state: "info" } : row;
+
 /** Every row, agents first. `facts` is null until the server answers the first time. */
 export function buildTeamSetupRows(
   providers: ReadonlyArray<ServerProvider>,
@@ -261,8 +266,9 @@ export function buildTeamSetupRows(
     if (extraAccount) actions.push({ kind: "removeAccount", label: "Remove" });
     return actions.length === row.actions.length ? row : { ...row, actions };
   });
-  if (facts === null) return withAdd;
-  return [...withAdd, ...codexToolRows(providers, facts), ...toolRows(facts)];
+  const listed = hasReadyAgent(withAdd) ? withAdd.map(asOptional) : withAdd;
+  if (facts === null) return listed;
+  return [...listed, ...codexToolRows(providers, facts), ...toolRows(facts)];
 }
 
 /** True once one AI is ready, which is all the first start needs. */

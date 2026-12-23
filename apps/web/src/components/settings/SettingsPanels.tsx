@@ -989,11 +989,14 @@ export function GeneralSettingsPanel() {
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
-                {SidebarProjectSortOrder.literals.map((sortOrder) => (
-                  <SelectItem hideIndicator key={sortOrder} value={sortOrder}>
-                    {m(SIDEBAR_PROJECT_SORT_ORDER_LABELS[sortOrder])}
-                  </SelectItem>
-                ))}
+                {/* team-layer: nothing in the app can set a manual order. */}
+                {SidebarProjectSortOrder.literals
+                  .filter((order) => order !== "manual")
+                  .map((sortOrder) => (
+                    <SelectItem hideIndicator key={sortOrder} value={sortOrder}>
+                      {m(SIDEBAR_PROJECT_SORT_ORDER_LABELS[sortOrder])}
+                    </SelectItem>
+                  ))}
               </SelectPopup>
             </Select>
           }

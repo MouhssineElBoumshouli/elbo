@@ -1454,6 +1454,8 @@ export interface ConfirmDialogOptions {
   readonly variant?: ConfirmDialogVariant;
   /** Which button takes focus on open. Defaults to Cancel; destructive confirms always keep Cancel. */
   readonly initialFocus?: "confirm" | "cancel";
+  /** team-layer: for a question where "Cancel" would not stop what is happening. */
+  readonly labels?: { readonly confirm: string; readonly cancel: string };
 }
 
 export interface LocalApi {

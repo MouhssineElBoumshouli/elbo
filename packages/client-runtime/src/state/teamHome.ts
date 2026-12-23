@@ -20,6 +20,7 @@ export interface TeamHomeChat {
   readonly working: boolean;
   /** A question, an approval or a team card waits on the person. */
   readonly awaitsYou: boolean;
+  readonly failed?: boolean;
   readonly completedAt: string | null;
 }
 

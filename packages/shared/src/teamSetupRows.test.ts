@@ -230,6 +230,23 @@ describe("buildTeamSetupRows", () => {
   });
 });
 
+describe("AIs that are not installed", () => {
+  const missing = provider("antigravity", { enabled: false, installed: false, status: "disabled" });
+
+  it("are only an offer once one AI is ready", () => {
+    const rows = buildTeamSetupRows([provider("claudeAgent"), missing], windowsFacts());
+    expect(row(rows, "provider:antigravity")?.state).toBe("info");
+    expect(row(rows, "provider:antigravity")?.actions.map((action) => action.kind)).toEqual([
+      "setUp",
+    ]);
+  });
+
+  it("need the person while no AI is ready", () => {
+    const rows = buildTeamSetupRows([missing], windowsFacts());
+    expect(row(rows, "provider:antigravity")?.state).toBe("needsAction");
+  });
+});
+
 describe("teamShellCommand", () => {
   it("quotes paths for PowerShell and sh, and leaves plain names alone", () => {
     expect(teamShellCommand("windows", "claude", "auth login")).toBe("claude auth login");
@@ -256,7 +273,7 @@ describe("teamShellCommand", () => {
     expect(row(rows, "provider:codex")?.plan).toContain("ChatGPT's free plan");
     expect(row(rows, "provider:opencode")).toMatchObject({
       name: "Free or other models (OpenCode)",
-      state: "needsAction",
+      state: "info",
       actions: [{ kind: "setUp", label: "Install" }],
     });
     expect(row(rows, "provider:opencode")?.plan).toContain("Ollama");

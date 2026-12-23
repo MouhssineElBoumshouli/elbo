@@ -622,13 +622,16 @@ export function useThreadActions() {
     if (canDeleteWorktree && localApi && !automaticWorktreeCleanup) {
       const confirmationResult = await settlePromise(() =>
         localApi.dialogs.confirm(
+          // team-layer: "Cancel" here still deleted the chat, and nothing said what is lost.
           [
-            m(msg("This thread is the only one linked to this worktree:")),
+            m(msg("Delete this chat's folder too?")),
+            m(msg("Changes in it that you did not share or push are lost:")),
             displayWorktreePath ?? orphanedWorktreePath,
-            "",
-            m(msg("Delete the worktree too?")),
           ].join("\n"),
-          { variant: "destructive" },
+          {
+            variant: "destructive",
+            labels: { confirm: m(msg("Delete folder")), cancel: m(msg("Keep folder")) },
+          },
         ),
       );
       if (confirmationResult._tag === "Failure") {

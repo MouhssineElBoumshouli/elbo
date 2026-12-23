@@ -5,7 +5,7 @@ import {
 import { T, useGT } from "gt-react";
 import { ChevronRight, Inbox } from "lucide-react";
 import { useState } from "react";
-import { attentionReason } from "./attention";
+import { useAttention } from "./useAttention";
 
 const batchSize = 25;
 const searchThreshold = 5;
@@ -25,6 +25,7 @@ export function AttentionInbox({
   readonly onOpen: (thread: EnvironmentThreadShell) => void;
 }) {
   const gt = useGT();
+  const attention = useAttention();
   const [expanded, setExpanded] = useState(true);
   const [limit, setLimit] = useState(batchSize);
   const [query, setQuery] = useState("");
@@ -33,11 +34,11 @@ export function AttentionInbox({
 
   const nonArchived = threads.filter((thread) => thread.archivedAt == null);
   const pending = nonArchived.flatMap((thread) => {
-    const reason = attentionReason(thread);
+    const reason = attention(thread);
     return reason ? [{ thread, reason, running: false }] : [];
   });
   const activeOnly = nonArchived.flatMap((thread) => {
-    if (attentionReason(thread) !== null) return [];
+    if (attention(thread) !== null) return [];
     if (!threadRuntimeIsActive(thread.runtime)) return [];
     return [{ thread, reason: runningLabel, running: true }];
   });

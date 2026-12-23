@@ -93,6 +93,7 @@ export function TeamHomePage(props: {
           shell.hasPendingApprovals ||
           shell.hasPendingUserInput ||
           teamAwaitsUser(cardsByThread.get(shell.id), shell.latestRun?.runId ?? null),
+        failed: shell.latestRun?.status === "failed",
         completedAt: shell.latestRun?.completedAt ?? null,
       } satisfies TeamHomeChat,
     }));
