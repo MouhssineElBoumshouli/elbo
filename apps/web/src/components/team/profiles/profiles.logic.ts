@@ -84,7 +84,7 @@ export interface ProfileFolder<G, T> {
 
 /**
  * The folders to draw: projects with a folder, then the person's own chat groups, then the rest.
- * One profile keeps its empty projects, so a new chat can start there; "everything" drops them.
+ * Empty projects stay, so a new chat can start there; empty lists of loose chats do not.
  */
 export function profileFolders<G extends ProfileProjectGroup, T extends ProfileThread>(input: {
   readonly state: SidebarProfiles;
@@ -133,8 +133,7 @@ export function profileFolders<G extends ProfileProjectGroup, T extends ProfileT
       .map((group) => ({ group, threads: threadsByFolder.get(group.projectKey) ?? [] }))
       .filter(
         (folder) =>
-          folder.threads.length > 0 ||
-          (current !== null && looseProfileOfFolder(folder.group.projectKey) === null),
+          folder.threads.length > 0 || looseProfileOfFolder(folder.group.projectKey) === null,
       )
       .map((folder, index) => ({
         ...folder,
@@ -142,6 +141,16 @@ export function profileFolders<G extends ProfileProjectGroup, T extends ProfileT
       }));
   });
 }
+
+export const profileNameTaken = (
+  state: Pick<SidebarProfiles, "profiles">,
+  profile: { readonly id: string | null; readonly name: string },
+) =>
+  state.profiles.some(
+    (other) =>
+      other.id !== profile.id &&
+      other.name.trim().toLowerCase() === profile.name.trim().toLowerCase(),
+  );
 
 /** How many chats wait for the person in each profile; null counts chats outside any. */
 export function waitingByProfile<T extends ProfileThread>(

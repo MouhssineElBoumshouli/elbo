@@ -10,6 +10,7 @@ import {
   inCurrentProfile,
   profileFolders,
   profileIdOf,
+  profileNameTaken,
   saveGroup,
   shiftProfile,
   waitingByProfile,
@@ -71,6 +72,10 @@ describe("folders", () => {
       ["Not in a profile", "Chats", "c"],
     ]);
   });
+
+  it("keeps a project without chats when everything is shown", () => {
+    expect(drawn(null, [])).toContainEqual(["Work", "Site", ""]);
+  });
 });
 
 describe("new and opened chats", () => {
@@ -99,6 +104,11 @@ describe("new and opened chats", () => {
     expect(followChat(state, chat("a"))).toBe(state);
     expect(followChat(state, chat("c")).current).toBeNull();
   });
+});
+
+it("knows when another profile has the name", () => {
+  expect(profileNameTaken(state, { id: null, name: " school " })).toBe(true);
+  expect(profileNameTaken(state, { id: "s", name: "School" })).toBe(false);
 });
 
 it("counts waiting chats by profile", () => {

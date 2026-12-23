@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { shareBarWords, sharedByWords } from "./shareBarWords";
+import { sharedByWords, shareBarWords, withoutTitle } from "./shareBarWords";
 
 describe("share bar words", () => {
   it("names who else shared", () => {
@@ -30,4 +30,16 @@ describe("share bar words", () => {
     );
     expect(shareBarWords({ ...view, lost: ["app.js"] })?.title).toBe("The work of Sara is missing");
   });
+});
+
+it("does not repeat the notice's title in its text", () => {
+  expect(withoutTitle("Not shared: key.js may hold passwords.", "Not shared")).toBe(
+    "key.js may hold passwords.",
+  );
+  expect(withoutTitle("Not shared: your change is missing.", "Not shared")).toBe(
+    "Your change is missing.",
+  );
+  expect(withoutTitle("Others are sharing right now.", "Not shared")).toBe(
+    "Others are sharing right now.",
+  );
 });

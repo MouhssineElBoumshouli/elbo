@@ -15,7 +15,7 @@ import { useEnvironmentQuery } from "~/state/query";
 import { teamFeed } from "~/state/teamFeed";
 import { teamShareStage } from "~/state/teamShare";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { shareBarWords } from "./shareBarWords";
+import { shareBarWords, withoutTitle } from "./shareBarWords";
 
 type ShareAction = TeamShareInput["_tag"];
 
@@ -57,7 +57,8 @@ export function ShareBar(props: {
       toastManager.add({
         type: "error",
         title: FAILED_TITLE[action],
-        description: error instanceof Error ? error.message : "Try again.",
+        description:
+          error instanceof Error ? withoutTitle(error.message, FAILED_TITLE[action]) : "Try again.",
       });
     });
   };

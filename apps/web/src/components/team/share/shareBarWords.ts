@@ -61,3 +61,11 @@ export function shareBarWords(view: TeamShareView): ShareBarWords | null {
       return { title: "Shared", detail: "This is in the project for everyone." };
   }
 }
+
+/** The reason alone, when its first words are the notice's own title. */
+export const withoutTitle = (reason: string, title: string): string => {
+  if (!reason.startsWith(`${title}: `)) return reason;
+  const rest = reason.slice(title.length + 2);
+  const startsWithFile = /^\S*\.\S/.test(rest);
+  return startsWithFile ? rest : `${rest.charAt(0).toUpperCase()}${rest.slice(1)}`;
+};

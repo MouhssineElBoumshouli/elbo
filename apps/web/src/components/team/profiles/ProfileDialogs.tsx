@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from "../../ui/dialog";
 import { Input } from "../../ui/input";
-import { moveChat, saveGroup, saveProfile } from "./profiles.logic";
+import { moveChat, profileNameTaken, saveGroup, saveProfile } from "./profiles.logic";
 import { nextLook, PROFILE_COLORS, PROFILE_ICONS } from "./profileLook";
 import { changeProfiles, type ProfileDialog, useProfileDialog } from "./profileStore";
 import { type SortableProject, SortChatsDialog } from "./SortChatsDialog";
@@ -47,12 +47,15 @@ function NameDialog(props: {
   readonly name: string;
   readonly example: string;
   readonly action: string;
+  /** Why this name cannot be used, or null. */
+  readonly problem?: (name: string) => string | null;
   readonly onSave: (name: string) => void;
   readonly onClose: () => void;
   readonly children?: React.ReactNode;
 }) {
   const [name, setName] = useState(props.name);
-  const ready = name.trim() !== "";
+  const problem = props.problem?.(name) ?? null;
+  const ready = name.trim() !== "" && problem === null;
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()}>
       <DialogPopup className="max-w-md">
@@ -79,6 +82,11 @@ function NameDialog(props: {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
               />
+              {problem === null ? null : (
+                <span role="alert" className="text-xs font-normal text-destructive">
+                  {problem}
+                </span>
+              )}
             </label>
             {props.children}
           </DialogPanel>
@@ -111,6 +119,11 @@ function ProfileForm(props: {
       name={profile?.name ?? ""}
       example="For example: Freelance"
       action={profile ? "Save" : "Make profile"}
+      problem={(name) =>
+        profileNameTaken({ profiles: props.taken }, { id: profile?.id ?? null, name })
+          ? "You already have a profile with this name."
+          : null
+      }
       onClose={props.onClose}
       onSave={(name) =>
         changeProfiles((state) =>
