@@ -14,7 +14,22 @@ export function TeamAboutRow() {
   return (
     <SettingsRow
       title={APP_DISPLAY_NAME}
-      description={`Open source under the MIT license. Source and updates: github.com/${TEAM_IDENTITY.updateRepository}/releases`}
+      description="Open source under the MIT license."
+      control={
+        <Button
+          render={
+            <a
+              href={`https://github.com/${TEAM_IDENTITY.updateRepository}/releases`}
+              target="_blank"
+              rel="noreferrer noopener"
+            />
+          }
+          size="sm"
+          variant="outline"
+        >
+          What's new
+        </Button>
+      }
     />
   );
 }

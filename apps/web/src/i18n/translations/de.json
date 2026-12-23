@@ -22252,7 +22252,7 @@
   "f542b03573fb0a55": "Save skill",
   "56b74515b80d312a": "Search skills",
   "4ebad3a0708124a9": "Skills",
-  "a48ecd0c95f82237": "Team skills live in this project's .team/skills folder and travel with git. Personal skills live in ~/.elbo/skills on this computer.",
+  "846b182b53e14e1b": "Team skills live in this project's .team/skills folder and travel with git. Personal skills live in ~/.elbo/skills on this computer. To change or delete one, ask an AI in a chat, or open its folder.",
   "188008e0210539e9": "New skill",
   "48c9f7a8987e8cc2": "Loading skills…",
   "1a50722cb96c1a90": "Could not load skills. Close this and try again.",

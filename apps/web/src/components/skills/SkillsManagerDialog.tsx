@@ -85,7 +85,8 @@ function SkillsManagerBody({ onOpenChange, environmentId, projectId }: SkillsMan
             <DialogDescription>
               <T>
                 Team skills live in this project's .team/skills folder and travel with git. Personal
-                skills live in ~/.elbo/skills on this computer.
+                skills live in ~/.elbo/skills on this computer. To change or delete one, ask an AI
+                in a chat, or open its folder.
               </T>
             </DialogDescription>
           </DialogHeader>
