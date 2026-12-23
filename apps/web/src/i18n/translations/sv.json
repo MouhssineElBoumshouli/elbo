@@ -7060,6 +7060,7 @@
     ]
   ],
   "6078e9c80c32167c": "Synka ref",
+  "a07a127f2b0374ea": "This copy and the one online both have new changes. Ask the AI in this chat: bring in the newest changes and keep mine.",
   "351b04db6c0f7bf3": "Pulla",
   "8d21a36c50817d28": "Committa och pusha till standard-ref?",
   "af57c02fba4796eb": [
@@ -7948,6 +7949,8 @@
   "2f664754d005d9a7": "Inga aktiva trådar hittades.",
   "6095e59daf8ac2d6": "Länkad",
   "641b628eee739c41": "Godkännande behövs",
+  "3b2e3f4cf1f5f2fd": "That chat is not here any more",
+  "a4e827426826cce4": "It was deleted, or the link is from another computer.",
   "f3de0e2fedbaace6": "Det gick inte att läsa in den här tråden",
   "70bdebaa3d291d3b": "Tråden är inte tillgänglig",
   "a351ebbdcf1a3f7a": "Den här tråden finns i en miljö som den här appen inte är ansluten till.",
@@ -8501,7 +8504,7 @@
   "7f6d34983e89a91c": "Ta bort åtgärd",
   "84435bd5cb8cfac0": "Redigera åtgärd",
   "2d1f6668f713dca9": "Lägg till åtgärd",
-  "da1b3bc9635dcdc8": "Åtgärder är projektspecifika kommandon som du kan köra från det övre fältet eller med kortkommandon.",
+  "ab9d4f987e77f3d0": "Actions are project-scoped commands you can run from the details at the top right of a chat, or with a shortcut.",
   "4614a422f1430cd7": "Namn",
   "d3502e7db0cdb998": "Kortkommando",
   "86f71ac04d41f95e": [
@@ -16522,6 +16525,7 @@
   ],
   "eff5b2867bf44d32": "Disconnect this device? It will need a new link to connect again.",
   "9601411b66e0e2a4": "Återkalla alla andra klienter?",
+  "063117996878a201": "Disconnect all other devices? Each will need a new link to connect again.",
   "f9c7065f2fcf5c40": "Aktivera nätverksåtkomst",
   "22bc67cd349cb76e": "Det gick inte att uppdatera WSL-backenden.",
   "51ea846864fce77a": "Kunde inte ändra WSL-backenden",

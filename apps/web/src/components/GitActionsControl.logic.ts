@@ -458,9 +458,13 @@ export function resolveQuickAction(
   if (isDiverged) {
     return {
       label: resolve(msg("Sync ref")),
-      disabled: true,
+      disabled: false, // team-layer: a press says what to do
       kind: "show_hint",
-      hint: resolve(msg("Branch has diverged from upstream. Rebase/merge first.")),
+      hint: resolve(
+        msg(
+          "This copy and the one online both have new changes. Ask the AI in this chat: bring in the newest changes and keep mine.",
+        ),
+      ),
     };
   }
 

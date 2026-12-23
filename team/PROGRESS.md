@@ -18,6 +18,8 @@ Mouhssine asked for every single feature to be tested, by three testers who do n
 - **Questions from an AI** have "I don't know, you choose". Adding a file as a project says so in plain words. Chat titles lose the marks of bold and code.
 - **Combining after Share** in "Ask before commands" mode asked for approval more than nine times. The AI now gets both sides' changes in the message (`share/fitDiffs.ts`) and is told that each command interrupts the person. The permission stays as chosen.
 - **Other computers.** A failed "Add environment" says what to check, once. Revoking a device asks first, and the revoked device goes to the pairing page instead of "reconnecting" for ever. "Create theme" pressed twice keeps the theme being made.
+- **Seen in the live re-check.** "Revoke others" asks first too. An unknown settings address opens General (the first fix never ran in this router; `_chat.settings.$.tsx` does). Saving in Elbo's own file panel makes Share appear at once.
+- **From Opus's pass.** In simple mode the right-click menu and its questions say "chat" and "Mark as done", as the buttons do. The address of a deleted chat says so instead of silently opening an empty one. "Sync ref" with new commits on both sides is no longer a dead button; it says what to ask the AI.
 - **Known limit:** a plan waiting for an answer is not marked in the side menu.
 
 ## 2026-12-22: Undo stopped halfway behind a leftover Git lock

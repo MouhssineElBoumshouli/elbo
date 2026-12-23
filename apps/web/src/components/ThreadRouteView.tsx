@@ -5,7 +5,7 @@ import { threadErrorText, visibilityParentKey } from "@t3tools/client-runtime/st
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
-import { T, useMessages } from "gt-react";
+import { T, msg, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
 
 import ChatView from "./ChatView";
@@ -13,6 +13,8 @@ import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundT
 import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
+import { toastManager } from "./ui/toast";
+import { m } from "~/i18n/messages";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { useAnyEnvironmentHiding, useQuietThreadShell } from "../state/entities";
@@ -170,6 +172,12 @@ export function ThreadRouteView({
     unlistedThreadDetail.error,
   );
 
+  // team-layer: a chat deleted while open is no surprise; an address that never had one is.
+  const [openedKey, setOpenedKey] = useState<string | null>(null);
+  const shownKey =
+    serverThreadRef !== null && serverThreadShell !== null ? threadKey(serverThreadRef) : null;
+  if (shownKey !== null && shownKey !== openedKey) setOpenedKey(shownKey);
+
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears pending file drops and navigates the router home once a server thread is confirmed missing
   useEffect(() => {
     if (target.kind !== "server" || !bootstrapComplete) {
@@ -180,10 +188,18 @@ export function ThreadRouteView({
       clearPendingFileDropsForThread(target.threadRef);
       // A navigation under way, such as archive opening the project's draft, is not replaced.
       if (!background && !navigating) {
+        // team-layer
+        if (openedKey !== threadKey(target.threadRef)) {
+          toastManager.add({
+            type: "info",
+            title: m(msg("That chat is not here any more")),
+            description: m(msg("It was deleted, or the link is from another computer.")),
+          });
+        }
         void navigate({ to: "/", replace: true });
       }
     }
-  }, [background, bootstrapComplete, navigate, navigating, renderState, target]);
+  }, [openedKey, background, bootstrapComplete, navigate, navigating, renderState, target]);
 
   let view: React.ReactNode = null;
   let redirect: React.ReactNode = null;

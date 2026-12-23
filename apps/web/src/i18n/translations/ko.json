@@ -6657,6 +6657,7 @@
     " 만들기"
   ],
   "6078e9c80c32167c": "참조 동기화",
+  "a07a127f2b0374ea": "This copy and the one online both have new changes. Ask the AI in this chat: bring in the newest changes and keep mine.",
   "351b04db6c0f7bf3": "풀",
   "8d21a36c50817d28": "기본 참조에 커밋하고 푸시할까요?",
   "af57c02fba4796eb": [
@@ -7519,6 +7520,8 @@
   "2f664754d005d9a7": "활성 스레드를 찾을 수 없습니다.",
   "6095e59daf8ac2d6": "연결됨",
   "641b628eee739c41": "승인 필요",
+  "3b2e3f4cf1f5f2fd": "That chat is not here any more",
+  "a4e827426826cce4": "It was deleted, or the link is from another computer.",
   "f3de0e2fedbaace6": "이 스레드를 불러올 수 없습니다",
   "70bdebaa3d291d3b": "스레드를 사용할 수 없음",
   "a351ebbdcf1a3f7a": "이 스레드는 이 앱이 연결되어 있지 않은 환경에 있습니다.",
@@ -7988,7 +7991,7 @@
   "7f6d34983e89a91c": "작업 삭제",
   "84435bd5cb8cfac0": "작업 편집",
   "2d1f6668f713dca9": "작업 추가",
-  "da1b3bc9635dcdc8": "작업은 상단 바나 단축키로 실행할 수 있는 프로젝트 범위 명령입니다.",
+  "ab9d4f987e77f3d0": "Actions are project-scoped commands you can run from the details at the top right of a chat, or with a shortcut.",
   "4614a422f1430cd7": "이름",
   "d3502e7db0cdb998": "단축키",
   "86f71ac04d41f95e": [
@@ -15677,6 +15680,7 @@
   ],
   "eff5b2867bf44d32": "Disconnect this device? It will need a new link to connect again.",
   "9601411b66e0e2a4": "다른 클라이언트를 모두 취소할까요?",
+  "063117996878a201": "Disconnect all other devices? Each will need a new link to connect again.",
   "f9c7065f2fcf5c40": "네트워크 액세스 켜기",
   "22bc67cd349cb76e": "WSL 백엔드를 업데이트하지 못했습니다.",
   "51ea846864fce77a": "WSL 백엔드를 변경할 수 없습니다",

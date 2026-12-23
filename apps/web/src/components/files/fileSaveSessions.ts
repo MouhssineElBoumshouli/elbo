@@ -19,6 +19,7 @@ import { m } from "~/i18n/messages";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { projectEnvironment } from "~/state/projects";
 import { environmentSession, readEnvironmentScope, sessionHasScope } from "~/state/session";
+import { noteFileSaved } from "~/state/teamShare";
 
 import { FileSaveCoordinator } from "./fileSaveCoordinator";
 import {
@@ -215,8 +216,10 @@ const fileSaveSessions: ReturnType<typeof createFileSaveSessions> = createFileSa
       },
     });
   },
-  confirm: ({ environmentId, cwd, relativePath }, contents) =>
-    confirmProjectFileQueryData(environmentId, cwd, relativePath, contents),
+  confirm: ({ environmentId, cwd, relativePath }, contents) => {
+    noteFileSaved(); // team-layer
+    return confirmProjectFileQueryData(environmentId, cwd, relativePath, contents);
+  },
   reportFailure: (target, result, onDismissed) => {
     if (isFileChangedFailure(result)) {
       const { environmentId, cwd, relativePath } = target;

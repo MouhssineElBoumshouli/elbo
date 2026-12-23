@@ -215,16 +215,12 @@ function SettingsRouteLayout() {
 export const Route = createFileRoute("/_chat/settings")({
   validateSearch: validateSettingsRouteSearch,
   search: { middlewares: [retainSettingsScope] },
-  beforeLoad: async ({ location, matches }) => {
+  beforeLoad: async ({ location }) => {
     if (location.pathname === "/settings") {
       throw redirect({ to: "/settings/general", replace: true });
     }
     const moved = movedSettingsPath(location.pathname, location.hash);
     if (moved) throw redirect({ to: moved, search: true, hash: true, replace: true });
-    // team-layer: this layout last means no page has this address; it would show nothing.
-    if (matches.at(-1)?.routeId === "/_chat/settings") {
-      throw redirect({ to: "/settings/general", replace: true });
-    }
   },
   component: SettingsRouteLayout,
 });

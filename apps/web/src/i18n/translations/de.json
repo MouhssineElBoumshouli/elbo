@@ -7181,6 +7181,7 @@
     ]
   ],
   "6078e9c80c32167c": "Ref synchronisieren",
+  "a07a127f2b0374ea": "This copy and the one online both have new changes. Ask the AI in this chat: bring in the newest changes and keep mine.",
   "351b04db6c0f7bf3": "Pullen",
   "8d21a36c50817d28": "In die Standard-Ref committen & pushen?",
   "af57c02fba4796eb": [
@@ -8073,6 +8074,8 @@
   "2f664754d005d9a7": "Keine aktiven Threads gefunden.",
   "6095e59daf8ac2d6": "Verknüpft",
   "641b628eee739c41": "Genehmigung erforderlich",
+  "3b2e3f4cf1f5f2fd": "That chat is not here any more",
+  "a4e827426826cce4": "It was deleted, or the link is from another computer.",
   "f3de0e2fedbaace6": "Dieser Thread konnte nicht geladen werden",
   "70bdebaa3d291d3b": "Thread nicht verfügbar",
   "a351ebbdcf1a3f7a": "Dieser Thread liegt in einer Umgebung, mit der diese App nicht verbunden ist.",
@@ -8610,7 +8613,7 @@
   "7f6d34983e89a91c": "Aktion löschen",
   "84435bd5cb8cfac0": "Aktion bearbeiten",
   "2d1f6668f713dca9": "Aktion hinzufügen",
-  "da1b3bc9635dcdc8": "Aktionen sind projektbezogene Befehle, die du über die obere Leiste oder Tastenkürzel ausführen kannst.",
+  "ab9d4f987e77f3d0": "Actions are project-scoped commands you can run from the details at the top right of a chat, or with a shortcut.",
   "4614a422f1430cd7": "Name",
   "d3502e7db0cdb998": "Tastenkürzel",
   "86f71ac04d41f95e": [
@@ -16679,6 +16682,7 @@
   ],
   "eff5b2867bf44d32": "Disconnect this device? It will need a new link to connect again.",
   "9601411b66e0e2a4": "Alle anderen Clients widerrufen?",
+  "063117996878a201": "Disconnect all other devices? Each will need a new link to connect again.",
   "f9c7065f2fcf5c40": "Netzwerkzugriff aktivieren",
   "22bc67cd349cb76e": "Das WSL-Backend konnte nicht aktualisiert werden.",
   "51ea846864fce77a": "WSL-Backend konnte nicht geändert werden",

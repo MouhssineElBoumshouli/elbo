@@ -1,3 +1,4 @@
+import { chatWordsNow } from "../components/team/simple/chatWords"; // team-layer
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
   parseScopedThreadKey,
@@ -1082,12 +1083,14 @@ export function useThreadActions() {
       const title = resolved?.thread.title ?? knownTitle ?? null;
       const confirmationResult = await settlePromise(() =>
         localApi.dialogs.confirm(
-          [
-            title === null
-              ? m(msg('Delete thread "this thread"?'))
-              : m(msg`Delete thread "${{ title }}"?`),
-            m(msg("This permanently clears conversation history for this thread.")),
-          ].join("\n"),
+          chatWordsNow(
+            [
+              title === null
+                ? m(msg('Delete thread "this thread"?'))
+                : m(msg`Delete thread "${{ title }}"?`),
+              m(msg("This permanently clears conversation history for this thread.")),
+            ].join("\n"),
+          ),
           { variant: "destructive" },
         ),
       );

@@ -830,6 +830,9 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
         { onSaved: () => resolve(true), onFailed: () => resolve(false) },
       ),
     );
+  // team-layer: one click used to cut a device off.
+  const confirmRevoke = async (question: string) =>
+    (await requestConfirmDialog(question, { variant: "destructive" })) ?? window.confirm(question);
   const requestRevokeClientSession = async (sessionId: ServerClientSessionRecord["sessionId"]) => {
     const session = desktopClientSessions.find((candidate) => candidate.sessionId === sessionId);
     if (session?.subject === CLOUD_CONNECT_SESSION_SUBJECT) {
@@ -837,15 +840,11 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
         handleRevokeDesktopClientSession(sessionId),
       );
     } else {
-      // team-layer: one click used to cut the device off.
-      const message = gt`Disconnect this device? It will need a new link to connect again.`;
-      const confirmed =
-        (await requestConfirmDialog(message, { variant: "destructive" })) ??
-        window.confirm(message);
-      if (confirmed) void handleRevokeDesktopClientSession(sessionId);
+      const question = gt`Disconnect this device? It will need a new link to connect again.`;
+      if (await confirmRevoke(question)) void handleRevokeDesktopClientSession(sessionId);
     }
   };
-  const requestRevokeOtherClients = () => {
+  const requestRevokeOtherClients = async () => {
     const revokesConnectDevices =
       (connectDevices?.length ?? 0) > 0 ||
       desktopClientSessions.some(
@@ -854,7 +853,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
     if (revokesConnectDevices) {
       requestConnectRevoke(gt`Revoke all other clients?`, handleRevokeOtherDesktopClients);
     } else {
-      void handleRevokeOtherDesktopClients();
+      const question = gt`Disconnect all other devices? Each will need a new link to connect again.`;
+      if (await confirmRevoke(question)) void handleRevokeOtherDesktopClients();
     }
   };
   const tailscaleHttpsEndpoint = desktopAdvertisedEndpoints.find(isTailscaleHttpsEndpoint) ?? null;
