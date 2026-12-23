@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./elboWords": {
+      "types": "./src/elboWords.ts",
+      "import": "./src/elboWords.ts"
+    },
     "./teamIdentity": {
       "types": "./src/teamIdentity.ts",
       "import": "./src/teamIdentity.ts"

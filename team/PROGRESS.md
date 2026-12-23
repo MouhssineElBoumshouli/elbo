@@ -1,3 +1,9 @@
+## 2026-12-23: Plain words everywhere
+
+- **One place swaps the words** (`packages/shared/src/elboWords.ts`): "thread" → "chat", "worktree" → "project copy", "settle" → "mark as done". It runs as the English texts load (`apps/web/src/i18n/initializeI18n.ts`, `apps/desktop/src/i18n/messages.ts`), so upstream's files keep their wording and still merge. English now loads its catalog like every other language; GT's source language is the unused `la` (with any kind of `en`, or `mul`, GT skips `<T>` texts in every language).
+- **Translations with Elbo's name were lost in builds.** GT's compiler hashed texts before `team-branding` put the name in, so those showed in English in every language. The branding hook now runs first.
+- Settings search finds the old word and the new one. `simple/chatWords.ts` is gone: the swap covers it. With simple mode off, `teamWords.ts` says "chat" too.
+
 ## 2026-12-22: Every feature tested by hand, first batch of fixes
 
 Mouhssine asked for every single feature to be tested, by three testers who do not see each other's results: the main agent (233 of 233 checks), Neon (45, then its plan limit) and Opus (still running). This batch fixes what lost work or left someone stuck. Everything below has a test; the live re-check comes after the build.

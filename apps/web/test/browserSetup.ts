@@ -2,6 +2,7 @@ import { beforeEach } from "vite-plus/test";
 import { commands } from "vite-plus/test/browser";
 
 import { initializeI18n } from "../src/i18n/initializeI18n";
+import { DEFAULT_LOCALE } from "../src/i18n/locales";
 import { TEAM_SIMPLE_MODE_DEFAULT } from "../src/components/team/simple/simpleMode";
 
 // team-layer: upstream's browser tests cover upstream's full composer, not Elbo's simple mode.
@@ -44,4 +45,5 @@ beforeEach(async () => {
 });
 
 // The app initializes GT at startup; components using its hooks need the same here.
-initializeI18n();
+// team-layer: with English as the source, these tests read upstream's words, not Elbo's.
+initializeI18n(DEFAULT_LOCALE);

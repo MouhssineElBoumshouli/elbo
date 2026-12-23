@@ -1,7 +1,8 @@
 // team-layer: Elbo's word list (team/mockups/slice3/README.md, "Plain words"). Simple mode uses
-// these; with it off, upstream's words come back (and upstream's tests, which run with it off,
-// keep finding them). Words a normal user sees; deep settings and error toasts keep upstream's.
-import { readTeamSimpleModeNow, useTeamSimpleMode } from "./simpleMode";
+// these; with it off, upstream's sentences come back, still saying "chat" (elboWords.ts).
+import { elboText } from "@t3tools/shared/elboWords";
+
+import { readTeamSimpleModeNow, TEAM_SIMPLE_MODE_DEFAULT, useTeamSimpleMode } from "./simpleMode";
 
 const UPSTREAM = {
   newChat: "New thread",
@@ -59,12 +60,19 @@ const ELBO: typeof UPSTREAM = {
 
 export type TeamWords = typeof UPSTREAM;
 
+const ADVANCED = Object.fromEntries(
+  Object.entries(UPSTREAM).map(([key, text]) => [key, elboText(text)]),
+) as TeamWords;
+
+/** Upstream's own tests look for upstream's words; they are the ones that change the default. */
+const advancedWords = (): TeamWords => (TEAM_SIMPLE_MODE_DEFAULT.on ? ADVANCED : UPSTREAM);
+
 export function useTeamWords(): TeamWords {
-  return useTeamSimpleMode() ? ELBO : UPSTREAM;
+  return useTeamSimpleMode() ? ELBO : advancedWords();
 }
 
 /** For code outside React; does not follow a later switch. */
-export const teamWordsNow = (): TeamWords => (readTeamSimpleModeNow() ? ELBO : UPSTREAM);
+export const teamWordsNow = (): TeamWords => (readTeamSimpleModeNow() ? ELBO : advancedWords());
 
 /** A command palette group label in plain words ("Threads" → "Chats"). */
 export function teamGroupLabel(label: string, words: TeamWords): string {

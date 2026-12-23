@@ -857,7 +857,7 @@ export const BranchToolbar = memo(function BranchToolbar({
             ? [
                 // The panel row names the machine too, even with only one.
                 // oxlint-disable-next-line t3code/no-untranslated-copy -- team-layer: English-only
-                { label: "Machine and worktree", rows: panelRows("workspace") },
+                { label: "Machine and project copy", rows: panelRows("workspace") },
                 // oxlint-disable-next-line t3code/no-untranslated-copy -- team-layer: English-only
                 { label: "Branch", rows: panelRows("branch") },
               ]

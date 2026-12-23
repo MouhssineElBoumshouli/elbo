@@ -1,4 +1,5 @@
 import { resolveLocale } from "@t3tools/client-runtime/locales";
+import { elboCatalog, SOURCE_LOCALE } from "@t3tools/shared/elboWords";
 import * as Effect from "effect/Effect";
 import { initializeGT, setLocale } from "gt-i18n";
 
@@ -14,8 +15,11 @@ export { m, onLocaleChange } from "gt-i18n";
 
 const DEFAULT_LOCALE = "en";
 
-// English is the source text and loads nothing. Keep the keys in step with gt.config.json.
-const CATALOGS: Readonly<Record<string, () => Promise<{ readonly default: unknown }>>> = {
+// Keep the keys in step with gt.config.json. team-layer: English loads its catalog too, in Elbo's words.
+const CATALOGS: Readonly<
+  Record<string, () => Promise<{ readonly default: Record<string, unknown> }>>
+> = {
+  en: () => import("./translations/en.json", { with: { type: "json" } }),
   de: () => import("./translations/de.json", { with: { type: "json" } }),
   es: () => import("./translations/es.json", { with: { type: "json" } }),
   fr: () => import("./translations/fr.json", { with: { type: "json" } }),
@@ -27,13 +31,14 @@ const CATALOGS: Readonly<Record<string, () => Promise<{ readonly default: unknow
   sv: () => import("./translations/sv.json", { with: { type: "json" } }),
   zh: () => import("./translations/zh.json", { with: { type: "json" } }),
 };
-const SUPPORTED_LOCALES = [DEFAULT_LOCALE, ...Object.keys(CATALOGS)];
+const SUPPORTED_LOCALES = Object.keys(CATALOGS);
 
 // Sets GT up before it returns its promise, which only waits for the starting locale's catalog.
 void initializeGT({
-  defaultLocale: DEFAULT_LOCALE,
-  locales: SUPPORTED_LOCALES,
-  loadTranslations: async (locale) => (await CATALOGS[locale]!()).default,
+  defaultLocale: SOURCE_LOCALE,
+  locale: DEFAULT_LOCALE,
+  locales: [SOURCE_LOCALE, ...SUPPORTED_LOCALES],
+  loadTranslations: async (locale) => elboCatalog((await CATALOGS[locale]!()).default, locale),
 });
 
 /** Activates the saved `language` client setting; "system" follows the OS language order. */

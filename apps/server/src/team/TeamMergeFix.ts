@@ -278,7 +278,7 @@ export const make = Effect.gen(function* () {
         return yield* fail("This chat was not found.");
       if (shell.worktreePath === null) {
         return yield* fail(
-          "This chat works in the shared checkout, where a merge would change every chat there. Fix it works in chats with their own worktree; merge this one by hand.",
+          "This chat works in the shared checkout, where a merge would change every chat there. Fix it works in chats with their own project copy; merge this one by hand.",
         );
       }
       if (shell.activeRunId !== null) {

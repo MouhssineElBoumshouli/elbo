@@ -1,19 +1,21 @@
+import { elboCatalog, SOURCE_LOCALE } from "@t3tools/shared/elboWords";
 import { initializeGT } from "gt-react";
 
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./locales";
+import { SUPPORTED_LOCALES } from "./locales";
 
-// English is the source text, so it never loads a chunk.
+// team-layer: English loads its catalog too, in Elbo's words.
 async function loadTranslations(locale: string): Promise<unknown> {
-  if (locale === DEFAULT_LOCALE) return {};
-  const module: { default: unknown } = await import(`./translations/${locale}.json`);
-  return module.default;
+  const module: { default: Record<string, unknown> } = await import(
+    `./translations/${locale}.json`
+  );
+  return elboCatalog(module.default, locale);
 }
 
 /** Sets up GT's singletons. `<I18nProvider>` names the locale and GT loads its catalog. */
-export function initializeI18n(): void {
+export function initializeI18n(sourceLocale: string = SOURCE_LOCALE): void {
   initializeGT({
-    defaultLocale: DEFAULT_LOCALE,
-    locales: [...SUPPORTED_LOCALES],
+    defaultLocale: sourceLocale,
+    locales: [...new Set([sourceLocale, ...SUPPORTED_LOCALES])],
     loadTranslations,
   });
 }

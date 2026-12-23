@@ -47,7 +47,10 @@ function rekeyCatalogFile(path: string, code: string, hash: HashEntry): string |
 interface BrandingPlugin {
   readonly name: string;
   readonly enforce?: "pre";
-  readonly transform?: (code: string, id: string) => { code: string; map: null } | null;
+  readonly transform?: {
+    readonly order: "pre";
+    readonly handler: (code: string, id: string) => { code: string; map: null } | null;
+  };
   readonly transformIndexHtml?: (html: string) => string;
 }
 
@@ -57,17 +60,22 @@ export function teamBranding(): BrandingPlugin {
   return {
     name: "elbo:branding",
     enforce: "pre",
-    transform(code: string, id: string) {
-      const path = repoPath(id);
-      if (path === null) return null;
-      if (CATALOG.test(path)) {
-        hash ??= loadHash();
-        const rekeyed = rekeyCatalogFile(path, code, hash);
-        return rekeyed === null ? null : { code: rekeyed, map: null };
-      }
-      if (!SOURCE.test(path)) return null;
-      const branded = brandText(code, keepTextsFor(path));
-      return branded === code ? null : { code: branded, map: null };
+    // GT's compiler hashes each text in an "order: pre" hook, which runs before every hook without
+    // one; hashed before branding, a text with the name in it finds no translation.
+    transform: {
+      order: "pre",
+      handler(code: string, id: string) {
+        const path = repoPath(id);
+        if (path === null) return null;
+        if (CATALOG.test(path)) {
+          hash ??= loadHash();
+          const rekeyed = rekeyCatalogFile(path, code, hash);
+          return rekeyed === null ? null : { code: rekeyed, map: null };
+        }
+        if (!SOURCE.test(path)) return null;
+        const branded = brandText(code, keepTextsFor(path));
+        return branded === code ? null : { code: branded, map: null };
+      },
     },
     transformIndexHtml(html: string) {
       return brandText(html);

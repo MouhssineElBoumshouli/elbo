@@ -8,7 +8,7 @@ export function TeamSimpleModeRow() {
   return (
     <SettingsRow
       title="Simple mode"
-      description="Plain words and fewer controls: a shorter sidebar and settings, and the machine, worktree and branch under “⋯” below the message box. This device only."
+      description="Plain words and fewer controls: a shorter sidebar and settings, and the machine, project copy and branch under “⋯” below the message box. This device only."
       control={<Switch checked={on} onCheckedChange={setTeamSimpleMode} aria-label="Simple mode" />}
     />
   );
