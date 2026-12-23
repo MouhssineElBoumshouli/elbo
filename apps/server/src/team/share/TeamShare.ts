@@ -35,13 +35,14 @@ import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { approveMerge, workingTree } from "../mergeFixGit.ts";
 import * as TeamCombineCheck from "../TeamCombineCheck.ts";
 import * as TeamService from "../TeamService.ts";
-import { fitDropsLines, fitLeavesOut } from "./fitKeeps.ts";
+import { afterShare } from "./afterShare.ts";
+import { fitLeavesOut } from "./fitKeeps.ts";
+import { fitDiffs } from "./fitDiffs.ts";
 import { buildFitPrompt } from "./fitPrompt.ts";
 import { installTakeLatest } from "./latestBeforeTurn.ts";
 import { finished, readShareChats, type ShareChat } from "./shareChat.ts";
 import {
   addsToShared,
-  followInProjectFolder,
   holdsFit,
   isNewestShared,
   leaveFit,
@@ -56,19 +57,16 @@ import {
   unsharedFiles,
 } from "./shareGit.ts";
 import { secretsNow } from "./newSecrets.ts";
+import { quickLook } from "./quickLook.ts";
 import { type FittingRecord, openShareRecords } from "./shareRecords.ts";
 import { asShareError, checkWords, fail, lostWords, secretWords } from "./shareWords.ts";
 import { fitMessageStart } from "./fitRun.ts";
 import { stopFitting } from "./stopFitting.ts";
-import { moveTaskOfShare } from "./taskOfShare.ts";
 
 /** Others sharing at the same moment: start over this often before asking to try again. */
 const SHARE_TRIES = 3;
 /** A slow connection never holds a request up longer than this. */
 const TAKE_LATEST_TIMEOUT = "5 seconds";
-/** The bar has room for these; the rest is in the chat's changes. */
-const SHOWN_DROPPED = 3;
-const DROPPED_LINE_CHARS = 120;
 const NOTHING: TeamShareView = { _tag: "Nothing" };
 const RELEASE_REASON = "its work was shared";
 
@@ -95,30 +93,7 @@ const make = Effect.gen(function* () {
 
   const { chatOf, idleChat } = readShareChats({ orchestrator, git, environmentId, resolve });
 
-  /** Left alone while an AI works in it: its files must not change under it. */
-  const updateProjectFolder = ({ shell, copy }: ShareChat, commit: string) =>
-    Effect.gen(function* () {
-      const { threads: chats } = yield* orchestrator.getShellSnapshot();
-      const busy = chats.some(
-        (other) =>
-          other.projectId === shell.projectId &&
-          other.worktreePath === null &&
-          other.activeRunId !== null,
-      );
-      if (!busy) yield* followInProjectFolder(git, { ...copy, commit });
-    }).pipe(
-      Effect.catchCause((cause) =>
-        Effect.logWarning("Team share: the project folder stays behind.", { cause }),
-      ),
-    );
-
-  const moveTask = ({ context }: ShareChat, to: "done" | "in_progress") =>
-    moveTaskOfShare(teams, {
-      teamId: context.teamFile.teamId,
-      memberId: context.member.memberId,
-      thread: context.thread,
-      to,
-    });
+  const { updateProjectFolder, moveTask } = afterShare({ orchestrator, git, teams });
 
   const look = (threadId: ThreadId) =>
     Effect.gen(function* () {
@@ -135,34 +110,7 @@ const make = Effect.gen(function* () {
             ...(shell.pendingRuntimeRequest === null ? {} : { waitsForYou: true }),
           } satisfies TeamShareView;
         }
-        const { base, work, files: clashes } = record;
-        const { replaced, lost, rest } = yield* fitLeavesOut(git, {
-          folder: copy.folder,
-          base,
-          work,
-          clashes,
-        }).pipe(Effect.mapError(asShareError));
-        const dropped = yield* fitDropsLines(git, {
-          folder: copy.folder,
-          base,
-          work,
-          files: rest,
-        }).pipe(Effect.provide(files));
-        return {
-          _tag: "QuickLook",
-          others,
-          finished: finished(shell),
-          ...(replaced.length === 0 ? {} : { replaced }),
-          ...(lost.length === 0 ? {} : { lost }),
-          ...(dropped.length === 0
-            ? {}
-            : {
-                dropped: dropped.slice(0, SHOWN_DROPPED).map(({ file, line }) => ({
-                  file,
-                  line: line.slice(0, DROPPED_LINE_CHARS),
-                })),
-              }),
-        } satisfies TeamShareView;
+        return yield* quickLook(git, { chat, record }).pipe(Effect.provide(files));
       }
       if (shell.activeRunId !== null) return NOTHING;
       const count = yield* unsharedFiles(git, copy).pipe(Effect.mapError(asShareError));
@@ -204,6 +152,7 @@ const make = Effect.gen(function* () {
         files: record.files,
         shared: since.shared,
         check,
+        diffs: yield* fitDiffs(git, { folder: copy.folder, base, work }),
       });
       const key = `${fitMessageStart(shell.id)}${DateTime.toEpochMillis(yield* DateTime.now)}`;
       yield* startFit(git, { folder: copy.folder, base, work, kind }).pipe(

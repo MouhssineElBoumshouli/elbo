@@ -10565,7 +10565,7 @@
   "1ed68d1bf9db2d7a": "Brak poziomów wysiłku",
   "c4a614427d045f96": "Anuluj",
   "b4707ca271ed6492": "Odrzuć",
-  "bf587ec07350b1ba": "Zawsze zezwalaj w tej sesji",
+  "581a260734ffcafc": "Allow this every time in this chat",
   "a33947f17a81a235": "Zatwierdź",
   "a8175464e9a87042": "Więcej opcji zatwierdzenia",
   "6c11f1262e9345cf": "Pokaż pytanie i jego opcje",
@@ -17986,6 +17986,7 @@
     ["environment"],
     " z tego urządzenia?\nTa operacja usuwa jego parowanie, poświadczenia i wątki z cache na tym urządzeniu. Wyłącz je zamiast tego, aby je zachować."
   ],
+  "eff5b2867bf44d32": "Disconnect this device? It will need a new link to connect again.",
   "9601411b66e0e2a4": "Unieważnić wszystkich innych klientów?",
   "f9c7065f2fcf5c40": "Włącz dostęp do sieci",
   "22bc67cd349cb76e": "Nie udało się zaktualizować backendu WSL.",
@@ -22621,6 +22622,9 @@
   "d013fecdabd3c75f": "Domyślnie zaczynaj nowe worktree od zdalnego repo",
   "f679a90b37c71003": "Tworzenie",
   "c7dc5fc7033b8b8f": "Gałęzie",
+  "5afc78a45a6d5230": "Could not reach that computer. Check the address, and that Elbo is running there and open to your network.",
+  "04ba99cc9d0c1b89": "Something answered at that address, but not as expected. Check the address.",
+  "f7e8fc6cba760ff7": "That code was not accepted. A code works once and expires, so make a new one there.",
   "91cc78b8513ee55c": [["domains"], " i ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [

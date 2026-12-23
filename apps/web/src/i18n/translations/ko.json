@@ -9006,7 +9006,7 @@
   "1ed68d1bf9db2d7a": "추론 수준 없음",
   "c4a614427d045f96": "취소",
   "b4707ca271ed6492": "거부",
-  "bf587ec07350b1ba": "이 세션에서 항상 허용",
+  "581a260734ffcafc": "Allow this every time in this chat",
   "a33947f17a81a235": "승인",
   "a8175464e9a87042": "추가 승인 옵션",
   "6c11f1262e9345cf": "질문과 옵션 표시",
@@ -15675,6 +15675,7 @@
     ["environment"],
     "을(를) 제거할까요?\n이 기기에 저장된 페어링, 자격 증명, 캐시된 스레드를 삭제합니다. 저장된 상태로 유지하려면 대신 끄세요."
   ],
+  "eff5b2867bf44d32": "Disconnect this device? It will need a new link to connect again.",
   "9601411b66e0e2a4": "다른 클라이언트를 모두 취소할까요?",
   "f9c7065f2fcf5c40": "네트워크 액세스 켜기",
   "22bc67cd349cb76e": "WSL 백엔드를 업데이트하지 못했습니다.",
@@ -20073,6 +20074,9 @@
   "d013fecdabd3c75f": "기본적으로 새 워크트리를 원격에서 시작",
   "f679a90b37c71003": "생성",
   "c7dc5fc7033b8b8f": "브랜치",
+  "5afc78a45a6d5230": "Could not reach that computer. Check the address, and that Elbo is running there and open to your network.",
+  "04ba99cc9d0c1b89": "Something answered at that address, but not as expected. Check the address.",
+  "f7e8fc6cba760ff7": "That code was not accepted. A code works once and expires, so make a new one there.",
   "91cc78b8513ee55c": [["domains"], " 및 ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [

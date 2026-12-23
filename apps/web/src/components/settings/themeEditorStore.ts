@@ -28,7 +28,15 @@ let nextSessionId = 0;
 
 export const useThemeEditorStore = create<ThemeEditorStore>((set) => ({
   session: null,
-  openThemeEditor: (session) => set({ session: { ...session, id: ++nextSessionId } }),
+  // team-layer: "Create theme" pressed again must not empty the theme being made.
+  openThemeEditor: (session) =>
+    set((state) =>
+      session.editingThemeId === null &&
+      session.seedName === null &&
+      state.session?.editingThemeId === null
+        ? state
+        : { session: { ...session, id: ++nextSessionId } },
+    ),
   closeThemeEditor: () => set({ session: null }),
 }));
 

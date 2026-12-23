@@ -9690,7 +9690,7 @@
   "1ed68d1bf9db2d7a": "Keine Aufwandsstufen",
   "c4a614427d045f96": "Abbrechen",
   "b4707ca271ed6492": "Ablehnen",
-  "bf587ec07350b1ba": "In dieser Sitzung immer erlauben",
+  "581a260734ffcafc": "Allow this every time in this chat",
   "a33947f17a81a235": "Genehmigen",
   "a8175464e9a87042": "Weitere Genehmigungsoptionen",
   "6c11f1262e9345cf": "Frage und Optionen anzeigen",
@@ -16677,6 +16677,7 @@
     ["environment"],
     " von diesem Gerät entfernen?\nDadurch werden Kopplung, Anmeldedaten und zwischengespeicherte Threads hier vergessen. Schalte es stattdessen aus, um es gespeichert zu lassen."
   ],
+  "eff5b2867bf44d32": "Disconnect this device? It will need a new link to connect again.",
   "9601411b66e0e2a4": "Alle anderen Clients widerrufen?",
   "f9c7065f2fcf5c40": "Netzwerkzugriff aktivieren",
   "22bc67cd349cb76e": "Das WSL-Backend konnte nicht aktualisiert werden.",
@@ -21205,6 +21206,9 @@
   "d013fecdabd3c75f": "Neue Worktrees standardmäßig vom Remote starten",
   "f679a90b37c71003": "Erstellung",
   "c7dc5fc7033b8b8f": "Branches",
+  "5afc78a45a6d5230": "Could not reach that computer. Check the address, and that Elbo is running there and open to your network.",
+  "04ba99cc9d0c1b89": "Something answered at that address, but not as expected. Check the address.",
+  "f7e8fc6cba760ff7": "That code was not accepted. A code works once and expires, so make a new one there.",
   "91cc78b8513ee55c": [["domains"], " und ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [

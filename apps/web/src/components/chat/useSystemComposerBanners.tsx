@@ -26,6 +26,7 @@ import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { ENVIRONMENT_RECONNECT_WARNING_GRACE_MS } from "../ChatView.logic";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
+import { SignedOutCheck } from "../team/setup/SignedOutCheck";
 import { ServerUpdateAction, serverUpdateStageLabel } from "../ServerUpdateAction";
 import { useAutoBalanceUpdateBanner } from "./useAutoBalanceUpdateBanner";
 import { ComposerServerUpdateIcon } from "./ComposerServerUpdateStatus";
@@ -217,6 +218,10 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         ) : undefined,
         actions: (
           <>
+            {/* team-layer */}
+            {activeEnvironment?.entry.target._tag === "PrimaryConnectionTarget" ? (
+              <SignedOutCheck />
+            ) : null}
             {unavailableConnection.phase !== "connecting" ? (
               <Button
                 size="xs"

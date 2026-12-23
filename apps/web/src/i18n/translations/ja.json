@@ -9114,7 +9114,7 @@
   "1ed68d1bf9db2d7a": "推論レベルはありません",
   "c4a614427d045f96": "キャンセル",
   "b4707ca271ed6492": "拒否",
-  "bf587ec07350b1ba": "このセッションでは常に許可",
+  "581a260734ffcafc": "Allow this every time in this chat",
   "a33947f17a81a235": "承認",
   "a8175464e9a87042": "その他の承認オプション",
   "6c11f1262e9345cf": "質問とオプションを表示",
@@ -15765,6 +15765,7 @@
     ["environment"],
     " をこのデバイスから削除しますか？\nここに保存されているペアリング、資格情報、キャッシュされたスレッドが削除されます。保存したままにするには、代わりにオフにしてください。"
   ],
+  "eff5b2867bf44d32": "Disconnect this device? It will need a new link to connect again.",
   "9601411b66e0e2a4": "他のすべてのクライアントを取り消しますか？",
   "f9c7065f2fcf5c40": "ネットワークアクセスを有効にする",
   "22bc67cd349cb76e": "WSL バックエンドを更新できませんでした。",
@@ -20217,6 +20218,9 @@
   "d013fecdabd3c75f": "デフォルトで新しいワークツリーをリモートから開始",
   "f679a90b37c71003": "作成",
   "c7dc5fc7033b8b8f": "ブランチ",
+  "5afc78a45a6d5230": "Could not reach that computer. Check the address, and that Elbo is running there and open to your network.",
+  "04ba99cc9d0c1b89": "Something answered at that address, but not as expected. Check the address.",
+  "f7e8fc6cba760ff7": "That code was not accepted. A code works once and expires, so make a new one there.",
   "91cc78b8513ee55c": [["domains"], " と ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [

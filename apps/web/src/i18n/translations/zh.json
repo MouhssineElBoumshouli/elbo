@@ -8797,7 +8797,7 @@
   "1ed68d1bf9db2d7a": "没有可选的推理强度",
   "c4a614427d045f96": "取消",
   "b4707ca271ed6492": "拒绝",
-  "bf587ec07350b1ba": "本次会话始终允许",
+  "581a260734ffcafc": "Allow this every time in this chat",
   "a33947f17a81a235": "批准",
   "a8175464e9a87042": "更多审批选项",
   "6c11f1262e9345cf": "显示问题及其选项",
@@ -15407,6 +15407,7 @@
     ["environment"],
     "？\n这会删除这里保存的配对信息、凭据和缓存的会话。若要保留这些内容，请关闭连接。"
   ],
+  "eff5b2867bf44d32": "Disconnect this device? It will need a new link to connect again.",
   "9601411b66e0e2a4": "撤销其他所有客户端？",
   "f9c7065f2fcf5c40": "启用网络访问",
   "22bc67cd349cb76e": "无法更新 WSL 后端。",
@@ -19744,6 +19745,9 @@
   "d013fecdabd3c75f": "默认从远程分支创建新工作树",
   "f679a90b37c71003": "创建",
   "c7dc5fc7033b8b8f": "分支",
+  "5afc78a45a6d5230": "Could not reach that computer. Check the address, and that Elbo is running there and open to your network.",
+  "04ba99cc9d0c1b89": "Something answered at that address, but not as expected. Check the address.",
+  "f7e8fc6cba760ff7": "That code was not accepted. A code works once and expires, so make a new one there.",
   "91cc78b8513ee55c": [["domains"], " 和 ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [

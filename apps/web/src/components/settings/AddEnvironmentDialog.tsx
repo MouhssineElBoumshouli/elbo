@@ -20,6 +20,7 @@ import {
 import * as Option from "effect/Option";
 
 import { cn } from "../../lib/utils";
+import { addEnvironmentErrorWords } from "./addEnvironmentErrorWords";
 import { formatDesktopSshTarget } from "./EnvironmentRow";
 import { Input } from "../ui/input";
 import { CommandShortcut } from "../ui/command";
@@ -258,17 +259,12 @@ export function AddEnvironmentDialog({
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
         const error = squashAtomCommandFailure(result);
-        const message =
-          error instanceof Error
-            ? (thrownErrorMessage(error, m) ?? error.message)
-            : gt`Failed to add backend.`;
-        onErrorChange(message);
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: gt`Could not add backend`,
-            description: message,
-          }),
+        // team-layer: plain words, shown once in the open form.
+        onErrorChange(
+          addEnvironmentErrorWords(error, m) ??
+            (error instanceof Error
+              ? (thrownErrorMessage(error, m) ?? error.message)
+              : gt`Failed to add backend.`),
         );
       }
       setIsAddingSavedBackend(false);

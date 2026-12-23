@@ -33,7 +33,8 @@ const DEFAULT_APPROVAL_OPTIONS = [
     decision: "decline",
     label: msg({ context: "verb, response to an approval request" })`Decline`,
   },
-  { decision: "acceptForSession", label: msg("Always allow this session") },
+  // team-layer: it remembers this one command or tool, not every later step.
+  { decision: "acceptForSession", label: msg("Allow this every time in this chat") },
   {
     decision: "accept",
     label: msg({ context: "verb, response to an approval request" })`Approve`,

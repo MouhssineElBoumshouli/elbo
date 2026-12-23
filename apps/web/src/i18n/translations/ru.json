@@ -10486,7 +10486,7 @@
   "1ed68d1bf9db2d7a": "Нет уровней усилия",
   "c4a614427d045f96": "Отменить",
   "b4707ca271ed6492": "Отклонить",
-  "bf587ec07350b1ba": "Всегда разрешать в этом сеансе",
+  "581a260734ffcafc": "Allow this every time in this chat",
   "a33947f17a81a235": "Разрешить",
   "a8175464e9a87042": "Другие варианты подтверждения",
   "6c11f1262e9345cf": "Показать вопрос и варианты",
@@ -17780,6 +17780,7 @@
     ["environment"],
     " с этого устройства?\nЗдесь будут забыты его сопряжение, учётные данные и кешированные треды. Чтобы сохранить его, просто выключите."
   ],
+  "eff5b2867bf44d32": "Disconnect this device? It will need a new link to connect again.",
   "9601411b66e0e2a4": "Отозвать доступ всех остальных клиентов?",
   "f9c7065f2fcf5c40": "Включить сетевой доступ",
   "22bc67cd349cb76e": "Не удалось обновить бэкенд WSL.",
@@ -22452,6 +22453,9 @@
   "d013fecdabd3c75f": "По умолчанию начинать новые рабочие деревья с удалённой ветки",
   "f679a90b37c71003": "Создание",
   "c7dc5fc7033b8b8f": "Ветки",
+  "5afc78a45a6d5230": "Could not reach that computer. Check the address, and that Elbo is running there and open to your network.",
+  "04ba99cc9d0c1b89": "Something answered at that address, but not as expected. Check the address.",
+  "f7e8fc6cba760ff7": "That code was not accepted. A code works once and expires, so make a new one there.",
   "91cc78b8513ee55c": [["domains"], " и ", ["last"]],
   "ef7f1a8e77e6e07d": [
     [
