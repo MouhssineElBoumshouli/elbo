@@ -588,6 +588,11 @@ import {
   TeamSendChatCopyInput,
   TeamSendChatCopyResult,
 } from "./teamChatCopy.ts"; // team-layer
+import {
+  TeamFreshChatError,
+  TeamWriteFreshNoteInput,
+  TeamWriteFreshNoteResult,
+} from "./teamFreshChat.ts"; // team-layer
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -888,6 +893,7 @@ export const WS_METHODS = {
   teamSendChatCopy: "team.sendChatCopy", // team-layer: send a copy of a chat
   teamChatCopies: "team.chatCopies", // team-layer
   teamOpenChatCopy: "team.openChatCopy", // team-layer
+  teamWriteFreshNote: "team.writeFreshNote", // team-layer: fresh start
   teamPlanAsk: "team.planAsk",
   teamPlanStart: "team.planStart",
   subscribeTeamPlan: "team.subscribePlan",
@@ -2893,6 +2899,12 @@ const WsTeamChatCopiesRpc = Rpc.make(WS_METHODS.teamChatCopies, {
   success: TeamChatCopiesResult,
   error: Schema.Union([TeamChatCopyError, EnvironmentAuthorizationError]),
 });
+// team-layer: fresh start.
+const WsTeamWriteFreshNoteRpc = Rpc.make(WS_METHODS.teamWriteFreshNote, {
+  payload: TeamWriteFreshNoteInput,
+  success: TeamWriteFreshNoteResult,
+  error: Schema.Union([TeamFreshChatError, EnvironmentAuthorizationError]),
+});
 const WsTeamOpenChatCopyRpc = Rpc.make(WS_METHODS.teamOpenChatCopy, {
   payload: TeamOpenChatCopyInput,
   success: TeamOpenChatCopyResult,
@@ -3311,6 +3323,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamSendChatCopyRpc, // team-layer
   WsTeamChatCopiesRpc, // team-layer
   WsTeamOpenChatCopyRpc, // team-layer
+  WsTeamWriteFreshNoteRpc, // team-layer
   WsTeamPlanAskRpc, // team-layer
   WsTeamPlanStartRpc, // team-layer
   WsSubscribeTeamPlanRpc, // team-layer

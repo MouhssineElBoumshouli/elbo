@@ -99,6 +99,7 @@ export * from "./sidebarProfiles.ts"; // team-layer: sidebar profiles
 export * from "./teamProjects.ts"; // team-layer: project page
 export * from "./teamShare.ts"; // team-layer: share a chat's work
 export * from "./teamChatCopy.ts"; // team-layer: send a copy of a chat
+export * from "./teamFreshChat.ts"; // team-layer: fresh start
 export * from "./teamTaskStart.ts"; // team-layer: a task's first chat message, for the board and the coordinator
 export * from "./teamPlanning.ts"; // team-layer: planning (PLANNING_FEATURE_PLAN.md)
 export * from "./teamOnboarding.ts"; // team-layer: the team flow without a terminal

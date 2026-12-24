@@ -361,6 +361,7 @@ import * as TeamProjectOverview from "./team/projects/TeamProjectOverview.ts"; /
 import * as TeamCoordinators from "./team/projects/TeamCoordinators.ts"; // team-layer
 import * as TeamShare from "./team/share/TeamShare.ts"; // team-layer
 import * as TeamChatCopies from "./team/projects/TeamChatCopies.ts"; // team-layer
+import * as TeamFreshChat from "./team/fresh/TeamFreshChat.ts"; // team-layer
 import * as TeamPlanShared from "./team/planning/TeamPlanShared.ts"; // team-layer
 import * as TeamFinishLine from "./team/planning/TeamFinishLine.ts"; // team-layer
 import * as TeamOnboarding from "./team/onboarding/TeamOnboarding.ts"; // team-layer
@@ -2212,6 +2213,7 @@ export const layerWsRpc = (
       const teamCoordinators = yield* TeamCoordinators.TeamCoordinators; // team-layer
       const teamShare = yield* TeamShare.TeamShare; // team-layer
       const teamChatCopies = yield* TeamChatCopies.TeamChatCopies; // team-layer
+      const teamFreshChat = yield* TeamFreshChat.TeamFreshChat; // team-layer
       const teamPlanning = yield* TeamPlanning.TeamPlanning; // team-layer: planning
       const teamPlanShared = yield* TeamPlanShared.TeamPlanShared; // team-layer: shared plans
       const teamFinishLine = yield* TeamFinishLine.TeamFinishLine; // team-layer: finish line
@@ -4745,6 +4747,7 @@ export const layerWsRpc = (
         [WS_METHODS.teamSendChatCopy]: (input) => teamChatCopies.send(input), // team-layer
         [WS_METHODS.teamChatCopies]: (input) => teamChatCopies.list(input), // team-layer
         [WS_METHODS.teamOpenChatCopy]: (input) => teamChatCopies.open(input), // team-layer
+        [WS_METHODS.teamWriteFreshNote]: (input) => teamFreshChat.writeNote(input), // team-layer
         [WS_METHODS.teamPlanAsk]: (input) => teamPlanning.ask(input), // team-layer
         [WS_METHODS.teamPlanStart]: (input) => teamPlanning.start(input), // team-layer
         [WS_METHODS.subscribeTeamPlan]: (input) => teamPlanning.subscribe(input), // team-layer

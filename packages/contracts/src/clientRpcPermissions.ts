@@ -134,6 +134,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.teamShare]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamSendChatCopy]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamOpenChatCopy]: AuthOrchestrationOperateScope, // team-layer
+  [WS_METHODS.teamWriteFreshNote]: AuthOrchestrationOperateScope, // team-layer
   [WS_METHODS.teamPlanAsk]: AuthOrchestrationOperateScope,
   [WS_METHODS.teamPlanStart]: AuthOrchestrationOperateScope,
   [WS_METHODS.subscribeTeamPlan]: AuthOrchestrationReadScope,

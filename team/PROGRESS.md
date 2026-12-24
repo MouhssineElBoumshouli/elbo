@@ -1,3 +1,13 @@
+## 2026-12-24: Fresh start, so a long chat uses less
+
+- **What it does.** From 120k tokens a notice above the message box offers "Fresh start" (`apps/web/src/components/team/fresh/`). A small AI writes a note: goal, what was decided and why, what is left, what failed. The person can correct it. "Continue from this note" sends it in the same chat with upstream's `freshContext`, so the AI starts a new session and the old messages stay above. "Not now" asks again 60k tokens later. An AI with a window under 200k is never offered it: a new session here starts at about 64k.
+- **Why the same chat.** The first design opened a second chat. Two chats on one project copy lose file Undo, and the old chat's claims can block the new one.
+- **The note** (`apps/server/src/team/fresh/`) is written from the saved messages by the model used for chat titles, because a turn in the chat itself would read all of it again. The person's own words have their own budget. Copied chats include the chat they came from; scheduled tasks with their own session are left out. Files the writer forgot are added. When no AI can write it, the note quotes the last messages and says so.
+- **Neon's review** found real gaps, now fixed with tests: corrections were lost on switching chats, the window did not notice that the chat went on, copied chats lost their history, a failed start could not be retried.
+- **Checked live** with Claude Haiku 5.5: 160k tokens went down to 64k; the next task kept every earlier rule; a second fresh start and a copied chat kept them too; Undo gave back the files and the message; the AI found an old message word for word. The first wording of the writer's instructions lost facts in 4 of 4 runs with GPT-6 Luna, the final structure in 0 of 8.
+- **Not tried live:** GPT, Cursor, OpenCode or Gemini as the chatting AI (Neon confirmed in the code that each starts a new session). Without Codex or Claude signed in, the note is only quotes.
+- **Known limit:** a message sent from another device in the same instant can put the note behind that turn.
+
 ## 2026-12-23: Plain words everywhere
 
 - **One place swaps the words** (`packages/shared/src/elboWords.ts`): "thread" → "chat", "worktree" → "project copy", "settle" → "mark as done". It runs as the English texts load (`apps/web/src/i18n/initializeI18n.ts`, `apps/desktop/src/i18n/messages.ts`), so upstream's files keep their wording and still merge. English now loads its catalog like every other language; GT's source language is the unused `la` (with any kind of `en`, or `mul`, GT skips `<T>` texts in every language).

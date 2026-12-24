@@ -10,6 +10,7 @@ import { ElboBackdropCanvas } from "./team/look/ElboBackdropCanvas"; // team-lay
 import { TurnPermissions } from "./team/simple/TurnPermissions"; // team-layer
 import { ShareBar } from "./team/share/ShareBar"; // team-layer
 import { useLimitCard } from "./team/limits/useLimitCard"; // team-layer
+import { useFreshStart } from "./team/fresh/useFreshStart"; // team-layer
 import type { OrchestrationV2LimitRecoveryUpdate } from "@t3tools/contracts"; // team-layer
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
@@ -2925,6 +2926,30 @@ export default function ChatView(props: ChatViewProps) {
     activePendingApproval === null &&
     pendingUserInputs.length === 0 &&
     !queuedRunEdit.isEditing;
+  // team-layer: a long chat can go on from a short note, in a new AI session.
+  const freshStart = useFreshStart({
+    threadRef: isServerThread ? activeThreadRef : null,
+    threadKey: routeThreadKey,
+    size: activeContextWindow,
+    available:
+      freshSessionCommandAvailable &&
+      !freshSessionArmed &&
+      canOperateThread &&
+      !threadDetailLoading &&
+      !isRevertingCheckpoint &&
+      !isPreparingWorktree &&
+      !activeEnvironmentUnavailable &&
+      !isWorking &&
+      missingWorkspace === null &&
+      pendingHandoff === null &&
+      !hasHeldQueuedRuns &&
+      pendingBackgroundTasks.length === 0 &&
+      limitCard.item === null,
+    runKey: activeLatestRun?.runId ?? "",
+    runtimeMode,
+    readModelSelection: () => composerRef.current?.getSendContext().selectedModelSelection,
+    nowMs: Date.parse(`${nowMinute}:00.000Z`),
+  });
   const composerDraftTargetKey = composerTargetKey(composerDraftTarget);
   const composerSendHeld = useComposerSendHeld(composerDraftTargetKey);
   const cancelHeldSendStable = useStableCallback(() => {
@@ -3045,7 +3070,9 @@ export default function ChatView(props: ChatViewProps) {
     const freshSessionItems =
       freshSessionPending && activePendingApproval === null
         ? [freshSessionBannerItem(() => disarmFreshSession(routeThreadKey), messages)]
-        : [];
+        : freshStart.item === null
+          ? []
+          : [freshStart.item]; // team-layer
     const heldSendItems = composerSendHeld
       ? [
           heldComposerSendBannerItem(
@@ -4203,6 +4230,7 @@ export default function ChatView(props: ChatViewProps) {
                     }
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
+                    {freshStart.dialog /* team-layer */}
                     {/* team-layer: whether everyone has this chat's change, and Share. */}
                     {isServerThread && activeThreadRef ? (
                       <ShareBar

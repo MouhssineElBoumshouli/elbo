@@ -50,6 +50,11 @@ export function createTeamPlanningAtoms<R, E>(
       label: "environment-data:team:open-chat-copy",
       tag: WS_METHODS.teamOpenChatCopy,
     }),
+    /** A short note about a long chat, for "Fresh start". Saves nothing. */
+    writeFreshNote: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:team:write-fresh-note",
+      tag: WS_METHODS.teamWriteFreshNote,
+    }),
     /** The next question before a plan, or null once the AI knows enough. */
     ask: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:team:plan-ask",

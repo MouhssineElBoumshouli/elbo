@@ -7,6 +7,10 @@
       "types": "./src/elboWords.ts",
       "import": "./src/elboWords.ts"
     },
+    "./teamFreshMessage": {
+      "types": "./src/teamFreshMessage.ts",
+      "import": "./src/teamFreshMessage.ts"
+    },
     "./teamIdentity": {
       "types": "./src/teamIdentity.ts",
       "import": "./src/teamIdentity.ts"
