@@ -6002,8 +6002,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
     // Archive and settle stop idle background work; serialized commands prevent starts racing detach.
     // Settlement rejects active or blocked runs.
-    // team-layer: switching runtime mode while a turn is running persists the next mode without
-    // detaching and killing the active provider session.
+    // team-layer: Claude reads the mode again at every turn, so a change while it works is kept
+    // for the next message. Others with a fixed mode (Pi, Cursor) would go on in the old one.
     const runtimeModeChangeHasActiveRun =
       command.type === "thread.runtime-mode.set" &&
       (yield* loadProjectionForCommand(command, ["runs"], {
@@ -6015,13 +6015,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         : workspaceSessionsDetach
           ? (providerContext?.providerSessions ?? []).map((session) => session.id)
           : command.type === "thread.runtime-mode.set"
-            ? runtimeModeChangeHasActiveRun
-              ? []
-              : (providerContext?.providerSessions ?? [])
-                  .filter(
-                    (session) => !session.capabilities.sessions.supportsRuntimeModeSwitchInSession,
-                  )
-                  .map((session) => session.id)
+            ? (providerContext?.providerSessions ?? [])
+                .filter(
+                  (session) =>
+                    !session.capabilities.sessions.supportsRuntimeModeSwitchInSession &&
+                    !(runtimeModeChangeHasActiveRun && session.driver === "claudeAgent"), // team-layer
+                )
+                .map((session) => session.id)
             : toolOverridesChanged
               ? (providerContext?.providerSessions ?? []).map((session) => session.id)
               : (providerSwitchPlan?.releaseProviderSessionIds ?? []),

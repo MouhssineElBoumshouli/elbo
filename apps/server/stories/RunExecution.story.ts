@@ -5,6 +5,7 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";
 import * as Quiescence from "@t3tools/shared/Quiescence";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import { CodexAppServerRequestError } from "effect-codex-app-server/errors";
 import { vi } from "vite-plus/test";
 import * as McpAppModelContext from "../src/mcpApps/McpAppModelContext.ts";
@@ -325,6 +326,38 @@ describe("Spec: Run Execution", () => {
       ),
       Story.emit(Provider.turnCompleted(t1)),
       Story.runs(t1, ["completed"]),
+    );
+  });
+
+  // team-layer: Claude reads the mode again at every turn.
+  it.effect("keeps a runtime mode change for Claude's next turn", () => {
+    const claude = Story.make({
+      name: "run-execution-claude-runtime-mode",
+      providers: {
+        claudeAgent: { capabilities: { sessions: { supportsRuntimeModeSwitchInSession: false } } },
+      },
+    });
+    const t1 = Thread.ref("claude-mode-mid-turn");
+    return claude(
+      Story.runningTurn(t1, "long answer"),
+      Story.when(Thread.setRuntimeMode(t1, "approval-required")),
+      Story.projection(t1, (p) => assert.equal(p.thread.runtimeMode, "approval-required")),
+      Story.emit(Provider.turnCompleted(t1)),
+      Story.when(Thread.send(t1, "next")),
+      Story.call(Provider.startTurn, { threadId: t1, text: "next" }),
+      {
+        _tag: "Answer",
+        op: Provider.startTurn,
+        summary: "ok, in the new mode",
+        answer: (calls) =>
+          calls.answer(Provider.startTurn, (view) => {
+            assert.equal(view.raw.runtimePolicy.runtimeMode, "approval-required");
+            return Exit.succeed(undefined);
+          }),
+      },
+      Story.emit(Provider.turnRunning(t1)),
+      Story.emit(Provider.turnCompleted(t1)),
+      Story.runs(t1, ["completed", "completed"]),
     );
   });
 
