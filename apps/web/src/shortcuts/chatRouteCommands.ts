@@ -177,7 +177,8 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
           scopedProjectGroups:
             hasEnvironmentFilter && visibleGroups.length === 1
               ? visibleGroups
-              : settings.boringSidebarEnabled
+              : // team-layer: a profile is the filter, as in Sidebar.tsx
+                settings.boringSidebarEnabled || settings.sidebarProfiles.profiles.length > 0
                 ? []
                 : visibleGroups.filter((group) => scopeKeys.includes(group.projectKey)),
           viewed: activeThread ?? activeDraftThread,

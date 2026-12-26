@@ -3,6 +3,7 @@
 - **How.** One version at a time on a separate copy, landed on `main` as one commit without upstream's history. Lessons are in `UPSTREAM_SYNC.md`.
 - **Tests.** Elbo's server tests 587 passed. T3's own tests for every server file we hook into: 2004 passed, 5 failed, all 5 fixed and run again. Shared 1906, client-runtime 335, contracts 183 passed. Web 1412: 4 failed, fixed and run again. Desktop passes except one test that needs `pkg-config`, which this computer lacks.
 - **Found by those tests:** changing the permission mode read every old turn of the chat; it now reads only the running one.
+- **All 1,700 test files T3 changed, run here:** about 19,900 passed, 13 failed. None was a broken feature: Elbo's own names and defaults, tools this computer lacks, files this fork does not keep, and one test that passes when repeated. One small slip fixed: with profiles on, the new chat shortcut could follow an old hidden project filter.
 - **Checked live with Claude Haiku 5.5** on a copy of older data: the data upgrade, Share, undoing a Share, two people changing the same place (both changes kept), a task with its team card, undoing a message with its file, Fresh start, saving a file that changed on disk, every page, profiles, search, dark mode.
 - **Not tried:** the installed Windows app, GPT, Gemini and other AIs, real GitHub, phones, the microphone, two real people.
 

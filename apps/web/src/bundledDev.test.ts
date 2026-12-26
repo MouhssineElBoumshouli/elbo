@@ -50,7 +50,13 @@ export const startup = Promise.resolve().then(() => globalThis.onStarted(Shared(
       publicDir: NodeURL.fileURLToPath(new URL("../public", import.meta.url)),
       logLevel: "silent",
       resolve: {
-        alias: { react: NodePath.dirname(NodeURL.fileURLToPath(import.meta.resolve("react"))) },
+        alias: {
+          react: NodePath.dirname(NodeURL.fileURLToPath(import.meta.resolve("react"))),
+          // team-layer: bootError.ts names the app from here.
+          "@t3tools/shared/teamIdentity": NodeURL.fileURLToPath(
+            new URL("../../../packages/shared/src/teamIdentity.ts", import.meta.url),
+          ),
+        },
       },
       experimental: { bundledDev: true },
       plugins: [

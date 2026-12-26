@@ -1,5 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import -- Tests use Node's glob matcher and module resolution to inspect electron-builder.
 import * as NodeCrypto from "node:crypto";
+import * as NodeFS from "node:fs"; // team-layer
 import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
 
@@ -935,7 +936,12 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
-  it.effect("packages the macOS preview's PR bundle as untrusted", () =>
+  // team-layer: this fork does not keep desktop-macos-preview-publish.yml.
+  it.effect.runIf(
+    NodeFS.existsSync(
+      new URL("../.github/workflows/desktop-macos-preview-publish.yml", import.meta.url),
+    ),
+  )("packages the macOS preview's PR bundle as untrusted", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
