@@ -24,7 +24,7 @@ import { resolveThreadRouteTarget } from "~/threadRoutes";
 import { useSidebar } from "../../ui/sidebar";
 import { ElboIcon } from "../look/ElboIcon";
 import { useTeamSetupRows } from "../setup/TeamSetupPanel";
-import { useOpenTeamProject } from "../useOpenTeamProject";
+import { useHomeTeam } from "../useOpenTeamProject";
 import { useWaitingChatCount } from "./useAttention";
 import { TEAM_SETUP_PATH, teamRailActive, teamSetupNeedsYou, teamWaitingText } from "./teamRail";
 
@@ -129,7 +129,7 @@ export const TeamRail = memo(function TeamRail() {
   const environmentId = usePrimaryEnvironmentId();
   const { open, setOpen } = useSidebar();
   const narrow = useMediaQuery(NARROW_QUERY);
-  const { target, projectTeam, isTeam } = useOpenTeamProject();
+  const { target, projectTeam, isTeam } = useHomeTeam();
   const waiting = projectTeam == null ? null : teamWaitingText(projectTeam);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- remembers the last open chat from the router, so Chats leads back to it

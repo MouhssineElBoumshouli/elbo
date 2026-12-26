@@ -8,6 +8,7 @@ import {
   type TeamFeedState,
   type TeamFeedTeam,
 } from "@t3tools/contracts/teamFeed";
+import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
@@ -78,6 +79,12 @@ export function readTeamThreadCards(
     () => EMPTY_TEAM_FEED_STATE,
   ).threadCards;
 }
+
+/** Whether the server has sent this environment's feed yet; until then it reads as empty. */
+export const teamFeedArrived = (
+  registry: AtomRegistry.AtomRegistry,
+  environmentId: EnvironmentId,
+): boolean => Option.isSome(AsyncResult.value(registry.get(teamFeedAtom(environmentId))));
 
 /** One environment's teams as last pushed, for menus built outside render. */
 export function readTeamFeedTeams(

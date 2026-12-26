@@ -5,6 +5,15 @@ import type { ClientSettings } from "@t3tools/contracts/settings";
 export const teamShowsNotification = (kind: "input" | "completion", finishedOn: boolean) =>
   kind === "input" || finishedOn;
 
+/**
+ * Chats arrive before the team feed, so a card that was already waiting when Elbo started looks
+ * like it just appeared. Such a chat counts as first seen, which never alerts.
+ */
+export const alertPrior = <State>(
+  prior: State | undefined,
+  card: { readonly waits: boolean; readonly feedJustArrived: boolean },
+): State | undefined => (card.waits && card.feedJustArrived ? undefined : prior);
+
 /** Once per device: notifications on. Whoever already had them on keeps finished chats too. */
 export function teamNotifyAdoption(
   settings: Pick<ClientSettings, "notificationMode" | "inAppNotificationsEnabled">,

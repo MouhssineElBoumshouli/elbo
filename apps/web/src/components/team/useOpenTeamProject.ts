@@ -3,16 +3,18 @@ import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
 import { useSearch } from "@tanstack/react-router";
 
 import { useHandleNewThread } from "~/hooks/useHandleNewThread";
+import { usePrimaryEnvironmentId } from "~/state/environments";
 import { useTeamFeed } from "~/state/teamFeed";
 
 import {
   type PullRequestListPreferences,
   readPullRequestListPreferences,
 } from "../pullRequest/pullRequestListPreferences";
+import { useHomeProject } from "./useHomeProject";
 import { teamHomeTarget } from "./teamHomeTarget";
 import { teamPullRequestSearch } from "./teamPullRequests";
 
-export function useOpenTeamProject() {
+function useOpenTeamProject() {
   const { activeThread, activeDraftThread } = useHandleNewThread();
   const target = teamHomeTarget({
     thread: activeThread,
@@ -22,6 +24,16 @@ export function useOpenTeamProject() {
   const teams = useTeamFeed(target.environmentId ?? null);
   const projectTeam = findProjectTeam(teams, target.projectId ?? null)?.team;
   return { target, projectTeam, isTeam: projectTeam?.solo === false };
+}
+
+/** The project the Team / Today entry opens, so its name and dot match the page behind it. */
+export function useHomeTeam() {
+  const { target } = useOpenTeamProject();
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const environmentId = target.environmentId ?? primaryEnvironmentId;
+  const project = useHomeProject(environmentId, target.projectId);
+  const team = findProjectTeam(useTeamFeed(environmentId), project?.id ?? null)?.team;
+  return { target, projectTeam: team, isTeam: team?.solo === false };
 }
 
 /** What a "Pull requests" button opens: the team project on screen, else the remembered list. */

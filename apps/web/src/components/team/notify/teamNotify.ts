@@ -10,7 +10,7 @@ import {
 import { deviceFlag } from "../deviceFlag";
 import { teamNotifyAdoption } from "./teamNotify.logic";
 
-export { teamShowsNotification } from "./teamNotify.logic";
+export { alertPrior, teamShowsNotification } from "./teamNotify.logic";
 
 const ADOPTED_KEY = "elbo:notify-default:v1";
 

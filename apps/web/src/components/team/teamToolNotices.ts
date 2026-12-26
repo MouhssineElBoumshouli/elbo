@@ -1,12 +1,14 @@
 /**
  * team-layer: Codex's "tool needs sign-in" notices as one quiet line per chat with "Fix in Setup"
  * (team/WINDOWS_RELEASE_PLAN.md, Check my setup). Covers the raw Codex text that chats recorded
- * before the server sent a quiet line, so old chats replay calm too.
+ * before the server sent a quiet line, so old chats replay calm too. Claude's notices about a
+ * plugin's own tools are no longer sent at all (ClaudeAdapter), so recorded ones leave.
  */
 import type { TimelineEntry, WorkLogEntry } from "../../session-logic";
 
 const RAW_CODEX_TEXT = /The (.+?) MCP server is not logged in\. Run `codex mcp login/u;
 const QUIET_LINE = /^Codex tool “(.+?)” needs sign-in/u;
+const CLAUDE_PLUGIN_TEXT = /^The plugin:\S+ MCP server needs a sign-in/u;
 const NAME_MAX = 24;
 
 /** The tool a sign-in notice is about, or null for any other entry. */
@@ -25,10 +27,18 @@ function teamToolSignInLabel(names: ReadonlyArray<string>): string {
     : `Codex tools ${quoted.slice(0, -1).join(", ")} and ${quoted.at(-1)} need sign-in.`;
 }
 
+const isPluginNotice = (entry: TimelineEntry) =>
+  entry.kind === "work" &&
+  entry.entry.itemType === "system_notice" &&
+  CLAUDE_PLUGIN_TEXT.test(entry.entry.label);
+
 /** The first sign-in notice names every tool; the others leave. The same array when there are none. */
 export function withTeamToolNotices(
-  entries: ReadonlyArray<TimelineEntry>,
+  recorded: ReadonlyArray<TimelineEntry>,
 ): ReadonlyArray<TimelineEntry> {
+  const entries = recorded.some(isPluginNotice)
+    ? recorded.filter((entry) => !isPluginNotice(entry))
+    : recorded;
   const names: Array<string> = [];
   let firstIndex = -1;
   entries.forEach((entry, index) => {

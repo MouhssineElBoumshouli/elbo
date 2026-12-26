@@ -4,15 +4,13 @@
  * Today without an explicit real project, while still letting the user switch to any project on
  * the page itself.
  */
-import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 
-import { useProjects } from "~/state/entities";
-import { useEnvironment, usePrimaryEnvironmentId } from "~/state/environments";
-import { useTeamFeed } from "~/state/teamFeed";
+import { usePrimaryEnvironmentId } from "~/state/environments";
 
 import { SidebarInset } from "../ui/sidebar";
 import { TeamHomePage } from "./TeamHomePage";
+import { useHomeProject } from "./useHomeProject";
 
 export function TeamHomeRoute(props: {
   readonly environmentId: EnvironmentId | undefined;
@@ -20,28 +18,7 @@ export function TeamHomeRoute(props: {
 }) {
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const environmentId = props.environmentId ?? primaryEnvironmentId;
-  const environment = useEnvironment(environmentId);
-  const scratchRoot = environment?.serverConfig?.scratchWorkspaceRoot ?? null;
-  const projects = useProjects();
-  const teams = useTeamFeed(environmentId);
-  const here = projects.filter(
-    (project) => project.environmentId === environmentId && project.archivedAt === null,
-  );
-  const realProjects = here.filter((project) => !isScratchProject(project, scratchRoot));
-  const inFeed = new Set(teams.flatMap((team) => team.projects.map((p) => p.projectId)));
-
-  const requested =
-    props.projectId === undefined
-      ? null
-      : (here.find((project) => project.id === props.projectId) ?? null);
-  const requestedIsScratch = requested !== null && isScratchProject(requested, scratchRoot);
-  const preferredReal =
-    realProjects.find((project) => inFeed.has(project.id)) ?? realProjects[0] ?? null;
-
-  const selected =
-    requested !== null && !requestedIsScratch
-      ? requested
-      : (preferredReal ?? requested ?? here[0] ?? null);
+  const selected = useHomeProject(environmentId, props.projectId);
 
   if (environmentId === null || selected === null) {
     return (

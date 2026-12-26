@@ -124,6 +124,8 @@ vi.mock(import("../state/teamFeed"), async () => {
       environmentId: string,
       onChange: () => void,
     ) => registry.subscribe(teamCardsAtom(environmentId), onChange)) as never,
+    teamFeedArrived: ((registry: AtomRegistry.AtomRegistry) =>
+      registry.get(teamFeedArrivedAtom)) as never,
     teamAwaitsUser: ((entries: ReadonlyArray<never> | undefined, latestRunId: string | null) =>
       entries !== undefined && countOpenTeamChoices(entries, latestRunId) > 0) as never,
   };
@@ -138,6 +140,7 @@ const shellAtom = Atom.family((_id: string) => Atom.make<unknown>(null));
 const environmentIdsAtom = Atom.make<ReadonlyArray<string>>([]);
 const noRequestsAtom = Atom.make<ReadonlyMap<string, "approval" | "user_input">>(new Map());
 const noDelegatedAtom = Atom.make<ReadonlySet<string>>(new Set<string>());
+const teamFeedArrivedAtom = Atom.keepAlive(Atom.make(true)); // team-layer
 const teamCardsAtom = Atom.family((_id: string) => Atom.make(new Map<string, unknown>())); // team-layer
 const projectsAtom = Atom.make(
   ["project", "other"].map((id) => ({
@@ -584,24 +587,37 @@ it("gives each Windows notification for a thread its own tag and closes the prev
 });
 
 // team-layer: a team warning card that waits on the user counts as input (team/V2_PORT_PLAN.md D4).
+const waitingCard = (choiceId: string) => ({
+  kind: TEAM_CHOICE_ACTIVITY_KIND,
+  runId: "turn",
+  payload: {
+    choiceId,
+    threadId: "thread",
+    solo: true,
+    files: [{ path: "src/a.ts", holders: [] }],
+  },
+});
+
 it("notifies and badges when a team warning card waits on the user", async () => {
   await using app = setup();
   app.start();
-  const card = {
-    kind: TEAM_CHOICE_ACTIVITY_KIND,
-    runId: "turn",
-    payload: {
-      choiceId: "c1",
-      threadId: "thread",
-      solo: true,
-      files: [{ path: "src/a.ts", holders: [] }],
-    },
-  };
-  registry.set(teamCardsAtom("one"), new Map([["thread", [card]]]));
+  registry.set(teamCardsAtom("one"), new Map([["thread", [waitingCard("c1")]]]));
   await vi.waitFor(() =>
     expect(TestNotification.sent.map(({ title }) => title)).toEqual(["Input needed"]),
   );
   expect(state.badge).toHaveBeenLastCalledWith(1);
+});
+
+it("stays quiet about a card that was already waiting when Elbo started", async () => {
+  await using app = setup();
+  registry.set(teamFeedArrivedAtom, false);
+  app.start();
+  registry.set(teamFeedArrivedAtom, true);
+  registry.set(teamCardsAtom("one"), new Map([["thread", [waitingCard("old")]]]));
+  registry.set(teamCardsAtom("one"), new Map());
+  registry.set(teamCardsAtom("one"), new Map([["thread", [waitingCard("new")]]]));
+  // An alert for the old card would be sent first and make this two.
+  await vi.waitFor(() => expect(TestNotification.sent).toHaveLength(1));
 });
 
 it("follows this tab's project filter without replaying suppressed alerts", async () => {

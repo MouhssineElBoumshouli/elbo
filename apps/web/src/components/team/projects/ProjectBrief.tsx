@@ -59,6 +59,13 @@ function Instructions(props: { readonly text: string | null }) {
   );
 }
 
+/** "28 Sept 2026" in the person's own style, from the file's "2026-09-28". */
+function dayLabel(day: string | null): string | null {
+  const at = day === null ? Number.NaN : Date.parse(day);
+  if (Number.isNaN(at)) return day;
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" }).format(at);
+}
+
 function Decisions(props: { readonly decisions: TeamProjectOverviewResult["decisions"] }) {
   const [open, setOpen] = useState(false);
   if (props.decisions.length === 0) return <Muted>No decisions yet.</Muted>;
@@ -67,7 +74,7 @@ function Decisions(props: { readonly decisions: TeamProjectOverviewResult["decis
     <div className="flex flex-col gap-2">
       <ul className="flex flex-col gap-2">
         {shown.map((decision) => {
-          const byline = [decision.who === "unknown" ? null : decision.who, decision.date]
+          const byline = [decision.who === "unknown" ? null : decision.who, dayLabel(decision.date)]
             .filter((part) => part !== null)
             .join(", ");
           return (
@@ -78,7 +85,9 @@ function Decisions(props: { readonly decisions: TeamProjectOverviewResult["decis
                 </span>
                 {decision.status === "proposed" ? <Badge variant="warning">Voting</Badge> : null}
               </span>
-              {byline ? <span className="text-2xs text-muted-foreground">{byline}</span> : null}
+              {byline ? (
+                <span className="wrap-anywhere text-2xs text-muted-foreground">{byline}</span>
+              ) : null}
             </li>
           );
         })}

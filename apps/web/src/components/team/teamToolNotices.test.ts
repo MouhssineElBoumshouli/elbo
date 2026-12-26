@@ -47,6 +47,15 @@ describe("Codex tool sign-in notices", () => {
     expect(result[1]).toBe(other);
   });
 
+  it("drops recorded notices about a Claude plugin's own tools, but not about a tool the person added", () => {
+    const own = notice("2", "The notes MCP server needs a sign-in before Claude can use it.");
+    const entries = [
+      notice("1", "The plugin:design:slack MCP server needs a sign-in before Claude can use it."),
+      own,
+    ];
+    expect(withTeamToolNotices(entries)).toEqual([own]);
+  });
+
   it("leaves a chat without them as it is", () => {
     const entries = [notice("1", "Context compacted", false)];
     expect(withTeamToolNotices(entries)).toBe(entries);

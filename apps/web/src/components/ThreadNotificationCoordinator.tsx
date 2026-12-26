@@ -51,9 +51,18 @@ import {
 import { isThreadPoppedOut, isThreadPopoutFocused, revealThreadPopout } from "../threadPopoutStore";
 import { toastManager } from "./ui/toast";
 import type { TeamCardEntry } from "@t3tools/contracts/teamCards"; // team-layer
-import { readTeamThreadCards, subscribeTeamThreadCards, teamAwaitsUser } from "~/state/teamFeed"; // team-layer
+import {
+  readTeamThreadCards,
+  subscribeTeamThreadCards,
+  teamAwaitsUser,
+  teamFeedArrived,
+} from "~/state/teamFeed"; // team-layer
 import { teamWordsNow } from "./team/simple/teamWords"; // team-layer
-import { finishedChatNotifications, teamShowsNotification } from "./team/notify/teamNotify"; // team-layer
+import {
+  alertPrior,
+  finishedChatNotifications,
+  teamShowsNotification,
+} from "./team/notify/teamNotify"; // team-layer
 import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
 import {
   buildSidebarProjectSnapshots,
@@ -91,6 +100,8 @@ interface WatchedEnvironment {
   unsubscribe: () => void;
   previous: Map<ThreadId, NotificationState>;
   reconnecting: boolean;
+  /** team-layer: the team feed was there the last time the chats were looked at. */
+  teamFeedSeen: boolean;
   readonly gate: ReturnType<typeof createThreadNotificationGate<ThreadId>>;
 }
 
@@ -406,6 +417,9 @@ export function startThreadNotifications(
     const delegatedUnderParent = registry.get(environmentThreadShells.delegatedUnderParentAtom);
     // team-layer: a warning card that waits on the user is input (team/V2_PORT_PLAN.md D4).
     const teamCards = readTeamThreadCards(registry, environmentId);
+    const feedArrived = teamFeedArrived(registry, environmentId);
+    const feedJustArrived = feedArrived && !entry.teamFeedSeen;
+    entry.teamFeedSeen = feedArrived;
     const changed: Array<[NotificationState | undefined, NotificationState]> = [];
     for (const rawThread of threads) {
       const sideChat = rawThread.lineage.sideChat === true;
@@ -483,7 +497,9 @@ export function startThreadNotifications(
     entry.gate.retain(new Set(next.keys()));
     const now = Date.now();
     for (const [prior, state] of changed) {
-      entry.gate.observe(state.thread.id, prior, state, {
+      // team-layer: a card from before Elbo started is not news.
+      const waits = teamAwaitsUser(state.teamEntries, state.thread.latestRun?.runId ?? null);
+      entry.gate.observe(state.thread.id, alertPrior(prior, { waits, feedJustArrived }), state, {
         archived: state.thread.archivedAt !== null,
         quiet:
           state.raw.latestRunStopRequested === true ||
@@ -498,6 +514,7 @@ export function startThreadNotifications(
     const entry: WatchedEnvironment = {
       previous: new Map(),
       reconnecting: false,
+      teamFeedSeen: false, // team-layer
       unsubscribe: () => {},
       gate: createThreadNotificationGate<ThreadId>((threadId, kind) => {
         const state = entry.previous.get(threadId);

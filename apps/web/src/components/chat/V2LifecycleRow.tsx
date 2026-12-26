@@ -83,6 +83,8 @@ import { subagentResumedSince } from "./V2LifecycleRow.logic";
 import { Button, InlineButton } from "../ui/button";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { T3Wordmark } from "../T3Wordmark";
+import { useTeamSimpleMode } from "../team/simple/simpleMode"; // team-layer
+import { STOPPED, teamStopReason } from "../team/simple/teamWords"; // team-layer
 import { handoffEndpointNames, TimelineContextHandoff } from "./ContextHandoffCard";
 
 export type { HandoffTimelineRun } from "@t3tools/client-runtime/handoff";
@@ -104,8 +106,10 @@ export function V2LifecycleRow(props: {
   const { item } = props;
   const gt = useGT();
   const m = useMessages();
+  const simple = useTeamSimpleMode(); // team-layer
   if (item.type === "run_interrupt_result") {
-    const reason = runStopReasonLabel(item.message, m);
+    const fullReason = runStopReasonLabel(item.message, m);
+    const reason = simple ? teamStopReason(fullReason) : fullReason; // team-layer
     return (
       <WorkLogRow
         wrapLabel
@@ -116,7 +120,7 @@ export function V2LifecycleRow(props: {
         }
         label={
           <span className="wrap-anywhere">
-            {gt`Run interrupted`}
+            {simple ? STOPPED : gt`Run interrupted`}
             {reason ? <span className="whitespace-pre-wrap opacity-70"> {reason}</span> : null}
             {props.stoppedBy ? (
               <>

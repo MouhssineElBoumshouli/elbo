@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { teamNotifyAdoption, teamShowsNotification } from "./teamNotify.logic";
+import { alertPrior, teamNotifyAdoption, teamShowsNotification } from "./teamNotify.logic";
 
 describe("teamNotify", () => {
   it("always shows a chat that needs you, and a finished one only when asked", () => {
     expect(teamShowsNotification("input", false)).toBe(true);
     expect(teamShowsNotification("completion", false)).toBe(false);
     expect(teamShowsNotification("completion", true)).toBe(true);
+  });
+
+  it("does not announce a card that was already waiting when Elbo started", () => {
+    const prior = { attention: null };
+    expect(alertPrior(prior, { waits: true, feedJustArrived: true })).toBeUndefined();
+    expect(alertPrior(prior, { waits: true, feedJustArrived: false })).toBe(prior);
+    expect(alertPrior(prior, { waits: false, feedJustArrived: true })).toBe(prior);
   });
 
   it("turns alerts on once; whoever had them on keeps finished chats too", () => {

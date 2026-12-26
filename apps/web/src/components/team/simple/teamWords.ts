@@ -74,6 +74,12 @@ export function useTeamWords(): TeamWords {
 /** For code outside React; does not follow a later switch. */
 export const teamWordsNow = (): TeamWords => (readTeamSimpleModeNow() ? ELBO : advancedWords());
 
+export const STOPPED = "Stopped";
+
+/** Why a chat stopped, without the one reason that only says how early it was. */
+export const teamStopReason = (reason: string | null): string | null =>
+  reason === "Run interrupted before provider start" ? null : reason;
+
 /** A command palette group label in plain words ("Threads" → "Chats"). */
 export function teamGroupLabel(label: string, words: TeamWords): string {
   if (label === "Threads") return words.paletteChatsGroup;
