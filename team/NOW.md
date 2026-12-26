@@ -17,14 +17,12 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 
 ## State
 
-- Newest Beta: `v1.0.1-nightly.20261224.17`, from `0415ea8a271`, with the plain words and **Fresh start** (see below). The owner had not updated yet.
+- Newest Beta: `v1.0.1-nightly.20261226.18`, from `817b7828ff3`: T3 Code v0.1.16 to v0.1.18, plus **Fresh start** (see below). The owner had not updated yet; the installed Windows app is untested with it.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
-
-- `main` also has T3 Code v0.1.16 to v0.1.18 (2026-12-26). No Beta contains them yet: **ask the owner before releasing one**. They want to update once, then do the friends' test on that version.
 
 ## Next, in this order
 
-1. A new Beta when the owner says so. They update and do the friends' test. Fix what it finds.
+1. The owner updates, uses it alone for a few minutes, then does the friends' test. Fix what it finds.
 2. After 2 to 3 days of use without losing work: one more Beta, which could become the first stable version.
 3. Test Share on a bigger real project, also with a weaker AI. If it passes, remove the "someone is on this file" card.
 4. Build the handover ("give my part to a teammate").
