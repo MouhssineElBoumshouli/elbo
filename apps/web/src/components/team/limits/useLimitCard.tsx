@@ -2,17 +2,16 @@
 // active), it says so in plain words and offers to continue with another account or the other AI,
 // or to wait. Nothing switches unless the person clicks; there is no automatic switching. After a
 // switch, a small card offers to switch back.
-import {
-  ProviderInstanceId,
-  type EnvironmentId,
-  type OrchestrationV2LimitRecovery,
-  type OrchestrationV2LimitRecoveryUpdate,
-  type OrchestrationV2ThreadProjection,
-  type RunId,
-  type RuntimeMode,
-  type ScopedThreadRef,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import type { EnvironmentId, RunId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type {
+  OrchestrationV2LimitRecovery,
+  OrchestrationV2LimitRecoveryUpdate,
+  OrchestrationV2ThreadProjection,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { type TimestampFormat } from "@t3tools/contracts/settings";
 import { classifyTurnFailure } from "@t3tools/shared/limitFailure";
 import { teamPlanLacksCoding } from "@t3tools/shared/teamAgentPlans";

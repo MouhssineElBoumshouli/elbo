@@ -1,4 +1,5 @@
-import { type TeamFeedTeam, TeamMemberId, type TeamTask } from "@t3tools/contracts";
+import { TeamMemberId, type TeamTask } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { assert, describe, it } from "@effect/vitest";
 
 import { boardColumns, boardHasPlan, tasksToCheck, waitsForFirstVersion } from "./teamBoard.ts";

@@ -10,10 +10,9 @@ import {
   type TeamMemberId,
   type TeamPath,
   teamPathsOverlap,
-  type TeamPlanFile,
-  type TeamPlanHolder,
   type TeamThreadRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
+import type { TeamPlanFile, TeamPlanHolder } from "@t3tools/contracts/teamPlan";
 
 /** The thread asking, and how its holders are named. */
 export interface TeamViewer {

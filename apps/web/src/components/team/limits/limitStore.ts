@@ -1,7 +1,7 @@
 // team-layer: what the "Limit reached" card shares with the rest of the app. A chat that moved to
 // another account remembers where it came from, for "Switch back"; the card's buttons are also
 // listed in the command palette, so the keyboard reaches them. Kept for this app session only.
-import type { ModelSelection } from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { useSyncExternalStore } from "react";
 
 export interface LimitSwitch {

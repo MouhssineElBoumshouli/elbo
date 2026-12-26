@@ -1,6 +1,7 @@
 // team-layer: the skills library: team, personal and provider skills, and "New skill".
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, ProjectId, ServerProviderSkill } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import { T, useGT } from "gt-react";
 import { LockIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";

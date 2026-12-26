@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { settingsNavGroups } from "../../settings/settingsSearch";
 import { teamSettingsNavGroups, teamSettingsTitle } from "./teamSettings";
 
-const SETTINGS_NAV_GROUPS = settingsNavGroups(true, true);
+const SETTINGS_NAV_GROUPS = settingsNavGroups(true);
 
 const paths = (groups: ReturnType<typeof teamSettingsNavGroups>) =>
   groups.flatMap((group) => group.paths);

@@ -1,10 +1,7 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  type TeamFeedTeam,
-  TeamMemberId,
-  type TeamPlanDecision,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import type { TeamPlanDecision } from "@t3tools/contracts/teamPlanning";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";

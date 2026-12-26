@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - temp repositories, made and removed synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- temp repositories, made and removed synchronously.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -12,8 +12,8 @@ import {
   ProviderThreadId,
   RunId,
   ThreadId,
-  type OrchestrationV2CheckpointScope,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2CheckpointScope } from "@t3tools/contracts/orchestrationV2";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

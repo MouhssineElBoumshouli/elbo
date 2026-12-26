@@ -8,6 +8,7 @@ import * as Schema from "effect/Schema";
 import * as ServerConfig from "../../config.ts";
 import * as VcsProcess from "../../vcs/VcsProcess.ts";
 import type { RepoRef } from "./teamOnboarding.logic.ts";
+import { replaceError } from "../replaceError.ts";
 
 /** No prompts and no update notices: nobody can answer them. */
 const GH_ENV = { GH_PROMPT_DISABLED: "1", GH_NO_UPDATE_NOTIFIER: "1" };
@@ -142,7 +143,7 @@ const make = Effect.gen(function* () {
     Effect.flatMap((out) =>
       Number(out.exitCode) === 0
         ? decodeInvitations(out.stdout).pipe(
-            Effect.mapError(
+            replaceError(
               () => new TeamGitHubError({ detail: "GitHub sent invites Elbo cannot read." }),
             ),
           )
@@ -174,7 +175,7 @@ const make = Effect.gen(function* () {
     Effect.flatMap((out) =>
       Number(out.exitCode) === 0
         ? decodeRepos(out.stdout).pipe(
-            Effect.mapError(
+            replaceError(
               () => new TeamGitHubError({ detail: "GitHub sent repos Elbo cannot read." }),
             ),
           )

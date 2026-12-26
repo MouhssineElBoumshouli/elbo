@@ -1,6 +1,8 @@
 // team-layer: the AI rows of "Check my setup" (split from teamSetupRows.ts). One row per AI
 // instance, in plain words, with one next step.
-import { ProviderInstanceId, type ServerProvider, type TeamSetupFacts } from "@t3tools/contracts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { TeamSetupFacts } from "@t3tools/contracts/teamSetup";
 
 import {
   TEAM_CLAUDE_FREE_PLAN_MESSAGE,

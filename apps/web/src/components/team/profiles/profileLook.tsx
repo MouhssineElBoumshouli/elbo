@@ -11,7 +11,7 @@ import {
   StoreIcon,
   VideoIcon,
 } from "lucide-react";
-import type { SidebarProfile } from "@t3tools/contracts";
+import type { SidebarProfile } from "@t3tools/contracts/sidebarProfiles";
 import type { CSSProperties } from "react";
 
 import { cn } from "~/lib/utils";

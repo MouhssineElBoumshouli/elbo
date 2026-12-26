@@ -1,4 +1,4 @@
-import type { TeamPlanDecision, TeamPlanRunState } from "@t3tools/contracts";
+import type { TeamPlanDecision, TeamPlanRunState } from "@t3tools/contracts/teamPlanning";
 import { describe, expect, it } from "vite-plus/test";
 
 import { newestState, saveBlocked } from "./planDecisions.logic";

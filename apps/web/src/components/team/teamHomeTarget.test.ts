@@ -1,5 +1,5 @@
 // team-layer: which project the Team home / Today entries open.
-import { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { teamHomeTarget } from "./teamHomeTarget";

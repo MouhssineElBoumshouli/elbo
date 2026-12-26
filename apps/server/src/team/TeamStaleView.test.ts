@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - a temp origin per test, made and removed synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- a temp origin per test, made and removed synchronously.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -15,12 +15,9 @@ import {
   NodeId,
   ProjectId,
   RunId,
-  TeamFile,
-  TeamId,
-  TeamMemberId,
-  type TeamPath,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { TeamFile, TeamId, TeamMemberId, type TeamPath } from "@t3tools/contracts/team";
 import { afterEach, assert, beforeEach, describe, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

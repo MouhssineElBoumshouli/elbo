@@ -1,15 +1,9 @@
 // team-layer: questions a chat's AI asked a teammate (PROJECTS_PLAN.md slice 4), kept on this
 // computer in `<stateDir>/team/chat-questions.json` until the answer is back in the chat. Pure;
 // TeamChatQuestions.ts reads, writes and delivers.
-import {
-  IsoDateTime,
-  TeamId,
-  TeamMemberId,
-  type TeamNote,
-  type TeamNoteReply,
-  ThreadId,
-  TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+import { IsoDateTime, ThreadId, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
+import { TeamId, TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamNote, TeamNoteReply } from "@t3tools/contracts/teamNotes";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

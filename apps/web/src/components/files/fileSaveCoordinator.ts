@@ -20,6 +20,7 @@ export class FileSaveCoordinator<A = unknown, E = unknown> {
   private confirmedRevision = 0;
   private lastChangeAt = 0;
   private saving = false;
+  private sentContents = "";
   private disposed = false;
   private flushing = false;
   /** Set when the editor flushes or closes during a write, so a failed write of the newest draft is retried once. */
@@ -29,6 +30,8 @@ export class FileSaveCoordinator<A = unknown, E = unknown> {
 
   change(contents: string): void {
     if (this.disposed) return;
+    this.flushing = false;
+    this.retryFailedWrite = false;
     this.latestContents = contents;
     this.latestRevision += 1;
     this.lastChangeAt = Date.now();
@@ -41,6 +44,12 @@ export class FileSaveCoordinator<A = unknown, E = unknown> {
     return this.latestRevision === this.confirmedRevision ? null : this.latestContents;
   }
 
+  /** Whether the running write sends text that the newest draft has already replaced. */
+  get isWritingOlderDraft(): boolean {
+    const newest = this.unconfirmedContents;
+    return this.saving && newest !== null && newest !== this.sentContents;
+  }
+
   /** Writes the newest draft now instead of after the debounce, then any draft queued behind it. */
   flush(): void {
     this.clearTimer();
@@ -49,7 +58,7 @@ export class FileSaveCoordinator<A = unknown, E = unknown> {
     void this.persistLatest();
   }
 
-  /** team-layer: gives up the unwritten draft. */
+  /** Forgets the draft, so no later flush writes it. */
   discard(): void {
     this.clearTimer();
     this.confirmedRevision = this.latestRevision;
@@ -86,9 +95,13 @@ export class FileSaveCoordinator<A = unknown, E = unknown> {
 
     this.saving = true;
     const contents = this.latestContents;
-    const revision = this.latestRevision;
+    this.sentContents = contents;
+    const sentRevision = this.latestRevision;
     const result = await this.options.persist(contents);
     const succeeded = result._tag === "Success";
+    // An undo back to the text that was just saved leaves nothing to send.
+    const revision =
+      succeeded && contents === this.latestContents ? this.latestRevision : sentRevision;
     let confirmed = false;
     if (succeeded) {
       this.confirmedRevision = revision;

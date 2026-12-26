@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - a Git hook that fails, made and removed synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- a Git hook that fails, made and removed synchronously.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

@@ -2,8 +2,8 @@
 import {
   PORTABLE_SKILL_NAME_PATTERN,
   type PortableSkillScope,
-  type ServerProviderSkill,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/portableSkills";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 
 export interface SkillDraft {
   readonly scope: PortableSkillScope;

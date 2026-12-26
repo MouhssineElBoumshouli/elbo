@@ -1,12 +1,8 @@
 import { assert, it } from "@effect/vitest";
-import {
-  CommandId,
-  ProjectId,
-  TEAM_CHOICE_ACTIVITY_KIND,
-  TEAM_PLAN_ACTIVITY_KIND,
-  type TeamCardEntry,
-  ThreadId,
-} from "@t3tools/contracts";
+import { CommandId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { TeamCardEntry } from "@t3tools/contracts/teamCards";
+import { TEAM_CHOICE_ACTIVITY_KIND } from "@t3tools/contracts/teamChoice";
+import { TEAM_PLAN_ACTIVITY_KIND } from "@t3tools/contracts/teamPlan";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

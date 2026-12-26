@@ -1,6 +1,7 @@
 // team-layer: Team home's project switcher; a team project is marked "(Team)", scratch chats last.
 import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
-import type { ProjectId, TeamFeedTeam } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { FolderGit2Icon } from "lucide-react";
 
 interface PickerProject {

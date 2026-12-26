@@ -1,7 +1,7 @@
-// @effect-diagnostics effectFnOpportunity:off - one small step inside a traced one.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- one small step inside a traced one.
 // team-layer: the board follows a share. Shared work is in the project for everyone, which is what
 // a merged pull request means too, so the chat's task is done; undoing the share reopens it.
-import type { TeamId, TeamMemberId, TeamThreadRef } from "@t3tools/contracts";
+import type { TeamId, TeamMemberId, TeamThreadRef } from "@t3tools/contracts/team";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

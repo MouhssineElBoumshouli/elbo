@@ -1,7 +1,7 @@
 // team-layer: the questions before a plan, one at a time (team/PLANNING_FEATURE_PLAN.md): the person
 // leading the project is rarely an engineer, so each question is one they can answer, comes with a
 // suggestion, and follows from the last answer. Technical choices are never asked here.
-import type { TeamPlanAskResult, TeamPlanQuestion } from "@t3tools/contracts";
+import type { TeamPlanAskResult, TeamPlanQuestion } from "@t3tools/contracts/teamPlanning";
 import * as Schema from "effect/Schema";
 
 import { briefText, type PlanBrief, totalHours } from "./planBrief.ts";

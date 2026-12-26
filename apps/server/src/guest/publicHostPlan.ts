@@ -1,6 +1,6 @@
 // team-layer: Elbo's public address for guest invites (team/PROJECTS_PLAN.md slice 5), pure.
 // With T3 Connect off, Tailscale Funnel publishes the few paths the guest page needs.
-import { GUEST_ROUTE_PREFIX, type GuestShareCreateError } from "@t3tools/contracts";
+import { GUEST_ROUTE_PREFIX, type GuestShareCreateError } from "@t3tools/contracts/guestShare";
 import type { TailscaleStatus } from "@t3tools/tailscale";
 
 /**

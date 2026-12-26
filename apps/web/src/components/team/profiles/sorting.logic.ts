@@ -1,6 +1,10 @@
 // team-layer: sorting many chats into profiles at once: the draft the person checks, and what
 // "Use this sorting" saves. Nothing moves before that.
-import type { SidebarProfile, SidebarProfiles, TeamSortChatsResult } from "@t3tools/contracts";
+import type {
+  SidebarProfile,
+  SidebarProfiles,
+  TeamSortChatsResult,
+} from "@t3tools/contracts/sidebarProfiles";
 
 import { moveChat, moveProject, saveGroup } from "./profiles.logic";
 

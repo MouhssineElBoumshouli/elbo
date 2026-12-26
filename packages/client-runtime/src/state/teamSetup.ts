@@ -3,8 +3,8 @@
  * server's setup facts and the Codex tool choice. Rows are built from these facts and the
  * provider statuses with `buildTeamSetupRows` in `@t3tools/shared/teamSetupRows`.
  */
-import { WS_METHODS } from "@t3tools/contracts";
-import type { Atom } from "effect/reactivity";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import type * as Atom from "effect/reactivity/Atom";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import { createEnvironmentRpcCommand } from "./runtime.ts";

@@ -1,6 +1,7 @@
-// @effect-diagnostics effectFnOpportunity:off - small reads inside traced steps.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- small reads inside traced steps.
 // team-layer: the chat a share is about: which copy it works in, and whether its AI is at rest.
-import { type EnvironmentId, TeamShareError, type ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TeamShareError } from "@t3tools/contracts/teamShare";
 import * as Effect from "effect/Effect";
 
 import type { makeTeamResolver } from "../../mcp/toolkits/team/resolve.ts";
@@ -8,6 +9,7 @@ import type * as Orchestrator from "../../orchestration-v2/Orchestrator.ts";
 import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { sharedBranch } from "./sharedBranch.ts";
 import { fail } from "./shareWords.ts";
+import { replaceError } from "../replaceError.ts";
 
 export const readShareChats = (deps: {
   readonly orchestrator: Orchestrator.OrchestratorV2["Service"];
@@ -27,7 +29,7 @@ export const readShareChats = (deps: {
       return branch === undefined
         ? null
         : { shell, copy: { folder, branch }, context: resolved.context };
-    }).pipe(Effect.mapError(() => new TeamShareError({ detail: "This chat could not be read." })));
+    }).pipe(replaceError(() => new TeamShareError({ detail: "This chat could not be read." })));
 
   /** The chat, once its AI is not in the middle of something. */
   const idleChat = (threadId: ThreadId) =>

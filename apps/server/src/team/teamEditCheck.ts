@@ -8,7 +8,7 @@
  * @module teamEditCheck
  */
 import type { Options as ClaudeQueryOptions } from "@anthropic-ai/claude-agent-sdk";
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 
 /** Why the write must wait (told to the agent), or `undefined` to let it through. Never fails. */

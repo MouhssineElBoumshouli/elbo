@@ -1,5 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, TeamMergePair, TeamReviewResult } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TeamMergePair } from "@t3tools/contracts/teamMerging";
+import type { TeamReviewResult } from "@t3tools/contracts/teamReview";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { teamReview } from "~/state/teamReview";

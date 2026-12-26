@@ -1,5 +1,6 @@
 // team-layer: "Move to" in the sidebar's right-click menus, and the menu of a project made of chats.
-import type { ContextMenuItem, SidebarProfiles } from "@t3tools/contracts";
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
+import type { SidebarProfiles } from "@t3tools/contracts/sidebarProfiles";
 
 import { ensureLocalApi } from "~/localApi";
 

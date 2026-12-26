@@ -1,6 +1,7 @@
 // team-layer: what the person wrote before a plan exists, kept in this browser until the plan is
 // started; the run keeps the answers after that.
-import type { ProjectId, TeamFeedTeam } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { useState } from "react";
 
 import { answersFromJson, emptyAnswers, type PlanAnswers } from "./planAnswers.logic";

@@ -5,7 +5,7 @@ import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import type * as Path from "effect/Path";
-import { VcsProcessExitError } from "@t3tools/contracts";
+import { VcsProcessExitError } from "@t3tools/contracts/vcs";
 
 import { isAbandonedIndexLock } from "../../vcs/indexLock.ts";
 import type * as VcsDriver from "../../vcs/VcsDriver.ts";

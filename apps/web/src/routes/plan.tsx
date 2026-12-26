@@ -1,5 +1,5 @@
 // team-layer: planning a project (team/PLANNING_FEATURE_PLAN.md slice 4).
-import { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
 import { PlanPage } from "../components/team/planning/PlanPage";

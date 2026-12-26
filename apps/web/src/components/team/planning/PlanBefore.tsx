@@ -1,6 +1,8 @@
 // team-layer: everything before a plan is written: describe the project, answer the AI's questions
 // one at a time, check the size, and start the writing.
-import type { EnvironmentId, ProjectId, TeamMember, TeamPlanSize } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamMember } from "@t3tools/contracts/team";
+import type { TeamPlanSize } from "@t3tools/contracts/teamPlanning";
 import { useRef, useState } from "react";
 
 import { teamPlanning } from "~/state/teamPlanning";

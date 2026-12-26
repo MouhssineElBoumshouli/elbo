@@ -6,7 +6,9 @@
  * Times are ISO strings compared as instants. The caller keeps the last
  * visit; a first visit looks back one day.
  */
-import type { ProjectId, TeamClaim, TeamFeedTeam, TeamMemberId } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamClaim, TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import * as DateTime from "effect/DateTime";
 
 import { claimPathInProject, teamMemberName } from "./teamMarkers.ts";

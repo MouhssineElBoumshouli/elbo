@@ -1,16 +1,15 @@
 // team-layer: the team feed for the web client (team/UI_PLAN.md slice 0).
 import { createTeamFeedAtoms } from "@t3tools/client-runtime/state/teamFeed";
 import { type TeamCardRow, teamCardRows } from "@t3tools/client-runtime/work-log/team-cards";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { countOpenTeamChoices, type TeamCardEntry } from "@t3tools/contracts/teamCards";
 import {
-  countOpenTeamChoices,
   EMPTY_TEAM_FEED_STATE,
-  type EnvironmentId,
-  type TeamCardEntry,
   type TeamFeedState,
   type TeamFeedTeam,
-  type ThreadId,
-} from "@t3tools/contracts";
-import { AsyncResult, type AtomRegistry } from "effect/reactivity";
+} from "@t3tools/contracts/teamFeed";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { connectionAtomRuntime } from "../connection/runtime";
 import { useEnvironmentQuery } from "./query";

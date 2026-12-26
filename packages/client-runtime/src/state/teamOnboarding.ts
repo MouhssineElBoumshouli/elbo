@@ -2,8 +2,8 @@
  * The team flow without a terminal on the client (fork-only, team/FINISH_LINE.md row 8): make a
  * team project, invite a teammate, and join a team from GitHub.
  */
-import { WS_METHODS } from "@t3tools/contracts";
-import type { Atom } from "effect/reactivity";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import type * as Atom from "effect/reactivity/Atom";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import { createEnvironmentRpcCommand } from "./runtime.ts";

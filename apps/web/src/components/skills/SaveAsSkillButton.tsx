@@ -1,6 +1,6 @@
 // team-layer: "Save as skill" on an assistant response.
 import { useAtomValue } from "@effect/atom-react";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { T, useGT } from "gt-react";
 import { BookmarkPlusIcon } from "lucide-react";
 import { useState } from "react";

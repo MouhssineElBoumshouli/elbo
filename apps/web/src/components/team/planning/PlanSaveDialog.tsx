@@ -1,6 +1,6 @@
 // team-layer: "Save the plan": shows exactly what will be written, writes only after the person
 // confirms, then says where it went (team/PLANNING_FEATURE_PLAN.md section 7, slice 4).
-import type { TeamPlanSavePreview } from "@t3tools/contracts";
+import type { TeamPlanSavePreview } from "@t3tools/contracts/teamPlanning";
 
 import { Button } from "../../ui/button";
 import { Checkbox } from "../../ui/checkbox";

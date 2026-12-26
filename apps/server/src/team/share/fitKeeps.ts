@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - one small step inside a traced one.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- one small step inside a traced one.
 // team-layer: whether a combined version still has what others shared. The AI can put this chat's
 // own files back over theirs; Git then sees a finished merge and would take their work out.
 import * as Effect from "effect/Effect";
@@ -9,6 +9,7 @@ import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { QUIET_GIT_ENV } from "../quietGit.ts";
 import { droppedLines } from "./droppedLines.ts";
 import { ShareGitError } from "./shareGitError.ts";
+import { replaceError } from "../replaceError.ts";
 
 interface LeftOut {
   /** What others did there is gone, or the whole file is: never right. */
@@ -67,7 +68,7 @@ export const fitLeavesOut = (
       })
       .pipe(
         Effect.map((result) => result.stdout.split("\0").filter((file) => file !== "")),
-        Effect.mapError(
+        replaceError(
           () => new ShareGitError({ detail: "The combined version could not be compared." }),
         ),
       );

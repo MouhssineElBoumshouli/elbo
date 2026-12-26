@@ -5,12 +5,11 @@ import {
   EnvironmentId,
   EventId,
   ProjectId,
-  type PullRequestState,
-  TeamFile,
-  TeamId,
   ThreadId,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { PullRequestState } from "@t3tools/contracts/pullRequest";
+import { TeamFile, TeamId } from "@t3tools/contracts/team";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { assert, describe, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -161,6 +160,7 @@ const makeHarness = Effect.fn("makeTeamClaimAutoReleaseHarness")(
             Layer.succeedContext(teamContext),
             Layer.succeedContext(orchestration),
             Layer.mock(PullRequestService.PullRequestService)({
+              pollsChecks: () => false,
               subscribeMerges: PubSub.subscribe(merges).pipe(
                 Effect.map((subscription) => Stream.fromSubscription(subscription)),
               ),

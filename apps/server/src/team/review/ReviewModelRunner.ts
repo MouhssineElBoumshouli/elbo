@@ -1,4 +1,5 @@
-import { type ModelSelection, TeamReviewFinding } from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { TeamReviewFinding } from "@t3tools/contracts/teamReview";
 import type { Runner } from "@t3tools/provider-core/server/textGenerationOperations";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

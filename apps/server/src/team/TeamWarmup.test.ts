@@ -1,17 +1,12 @@
-// @effect-diagnostics nodeBuiltinImport:off - a temp origin and checkout per test, made synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- a temp origin and checkout per test, made synchronously.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import {
-  EnvironmentId,
-  ProjectId,
-  ProviderInstanceId,
-  TeamFile,
-  TeamId,
-  type TeamLogin,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { TeamFile, TeamId } from "@t3tools/contracts/team";
+import type { TeamLogin } from "@t3tools/contracts/teamState";
 import { afterEach, assert, beforeEach, describe, it } from "@effect/vitest";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as Effect from "effect/Effect";

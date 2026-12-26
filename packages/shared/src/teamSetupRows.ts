@@ -1,7 +1,8 @@
 // team-layer: "Check my setup" rows (team/WINDOWS_RELEASE_PLAN.md section 4a). Plain words and one
 // next step per row. The web page and the agent's setup tool build them the same way from the
 // provider statuses and the server's setup facts.
-import type { ServerProvider, TeamSetupFacts } from "@t3tools/contracts";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { TeamSetupFacts } from "@t3tools/contracts/teamSetup";
 
 import { TEAM_IDENTITY } from "./teamIdentity.ts";
 import {

@@ -1,5 +1,6 @@
-import type { ProjectReadFileResult } from "@t3tools/contracts";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectReadFileResult } from "@t3tools/contracts/project";
+import { fileContentRevision } from "@t3tools/shared/fileContentRevision";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 const registryTasks = vi.hoisted(() => new Set<() => void>());
@@ -17,13 +18,11 @@ vi.mock("~/rpc/atomRegistry", async () => {
     }),
   };
 });
-import { fileContentSha256 } from "./fileContentRevision";
 import {
-  acceptProjectFileOverwrite,
-  beginProjectFileWrite,
   clearProjectFileQueryData,
   confirmProjectFileQueryData,
   getOptimisticProjectFileQueryData,
+  getUnsavedProjectFile,
   resolveProjectFileQueryData,
   setProjectFileQueryData,
 } from "./projectFilesQueryState";
@@ -54,8 +53,14 @@ describe("project files queries", () => {
       byteLength: 20,
       truncated: false,
     } satisfies ProjectReadFileResult;
-    setProjectFileQueryData(environmentId, "/repo", "convex.json", '{"nodeVersion":"220"}');
-    setProjectFileQueryData(environmentId, "/repo", "convex.json", '{"nodeVersion":"22"}');
+    const older = '{"nodeVersion":"220"}';
+    const latest = '{"nodeVersion":"22"}';
+    setProjectFileQueryData(environmentId, "/repo", "convex.json", older, initial.contents);
+    setProjectFileQueryData(environmentId, "/repo", "convex.json", latest, older);
+    // Nothing is saved yet, so a save still replaces the text that was read.
+    expect(getUnsavedProjectFile(environmentId, "/repo", "convex.json")?.replaces).toEqual([
+      fileContentRevision(initial.contents),
+    ]);
 
     expect(getOptimisticProjectFileQueryData(environmentId, "/repo", "convex.json")?.contents).toBe(
       '{"nodeVersion":"22"}',
@@ -64,6 +69,9 @@ describe("project files queries", () => {
     expect(
       confirmProjectFileQueryData(environmentId, "/repo", "convex.json", '{"nodeVersion":"220"}'),
     ).toBe(false);
+    expect(getUnsavedProjectFile(environmentId, "/repo", "convex.json")?.replaces).toEqual([
+      fileContentRevision(older),
+    ]);
 
     expect(resolveProjectFileQueryData(environmentId, "/repo", "convex.json", initial)).toEqual({
       relativePath: "convex.json",
@@ -75,27 +83,10 @@ describe("project files queries", () => {
     expect(
       confirmProjectFileQueryData(environmentId, "/repo", "convex.json", '{"nodeVersion":"22"}'),
     ).toBe(true);
-  });
-
-  it("only lets a save replace texts this client wrote or read", () => {
-    vi.stubGlobal("window", {});
-    const file = [environmentId, "/repo", "convex.json"] as const;
-    setProjectFileQueryData(...file, "one");
-    expect(beginProjectFileWrite(...file, "one")).toBeUndefined();
-    setProjectFileQueryData(...file, "two");
-    confirmProjectFileQueryData(...file, "one");
-
-    expect(beginProjectFileWrite(...file, "two")).toEqual([fileContentSha256("one")]);
-    setProjectFileQueryData(...file, "three");
-    expect(beginProjectFileWrite(...file, "three")).toEqual([
-      fileContentSha256("one"),
-      fileContentSha256("two"),
-    ]);
-
-    acceptProjectFileOverwrite(...file);
-    expect(beginProjectFileWrite(...file, "three")).toBeUndefined();
-    confirmProjectFileQueryData(...file, "three");
-    setProjectFileQueryData(...file, "four");
-    expect(beginProjectFileWrite(...file, "four")).toEqual([fileContentSha256("three")]);
+    drainRegistryTasks();
+    // With no preview open, the saved overlay stays after its unsaved mount is released.
+    expect(getOptimisticProjectFileQueryData(environmentId, "/repo", "convex.json")?.contents).toBe(
+      '{"nodeVersion":"22"}',
+    );
   });
 });

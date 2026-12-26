@@ -1,7 +1,8 @@
 // team-layer: "Make this a team project" on Team home (team/FINISH_LINE.md row 8). One clear modal
 // dialog checks Git & GitHub, lists every step, surfaces errors inline, and confirms before running.
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ProjectId, TeamMakePreview } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamMakePreview } from "@t3tools/contracts/teamOnboarding";
 import { useNavigate } from "@tanstack/react-router";
 import {
   AlertCircleIcon,

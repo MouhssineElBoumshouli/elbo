@@ -4,7 +4,7 @@ import {
   type TeamSortChatsInput,
   TeamSortChatsError,
   type TeamSortChatsResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/sidebarProfiles";
 import type * as TextGenerationOperations from "@t3tools/provider-core/server/textGenerationOperations";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

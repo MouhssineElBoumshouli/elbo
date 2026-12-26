@@ -22,6 +22,8 @@ export const TEAM_IDENTITY = {
   phoneApp: false,
   // Off means nothing about usage leaves the app: no analytics key, host, device id or owner lookup.
   usageData: false,
+  // Upstream's Wrapped page is drawn around T3's own logo, on screen and on its share picture.
+  yearInReview: false,
 } as const;
 
 /** Stable is plain "Elbo"; upstream's nightly channel is our Beta. Takes desktop and web stage labels. */

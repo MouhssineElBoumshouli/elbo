@@ -1,6 +1,6 @@
 // team-layer: which chat coordinates each project on this computer (PROJECTS_PLAN.md slice 2), as
 // stored in `<stateDir>/team/coordinators.json`. Pure; TeamCoordinators.ts reads and writes it.
-import { ProjectId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

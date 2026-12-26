@@ -1,7 +1,7 @@
 import { beforeEach } from "vite-plus/test";
 import { commands } from "vite-plus/test/browser";
 
-import { initializeI18n } from "../src/i18n/initializeI18n";
+import { startI18n } from "../src/i18n/startI18n";
 import { DEFAULT_LOCALE } from "../src/i18n/locales";
 import { TEAM_SIMPLE_MODE_DEFAULT } from "../src/components/team/simple/simpleMode";
 
@@ -46,4 +46,4 @@ beforeEach(async () => {
 
 // The app initializes GT at startup; components using its hooks need the same here.
 // team-layer: with English as the source, these tests read upstream's words, not Elbo's.
-initializeI18n(DEFAULT_LOCALE);
+startI18n(DEFAULT_LOCALE);

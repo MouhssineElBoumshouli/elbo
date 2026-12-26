@@ -1,8 +1,8 @@
 // team-layer: the newest handoff notes on Team home.
 import { teamMemberName } from "@t3tools/client-runtime/state/teamMarkers";
-import type { TeamFeedTeam } from "@t3tools/contracts";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 import { Muted, Section } from "./TeamHomeParts";
 
@@ -21,7 +21,7 @@ export function TeamHandoffs(props: { readonly team: TeamFeedTeam }) {
               </span>
               <span className="text-muted-foreground">
                 {" "}
-                · {formatRelativeTimeLabel(handoff.createdAt)}:{" "}
+                · {teamRelativeTime(handoff.createdAt)}:{" "}
               </span>
               <span className="text-foreground/90">{handoff.headline}</span>
             </li>

@@ -1,6 +1,6 @@
 // team-layer: the project page's side column (PROJECTS_PLAN.md slice 1): the instructions every
 // chat follows and the decisions made so far, from the team's `.team` folder.
-import type { TeamProjectOverviewResult } from "@t3tools/contracts";
+import type { TeamProjectOverviewResult } from "@t3tools/contracts/teamProjects";
 import { useState } from "react";
 
 import ChatMarkdown from "../../ChatMarkdown";

@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * The team feed (fork-only, see team/UI_PLAN.md slice 0): what each team or
  * solo project on this server holds, for the UI's markers and presence chip.
@@ -20,15 +20,15 @@
  *
  * @module TeamFeed
  */
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import type { TeamId } from "@t3tools/contracts/team";
 import {
-  type OrchestrationProjectShell,
   TEAM_FEED_LIMITS,
   type TeamFeedEvent,
   type TeamFeedProject,
   TeamFeedTeam,
-  type TeamId,
-  teamNoteConcerns,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamFeed";
+import { teamNoteConcerns } from "@t3tools/contracts/teamNotes";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -125,17 +125,20 @@ export const make = Effect.gen(function* () {
       const questions =
         solo || Option.isNone(me)
           ? []
-          : yield* Effect.gen(function* () {
-              const answers = yield* teams.listAnswers(teamId);
-              return (yield* teams.listQuestions(teamId)).filter(
-                (question) =>
-                  question.to.includes(me.value.memberId) &&
-                  !answers.some(
-                    (answer) =>
-                      answer.questionId === question.questionId && answer.by === me.value.memberId,
-                  ),
-              );
-            });
+          : yield* Effect.zipWith(
+              teams.listAnswers(teamId),
+              teams.listQuestions(teamId),
+              (answers, asked) =>
+                asked.filter(
+                  (question) =>
+                    question.to.includes(me.value.memberId) &&
+                    !answers.some(
+                      (answer) =>
+                        answer.questionId === question.questionId &&
+                        answer.by === me.value.memberId,
+                    ),
+                ),
+            );
       // Notes for everyone, for this person and from them: open ones, then recently done.
       const teamNotes = yield* Option.match(me, {
         onNone: () => Effect.succeed([]),

@@ -12,16 +12,10 @@
  * relative to the project, which may sit in a folder of the repo
  * (`pathPrefix`). Case is ignored, as the server does.
  */
-import {
-  type EnvironmentId,
-  type ProjectId,
-  type TeamClaim,
-  type TeamFeedTeam,
-  type TeamMemberId,
-  teamPathsOverlap,
-  type TeamPlanHolder,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type TeamClaim, type TeamMemberId, teamPathsOverlap } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import type { TeamPlanHolder } from "@t3tools/contracts/teamPlan";
 
 export type TeamHolder =
   | {

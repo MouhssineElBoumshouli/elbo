@@ -9,7 +9,7 @@ import {
   type TeamHolder,
   threadHolders,
 } from "@t3tools/client-runtime/state/teamMarkers";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { memo } from "react";
 
 import { cn } from "~/lib/utils";

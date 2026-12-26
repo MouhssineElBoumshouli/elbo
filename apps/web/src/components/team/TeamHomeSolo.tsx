@@ -2,12 +2,13 @@
 import { claimPathsInProject, type TeamHomeChat } from "@t3tools/client-runtime/state/teamHome";
 import { threadHolders } from "@t3tools/client-runtime/state/teamMarkers";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type { EnvironmentId, ProjectId, TeamFeedTeam } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { ArrowUpRightIcon, UserPlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "~/lib/utils";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 import { Button } from "../ui/button";
 import { MakeTeamProject } from "./onboarding/MakeTeamProject";
@@ -78,7 +79,7 @@ export function SoloChats(props: {
             : chat.failed
               ? "Failed"
               : "Recent";
-        const updatedLabel = shell.updatedAt ? formatRelativeTimeLabel(shell.updatedAt) : null;
+        const updatedLabel = shell.updatedAt ? teamRelativeTime(shell.updatedAt) : null;
         return (
           <button
             key={chat.key}

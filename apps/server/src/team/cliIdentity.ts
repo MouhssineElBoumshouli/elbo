@@ -1,6 +1,7 @@
 // team-layer: what the `elbo` command says about itself. binCli.ts applies it with small hooks.
 import * as Effect from "effect/Effect";
-import { Argument, Command } from "effect/cli";
+import * as Argument from "effect/cli/Argument";
+import * as Command from "effect/cli/Command";
 import * as CliError from "effect/cli/CliError";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
 

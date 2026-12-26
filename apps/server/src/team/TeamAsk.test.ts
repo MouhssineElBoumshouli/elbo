@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - a temp origin per test, made and removed synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- a temp origin per test, made and removed synchronously.
 /**
  * "Ask" and "Build on top" on the warning card (slice 3d), between two T3
  * servers on one `file://` origin: this one (Mouhssine, thread A in its own
@@ -10,28 +10,24 @@ import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { TeamFile, TeamId, TeamMemberId, type TeamPath } from "@t3tools/contracts/team";
 import {
-  EnvironmentId,
-  type OrchestrationV2ServerCommand,
-  ProjectId,
-  ProviderInstanceId,
-  TEAM_CHOICE_MADE_ACTIVITY_KIND,
   TEAM_QUESTION_ACTIVITY_KIND,
   TEAM_QUESTION_CLOSED_ACTIVITY_KIND,
-  RunId,
-  type TeamCardKind,
+  type TeamQuestionActivityPayload,
+  type TeamQuestionClosedPayload,
+} from "@t3tools/contracts/teamAsk";
+import type { TeamCardKind } from "@t3tools/contracts/teamCards";
+import {
+  TEAM_CHOICE_MADE_ACTIVITY_KIND,
   teamChoiceAwaitsUser,
   teamChoiceIsOpen,
   type TeamChoiceMadePayload,
-  TeamFile,
-  TeamId,
-  TeamMemberId,
-  type TeamPath,
-  type TeamPlanFile,
-  type TeamQuestionActivityPayload,
-  type TeamQuestionClosedPayload,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamChoice";
+import type { TeamPlanFile } from "@t3tools/contracts/teamPlan";
 import { afterEach, assert, beforeEach, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

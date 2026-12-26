@@ -1,5 +1,5 @@
 // team-layer: the Team home page, "Today" when solo (team/UI_PLAN.md slice 4).
-import { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { TeamHomeRoute } from "../components/team/TeamHomeRoute";

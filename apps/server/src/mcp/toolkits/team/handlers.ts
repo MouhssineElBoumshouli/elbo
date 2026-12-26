@@ -1,14 +1,16 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 import {
   countTeamWords,
-  TEAM_PLAN_ACTIVITY_KIND,
   type TeamClaim,
   type TeamClaimOverlap,
-  type TeamPlanActivityPayload,
-  teamPlanSummary,
   type TeamTask,
   type TeamThreadRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
+import {
+  TEAM_PLAN_ACTIVITY_KIND,
+  type TeamPlanActivityPayload,
+  teamPlanSummary,
+} from "@t3tools/contracts/teamPlan";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

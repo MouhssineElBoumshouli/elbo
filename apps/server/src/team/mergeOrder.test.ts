@@ -1,4 +1,5 @@
-import type { TeamClaimPullRequest, ThreadPullRequestLink } from "@t3tools/contracts";
+import type { TeamClaimPullRequest } from "@t3tools/contracts/team";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { assert, describe, it } from "@effect/vitest";
 
 import { claimPullRequestOf, mergeOrder, type MergeOrderSide } from "./mergeOrder.ts";

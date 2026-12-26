@@ -1,5 +1,6 @@
 // team-layer: the small pieces Team home / Today is built from.
-import type { EnvironmentId, TeamFeedTeam } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 
 import { TeamNotes } from "./TeamNotes";
 

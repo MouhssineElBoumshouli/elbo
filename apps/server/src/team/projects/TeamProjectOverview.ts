@@ -1,12 +1,11 @@
 // team-layer: the project page's goal, instructions and decisions (PROJECTS_PLAN.md slice 1),
 // read from the project's team folder, and its coordinator chat (slice 2). Read-only.
+import { TEAM_DIRECTORY_NAME, TEAM_RULEBOOK_FILE_NAME } from "@t3tools/contracts/team";
 import {
   type TeamProjectOverviewInput,
   TeamProjectOverviewError,
   type TeamProjectOverviewResult,
-  TEAM_DIRECTORY_NAME,
-  TEAM_RULEBOOK_FILE_NAME,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamProjects";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

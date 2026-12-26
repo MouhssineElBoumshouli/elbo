@@ -1,7 +1,7 @@
 // team-layer: "checked 2 min ago · Refresh" under usage limits, so a person comparing Elbo's
 // numbers with the AI's own page knows how old Elbo's are, and can read them again.
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { teamCheckedAgo } from "@t3tools/shared/teamLimitWords";
 import { useState } from "react";
 

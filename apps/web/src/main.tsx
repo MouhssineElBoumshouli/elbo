@@ -1,3 +1,4 @@
+import "./i18n/initializeI18n";
 import React from "react";
 import ReactDOM from "react-dom/client";
 
@@ -6,8 +7,8 @@ import "./index.css";
 import "./components/team/look/elbo.css"; // team-layer: Elbo's type, corners and chat card
 import "./components/team/look/workspace.css"; // team-layer: workspace hierarchy
 
-import { trackKeyboardLayout } from "./keyboardLayout";
-import { hasCloudPublicConfig } from "./cloud/publicConfig";
+import { trackKeyboardLayout } from "@t3tools/shared/keyboardLayout";
+import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";
 import { isElectron } from "./env";
 import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
@@ -19,17 +20,17 @@ import.meta.hot?.dispose(stopTrackingKeyboardLayout);
 
 const router = startAppServices();
 
-const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const cloudConfig = resolveCloudPublicConfig();
+const { clerkPublishableKey } = cloudConfig;
 
 const app = <AppRoot router={router} />;
 
 // Split by runtime to keep Clerk out of local startup and clerk-js out of browser builds.
-const managedAuthShellModule =
-  clerkPublishableKey && hasCloudPublicConfig()
-    ? isElectron
-      ? import("./components/clerk/ElectronManagedAuthShell")
-      : import("./components/clerk/BrowserManagedAuthShell")
-    : null;
+const managedAuthShellModule = hasCloudPublicConfig(cloudConfig)
+  ? isElectron
+    ? import("./components/clerk/ElectronManagedAuthShell")
+    : import("./components/clerk/BrowserManagedAuthShell")
+  : null;
 
 const initialRouteLoad = router.load();
 if (isElectron) {

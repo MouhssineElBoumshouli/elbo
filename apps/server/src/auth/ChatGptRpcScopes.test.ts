@@ -1,5 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off - spawns a real server and talks HTTP and WebSocket to it.
-// @effect-diagnostics unsafeEffectTypeAssertion:off anyUnknownInErrorContext:off - the RPCs are called by name, so their types are only known at run time.
+// oxlint-disable effecttsgo/node-builtin-import -- spawns a real server and talks HTTP and WebSocket to it.
+// oxlint-disable effecttsgo/unsafe-effect-type-assertion, effecttsgo/any-unknown-in-error-context -- the RPCs are called by name, so their types are only known at run time.
 /**
  * team-layer: the scopes of three ChatGPT RPCs (`chatGptReconnectProfile`,
  * `chatGptImportProfile`, `chatGptHandoffSubscribe`): an `orchestration:read`
@@ -18,10 +18,9 @@ import {
   AuthOrchestrationReadScope,
   AuthRelayReadScope,
   type AuthEnvironmentScope,
-  ORCHESTRATION_PROTOCOL_VERSION,
-  WS_METHODS,
-  WsRpcGroup,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import { ORCHESTRATION_PROTOCOL_VERSION } from "@t3tools/contracts/environment";
+import { WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
 import * as NetService from "@t3tools/shared/Net";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
@@ -44,8 +43,12 @@ import * as References from "effect/References";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as Arbitrary from "effect/Arbitrary";
-import { FetchHttpClient, HttpBody, HttpClient, HttpClientRequest } from "effect/http";
-import { RpcClient, RpcSerialization } from "effect/rpc";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpBody from "effect/http/HttpBody";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as RpcClient from "effect/rpc/RpcClient";
+import * as RpcSerialization from "effect/rpc/RpcSerialization";
 import * as Socket from "effect/socket/Socket";
 
 import { resolveCliAuthConfig } from "../cli/config.ts";

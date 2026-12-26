@@ -1,16 +1,16 @@
 // team-layer: "Send a copy" (PROJECTS_PLAN.md slice 3), pure. A copy is the text of one chat, kept
 // in the team state as `copies/<login>/<environmentId>/<copyId>.json`; TeamChatCopies.ts and
 // state/chatCopyFiles.ts read and write it.
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import {
-  type OrchestrationV2TurnItem,
   TEAM_CHAT_COPY_DAYS,
   TEAM_CHAT_COPY_MAX_CHARS,
   TEAM_STATE_COPIES_DIRECTORY,
   type TeamChatCopyMessage,
   type TeamChatCopySummary,
-  type TeamLogin,
   TeamStateChatCopy,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamChatCopy";
+import type { TeamLogin } from "@t3tools/contracts/teamState";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

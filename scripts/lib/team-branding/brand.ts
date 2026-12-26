@@ -126,12 +126,12 @@ export const BRAND_KEEP: ReadonlyArray<BrandKeep> = [
     reason: "agent feedback goes to the T3 team; hidden in Elbo, which sends no usage data",
   },
   {
-    file: "apps/web/src/components/settings/LabsSettingsPanel.tsx",
+    file: "apps/web/src/components/settings/SettingsPanels.tsx",
     text: "a short report about T3 Code",
     reason: "agent feedback goes to the T3 team; hidden in Elbo, which sends no usage data",
   },
   {
-    file: "apps/web/src/components/settings/LabsSettingsPanel.tsx",
+    file: "apps/web/src/components/settings/SettingsPanels.tsx",
     text: "report T3 Code problems",
     reason: "agent feedback goes to the T3 team; hidden in Elbo, which sends no usage data",
   },

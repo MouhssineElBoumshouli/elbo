@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * The Git steps of "Fix it" (fork-only, team/MERGE_HELP_PLAN.md section 5),
  * in a chat's own worktree. The other side is only read: its commit is merged
@@ -14,7 +14,7 @@
  *
  * @module mergeFixGit
  */
-import type { GitCommandError } from "@t3tools/contracts";
+import type { GitCommandError } from "@t3tools/contracts/git";
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

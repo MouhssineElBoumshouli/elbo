@@ -15,12 +15,12 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { TeamChoiceCard as TeamChoiceCardData } from "@t3tools/client-runtime/work-log/team-cards";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   buildOnTopClaim,
-  type EnvironmentId,
   type TeamChooseAction,
   teamChoiceIsOpen,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamChoice";
 import {
   CheckIcon,
   GitBranchIcon,
@@ -40,7 +40,7 @@ import { cn } from "~/lib/utils";
 import { useThreadShell } from "~/state/entities";
 import { teamFeed, useTeamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 import { TeamChoiceOptions, TeamOwnChatTitle, useTeamHolders } from "./TeamChoiceOptions";
 import { TeamHolderMarks, TeamEditingNames } from "./TeamHolderMarks";
@@ -156,7 +156,7 @@ export const TeamChoiceCard = memo(function TeamChoiceCard(props: {
           className="size-3.5 shrink-0 text-muted-foreground"
         />
         Asked {waitFor}
-        {made.askedAt === undefined ? null : ` ${formatRelativeTimeLabel(made.askedAt)}`}
+        {made.askedAt === undefined ? null : ` ${teamRelativeTime(made.askedAt)}`}
         <span className="text-muted-foreground">
           · the answer comes here; you can still choose below
         </span>

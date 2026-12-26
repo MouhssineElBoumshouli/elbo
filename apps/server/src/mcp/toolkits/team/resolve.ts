@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * thread -> project -> working folder -> `.team/team.json` -> team and this
  * server's member (team/DESIGN.md D5). Shared by the team tools, the team
@@ -12,13 +12,8 @@
  * computer (team/state/SoloTeam.ts): the same tools, between the person's own
  * chats. Its root is the thread's working folder (see team/soloTeamRoot.ts for "No project").
  */
-import type {
-  EnvironmentId,
-  TeamFile,
-  TeamMember,
-  TeamThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFile, TeamMember, TeamThreadRef } from "@t3tools/contracts/team";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";

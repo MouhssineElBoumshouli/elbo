@@ -37,16 +37,14 @@ import {
   projectMergeFixes,
   projectMergePairs,
 } from "@t3tools/client-runtime/state/teamMerging";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import type {
-  EnvironmentId,
-  ProjectId,
-  TeamFeedTeam,
   TeamMergeFix,
   TeamMergeFixInput,
   TeamMergeOther,
   TeamMergePair,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamMerging";
 import { useNavigate } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useState } from "react";
 
@@ -56,7 +54,7 @@ import { toastManager } from "~/components/ui/toast";
 import { cn } from "~/lib/utils";
 import { teamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 /** A pair's identity in a list: its chat and what it merges with. */
 const mergePairKey = (pair: Pick<TeamMergePair, "mine" | "other">) =>
@@ -135,7 +133,7 @@ function MergePairLine(props: {
         />
         <span className="text-muted-foreground">
           {" "}
-          · {pending ?? `checked ${formatRelativeTimeLabel(pair.checkedAt)}`}
+          · {pending ?? `checked ${teamRelativeTime(pair.checkedAt)}`}
         </span>
         {order === null ? null : (
           <span className="block text-muted-foreground">
@@ -153,7 +151,7 @@ function MergePairLine(props: {
             <MergeSentence text={combined} />
             {pair.combined?.status === "running"
               ? null
-              : ` · checked ${formatRelativeTimeLabel(pair.combined!.checkedAt)}`}
+              : ` · checked ${teamRelativeTime(pair.combined!.checkedAt)}`}
           </span>
         )}
         {props.action}

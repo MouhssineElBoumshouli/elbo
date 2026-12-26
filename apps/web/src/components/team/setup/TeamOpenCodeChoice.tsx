@@ -1,6 +1,7 @@
 // team-layer: under "Free or other models (OpenCode)" once it runs: use a free model, or save a
 // DeepSeek or Kimi key and use one of its models. No terminal; keys go to the server's secret store.
-import type { EnvironmentId, ServerProvider } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import {
   TEAM_OPENCODE_KEYED,
   type TeamOpenCodeKeyed,

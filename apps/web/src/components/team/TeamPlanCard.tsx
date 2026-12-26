@@ -5,7 +5,7 @@
  * the file tree and sidebar show who holds what now.
  */
 import { planHolders } from "@t3tools/client-runtime/state/teamMarkers";
-import type { TeamPlanActivityPayload } from "@t3tools/contracts";
+import type { TeamPlanActivityPayload } from "@t3tools/contracts/teamPlan";
 import { memo } from "react";
 
 import { PierreEntryIcon } from "~/components/chat/PierreEntryIcon";

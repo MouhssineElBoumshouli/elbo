@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - reads test files synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- reads test files synchronously.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

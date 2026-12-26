@@ -1,6 +1,7 @@
 // team-layer: the project's finish line (Part D): ideas saved for later, the plan's task progress
 // and whether the version shipped, read from its server and updated by each change.
-import type { EnvironmentId, ProjectId, TeamFinishLineState } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFinishLineState } from "@t3tools/contracts/teamPlanning";
 import { useEffect, useState } from "react";
 
 import { teamPlanning } from "~/state/teamPlanning";

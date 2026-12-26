@@ -1,7 +1,7 @@
 // team-layer: what `elbo team init` and "Make this a team project" can do on the project's remote,
 // decided before any file is written. One implementation for the CLI and the app.
-import type { TeamLogin } from "@t3tools/contracts";
-import { TEAM_STATE_REF } from "@t3tools/contracts";
+import type { TeamLogin } from "@t3tools/contracts/teamState";
+import { TEAM_STATE_REF } from "@t3tools/contracts/teamState";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";

@@ -10,7 +10,7 @@
  *
  * @module teamCopy
  */
-import type { GitCommandError } from "@t3tools/contracts";
+import type { GitCommandError } from "@t3tools/contracts/git";
 import * as Effect from "effect/Effect";
 
 import type * as GitVcsDriver from "../vcs/GitVcsDriver.ts";

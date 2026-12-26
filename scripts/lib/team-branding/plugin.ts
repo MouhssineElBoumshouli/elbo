@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - a build plugin, run by Vite and tsdown in Node.
+// oxlint-disable effecttsgo/node-builtin-import -- a build plugin, run by Vite and tsdown in Node.
 // team-layer: the build step that ships Elbo's name. See brand.ts for the rules.
 import * as NodeFS from "node:fs";
 import * as NodeModule from "node:module";

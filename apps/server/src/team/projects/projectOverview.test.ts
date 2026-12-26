@@ -1,4 +1,5 @@
-import { type TeamPlanBrief, ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { TeamPlanBrief } from "@t3tools/contracts/teamPlanning";
 import { expect, it } from "vite-plus/test";
 
 import { parseDecision } from "../../mcp/toolkits/team/memory.ts";

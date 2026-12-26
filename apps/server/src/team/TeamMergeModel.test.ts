@@ -1,11 +1,6 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  TeamMemberId,
-  type TeamMergeMine,
-  type TeamMergeOther,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamMergeMine, TeamMergeOther } from "@t3tools/contracts/teamMerging";
 import { assert, describe, it } from "@effect/vitest";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

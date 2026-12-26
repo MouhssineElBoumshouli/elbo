@@ -1,6 +1,7 @@
 // team-layer: Elbo's "Invite to this chat" (team/PROJECTS_PLAN.md slice 5): why an invite could
 // not be made, and in a team project the link sent to a teammate as a team note.
-import type { ScopedThreadRef, TeamMember, TeamMemberId } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { TeamMember, TeamMemberId } from "@t3tools/contracts/team";
 import { CheckIcon, SendIcon } from "lucide-react";
 import { useState } from "react";
 

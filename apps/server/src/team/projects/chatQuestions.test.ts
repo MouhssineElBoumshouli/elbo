@@ -1,4 +1,6 @@
-import { TeamId, TeamMemberId, type TeamNote, ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TeamId, TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamNote } from "@t3tools/contracts/teamNotes";
 import { expect, it } from "vite-plus/test";
 
 import {

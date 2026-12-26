@@ -4,7 +4,8 @@
  *
  * @module teamChoiceWords
  */
-import type { TeamChoice, TeamChoiceAnswer, TeamPlanFile } from "@t3tools/contracts";
+import type { TeamChoice, TeamChoiceAnswer } from "@t3tools/contracts/teamChoice";
+import type { TeamPlanFile } from "@t3tools/contracts/teamPlan";
 
 const quoted = (paths: ReadonlyArray<string>) => paths.map((path) => `\`${path}\``).join(", ");
 

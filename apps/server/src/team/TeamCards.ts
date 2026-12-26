@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * Team cards kept per chat (fork-only, team/V2_PORT_PLAN.md D1): the plan
  * card, the warning card and its choice, a teammate's question and its answer.
@@ -11,13 +11,13 @@
  *
  * @module TeamCards
  */
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   type TeamCardEntry,
   TeamCardEntry as TeamCardEntrySchema,
   type TeamCardKind,
-  ThreadId,
   type TeamThreadCards,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamCards";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

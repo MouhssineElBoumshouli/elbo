@@ -1,11 +1,8 @@
-import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@t3tools/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { describe, expect, it } from "@effect/vitest";
 
-import {
-  codexToolStartupNotice,
-  codexToolsOffArgs,
-  setCodexToolsOffInApp,
-} from "./codexToolChoices.ts";
+import { codexToolsOffArgs, setCodexToolsOffInApp } from "./codexToolChoices.ts";
 import { codexToolsForSetup, needsWslLook, parseWslAgents } from "./TeamSetup.ts";
 
 const agent = (driver: string, overrides: Partial<ServerProvider> = {}): ServerProvider => ({
@@ -67,14 +64,5 @@ describe("Codex tool choices", () => {
       'mcp_servers={"my.tool"={enabled=false},"notion"={enabled=false}}',
     ]);
     setCodexToolsOffInApp([]);
-  });
-
-  it("shows a tool's startup failure in chat once per run", () => {
-    expect(codexToolStartupNotice("notion-test", "OAuth login required")).toEqual({
-      title: "Codex tool “notion-test” needs sign-in",
-      message:
-        "Codex tool “notion-test” needs sign-in. Sign in or stop using it in Settings → Check my setup.",
-    });
-    expect(codexToolStartupNotice("notion-test", "OAuth login required")).toBeNull();
   });
 });

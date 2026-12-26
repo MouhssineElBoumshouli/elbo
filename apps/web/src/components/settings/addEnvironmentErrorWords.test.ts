@@ -1,6 +1,5 @@
+import { mSource as m } from "gt-react";
 import { describe, expect, it } from "vite-plus/test";
-
-import { m } from "~/i18n/messages";
 
 import { addEnvironmentErrorWords } from "./addEnvironmentErrorWords";
 

@@ -1,6 +1,6 @@
 // team-layer: Elbo's releases live on the fork's GitHub Releases, not in T3 Code's `t3` npm package,
 // so the update track switch asks GitHub which Beta or Stable to move to.
-import { ServerNpmReleaseError, ServerNpmReleaseInput } from "@t3tools/contracts";
+import { ServerNpmReleaseError, ServerNpmReleaseInput } from "@t3tools/contracts/server";
 import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
 import { teamReleaseDatabaseMigration } from "@t3tools/shared/teamRelease";
@@ -9,9 +9,12 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import { NpmRelease } from "../cloud/npmRelease.ts";
+import { replaceError } from "./replaceError.ts";
 
 const GitHubRelease = Schema.Struct({
   tag_name: Schema.String,
@@ -68,7 +71,7 @@ const make = Effect.fn("TeamReleases.make")(function* () {
   return NpmRelease.of({
     get: Effect.fn("TeamReleases.get")(function* (input) {
       const { spec } = yield* decodeInput(input).pipe(
-        Effect.mapError(
+        replaceError(
           () => new ServerNpmReleaseError({ reason: "Invalid release version or track." }),
         ),
       );

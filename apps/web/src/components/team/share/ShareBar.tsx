@@ -4,7 +4,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, TeamShareInput, TeamShareView, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { TeamShareInput, TeamShareView } from "@t3tools/contracts/teamShare";
 import { useEffect, useState } from "react";
 
 import { Button } from "~/components/ui/button";

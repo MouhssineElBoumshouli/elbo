@@ -1,6 +1,6 @@
 // team-layer: chat copies in the team state (PROJECTS_PLAN.md slice 3), each its own file next to
 // the writer files. GitTeamService calls these holding the team's lock for writes.
-import type { TeamStateChatCopy } from "@t3tools/contracts";
+import type { TeamStateChatCopy } from "@t3tools/contracts/teamChatCopy";
 import * as Effect from "effect/Effect";
 
 import {

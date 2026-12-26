@@ -3,15 +3,14 @@
 // as the decider, decide, reopen or hand the role over. The rules live in contracts teamDecisions.
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { teamMemberName } from "@t3tools/client-runtime/state/teamMarkers";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EnvironmentId,
-  type TeamFeedTeam,
-  type TeamNote,
-  type TeamNoteAct,
   pushBackOutcome,
   teamDecisionActProblem,
   teamDecisionState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamDecisions";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import type { TeamNote, TeamNoteAct } from "@t3tools/contracts/teamNotes";
 import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";

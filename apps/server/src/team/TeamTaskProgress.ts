@@ -4,7 +4,7 @@
  *
  * @module TeamTaskProgress
  */
-import type { TeamId, TeamTaskId } from "@t3tools/contracts";
+import type { TeamId, TeamTaskId } from "@t3tools/contracts/team";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

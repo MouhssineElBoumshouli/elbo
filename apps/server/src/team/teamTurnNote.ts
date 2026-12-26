@@ -12,7 +12,7 @@
  *
  * @module teamTurnNote
  */
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 
 /** The thread's note for this turn, or `undefined` for none. Never fails. */

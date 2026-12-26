@@ -1,8 +1,9 @@
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
-import type { ServerProviderSkill } from "@t3tools/contracts";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import {
   dedupeProviderSkillsByName,
   isProviderSkillUserInvocable,
+  providerSkillSearchText,
 } from "@t3tools/client-runtime/providerSkills";
 import {
   insertRankedSearchResult,
@@ -12,13 +13,14 @@ import {
 
 const TEAM_SKILL_BOOST = 0.5;
 
-export function scoreProviderSkill(skill: ServerProviderSkill, query: string): number | null {
-  const normalizedName = skill.name.toLowerCase();
-  const normalizedLabel = formatProviderSkillDisplayName(skill).toLowerCase();
-  const normalizedShortDescription = skill.shortDescription?.toLowerCase() ?? "";
-  const normalizedDescription = skill.description?.toLowerCase() ?? "";
-  const normalizedScope = skill.scope?.toLowerCase() ?? "";
-  const normalizedOrigin = skill.origin ?? "";
+export function scoreProviderSkill(skill: ServerProviderSkill, rawQuery: string): number | null {
+  const query = providerSkillSearchText(rawQuery);
+  const normalizedName = providerSkillSearchText(skill.name);
+  const normalizedLabel = providerSkillSearchText(formatProviderSkillDisplayName(skill));
+  const normalizedShortDescription = providerSkillSearchText(skill.shortDescription);
+  const normalizedDescription = providerSkillSearchText(skill.description);
+  const normalizedScope = providerSkillSearchText(skill.scope);
+  const normalizedOrigin = providerSkillSearchText(skill.origin);
 
   const scores = [
     scoreQueryMatch({

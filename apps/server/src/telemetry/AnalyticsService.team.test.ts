@@ -13,6 +13,7 @@ import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
 
 import * as ServerConfig from "../config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
+import { ElboPosthogKey } from "../team/setup/problemReportSender.ts";
 import * as AnalyticsService from "./AnalyticsService.ts";
 
 // team-layer: Elbo's build must never send usage data, whatever the environment says.
@@ -45,7 +46,7 @@ const countSends = (
           Layer.succeed(HostProcess.Architecture, "x64"),
           Layer.succeed(HttpClient.HttpClient, client),
           ManagedPolicy.layerTest(),
-          Layer.succeed(AnalyticsService.ElboPosthogKey, elbo.key),
+          Layer.succeed(ElboPosthogKey, elbo.key),
         ),
       ),
     );

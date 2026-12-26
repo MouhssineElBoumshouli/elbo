@@ -1,5 +1,5 @@
 // team-layer: the Git steps of undoing a message in a folder that other chats share (ownFiles.ts).
-import type { CheckpointRef } from "@t3tools/contracts";
+import type { CheckpointRef } from "@t3tools/contracts/baseSchemas";
 import * as Arr from "effect/Array";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";

@@ -4,8 +4,8 @@
 import {
   ProviderInstanceId,
   type ProviderInstanceConfig,
-  type ServerProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
 
 import { randomUUID } from "../../../lib/utils";

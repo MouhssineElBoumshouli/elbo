@@ -1,7 +1,7 @@
 // team-layer: the public address of guest invites (team/PROJECTS_PLAN.md slice 5). T3 Connect's
 // hostname when it has one (upstream); otherwise Tailscale Funnel, turned on when an invite is
 // created and off once no invite can use it. Decisions live in publicHostPlan.ts.
-import { GuestShareCreateError } from "@t3tools/contracts";
+import { GuestShareCreateError } from "@t3tools/contracts/guestShare";
 import { readTailscaleStatus, runTailscaleFunnelCommand } from "@t3tools/tailscale";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -12,8 +12,8 @@ import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
-import { HttpServer } from "effect/http";
-import { ChildProcessSpawner } from "effect/process";
+import * as HttpServer from "effect/http/HttpServer";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { CloudManagedEndpointRuntime } from "../cloud/ManagedEndpointRuntime.ts";
 import { forkParked } from "../serverActivation.ts";
@@ -30,6 +30,7 @@ import {
   type TailscaleProbe,
   tailscaleFailureOf,
 } from "./publicHostPlan.ts";
+import { shareInFlight } from "./shareInFlight.ts";
 
 // Also how often Funnel's host is re-read while it is on, so guest requests only read a cache.
 const RECONCILE_INTERVAL = Duration.seconds(30);
@@ -60,8 +61,8 @@ const make = Effect.gen(function* () {
   const funnelHostCache = yield* Ref.make<string | null>(null);
   const lastEnsuredAt = yield* Ref.make(0);
 
-  const connectHostname = managedEndpoint.inspectConnector.pipe(
-    Effect.map((facts) => facts?.hostname ?? null),
+  const connectHostname = shareInFlight(
+    managedEndpoint.inspectConnector.pipe(Effect.map((facts) => facts?.hostname ?? null)),
   );
 
   const probe: Effect.Effect<TailscaleProbe> = readTailscaleStatus.pipe(
@@ -147,6 +148,7 @@ const make = Effect.gen(function* () {
     reconcile("start").pipe(
       // Until it worked once: open invites from before the restart need it, and so does closing them.
       Effect.tapCause((cause) => Effect.logWarning("guest Funnel check failed", { cause })),
+      // oxlint-disable-next-line t3code/no-unbounded-retry -- it must keep trying: paths left up after a restart stay public until one check works
       Effect.retry(Schedule.spaced(RECONCILE_INTERVAL)),
       Effect.andThen(
         reconcile("running").pipe(

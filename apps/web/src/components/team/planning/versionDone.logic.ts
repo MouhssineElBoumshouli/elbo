@@ -1,5 +1,5 @@
 // team-layer: when Team home shows "Version 1 is done" (Part D).
-import type { TeamFinishLineState } from "@t3tools/contracts";
+import type { TeamFinishLineState } from "@t3tools/contracts/teamPlanning";
 
 /** "done" once every task of the saved plan is done; "shipped" after Ship it, with a way back. */
 export function versionCard(

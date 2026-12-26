@@ -2,7 +2,8 @@
 // coordinator, and beside them the team, the decisions and the instructions. Notes and handoffs
 // have a tab of their own. A part with nothing in it is not drawn.
 import { projectMergeFixes, projectMergePairs } from "@t3tools/client-runtime/state/teamMerging";
-import type { EnvironmentId, ProjectId, TeamFeedTeam } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 

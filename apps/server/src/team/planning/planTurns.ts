@@ -1,6 +1,7 @@
 // team-layer: how a plan's AI turns run in the app: on the person's provider instances, in an empty
 // folder, or replayed from ELBO_PLAN_FIXTURE in dev. TeamPlanning.ts decides when they run.
-import { TeamPlanningError, type TextGenerationError } from "@t3tools/contracts";
+import type { TextGenerationError } from "@t3tools/contracts/git";
+import { TeamPlanningError } from "@t3tools/contracts/teamPlanning";
 import type * as TextGenerationOperations from "@t3tools/provider-core/server/textGenerationOperations";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";

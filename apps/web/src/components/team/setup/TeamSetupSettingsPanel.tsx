@@ -1,7 +1,7 @@
 // team-layer: Settings → Check my setup (team/WINDOWS_RELEASE_PLAN.md section 4a): a summary on
 // top, then the AI and Tools rows (team/mockups/slice3/setup.html).
 import { useSearch } from "@tanstack/react-router";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
 
 import { cn } from "../../../lib/utils";

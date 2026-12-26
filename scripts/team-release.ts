@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off - hashes the installer with node:crypto for the notes.
+// oxlint-disable effecttsgo/node-builtin-import -- hashes the installer with node:crypto for the notes.
 // team-layer: version and release notes for Elbo's own releases (.github/workflows/team-release.yml).
 //   node scripts/team-release.ts meta --channel beta --date 20261121 --run-number 3
 //   node scripts/team-release.ts notes --channel beta --installer <exe> --output <md>
@@ -19,7 +19,8 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
-import { Command, Flag } from "effect/cli";
+import * as Command from "effect/cli/Command";
+import * as Flag from "effect/cli/Flag";
 
 const RELEASES_URL = `https://github.com/${TEAM_IDENTITY.updateRepository}/releases`;
 

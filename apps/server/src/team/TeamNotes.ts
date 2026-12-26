@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * Notes (fork-only, team/UI_PLAN.md slice 4): what a client does with them
  * (`team.note` in `ws.ts`), and which notes an agent is told.
@@ -11,16 +11,15 @@
  *
  * @module TeamNotes
  */
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type TeamMemberId, teamPathsOverlap } from "@t3tools/contracts/team";
 import {
-  type TeamMemberId,
   type TeamNote,
   TeamNoteError,
   type TeamNoteInput,
   type TeamNoteResult,
   TEAM_NOTE_LIMITS,
-  teamPathsOverlap,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamNotes";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

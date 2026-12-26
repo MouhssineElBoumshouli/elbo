@@ -4,7 +4,7 @@
  * places, words under the icons. Wide windows only; phones keep the sidebar sheet. Below
  * {@link NARROW_QUERY} the chat list folds away: "Chats" opens it and opening a chat folds it again.
  */
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   HouseIcon,

@@ -1,17 +1,12 @@
-// @effect-diagnostics nodeBuiltinImport:off - synchronous file checks on the combine copy.
+// oxlint-disable effecttsgo/node-builtin-import -- synchronous file checks on the combine copy.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-import {
-  EnvironmentId,
-  ProjectId,
-  type TeamCombinedCheck,
-  TeamMemberId,
-  type TeamMergePair,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamCombinedCheck, TeamMergePair } from "@t3tools/contracts/teamMerging";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

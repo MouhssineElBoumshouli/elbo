@@ -1,6 +1,7 @@
 // team-layer: "Get the latest" (team/FINISH_LINE.md row 8): newer shared team files on GitHub, and a
 // fast-forward pull that never overwrites the person's work. Decisions are in teamLatest.logic.ts.
-import { type ProjectId, TeamOnboardingError } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { TeamOnboardingError } from "@t3tools/contracts/teamOnboarding";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -14,6 +15,7 @@ import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { unsafeTeamRoot } from "../folders.ts";
 import { porcelainPaths } from "../planning/planPublish.ts";
 import { gitReason, parseIncoming, pullSafety, teamUpdate } from "./teamLatest.logic.ts";
+import { replaceError } from "../replaceError.ts";
 
 const GIT_ENV = { GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", GCM_INTERACTIVE: "never" };
 type Latest = {
@@ -55,7 +57,7 @@ const make = Effect.gen(function* () {
 
   const rootOf = (projectId: ProjectId) =>
     projects.getById(projectId).pipe(
-      Effect.mapError(() => new TeamOnboardingError({ detail: "Could not read the project." })),
+      replaceError(() => new TeamOnboardingError({ detail: "Could not read the project." })),
       Effect.map((found) => Option.map(found, (project) => project.workspaceRoot)),
     );
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { TeamFeedTeam } from "@t3tools/contracts";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 
 import { teamRailActive, teamSetupNeedsYou, teamWaitingText } from "./teamRail";
 

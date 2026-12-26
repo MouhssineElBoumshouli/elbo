@@ -12,12 +12,9 @@
  *
  * @module TeamService
  */
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   Team,
-  TeamAnswer,
-  TeamQuestion,
-  TeamFeedSync,
   TeamActivity,
   TeamActivityKind,
   TeamClaim,
@@ -27,18 +24,21 @@ import type {
   TeamId,
   TeamMember,
   TeamMemberId,
-  TeamNote,
-  TeamNoteAct,
-  TeamNoteDecision,
-  TeamNoteQuestion,
   TeamTask,
   TeamTaskId,
   TeamTaskStatus,
   TeamThreadRef,
   TeamClaimPullRequest,
-  TeamStateChatCopy,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
+import type { TeamAnswer, TeamQuestion } from "@t3tools/contracts/teamAsk";
+import type { TeamStateChatCopy } from "@t3tools/contracts/teamChatCopy";
+import type { TeamFeedSync } from "@t3tools/contracts/teamFeed";
+import type {
+  TeamNote,
+  TeamNoteAct,
+  TeamNoteDecision,
+  TeamNoteQuestion,
+} from "@t3tools/contracts/teamNotes";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 import type * as Option from "effect/Option";

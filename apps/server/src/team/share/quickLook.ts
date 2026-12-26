@@ -1,6 +1,6 @@
-// @effect-diagnostics effectFnOpportunity:off - one step inside a traced one.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- one step inside a traced one.
 // team-layer: the combined version as the bar shows it, with what of others' work is not in it.
-import type { TeamShareView } from "@t3tools/contracts";
+import type { TeamShareView } from "@t3tools/contracts/teamShare";
 import * as Effect from "effect/Effect";
 
 import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";

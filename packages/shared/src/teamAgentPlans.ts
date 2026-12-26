@@ -1,5 +1,5 @@
 // team-layer: what each AI needs to work, in one plain line, for Welcome and Check my setup.
-import type { ServerProvider } from "@t3tools/contracts";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 /** OpenCode's row title: what a person without a paid plan looks for. */
 export const TEAM_OPENCODE_TITLE = "Free or other models (OpenCode)";

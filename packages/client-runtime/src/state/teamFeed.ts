@@ -3,9 +3,10 @@
  * server pushes each team's view, and each chat's cards, when they change; this
  * folds the events into the current state. Web and mobile read it the same way.
  */
-import { applyTeamFeedStateEvent, EMPTY_TEAM_FEED_STATE, WS_METHODS } from "@t3tools/contracts";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { applyTeamFeedStateEvent, EMPTY_TEAM_FEED_STATE } from "@t3tools/contracts/teamFeed";
 import * as Stream from "effect/Stream";
-import type { Atom } from "effect/reactivity";
+import type * as Atom from "effect/reactivity/Atom";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import {

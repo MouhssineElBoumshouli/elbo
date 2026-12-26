@@ -2,12 +2,15 @@
 // same chat goes on in a new AI session, so Undo, Share and the chat's own files keep working;
 // a second chat on the same files would break them.
 import { useAtomValue } from "@effect/atom-react";
-import type { ModelSelection, RuntimeMode, ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { freshStartMessage } from "@t3tools/shared/teamFreshMessage";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { NotebookPenIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { useNowMinute } from "~/hooks/useNowMinute";
 import { newMessageId } from "~/lib/utils";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { useEnvironmentQuery } from "~/state/query";
@@ -38,9 +41,11 @@ export function useFreshStart(input: {
   readonly runtimeMode: RuntimeMode;
   /** What the message box would send with. */
   readonly readModelSelection: () => ModelSelection | undefined;
-  readonly nowMs: number;
+  /** Set in tests; the running minute otherwise. */
+  readonly nowMs?: number;
 }): { readonly item: ComposerBannerStackItem | null; readonly dialog: ReactNode } {
   const { threadRef, threadKey, size } = input;
+  const nowMinute = useNowMinute();
   const putOffAt = useAtomValue(putOffAtom)[threadKey];
   const [openFor, setOpenFor] = useState<string | null>(null);
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
@@ -107,7 +112,7 @@ export function useFreshStart(input: {
     if (draft !== null && draft.runKey !== input.runKey) setFreshDraft(threadKey, null);
     setOpenFor(threadKey);
   };
-  const words = freshStartWords(size, input.nowMs);
+  const words = freshStartWords(size, input.nowMs ?? Date.parse(`${nowMinute}:00.000Z`));
   const putOff = () =>
     appAtomRegistry.set(putOffAtom, {
       ...appAtomRegistry.get(putOffAtom),

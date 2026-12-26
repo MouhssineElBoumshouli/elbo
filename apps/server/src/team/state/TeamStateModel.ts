@@ -6,16 +6,33 @@
  *
  * @module TeamStateModel
  */
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   type TeamActivity,
-  type TeamAnswer,
   type TeamClaim,
   type TeamClaimOverlap,
   type TeamHandoff,
   TeamMemberId,
-  type TeamQuestion,
   type TeamMemberRole,
   teamPathsOverlap,
+  type TeamTask,
+  type TeamThreadRef,
+  type TeamClaimPullRequest,
+  TEAM_AUTOMATIC_NOTE_MAX_FILES,
+  type TeamActivityId,
+  type TeamClaimId,
+  type TeamId,
+  type TeamHandoffId,
+  type TeamTaskId,
+} from "@t3tools/contracts/team";
+import type { TeamAnswer, TeamQuestion } from "@t3tools/contracts/teamAsk";
+import {
+  type TeamNote,
+  TeamStateNoteMark as TeamStateNoteMarkSchema,
+  TeamStateNoteReply as TeamStateNoteReplySchema,
+  TeamStateTeamNote as TeamStateTeamNoteSchema,
+} from "@t3tools/contracts/teamNotes";
+import {
   type TeamStateActivity,
   TeamStateActivity as TeamStateActivitySchema,
   TeamStateAnswer as TeamStateAnswerSchema,
@@ -29,27 +46,13 @@ import {
   TeamStateTask as TeamStateTaskSchema,
   type TeamStateTeamFile,
   TeamStateTeamFile as TeamStateTeamFileSchema,
-  type TeamNote,
-  TeamStateNoteMark as TeamStateNoteMarkSchema,
-  TeamStateNoteReply as TeamStateNoteReplySchema,
-  TeamStateTeamNote as TeamStateTeamNoteSchema,
-  type TeamTask,
-  type TeamThreadRef,
-  type TeamClaimPullRequest,
-  TEAM_AUTOMATIC_NOTE_MAX_FILES,
   TEAM_STATE_FORMAT,
   TEAM_STATE_LIMITS,
   TEAM_STATE_TEAM_FILE,
   TEAM_STATE_WRITERS_DIRECTORY,
   type TeamLogin,
   TeamWriterFile,
-  type EnvironmentId,
-  type TeamActivityId,
-  type TeamClaimId,
-  type TeamId,
-  type TeamHandoffId,
-  type TeamTaskId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamState";
 import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

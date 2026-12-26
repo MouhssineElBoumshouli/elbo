@@ -10,14 +10,9 @@ import {
   holderInitials,
   teamMemberName,
 } from "@t3tools/client-runtime/state/teamMarkers";
-import {
-  taskDetail,
-  taskNoteWith,
-  type TeamFeedTeam,
-  type TeamMemberId,
-  type TeamTask,
-  type TeamTaskStatus,
-} from "@t3tools/contracts";
+import type { TeamMemberId, TeamTask, TeamTaskStatus } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import { taskDetail, taskNoteWith } from "@t3tools/contracts/teamTaskStart";
 import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 

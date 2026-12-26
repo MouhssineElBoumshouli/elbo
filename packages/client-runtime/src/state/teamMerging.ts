@@ -4,20 +4,18 @@
  * mobile. Lockfiles and generated files are worded "regenerate after
  * merging", never "clash".
  */
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import type {
-  EnvironmentId,
-  ProjectId,
   TeamCombinedCheck,
   TeamCombinedError,
   TeamCombinedSkip,
-  TeamFeedTeam,
   TeamMergeFile,
   TeamMergeFix,
   TeamMergeOrderReason,
   TeamMergeOther,
   TeamMergePair,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamMerging";
 
 import { claimPathInProject, type TeamHolder, teamMemberName } from "./teamMarkers.ts";
 

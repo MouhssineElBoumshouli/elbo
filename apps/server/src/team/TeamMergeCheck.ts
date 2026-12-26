@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * Merging help, slice 1 (fork-only, team/MERGE_HELP_PLAN.md sections 1, 3
  * and 6): on events, this server combines each of its chats' latest
@@ -40,22 +40,21 @@
  *
  * @module TeamMergeCheck
  */
+import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import type {
+  OrchestrationV2StoredEvent,
+  OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
+import type { TeamClaim, TeamId, TeamMemberId } from "@t3tools/contracts/team";
 import {
-  type OrchestrationProjectShell,
-  type OrchestrationV2StoredEvent,
-  type OrchestrationV2ThreadShell,
-  type ProjectId,
-  type TeamClaim,
   type TeamCombinedCheck,
-  type TeamId,
-  type TeamMemberId,
   type TeamMergeMine,
   type TeamMergeOrder,
   type TeamMergeOther,
   type TeamMergePair,
   TeamMerging,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamMerging";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

@@ -1,6 +1,6 @@
 // team-layer: the AI's questions before a plan, one at a time. Each has a suggestion, so nobody is
 // stuck on one; earlier answers stay in view and can be changed.
-import type { TeamPlanAskResult } from "@t3tools/contracts";
+import type { TeamPlanAskResult } from "@t3tools/contracts/teamPlanning";
 import { CircleAlertIcon, CircleCheckIcon } from "lucide-react";
 import { useState } from "react";
 

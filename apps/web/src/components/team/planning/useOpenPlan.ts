@@ -1,6 +1,6 @@
 // team-layer: opens the planning page, on the project's unsaved plan when there is one (say from
 // before a restart or an update).
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { useNavigate } from "@tanstack/react-router";
 
 import { teamPlanning } from "~/state/teamPlanning";

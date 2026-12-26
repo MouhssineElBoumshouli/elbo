@@ -1,4 +1,4 @@
-import type { DesktopAppBranding } from "@t3tools/contracts";
+import type { DesktopAppBranding } from "@t3tools/contracts/ipc";
 import { resolveHostedAppChannelLabel, resolveWebAppStageLabel } from "./branding.logic";
 import { TEAM_IDENTITY, teamDisplayName } from "@t3tools/shared/teamIdentity"; // team-layer
 

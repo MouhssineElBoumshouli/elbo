@@ -1,5 +1,5 @@
 // team-layer: the seed scripts give each demo folder its own team.
-import { TeamId } from "@t3tools/contracts";
+import { TeamId } from "@t3tools/contracts/team";
 import * as Schema from "effect/Schema";
 import { assert, describe, it } from "vite-plus/test";
 

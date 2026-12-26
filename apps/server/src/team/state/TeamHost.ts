@@ -10,7 +10,7 @@
  *
  * @module TeamHost
  */
-import { TEAM_STATE_REF, TeamLogin } from "@t3tools/contracts";
+import { TEAM_STATE_REF, TeamLogin } from "@t3tools/contracts/teamState";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";

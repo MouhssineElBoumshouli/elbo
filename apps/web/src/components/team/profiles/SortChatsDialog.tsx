@@ -1,6 +1,10 @@
 // team-layer: "Sort chats into profiles": the person picks their profiles, the AI suggests a place
 // for each chat from its title, and nothing moves until they use the sorting.
-import { MAX_SORTED_CHATS, type SidebarProfile, type SidebarProfiles } from "@t3tools/contracts";
+import {
+  MAX_SORTED_CHATS,
+  type SidebarProfile,
+  type SidebarProfiles,
+} from "@t3tools/contracts/sidebarProfiles";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { CircleAlertIcon, FolderIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";

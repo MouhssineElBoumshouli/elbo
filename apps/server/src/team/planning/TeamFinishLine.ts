@@ -1,13 +1,13 @@
 // team-layer: the finish line (team/FINISH_LINE.md, Part D): `.team/later.md` and the "Shipped"
 // line in `.team/plan.md`, read and written in the project's team folder (or the project, solo).
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamId } from "@t3tools/contracts/team";
 import {
-  type ProjectId,
-  type TeamId,
   type TeamFinishLineState,
   TeamPlanningError,
   type TeamSaveForLaterInput,
   type TeamSetShippedInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamPlanning";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

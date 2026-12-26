@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off - a dev script: synchronous Git and file setup.
+// oxlint-disable effecttsgo/node-builtin-import -- a dev script: synchronous Git and file setup.
 
 /**
  * Team layer M2 test bench (fork-only, team/DESIGN.md 7.3): two people, one

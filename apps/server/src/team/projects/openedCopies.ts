@@ -1,7 +1,8 @@
 // team-layer: the chats opened from a teammate's copy on this computer (PROJECTS_PLAN.md slice 3),
 // as stored in `<stateDir>/team/opened-copies.json`. Pure; TeamOpenedCopies.ts reads and writes it.
 // The text is kept here so the chat goes on working after the sender's copy expires.
-import { TeamChatCopyMessage, ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TeamChatCopyMessage } from "@t3tools/contracts/teamChatCopy";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

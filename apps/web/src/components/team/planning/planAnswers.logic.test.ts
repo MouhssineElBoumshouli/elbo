@@ -1,4 +1,5 @@
-import { ProjectId, type TeamPlanRunState } from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamPlanRunState } from "@t3tools/contracts/teamPlanning";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

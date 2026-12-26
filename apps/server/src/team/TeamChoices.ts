@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * The warning card's hold and click (fork-only, team/PREVENTION_PLAN.md, slice 3a).
  *
@@ -17,13 +17,11 @@
  *
  * @module TeamChoices
  */
+import { CommandId, MessageId, type RunId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { TeamCardKind } from "@t3tools/contracts/teamCards";
 import {
   buildOnTopClaim,
-  CommandId,
-  MessageId,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-  type RunId,
   TEAM_CHOICE_ACTIVITY_KIND,
   TEAM_CHOICE_MADE_ACTIVITY_KIND,
   type TeamChoice,
@@ -39,10 +37,8 @@ import {
   teamChoiceSummary,
   type TeamChooseInput,
   type TeamChooseResult,
-  type TeamPlanFile,
-  type TeamCardKind,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamChoice";
+import type { TeamPlanFile } from "@t3tools/contracts/teamPlan";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -409,16 +405,10 @@ const make = Effect.gen(function* () {
           Effect.as(notYet),
         ),
       ),
-      Effect.flatMap((outcome: AskOutcome) =>
-        family
-          .isHelper(threadId)
-          .pipe(
-            Effect.map((helper): AskOutcome =>
-              helper && pauses(outcome)
-                ? { ...outcome, instruction: `${outcome.instruction} ${HELPER_PAUSED_LINE}` }
-                : outcome,
-            ),
-          ),
+      Effect.zipWith(family.isHelper(threadId), (outcome: AskOutcome, helper): AskOutcome =>
+        helper && pauses(outcome)
+          ? { ...outcome, instruction: `${outcome.instruction} ${HELPER_PAUSED_LINE}` }
+          : outcome,
       ),
     );
   };

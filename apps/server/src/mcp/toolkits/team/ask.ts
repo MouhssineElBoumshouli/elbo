@@ -4,12 +4,8 @@
  * computer remembers which chat asked (TeamChatQuestions), and the first reply comes back there.
  * Who is meant, and the refusals, are pure; `askToolFor` is the thin shell `handlers.ts` mounts.
  */
-import {
-  TEAM_NOTE_LIMITS,
-  TEAM_NOTE_QUESTION_TITLE_MAX,
-  type TeamMember,
-  type TeamMemberId,
-} from "@t3tools/contracts";
+import type { TeamMember, TeamMemberId } from "@t3tools/contracts/team";
+import { TEAM_NOTE_LIMITS, TEAM_NOTE_QUESTION_TITLE_MAX } from "@t3tools/contracts/teamNotes";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 

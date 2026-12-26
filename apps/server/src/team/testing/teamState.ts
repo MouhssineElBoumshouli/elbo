@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - synchronous Git and file setup for tests.
+// oxlint-disable effecttsgo/node-builtin-import -- synchronous Git and file setup for tests.
 /**
  * The team service on its real store for tests: a local bare `origin` over
  * `file://` (real Git, no network), checkouts whose `origin` it is, and a
@@ -10,7 +10,8 @@ import * as NodeURL from "node:url";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type { EnvironmentId, TeamLogin } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TeamLogin } from "@t3tools/contracts/teamState";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 

@@ -5,7 +5,7 @@ import {
   TeamTaskId,
   type TeamMember,
   type TeamTask,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
 
 import { decision, planTask, written } from "./planFixtures.testkit.ts";
 import { renderPlan } from "./planRender.ts";

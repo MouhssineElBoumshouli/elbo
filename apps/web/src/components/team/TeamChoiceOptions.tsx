@@ -2,7 +2,8 @@
 // Suggested, on top (teamChoiceAdvice: Wait while the other chat works, Go anyway once it sat idle).
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
 import type { TeamChoiceCard as TeamChoiceCardData } from "@t3tools/client-runtime/work-log/team-cards";
-import type { EnvironmentId, TeamChooseAction } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TeamChooseAction } from "@t3tools/contracts/teamChoice";
 import {
   type TeamHolderActivity,
   teamChoiceAdvice,
@@ -12,7 +13,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { Button } from "~/components/ui/button";
 import { useNowMinute } from "~/hooks/useNowMinute";
-import { useThreadShells } from "~/state/entities";
+import { useQuietThreadShells } from "~/state/entities";
 import { useTeamFeed } from "~/state/teamFeed";
 
 const latest = (...times: ReadonlyArray<string | null | undefined>) => {
@@ -22,7 +23,7 @@ const latest = (...times: ReadonlyArray<string | null | undefined>) => {
 
 /** Each holder's activity, and the user's own chats that hold the files (for "Open it"). */
 export function useTeamHolders(card: TeamChoiceCardData, environmentId: EnvironmentId) {
-  const shells = useThreadShells();
+  const shells = useQuietThreadShells();
   const hasMember = card.files.some((file) => file.holders.some((h) => h.kind === "member"));
   const teams = useTeamFeed(hasMember ? environmentId : null);
   const seen = new Set<string>();

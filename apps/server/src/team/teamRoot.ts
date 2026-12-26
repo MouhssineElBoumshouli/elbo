@@ -1,5 +1,5 @@
 // team-layer: this computer's checkout of a team, found through the projects open here.
-import type { TeamId } from "@t3tools/contracts";
+import type { TeamId } from "@t3tools/contracts/team";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

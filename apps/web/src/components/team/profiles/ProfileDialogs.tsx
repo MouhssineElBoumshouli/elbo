@@ -1,6 +1,6 @@
 // team-layer: naming a profile (with its picture and color) or a project made of chats, and the
 // one place the sidebar's profile dialogs are drawn.
-import type { SidebarProfile } from "@t3tools/contracts";
+import type { SidebarProfile } from "@t3tools/contracts/sidebarProfiles";
 import { useState } from "react";
 
 import { cn, randomUUID } from "~/lib/utils";

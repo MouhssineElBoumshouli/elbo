@@ -8,7 +8,7 @@ import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { buildCatchUp, type TeamHomeChat } from "@t3tools/client-runtime/state/teamHome";
 import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { useNavigate } from "@tanstack/react-router";
 import {
   BookMarkedIcon,
@@ -22,7 +22,7 @@ import { useState } from "react";
 import { isElectron } from "~/env";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { useClientSettings } from "~/hooks/useSettings";
-import { useProject, useProjects, useThreadShellsForProjectRefs } from "~/state/entities";
+import { useProject, useProjects, useQuietThreadShells } from "~/state/entities";
 import { useEnvironment } from "~/state/environments";
 import { teamAwaitsUser, useTeamFeed, useTeamThreadCardsByThread } from "~/state/teamFeed";
 import { formatDayAwareTimestamp } from "~/timestampFormat";
@@ -78,8 +78,9 @@ export function TeamHomePage(props: {
   const solo = team === null || team.solo;
   const overview = useProjectOverview(environmentId, projectId, team);
 
-  const projectRefs = [{ environmentId, projectId }];
-  const shells = useThreadShellsForProjectRefs(projectRefs);
+  const shells = useQuietThreadShells().filter(
+    (shell) => shell.environmentId === environmentId && shell.projectId === projectId,
+  );
   const cardsByThread = useTeamThreadCardsByThread(environmentId);
   const chats = shells
     .filter((shell) => shell.archivedAt === null)

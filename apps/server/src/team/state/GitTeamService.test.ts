@@ -1,21 +1,19 @@
-// @effect-diagnostics nodeBuiltinImport:off - synchronous renames to take origin offline.
+// oxlint-disable effecttsgo/node-builtin-import -- synchronous renames to take origin offline.
 import * as NodeFS from "node:fs";
 import * as NodeURL from "node:url";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { GitCommandError } from "@t3tools/contracts/git";
 import {
-  EnvironmentId,
-  GitCommandError,
   TEAM_AUTOMATIC_NOTE_MAX_FILES,
-  TEAM_STATE_REF,
   TeamFile,
   TeamId,
-  type TeamLogin,
   TeamMemberId,
   type TeamThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
+import { TEAM_STATE_REF, type TeamLogin } from "@t3tools/contracts/teamState";
 import { assert, describe, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";

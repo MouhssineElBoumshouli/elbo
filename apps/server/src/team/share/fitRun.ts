@@ -1,6 +1,6 @@
-// @effect-diagnostics effectFnOpportunity:off - one small read inside traced steps.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- one small read inside traced steps.
 // team-layer: the turn in which a chat's AI fits its work together with what others shared.
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 
 import type * as Orchestrator from "../../orchestration-v2/Orchestrator.ts";

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - dev scripts: synchronous Git and file setup.
+// oxlint-disable effecttsgo/node-builtin-import -- dev scripts: synchronous Git and file setup.
 
 /**
  * Shared by the team demo scripts (fork-only, team/DESIGN.md D8 and 7.3): the

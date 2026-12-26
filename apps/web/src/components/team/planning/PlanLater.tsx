@@ -1,6 +1,6 @@
 // team-layer: `.team/later.md` on the plan page (Part D): ideas for after this version, kept out of
 // the build. "Plan the next part" shows them here to pick from.
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { useState } from "react";
 
 import { Button } from "../../ui/button";

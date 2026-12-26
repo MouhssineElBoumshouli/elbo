@@ -7,7 +7,7 @@ import {
   TEAM_RULEBOOK_FILE_NAME,
   type TeamId,
   type TeamMember,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

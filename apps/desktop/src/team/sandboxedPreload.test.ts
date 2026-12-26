@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Reads the preload sources synchronously while walking their imports.
+// oxlint-disable effecttsgo/node-builtin-import -- Reads the preload sources synchronously while walking their imports.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

@@ -1,4 +1,5 @@
-import { type TeamNote, TeamMemberId } from "@t3tools/contracts";
+import { TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamNote } from "@t3tools/contracts/teamNotes";
 import { assert, describe, it } from "@effect/vitest";
 
 import { agentNoteLines, notesForAgent, renderAgentNotes } from "./TeamNotes.ts";

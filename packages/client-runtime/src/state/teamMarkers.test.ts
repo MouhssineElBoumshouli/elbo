@@ -1,12 +1,6 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  TeamClaimId,
-  TeamId,
-  TeamMemberId,
-  type TeamFeedTeam,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TeamClaimId, TeamId, TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

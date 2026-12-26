@@ -5,7 +5,7 @@ import {
   TeamFreshChatError,
   type TeamWriteFreshNoteInput,
   type TeamWriteFreshNoteResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamFreshChat";
 import type * as TextGenerationOperations from "@t3tools/provider-core/server/textGenerationOperations";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -78,7 +78,8 @@ const make = Effect.gen(function* () {
       // A chat copied from another one shows, and knows, that one's messages too.
       const inherited = yield* readInheritedHandoffItems(projections, records.thread);
       return noteInput(records.thread.title, [
-        ...inherited,
+        // Parts too old to fit in a handoff come without their text.
+        ...inherited.flatMap((item) => ("unread" in item ? [] : [item])),
         ...visibleConversationItems(records, records.turnItems),
       ]);
     }).pipe(Effect.mapError(() => fail("This chat could not be read.")));

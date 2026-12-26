@@ -1,13 +1,8 @@
 import "~/index.css";
-import {
-  EnvironmentId,
-  ProjectId,
-  type TeamChatCopySummary,
-  TeamId,
-  TeamMemberId,
-  type TeamFeedTeam,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TeamId, TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamChatCopySummary } from "@t3tools/contracts/teamChatCopy";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -32,8 +27,8 @@ vi.mock("~/state/query", () => ({
 }));
 vi.mock("~/state/use-atom-command", () => ({ useAtomCommand: () => openChatCopyMock }));
 vi.mock("~/hooks/useHandleNewThread", () => ({ useNewThreadHandler: () => newThreadMock }));
-vi.mock("~/timestampFormat", () => ({
-  formatRelativeTimeLabel: (iso: string) => (iso === SENT_AT ? "2h ago" : ""),
+vi.mock("~/components/team/teamRelativeTime", () => ({
+  teamRelativeTime: (iso: string) => (iso === SENT_AT ? "2h ago" : ""),
 }));
 
 import { SharedWithYou } from "./SharedWithYou";

@@ -6,14 +6,11 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  type EnvironmentId,
-  type ProjectId,
-  taskStartMessage,
-  type TeamFeedTeam,
-  type TeamTask,
-  type TeamTaskInput,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamTask } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import { taskStartMessage } from "@t3tools/contracts/teamTaskStart";
+import type { TeamTaskInput } from "@t3tools/contracts/teamTasks";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 

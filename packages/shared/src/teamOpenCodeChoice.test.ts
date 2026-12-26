@@ -1,5 +1,6 @@
-import type { ProviderInstanceConfig, ServerProviderModel } from "@t3tools/contracts";
-import { ProviderDriverKind } from "@t3tools/contracts";
+import type { ProviderInstanceConfig } from "@t3tools/contracts/providerInstance";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

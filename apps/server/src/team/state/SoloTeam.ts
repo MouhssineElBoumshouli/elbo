@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * Solo mode (team/WINDOWS_AND_SOLO.md S1, S5): a project without
  * `.team/team.json` still gets memory, notes, claims between the person's own
@@ -13,10 +13,11 @@
  *
  * @module SoloTeam
  */
-// @effect-diagnostics nodeBuiltinImport:off - a synchronous hash of a folder path.
+// oxlint-disable effecttsgo/node-builtin-import -- a synchronous hash of a folder path.
 import * as NodeCrypto from "node:crypto";
 
-import { TeamId, TeamLogin } from "@t3tools/contracts";
+import { TeamId } from "@t3tools/contracts/team";
+import { TeamLogin } from "@t3tools/contracts/teamState";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

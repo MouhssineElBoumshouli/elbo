@@ -1,5 +1,6 @@
 import * as NodeOS from "node:os";
-import type { ProviderInstanceId, ServerProviderSkill } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import type { ProviderRegistry } from "../provider/ProviderRegistry.ts";
 import { discoverPortableDocuments, type PortableDocument } from "./PortableSkills.ts";

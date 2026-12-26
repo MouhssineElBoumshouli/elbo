@@ -1,5 +1,5 @@
 // team-layer: what the Share bar says at each stage.
-import type { TeamShareView } from "@t3tools/contracts";
+import type { TeamShareView } from "@t3tools/contracts/teamShare";
 
 export interface ShareBarWords {
   readonly title: string;

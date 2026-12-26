@@ -1,6 +1,6 @@
 // team-layer: "Share with the team" commits and pushes the plan files (team/FINISH_LINE.md row 8).
 // Which files, and when it must refuse, is decided in planPublish.ts.
-import { TeamPlanningError } from "@t3tools/contracts";
+import { TeamPlanningError } from "@t3tools/contracts/teamPlanning";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

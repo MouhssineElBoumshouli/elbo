@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - a temp origin per test, made and removed synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- a temp origin per test, made and removed synchronously.
 // team-layer: a team project with a friend's copy, and one chat that shares into it.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
@@ -6,17 +6,11 @@ import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-import {
-  EnvironmentId,
-  type OrchestrationV2ServerCommand,
-  ProjectId,
-  RunId,
-  type TeamCombinedCheck,
-  TeamFile,
-  TeamId,
-  type TeamShareInput,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
+import { TeamFile, TeamId } from "@t3tools/contracts/team";
+import type { TeamCombinedCheck } from "@t3tools/contracts/teamMerging";
+import type { TeamShareInput } from "@t3tools/contracts/teamShare";
 import { afterEach, beforeEach } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

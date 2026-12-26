@@ -1,6 +1,6 @@
 // team-layer: "Fresh start": the note the AI goes on from, which the person can correct first.
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { TEAM_FRESH_NOTE_MAX_CHARS } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TEAM_FRESH_NOTE_MAX_CHARS } from "@t3tools/contracts/teamFreshChat";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { CircleAlertIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";

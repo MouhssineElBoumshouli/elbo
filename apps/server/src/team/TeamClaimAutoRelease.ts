@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * Claim lifetime (fork-only, see team/DESIGN.md D5): a claim lasts until the
  * thread's work is merged or dropped, not until a turn ends. Agents are told
@@ -25,13 +25,15 @@
  *
  * @module TeamClaimAutoRelease
  */
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
   OrchestrationV2AppThread,
   OrchestrationV2StoredEvent,
-  ThreadId,
+} from "@t3tools/contracts/orchestrationV2";
+import type {
   ThreadLinkedPullRequest,
   ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";

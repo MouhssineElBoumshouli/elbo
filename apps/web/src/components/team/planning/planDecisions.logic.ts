@@ -5,7 +5,7 @@ import {
   type TeamPlanDecisionStep,
   teamPlanNeedsAnswer,
   type TeamPlanRunState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamPlanning";
 
 export const DECISION_BADGE: Record<TeamPlanDecisionStatus, string> = {
   open: "Needs you",

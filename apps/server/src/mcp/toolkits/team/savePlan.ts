@@ -12,6 +12,7 @@ import type { TeamPlanSave } from "../../../team/planning/planSaveService.ts";
 import { projectFile } from "./paths.ts";
 import type { TeamContext } from "./resolve.ts";
 import { TeamToolError, type TeamSavePlanResult } from "./tools.ts";
+import { replaceError } from "../../../team/replaceError.ts";
 
 const MAX_PLAN_FILE_BYTES = 512_000;
 
@@ -37,7 +38,7 @@ export const savePlanFor =
       return yield* readPlanFile(file);
     }).pipe(
       Effect.provideService(FileSystem.FileSystem, fs),
-      Effect.mapError(
+      replaceError(
         () => new TeamToolError({ detail: "Choose a readable plan file inside this project." }),
       ),
       Effect.flatMap((plan) =>

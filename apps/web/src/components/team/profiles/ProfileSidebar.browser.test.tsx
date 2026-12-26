@@ -1,14 +1,9 @@
 import "~/index.css";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
-import {
-  DEFAULT_CLIENT_SETTINGS,
-  EnvironmentId,
-  NO_SIDEBAR_PROFILES,
-  ProjectId,
-  type SidebarProfiles,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
+import { NO_SIDEBAR_PROFILES, type SidebarProfiles } from "@t3tools/contracts/sidebarProfiles";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";

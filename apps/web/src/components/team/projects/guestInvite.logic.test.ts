@@ -1,11 +1,8 @@
-import {
-  GuestShareCreateError,
-  ProjectId,
-  TEAM_NOTE_LIMITS,
-  TeamId,
-  TeamMemberId,
-  type TeamFeedTeam,
-} from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { GuestShareCreateError } from "@t3tools/contracts/guestShare";
+import { TeamId, TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import { TEAM_NOTE_LIMITS } from "@t3tools/contracts/teamNotes";
 import { expect, it } from "vite-plus/test";
 
 import { inviteFailure, inviteNoteText, inviteRecipients } from "./guestInvite.logic";

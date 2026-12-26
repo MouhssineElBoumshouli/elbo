@@ -14,11 +14,9 @@
  *
  * @module mergeOrder
  */
-import type {
-  TeamClaimPullRequest,
-  TeamMergeOrderReason,
-  ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import type { TeamClaimPullRequest } from "@t3tools/contracts/team";
+import type { TeamMergeOrderReason } from "@t3tools/contracts/teamMerging";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { makeThreadPullRequests } from "@t3tools/source-control-core/shared/threadPullRequests";
 
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";

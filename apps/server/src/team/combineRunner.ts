@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - needs the child's PID for its priority and to kill its tree.
+// oxlint-disable effecttsgo/node-builtin-import -- needs the child's PID for its priority and to kill its tree.
 /**
  * Runs one command of the combined check (fork-only, team/MERGE_HELP_PLAN.md
  * section 2) as gently as this laptop needs:
@@ -102,7 +102,7 @@ export const runCombineCommand = (input: {
       const pid = child.pid;
       let timedOut = false;
       let done = false;
-      // @effect-diagnostics-next-line globalTimersInEffect:off - a Node callback API; cleared on exit and on interrupt.
+      // oxlint-disable-next-line effecttsgo/global-timers-in-effect -- a Node callback API; cleared on exit and on interrupt.
       const timer = setTimeout(() => {
         timedOut = true;
         if (pid !== undefined) killTree(pid, windows);

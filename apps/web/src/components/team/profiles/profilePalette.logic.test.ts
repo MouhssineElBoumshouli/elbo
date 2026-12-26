@@ -1,4 +1,4 @@
-import { NO_SIDEBAR_PROFILES, type SidebarProfiles } from "@t3tools/contracts";
+import { NO_SIDEBAR_PROFILES, type SidebarProfiles } from "@t3tools/contracts/sidebarProfiles";
 import { describe, expect, it } from "vite-plus/test";
 
 import { profilePaletteActions } from "./profilePalette.logic";

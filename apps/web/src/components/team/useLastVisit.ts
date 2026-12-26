@@ -1,5 +1,5 @@
 // team-layer: when this person last opened the project's Team home / Today, for its "since" line.
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import * as Schema from "effect/Schema";
 import { useEffect, useState } from "react";
 

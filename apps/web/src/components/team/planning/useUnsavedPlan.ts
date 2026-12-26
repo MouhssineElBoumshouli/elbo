@@ -1,5 +1,5 @@
 // team-layer: whether this project has a plan that is written, or being written, but not saved.
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { useEffect, useState } from "react";
 
 import { teamPlanning } from "~/state/teamPlanning";

@@ -3,12 +3,9 @@
  * descriptions stay under 40 words and results stay short. A project without
  * `.team/team.json` gets a plain {@link NotInTeamResult}, not an error.
  */
-import {
-  OrchestrationV2ThreadLaunchWorkspaceStrategy,
-  TeamTaskId,
-  TeamTaskStatus,
-  ThreadId,
-} from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "@t3tools/contracts/orchestrationV2";
+import { TeamTaskId, TeamTaskStatus } from "@t3tools/contracts/team";
 import * as Schema from "effect/Schema";
 import * as McpSchema from "effect/ai/McpSchema";
 import * as Tool from "effect/ai/Tool";

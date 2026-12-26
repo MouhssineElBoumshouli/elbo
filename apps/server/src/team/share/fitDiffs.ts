@@ -1,4 +1,3 @@
-// @effect-diagnostics effectFnOpportunity:off - one small step inside a traced one.
 // team-layer: both sides' changes as text for the message that asks an AI to fit them together. In
 // "Ask before commands" every command stops for the person, so the AI should not need any to see them.
 import * as Effect from "effect/Effect";

@@ -4,13 +4,14 @@
  * edit hook, and Codex's own context entry. Codex's and Claude's MCP tool
  * timeouts (65 min, above the warning card's 55) are upstream's own now.
  */
-import { ProviderDriverKind, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
 import { afterEach, assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 
-import * as ClaudeAdapterV2 from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
-import * as CodexAdapterV2 from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
+import * as ClaudeAdapter from "../orchestration-v2/Adapters/ClaudeAdapter.ts";
+import * as CodexAdapter from "../orchestration-v2/Adapters/CodexAdapter.ts";
 import { installTeamBriefingResolver } from "./TeamBriefing.ts";
 import { claudeTeamEditHooks } from "./teamEditCheck.ts";
 import { installTeamTurnNote } from "./teamTurnNote.ts";
@@ -77,9 +78,9 @@ describe("withTeamTurnText", () => {
 
 describe("Claude", () => {
   const options = (input: { teamContext?: string; hooks?: boolean }) =>
-    ClaudeAdapterV2.makeClaudeQueryOptions({
+    ClaudeAdapter.makeClaudeQueryOptions({
       modelSelection: {
-        instanceId: ProviderInstanceId.make(ClaudeAdapterV2.CLAUDE_PROVIDER),
+        instanceId: ProviderInstanceId.make(ClaudeAdapter.CLAUDE_PROVIDER),
         model: "claude-sonnet-4-6",
       },
       nativeThreadId: "team-thread",
@@ -107,7 +108,7 @@ describe("Claude", () => {
 
 describe("Codex", () => {
   const params = (teamContext: string | undefined) =>
-    CodexAdapterV2.buildCodexTurnStartParams({
+    CodexAdapter.buildCodexTurnStartParams({
       nativeThreadId: "native-team",
       codexInput: [{ type: "text", text: "Go" }],
       runtimePolicy: { runtimeMode: "full-access", interactionMode: "default", cwd: null },

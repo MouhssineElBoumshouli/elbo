@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - the test needs both posix and win32 path rules.
+// oxlint-disable effecttsgo/node-builtin-import -- the test needs both posix and win32 path rules.
 import * as NodePath from "node:path";
 
 import { assert, describe, it } from "@effect/vitest";

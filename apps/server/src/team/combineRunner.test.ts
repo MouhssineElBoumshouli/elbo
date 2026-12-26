@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - checks the processes the runner started.
+// oxlint-disable effecttsgo/node-builtin-import -- checks the processes the runner started.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

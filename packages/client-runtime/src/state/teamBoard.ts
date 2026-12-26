@@ -1,12 +1,8 @@
 /** The task board on Team home / Today: its columns and what is ready to check. */
-import {
-  isFirstVersionTask,
-  TEAM_PLAN_TASK_NOTE_START,
-  type TeamClaimPullRequest,
-  type TeamFeedTeam,
-  type TeamTask,
-  type TeamTaskStatus,
-} from "@t3tools/contracts";
+import type { TeamClaimPullRequest, TeamTask, TeamTaskStatus } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import { isFirstVersionTask } from "@t3tools/contracts/teamTaskStart";
+import { TEAM_PLAN_TASK_NOTE_START } from "@t3tools/contracts/teamTasks";
 
 export const TASK_STATUS_WORDS: Record<TeamTaskStatus, string> = {
   todo: "To do",

@@ -14,7 +14,7 @@
  *
  * @module TeamBriefing
  */
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 
 /** The briefing must stay within this many tokens, whatever the names are. */

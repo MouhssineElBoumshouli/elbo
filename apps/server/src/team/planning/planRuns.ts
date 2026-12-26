@@ -1,6 +1,6 @@
 // team-layer: the plan runs the app knows, in memory and in Elbo's data folder (planRunStore.ts).
 // Every state change is published to the plan page and written to disk, so a restart loses nothing.
-import type { TeamPlanRunState } from "@t3tools/contracts";
+import type { TeamPlanRunState } from "@t3tools/contracts/teamPlanning";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

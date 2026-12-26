@@ -1,8 +1,7 @@
 // team-layer: "Send a copy" (PROJECTS_PLAN.md slice 3): send the text of a chat to one teammate,
 // list the copies sent to this person in a project's team, and open one as a new chat here.
+import { EnvironmentId, type ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  type ProjectId,
   TEAM_CHAT_COPY_DAYS,
   type TeamChatCopiesInput,
   type TeamChatCopiesResult,
@@ -11,8 +10,7 @@ import {
   type TeamOpenChatCopyResult,
   type TeamSendChatCopyInput,
   type TeamSendChatCopyResult,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamChatCopy";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";

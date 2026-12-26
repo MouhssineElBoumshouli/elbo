@@ -1,4 +1,4 @@
-import type { TeamReviewResult } from "@t3tools/contracts";
+import type { TeamReviewResult } from "@t3tools/contracts/teamReview";
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";

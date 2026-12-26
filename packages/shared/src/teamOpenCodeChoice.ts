@@ -3,8 +3,8 @@
 import type {
   ProviderInstanceConfig,
   ProviderInstanceEnvironmentVariable,
-  ServerProviderModel,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
 
 /** Pay-per-use services set up by key. OpenCode reads each key from its environment variable. */
 export const TEAM_OPENCODE_KEYED = [

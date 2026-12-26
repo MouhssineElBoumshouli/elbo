@@ -1,7 +1,7 @@
 // team-layer: simple mode's permissions menu, a list with each mode's name and what it does,
 // in place of upstream's row of four icons. Lives inside the same Menu, so a pick closes it.
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import type { RuntimeMode } from "@t3tools/contracts";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { CheckIcon, type LucideIcon } from "lucide-react";
 
 interface Option {

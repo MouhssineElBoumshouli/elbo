@@ -21,14 +21,10 @@ import {
   viewerMergePairs,
 } from "@t3tools/client-runtime/state/teamMerging";
 import { fileNotes } from "@t3tools/client-runtime/state/teamNotes";
-import type {
-  EnvironmentId,
-  ProjectId,
-  ScopedThreadRef,
-  TeamFeedTeam,
-  TeamNote,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import type { TeamNote } from "@t3tools/contracts/teamNotes";
 import { useEffect, useRef } from "react";
 
 import { useStableCallback } from "~/hooks/useStableCallback";

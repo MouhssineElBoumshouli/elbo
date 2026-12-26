@@ -4,13 +4,12 @@
  *
  * @module TeamTasks
  */
+import type { TeamTask, TeamMemberId } from "@t3tools/contracts/team";
 import {
   TeamTaskError,
   type TeamTaskInput,
   type TeamTaskResult,
-  type TeamTask,
-  type TeamMemberId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamTasks";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

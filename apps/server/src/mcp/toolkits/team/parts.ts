@@ -3,16 +3,10 @@
  * the project's parts and ties the chat it started for one to that part. The shaping and the
  * refusals are pure; `partToolsFor` is the thin shell `handlers.ts` mounts.
  */
-import {
-  type EnvironmentId,
-  type OrchestrationV2ThreadLaunchWorkspaceStrategy,
-  taskDetail,
-  taskStartMessage,
-  type TeamTask,
-  type TeamTaskId,
-  type TeamThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "@t3tools/contracts/orchestrationV2";
+import type { TeamTask, TeamTaskId, TeamThreadRef } from "@t3tools/contracts/team";
+import { taskDetail, taskStartMessage } from "@t3tools/contracts/teamTaskStart";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

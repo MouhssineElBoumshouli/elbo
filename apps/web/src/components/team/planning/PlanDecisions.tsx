@@ -1,7 +1,7 @@
 // team-layer: the plan's decisions (team/PLANNING_FEATURE_PLAN.md section 4 step 6, slice 5): the few
 // the lead is asked, in everyday words, and apart from them the technical ones the AI made itself.
 // Those need no answer, but each can be explained or objected to.
-import type { TeamPlanDecideInput, TeamPlanDecision } from "@t3tools/contracts";
+import type { TeamPlanDecideInput, TeamPlanDecision } from "@t3tools/contracts/teamPlanning";
 import { useState } from "react";
 
 import { Badge } from "../../ui/badge";

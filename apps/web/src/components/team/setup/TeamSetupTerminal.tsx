@@ -2,12 +2,9 @@
 // so nobody types a command. Upstream's welcome page types the command and waits for Enter; this
 // presses Enter itself, since the user already chose it with a button.
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import {
-  AuthTerminalOperateScope,
-  type EnvironmentId,
-  type ProviderInstanceId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { AuthTerminalOperateScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { randomUUID } from "../../../lib/utils";

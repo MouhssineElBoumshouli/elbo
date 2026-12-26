@@ -2,13 +2,12 @@
 // before the plan (PlanBefore.tsx), writing and review, the plan and its decisions, and saving it.
 import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EnvironmentId,
-  type ProjectId,
   type TeamPlanDecideInput,
   teamPlanNeedsAnswer,
   type TeamPlanRunState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamPlanning";
 import { useNavigate } from "@tanstack/react-router";
 import { ListChecksIcon } from "lucide-react";
 import { useState } from "react";

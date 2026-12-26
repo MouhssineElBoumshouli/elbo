@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off globalTimers:off globalDate:off globalConsole:off - drives Playwright (promises), an installer and PowerShell on a CI machine.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-date, effecttsgo/global-console -- drives Playwright (promises), an installer and PowerShell on a CI machine.
 // team-layer: times a new Windows user from installing Elbo to the first AI answer
 // (.github/workflows/team-first-run.yml). The real installer, the real app and the real Claude Code
 // installer behind upstream's Set up; the sign-in is stubbed with an API key and a local fake

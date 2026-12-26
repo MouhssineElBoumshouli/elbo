@@ -1,5 +1,5 @@
 // team-layer: "Version 1 is done" on Team home (Part D), once every task of the saved plan is done.
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 

@@ -1,6 +1,6 @@
 // team-layer: the prompt and the reply behind "Suggest a sorting" (sidebar profiles). Titles only:
 // no message is read. Chats are numbered, so the reply stays short and cannot invent a chat.
-import type { TeamSortChatsInput, TeamSortChatsResult } from "@t3tools/contracts";
+import type { TeamSortChatsInput, TeamSortChatsResult } from "@t3tools/contracts/sidebarProfiles";
 import * as Schema from "effect/Schema";
 
 const MAX_TITLE = 120;

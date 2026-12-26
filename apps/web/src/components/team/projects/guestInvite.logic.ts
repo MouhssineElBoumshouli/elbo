@@ -1,15 +1,14 @@
 // team-layer: Elbo's "Invite to this chat" (team/PROJECTS_PLAN.md slice 5), pure.
 import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   GUEST_SHARE_CREATE_HELP_URLS,
   GUEST_SHARE_TTL_MS,
   GuestShareCreateError,
-  type ProjectId,
-  TEAM_NOTE_LIMITS,
-  type TeamFeedTeam,
-  type TeamId,
-  type TeamMember,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/guestShare";
+import type { TeamId, TeamMember } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import { TEAM_NOTE_LIMITS } from "@t3tools/contracts/teamNotes";
 import * as Schema from "effect/Schema";
 
 import { copyRecipients } from "./sendChatCopyMenu.logic";

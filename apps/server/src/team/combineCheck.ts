@@ -11,7 +11,7 @@
  *
  * @module combineCheck
  */
-import type { TeamCombinedSkip } from "@t3tools/contracts";
+import type { TeamCombinedSkip } from "@t3tools/contracts/teamMerging";
 
 /** At least this much free memory, or the check does not start. */
 export const COMBINE_MIN_FREE_BYTES = 1.5 * 1024 * 1024 * 1024;

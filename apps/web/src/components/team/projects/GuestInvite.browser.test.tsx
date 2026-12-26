@@ -1,4 +1,4 @@
-import { TeamId, TeamMemberId } from "@t3tools/contracts";
+import { TeamId, TeamMemberId } from "@t3tools/contracts/team";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 import "~/index.css";

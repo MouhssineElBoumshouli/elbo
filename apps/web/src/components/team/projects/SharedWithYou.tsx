@@ -4,18 +4,15 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type {
-  EnvironmentId,
-  ProjectId,
-  TeamChatCopySummary,
-  TeamFeedTeam,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamChatCopySummary } from "@t3tools/contracts/teamChatCopy";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { useEnvironmentQuery } from "~/state/query";
 import { teamPlanning } from "~/state/teamPlanning";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 import { Button } from "../../ui/button";
 import { toastManager } from "../../ui/toast";
@@ -31,7 +28,7 @@ function SharedCopyRow(props: { readonly copy: TeamChatCopySummary; readonly onO
       <div className="flex min-w-0 grow flex-col gap-0.5">
         <span className="truncate text-sm text-foreground">{copy.title}</span>
         <span className="truncate text-xs text-muted-foreground">
-          from {copy.fromName} · {formatRelativeTimeLabel(copy.sentAt)}
+          from {copy.fromName} · {teamRelativeTime(copy.sentAt)}
           {copy.truncated ? " · earlier messages left out" : ""}
         </span>
       </div>

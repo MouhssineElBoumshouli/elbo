@@ -10,17 +10,16 @@
  *
  * @module TeamNotesModel
  */
+import { TeamMemberId } from "@t3tools/contracts/team";
 import {
-  type TeamLogin,
-  TeamMemberId,
   type TeamNote,
   type TeamNoteReply,
   type TeamStateNoteMark,
   type TeamStateNoteReply,
   type TeamStateTeamNote,
-  type TeamWriterFile,
   TEAM_NOTE_LIMITS,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamNotes";
+import type { TeamLogin, TeamWriterFile } from "@t3tools/contracts/teamState";
 
 /** The writer files a view is built from; the key breaks ties. */
 interface NoteWriter {

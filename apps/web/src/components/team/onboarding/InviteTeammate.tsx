@@ -1,5 +1,5 @@
 // team-layer: "Invite a teammate" on Team home: their GitHub username, and Elbo sends the invite.
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { useState } from "react";
 
 import { teamOnboarding } from "~/state/teamOnboarding";

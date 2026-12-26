@@ -1,11 +1,8 @@
 // team-layer: a team project's goal, instructions, decisions and coordinator for its page
 // (PROJECTS_PLAN.md slices 1 and 2), read from the team's `.team` folder each time the page opens.
-import type {
-  EnvironmentId,
-  ProjectId,
-  TeamFeedTeam,
-  TeamProjectOverviewResult,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import type { TeamProjectOverviewResult } from "@t3tools/contracts/teamProjects";
 import { useEffect } from "react";
 
 import { useEnvironmentQuery } from "~/state/query";

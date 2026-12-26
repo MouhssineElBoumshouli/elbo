@@ -9,7 +9,8 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { TeamQuestionCard as TeamQuestionCardData } from "@t3tools/client-runtime/work-log/team-cards";
-import type { EnvironmentId, TeamId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TeamId } from "@t3tools/contracts/team";
 import { CheckIcon, MessageCircleQuestionIcon, XIcon } from "lucide-react";
 import { memo, useState } from "react";
 
@@ -18,7 +19,7 @@ import { Input } from "~/components/ui/input";
 import { toastManager } from "~/components/ui/toast";
 import { teamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 const quotedPaths = (paths: ReadonlyArray<string>) => (
   <>
@@ -107,7 +108,7 @@ export function TeamQuestionText(props: {
     <>
       <p className="text-foreground">
         <span className="font-medium">{props.name}</span> asks to change {quotedPaths(props.paths)}
-        <span className="text-muted-foreground"> · {formatRelativeTimeLabel(props.askedAt)}</span>
+        <span className="text-muted-foreground"> · {teamRelativeTime(props.askedAt)}</span>
       </p>
       {props.text === null ? null : <p className="text-muted-foreground">"{props.text}"</p>}
     </>

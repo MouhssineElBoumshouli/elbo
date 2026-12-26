@@ -6,13 +6,13 @@
  *
  * @module TeamSetup
  */
+import type { ServerProvider } from "@t3tools/contracts/server";
 import {
-  type ServerProvider,
   type TeamSetupChooseInput,
   TeamSetupError,
   type TeamSetupFacts,
   type TeamSetupFactsInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamSetup";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveCommandPath, resolveSpawnCommand } from "@t3tools/shared/shell";
 import { buildTeamSetupRows, type TeamSetupRow } from "@t3tools/shared/teamSetupRows";
@@ -26,13 +26,15 @@ import * as Path from "effect/Path";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as ServerConfig from "../../config.ts";
 import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import { codexToolsOffInApp, setCodexToolsOffInApp } from "./codexToolChoices.ts";
 import { refreshWindowsPath } from "./windowsPath.ts";
+import { replaceError } from "../replaceError.ts";
 
 const CLI_TIMEOUT = Duration.seconds(15);
 // WSL may have to start its VM first.
@@ -188,6 +190,15 @@ const make = Effect.gen(function* () {
   const programFiles = environment.ProgramFiles ?? "C:\\Program Files";
   const localAppData = environment.LOCALAPPDATA ?? path.join(homeDirectory, "AppData", "Local");
 
+  const lookInWsl = Effect.fn("TeamSetup.lookInWsl")(function* (refresh: boolean) {
+    const known = yield* Ref.get(wslCache);
+    if (Option.isSome(known) && !refresh) return known.value;
+    const result = yield* runCli("wsl.exe", ["-e", "bash", "-lc", WSL_SCRIPT], WSL_TIMEOUT);
+    const parsed = result?.exitCode === 0 ? parseWslAgents(result.stdout) : null;
+    yield* Ref.set(wslCache, Option.some(parsed));
+    return parsed;
+  });
+
   const gather = Effect.fn("TeamSetup.gather")(function* (refresh: boolean) {
     const providers = yield* providerRegistry.getProviders;
     const settings = yield* serverSettings.getSettings.pipe(Effect.option);
@@ -237,17 +248,7 @@ const make = Effect.gen(function* () {
             codexToolsOffInApp(),
           );
 
-    const wsl =
-      platform !== "windows" || !needsWslLook(agents)
-        ? null
-        : yield* Effect.gen(function* () {
-            const known = yield* Ref.get(wslCache);
-            if (Option.isSome(known) && !refresh) return known.value;
-            const result = yield* runCli("wsl.exe", ["-e", "bash", "-lc", WSL_SCRIPT], WSL_TIMEOUT);
-            const parsed = result?.exitCode === 0 ? parseWslAgents(result.stdout) : null;
-            yield* Ref.set(wslCache, Option.some(parsed));
-            return parsed;
-          });
+    const wsl = platform !== "windows" || !needsWslLook(agents) ? null : yield* lookInWsl(refresh);
 
     return {
       platform,
@@ -280,9 +281,7 @@ const make = Effect.gen(function* () {
     yield* fileSystem
       .writeFileString(choicesPath, encodeChoices({ codexToolsOffInApp: next }))
       .pipe(
-        Effect.mapError(
-          () => new TeamSetupError({ detail: "Could not save the choice. Try again." }),
-        ),
+        replaceError(() => new TeamSetupError({ detail: "Could not save the choice. Try again." })),
       );
     setCodexToolsOffInApp(next);
     return yield* facts({ refresh: true });

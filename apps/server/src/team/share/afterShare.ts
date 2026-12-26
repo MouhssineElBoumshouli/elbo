@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - small steps inside traced ones.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- small steps inside traced ones.
 // team-layer: what follows a share: the project's own folder gets it, and the chat's task moves.
 import * as Effect from "effect/Effect";
 

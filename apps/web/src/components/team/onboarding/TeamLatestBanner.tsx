@@ -1,6 +1,7 @@
 // team-layer: "New plan from Mouhssine. Get it" on Team home (team/FINISH_LINE.md row 8). One click
 // pulls a teammate's shared files in; when that can't be done cleanly it says why and changes nothing.
-import type { EnvironmentId, ProjectId, TeamLatest } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamLatest } from "@t3tools/contracts/teamOnboarding";
 import { useEffect, useState } from "react";
 
 import { teamOnboarding } from "~/state/teamOnboarding";

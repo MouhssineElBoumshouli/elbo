@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * The guard (fork-only, team/PREVENTION_PLAN.md section 3, slice 3b): the
  * pause in the middle, when an agent goes to change a file someone else holds
@@ -22,15 +22,13 @@
  *
  * @module TeamGuard
  */
-import {
-  type OrchestrationV2StoredEvent,
-  type OrchestrationV2ThreadShell,
-  type RunId,
-  type TeamPath,
-  teamPathsOverlap,
-  type TeamPlanFile,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2StoredEvent,
+  OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
+import { type TeamPath, teamPathsOverlap } from "@t3tools/contracts/team";
+import type { TeamPlanFile } from "@t3tools/contracts/teamPlan";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

@@ -1,5 +1,5 @@
 // team-layer: a team project's pull request list.
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 
 import type { PullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";
 

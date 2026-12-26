@@ -6,7 +6,8 @@ import {
   holderInitials,
   teamMemberName,
 } from "@t3tools/client-runtime/state/teamMarkers";
-import type { TeamFeedTeam, TeamMember } from "@t3tools/contracts";
+import type { TeamMember } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 
 import { pathList } from "./TeamHomeParts";
 import { TeamFace } from "./TeamHolderMarks";

@@ -1,6 +1,7 @@
 // team-layer: the "Limit reached" card's choices and words. Pure, so the rules have tests.
 import { TEAM_CLAUDE_FREE_PLAN_MESSAGE, teamPlanLacksCoding } from "@t3tools/shared/teamAgentPlans";
-import { isProviderAvailable, type ModelSelection, type ServerProvider } from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { isProviderAvailable, type ServerProvider } from "@t3tools/contracts/server";
 import type { FailureKind } from "@t3tools/shared/limitFailure";
 import { exhaustedUsageWindow } from "@t3tools/shared/usageLimits";
 

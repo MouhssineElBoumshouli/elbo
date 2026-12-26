@@ -1,6 +1,6 @@
 // team-layer: where sidebar profiles are read and saved (this device's client settings), which
 // profile dialog is open, and the folder each unsent chat was started from.
-import type { SidebarProfile, SidebarProfiles } from "@t3tools/contracts";
+import type { SidebarProfile, SidebarProfiles } from "@t3tools/contracts/sidebarProfiles";
 import { create } from "zustand";
 
 import { getClientSettings, updateClientSettings } from "~/hooks/useSettings";

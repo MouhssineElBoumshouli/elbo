@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - a Node load hook for the dev server.
+// oxlint-disable effecttsgo/node-builtin-import -- a Node load hook for the dev server.
 // team-layer: the dev server runs the server from source, outside any build; this brands it the
 // same way at load time (`node --import`), so dev shows the text a release ships.
 import * as NodeModule from "node:module";

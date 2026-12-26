@@ -1,7 +1,7 @@
 // team-layer: the finish line (team/FINISH_LINE.md, Part D). `.team/later.md` keeps ideas for after
 // this version, so nobody builds them now; a "Shipped" line in `.team/plan.md` records that the
 // version went out, and can be taken back.
-import { TEAM_DIRECTORY_NAME } from "@t3tools/contracts";
+import { TEAM_DIRECTORY_NAME } from "@t3tools/contracts/team";
 
 export const LATER_FILE = `${TEAM_DIRECTORY_NAME}/later.md`;
 

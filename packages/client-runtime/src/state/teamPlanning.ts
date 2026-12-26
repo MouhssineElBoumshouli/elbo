@@ -2,8 +2,8 @@
  * Planning a project on the client (fork-only, team/PLANNING_FEATURE_PLAN.md slice 4): start a
  * plan, follow its progress, stop it, decide on its decisions (slice 5), and preview then save it.
  */
-import { WS_METHODS } from "@t3tools/contracts";
-import type { Atom } from "effect/reactivity";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import type * as Atom from "effect/reactivity/Atom";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import {

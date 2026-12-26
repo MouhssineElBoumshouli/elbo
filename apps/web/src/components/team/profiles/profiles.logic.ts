@@ -1,6 +1,6 @@
 // team-layer: sidebar profiles: whose chat is whose, and the folders each profile lists. Pure: the
 // saved state goes in, the new state or the list to draw comes out.
-import type { SidebarProfile, SidebarProfiles } from "@t3tools/contracts";
+import type { SidebarProfile, SidebarProfiles } from "@t3tools/contracts/sidebarProfiles";
 
 export interface ProfileThread {
   readonly environmentId: string;

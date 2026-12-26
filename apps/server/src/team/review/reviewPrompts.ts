@@ -1,4 +1,4 @@
-import type { TeamReviewFinding } from "@t3tools/contracts";
+import type { TeamReviewFinding } from "@t3tools/contracts/teamReview";
 
 export function promptFor(
   lens: "logic" | "security" | "verifier",

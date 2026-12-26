@@ -5,18 +5,19 @@
  * both draw the same.
  */
 import {
-  TEAM_CHOICE_ACTIVITY_KIND,
-  TEAM_CHOICE_MADE_ACTIVITY_KIND,
-  TEAM_PLAN_ACTIVITY_KIND,
   TEAM_QUESTION_ACTIVITY_KIND,
   TEAM_QUESTION_CLOSED_ACTIVITY_KIND,
-  TeamChoiceActivityPayload,
-  TeamChoiceMadePayload,
-  TeamPlanActivityPayload,
   TeamQuestionActivityPayload,
   TeamQuestionClosedPayload,
-  type TeamCardEntry,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamAsk";
+import type { TeamCardEntry } from "@t3tools/contracts/teamCards";
+import {
+  TEAM_CHOICE_ACTIVITY_KIND,
+  TEAM_CHOICE_MADE_ACTIVITY_KIND,
+  TeamChoiceActivityPayload,
+  TeamChoiceMadePayload,
+} from "@t3tools/contracts/teamChoice";
+import { TEAM_PLAN_ACTIVITY_KIND, TeamPlanActivityPayload } from "@t3tools/contracts/teamPlan";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

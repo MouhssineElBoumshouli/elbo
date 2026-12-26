@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - a temp origin per test, made and removed synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- a temp origin per test, made and removed synchronously.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -8,17 +8,16 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import {
   EnvironmentId,
   MessageId,
-  type OrchestrationV2ServerCommand,
   ProjectId,
   RunId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
+import { TeamFile, TeamId, TeamMemberId, type TeamPath } from "@t3tools/contracts/team";
+import {
   TEAM_CHOICE_ACTIVITY_KIND,
   TeamChoiceActivityPayload,
-  TeamFile,
-  TeamId,
-  TeamMemberId,
-  type TeamPath,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamChoice";
 import { afterEach, assert, beforeEach, describe, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -325,7 +324,7 @@ describe("TeamGuard", () => {
 
       // Claude's hook refuses with the same reason, and lets other writes through undecided.
       const hook = claudeTeamEditHooks(THREAD_A, Effect.runPromise).PreToolUse![0]!.hooks[0]!;
-      // @effect-diagnostics-next-line abortControllerInEffect:off - the Claude SDK hook API takes a plain AbortSignal.
+      // oxlint-disable-next-line effecttsgo/abort-controller-in-effect -- the Claude SDK hook API takes a plain AbortSignal.
       const signal = new AbortController().signal;
       const hookInput = (file: string) =>
         ({

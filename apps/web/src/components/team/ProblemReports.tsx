@@ -1,7 +1,7 @@
 // team-layer: anonymous problem reports, opt-in (team/FINISH_LINE.md). Asked once on the welcome
 // screen with two equal answers; the same switch is in Settings → Privacy. Nothing is sent before
 // the answer (packages/shared/src/problemReports.ts).
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ComponentProps } from "react";
 
 import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "../../hooks/useSettings";

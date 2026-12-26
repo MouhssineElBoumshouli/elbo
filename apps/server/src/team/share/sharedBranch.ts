@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - small steps inside traced ones.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- small steps inside traced ones.
 // team-layer: which branch on `origin` is the shared project.
 import * as Effect from "effect/Effect";
 

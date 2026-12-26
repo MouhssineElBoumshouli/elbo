@@ -10,7 +10,7 @@
  *
  * @module chatHolders
  */
-import type { TeamClaim, TeamThreadRef } from "@t3tools/contracts";
+import type { TeamClaim, TeamThreadRef } from "@t3tools/contracts/team";
 import * as Effect from "effect/Effect";
 
 import type { TeamContext } from "../mcp/toolkits/team/resolve.ts";

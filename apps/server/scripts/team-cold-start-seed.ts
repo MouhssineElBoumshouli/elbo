@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
-// @effect-diagnostics nodeBuiltinImport:off - a dev script: synchronous Git and file setup.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/node-builtin-import -- a dev script: synchronous Git and file setup.
 
 /**
  * Team layer cold start test (fork-only, team/DESIGN.md D8, team/COLD_START_TEST.md).
@@ -40,15 +40,10 @@ import * as NodePath from "node:path";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-import {
-  EnvironmentId,
-  T3_PROJECT_FILE_NAME,
-  T3_PROJECT_FILE_SCHEMA_URL,
-  TeamFile,
-  TeamId,
-  TeamLogin,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { T3_PROJECT_FILE_NAME, T3_PROJECT_FILE_SCHEMA_URL } from "@t3tools/contracts/t3ProjectFile";
+import { TeamFile, TeamId } from "@t3tools/contracts/team";
+import { TeamLogin } from "@t3tools/contracts/teamState";
 import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

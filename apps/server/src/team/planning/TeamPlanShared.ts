@@ -4,18 +4,17 @@
 import {
   type TeamId,
   type TeamMember,
-  type TeamNote,
-  type TeamNoteAct,
-  type TeamNoteDecision,
-  type TeamPlanActInput,
-  TeamPlanningError,
   TEAM_DECISIONS_DIRECTORY_NAME,
   TEAM_DIRECTORY_NAME,
   TEAM_RULEBOOK_FILE_NAME,
+} from "@t3tools/contracts/team";
+import {
   pushBackOutcome,
   teamDecisionActProblem,
   teamDecisionState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamDecisions";
+import type { TeamNote, TeamNoteAct, TeamNoteDecision } from "@t3tools/contracts/teamNotes";
+import { type TeamPlanActInput, TeamPlanningError } from "@t3tools/contracts/teamPlanning";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

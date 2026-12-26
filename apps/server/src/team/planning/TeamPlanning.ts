@@ -2,9 +2,8 @@
 // the writer + review method on the person's connected AIs, publishes each run's progress for the
 // plan page, answers the team on each decision, and saves a finished plan once every decision is
 // settled. Every run is kept in Elbo's data folder (planRunStore.ts), so a restart loses nothing.
+import { EnvironmentId, type ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  type ProjectId,
   type TeamPlanAskInput,
   type TeamPlanAskResult,
   type TeamPlanDecideInput,
@@ -15,8 +14,7 @@ import {
   type TeamPlanSavePreview,
   type TeamPlanStartInput,
   TeamPlanningError,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamPlanning";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

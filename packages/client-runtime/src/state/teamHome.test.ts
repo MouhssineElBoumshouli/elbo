@@ -1,13 +1,12 @@
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
   TeamClaimId,
   TeamHandoffId,
   TeamId,
   TeamMemberId,
   TeamTaskId,
-  type TeamFeedTeam,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildCatchUp, claimPathsInProject, type TeamHomeChat } from "./teamHome.ts";

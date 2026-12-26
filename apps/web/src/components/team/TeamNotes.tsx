@@ -8,14 +8,10 @@
  * and the feed brings the result back.
  */
 import { projectPathToTeamPath, teamNoteLists } from "@t3tools/client-runtime/state/teamNotes";
-import {
-  type EnvironmentId,
-  TEAM_NOTE_LIMITS,
-  type TeamFeedTeam,
-  type TeamNote,
-  teamDecisionsWaiting,
-  teamDecisionsWaitingText,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { teamDecisionsWaiting, teamDecisionsWaitingText } from "@t3tools/contracts/teamDecisions";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import { TEAM_NOTE_LIMITS, type TeamNote } from "@t3tools/contracts/teamNotes";
 import { useEffect, useRef, useState } from "react";
 
 import { Badge } from "~/components/ui/badge";

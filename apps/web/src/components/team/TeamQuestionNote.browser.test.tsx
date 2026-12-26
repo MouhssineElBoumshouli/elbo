@@ -1,10 +1,7 @@
-import {
-  EnvironmentId,
-  type TeamFeedTeam,
-  TeamId,
-  TeamMemberId,
-  type TeamNote,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { TeamId, TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import type { TeamNote } from "@t3tools/contracts/teamNotes";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 import "~/index.css";

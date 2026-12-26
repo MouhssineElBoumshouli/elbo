@@ -1,18 +1,19 @@
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  TEAM_STATE_LIMITS,
   TeamActivityId,
   TeamClaimId,
   TeamHandoffId,
   TeamId,
+  TeamTaskId,
+  type TeamThreadRef,
+} from "@t3tools/contracts/team";
+import {
+  TEAM_STATE_LIMITS,
   type TeamLogin,
   type TeamStateTask,
   type TeamStateTeamFile,
-  TeamTaskId,
-  type TeamThreadRef,
   type TeamWriterFile,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamState";
 import { assert, describe, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 
@@ -149,7 +150,11 @@ describe("TeamStateModel", () => {
       ],
     );
     assert.deepEqual(
-      view.activeClaims.map((active) => [`${active.memberId}`, `${active.teamId}`, active.paths]),
+      view.activeClaims.map((active) => [
+        active.memberId as string,
+        active.teamId as string,
+        active.paths,
+      ]),
       [
         ["sara", "team-1", ["src/auth"]],
         ["yassine", "team-1", ["src/ui/button.tsx"]],
@@ -160,7 +165,7 @@ describe("TeamStateModel", () => {
       ["Login page"],
     );
     assert.deepEqual(
-      view.notes.map((note) => [`${note.memberId}`, note.changed]),
+      view.notes.map((note) => [note.memberId as string, note.changed]),
       [["yassine", "Made the button."]],
     );
     // Newest first, from both writers.
@@ -222,7 +227,7 @@ describe("TeamStateModel", () => {
     for (const files of orders) {
       const view = viewOf(tree(...files));
       assert.deepEqual(
-        view.tasks.map((item) => [`${item.taskId}`, item.status]),
+        view.tasks.map((item) => [item.taskId as string, item.status]),
         [["task-1", "in_review"]],
       );
     }
@@ -371,16 +376,16 @@ describe("TeamStateModel", () => {
     );
     assert.deepEqual(
       saraSide.overlaps.map((overlap) => [
-        `${overlap.mine.memberId}`,
-        `${overlap.theirs.memberId}`,
+        overlap.mine.memberId as string,
+        overlap.theirs.memberId as string,
         overlap.paths,
       ]),
       [["sara", "yassine", ["src/auth"]]],
     );
     assert.deepEqual(
       yassineSide.overlaps.map((overlap) => [
-        `${overlap.mine.memberId}`,
-        `${overlap.theirs.memberId}`,
+        overlap.mine.memberId as string,
+        overlap.theirs.memberId as string,
         overlap.paths,
       ]),
       [["yassine", "sara", ["src/auth/login.ts"]]],
@@ -429,7 +434,7 @@ describe("TeamStateModel", () => {
       new Set(),
     );
     assert.deepEqual(
-      result.overlaps.map((overlap) => `${overlap.theirs.thread.environmentId}`),
+      result.overlaps.map((overlap) => overlap.theirs.thread.environmentId as string),
       ["env-desktop"],
     );
   });

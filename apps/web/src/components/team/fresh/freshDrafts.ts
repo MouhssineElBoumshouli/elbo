@@ -1,6 +1,6 @@
 // team-layer: the "Fresh start" notes being written or corrected, one per chat, so closing the window
 // or looking at another chat does not lose the person's changes.
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 

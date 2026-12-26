@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * "Ask" on the warning card (fork-only, team/PREVENTION_PLAN.md section 2,
  * slice 3d), both sides. The asker's click writes the question to the team
@@ -18,6 +18,8 @@
  *
  * @module TeamQuestions
  */
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type TeamId, type TeamMemberId, teamPathsOverlap } from "@t3tools/contracts/team";
 import {
   TEAM_QUESTION_ACTIVITY_KIND,
   TEAM_QUESTION_CLOSED_ACTIVITY_KIND,
@@ -25,18 +27,14 @@ import {
   TeamAnswerError,
   type TeamAnswerInput,
   type TeamAnswerResult,
-  type TeamCardKind,
-  type TeamId,
-  type TeamMemberId,
   type TeamQuestion,
   TeamQuestionActivityPayload,
   TeamQuestionClosedPayload,
   type TeamQuestionOutcome,
-  teamPathsOverlap,
   teamQuestionClosedSummary,
   teamQuestionSummary,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamAsk";
+import type { TeamCardKind } from "@t3tools/contracts/teamCards";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - the steps of one act; `act` is the traced one.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- the steps of one act; `act` is the traced one.
 // team-layer: "Share": a chat's finished work goes into the shared project, for everyone.
 //
 // - Nobody shared meanwhile: it goes straight in (shareGit.ts).
@@ -9,14 +9,12 @@
 //
 // Which stage a chat is in is read from its runs and from Git each time; only a version being
 // fitted and the last share are remembered (shareRecords.ts).
+import { CommandId, MessageId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  CommandId,
-  MessageId,
   TeamShareError,
   type TeamShareInput,
   type TeamShareView,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamShare";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -62,6 +60,7 @@ import { type FittingRecord, openShareRecords } from "./shareRecords.ts";
 import { asShareError, checkWords, fail, lostWords, secretWords } from "./shareWords.ts";
 import { fitMessageStart } from "./fitRun.ts";
 import { stopFitting } from "./stopFitting.ts";
+import { replaceError } from "../replaceError.ts";
 
 /** Others sharing at the same moment: start over this often before asking to try again. */
 const SHARE_TRIES = 3;
@@ -385,7 +384,7 @@ const make = Effect.gen(function* () {
             ? stopFitting({ orchestrator, threads }, input.threadId)
             : Effect.void
         ).pipe(
-          Effect.mapError(() => new TeamShareError({ detail: "The AI could not be stopped." })),
+          replaceError(() => new TeamShareError({ detail: "The AI could not be stopped." })),
           Effect.andThen(lock.withPermits(1)(stop(input.threadId))),
         );
       case "undo":

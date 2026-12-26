@@ -1,16 +1,15 @@
 // team-layer: the pure parts of a planning run in the app: who writes and who reviews, from the
 // person's connected AIs; which step a turn is; and the finished plan as the plan page shows it.
-import {
-  isProviderAvailable,
-  type ProviderInstanceId,
-  type ServerProvider,
-  type TeamPlanAgent,
-  type TeamPlanRunState,
-  type TeamPlanStartInput,
-  type TeamPlanSavePreview,
-  type TeamPlanStep,
-  type TeamPlanView,
-} from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { isProviderAvailable, type ServerProvider } from "@t3tools/contracts/server";
+import type {
+  TeamPlanAgent,
+  TeamPlanRunState,
+  TeamPlanStartInput,
+  TeamPlanSavePreview,
+  TeamPlanStep,
+  TeamPlanView,
+} from "@t3tools/contracts/teamPlanning";
 
 import { wordCount } from "./planLimits.ts";
 import { DEFAULT_MODELS, REVIEW_DEFAULTS } from "./planProvider.ts";

@@ -1,12 +1,12 @@
 // team-layer: the team flow without a terminal (team/FINISH_LINE.md row 8). "Make this a team
 // project" runs the steps of `elbo team init` (shared in ../teamInitRemote.ts) through the server's
 // own TeamService; "Join a team" accepts an invite and downloads the repo.
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
-  type ProjectId,
   type TeamInviteInput,
   type TeamJoinInput,
   TeamOnboardingError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamOnboarding";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

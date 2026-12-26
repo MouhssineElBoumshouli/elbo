@@ -13,12 +13,13 @@ import {
   teamMemberName,
 } from "@t3tools/client-runtime/state/teamMarkers";
 import { projectMergePairs } from "@t3tools/client-runtime/state/teamMerging";
-import type { EnvironmentId, ProjectId, TeamFeedTeam } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { memo } from "react";
 
 import { cn } from "~/lib/utils";
 import { useTeamFeed } from "~/state/teamFeed";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "../ui/popover";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -42,7 +43,7 @@ export function syncLabel(sync: TeamFeedTeam["sync"]): { text: string; warn: boo
 }
 
 const syncSentence = (sync: TeamFeedTeam["sync"]) => {
-  const since = sync.readAt === null ? "" : ` Last read ${formatRelativeTimeLabel(sync.readAt)}.`;
+  const since = sync.readAt === null ? "" : ` Last read ${teamRelativeTime(sync.readAt)}.`;
   switch (sync.status) {
     case "synced":
       return sync.unshared
@@ -244,7 +245,7 @@ export const TeamPresenceChip = memo(function TeamPresenceChip(props: {
                 <span className="font-medium text-foreground">{names(note.memberId)}</span>
                 <span className="text-muted-foreground">
                   {" "}
-                  · {formatRelativeTimeLabel(note.createdAt)}:{" "}
+                  · {teamRelativeTime(note.createdAt)}:{" "}
                 </span>
                 <span className="text-foreground/90">{note.headline}</span>
               </div>

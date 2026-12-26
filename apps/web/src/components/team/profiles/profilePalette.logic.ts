@@ -1,6 +1,6 @@
 // team-layer: the profile actions the command palette offers: switching profile, and moving the
 // open chat (or its project, for a chat in a project folder) to another profile.
-import type { SidebarProfiles } from "@t3tools/contracts";
+import type { SidebarProfiles } from "@t3tools/contracts/sidebarProfiles";
 
 import {
   currentProfile,

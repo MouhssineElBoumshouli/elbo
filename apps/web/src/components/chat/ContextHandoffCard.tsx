@@ -1,13 +1,13 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { HandoffEndpoints } from "@t3tools/client-runtime/handoff";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   OrchestrationV2ContextHandoff,
   OrchestrationV2ContextHandoffStats,
   OrchestrationV2TurnItem,
-  ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { msg, part, plural, useGT, useMessages, type Msg } from "gt-react";
 import { ArrowRightLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useId, useState } from "react";

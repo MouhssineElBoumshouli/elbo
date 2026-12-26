@@ -1,7 +1,7 @@
-// @effect-diagnostics effectFnOpportunity:off - one small step inside a traced one.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- one small step inside a traced one.
 // team-layer: "Cancel" while the AI fits two versions together: stops it, then waits until it is
 // out of the files, so putting them back is not overwritten again.
-import { CommandId, type ThreadId } from "@t3tools/contracts";
+import { CommandId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";

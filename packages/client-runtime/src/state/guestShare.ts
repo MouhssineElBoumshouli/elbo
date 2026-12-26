@@ -1,4 +1,5 @@
-import { managedCapabilityDenial, type ServerConfig } from "@t3tools/contracts";
+import { managedCapabilityDenial } from "@t3tools/contracts/managedPolicy";
+import type { ServerConfig } from "@t3tools/contracts/server";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer
 
 /**

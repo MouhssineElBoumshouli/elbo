@@ -1,4 +1,4 @@
-import { TeamPlanBrief, type TeamPlanPerson, teamPlanHours } from "@t3tools/contracts";
+import { TeamPlanBrief, type TeamPlanPerson, teamPlanHours } from "@t3tools/contracts/teamPlanning";
 import * as Schema from "effect/Schema";
 
 /** The answers to the planning questions; defined in contracts so clients build it too. */

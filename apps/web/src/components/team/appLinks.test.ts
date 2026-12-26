@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { buildNewThreadLink, promptLinkAppPath } from "@t3tools/shared/promptLinks";
 import { hostedThreadLink } from "@t3tools/shared/threadLinks";
 import { expect, it } from "vite-plus/test";

@@ -1,7 +1,9 @@
 // team-layer: the first start (team/WINDOWS_RELEASE_PLAN.md section 4b). Three steps only: pick a
 // project folder, connect one AI (upstream's Welcome agents, which install and sign in on the
 // server), start a chat. Upstream's whole welcome page stays one click away as "More options".
-import { ProviderInstanceId, type EnvironmentId, type ScopedProjectRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { TEAM_CLAUDE_FREE_PLAN_MESSAGE, teamPlanLacksCoding } from "@t3tools/shared/teamAgentPlans";
 import { buildTeamSetupRows, hasReadyAgent } from "@t3tools/shared/teamSetupRows";
 import { useAtomValue } from "@effect/atom-react";

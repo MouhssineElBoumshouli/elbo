@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - small steps inside traced ones.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- small steps inside traced ones.
 // team-layer: the Git steps of "Share", in a chat's own worktree.
 //
 // A share is one merge commit on top of the newest shared version, whose second parent is the

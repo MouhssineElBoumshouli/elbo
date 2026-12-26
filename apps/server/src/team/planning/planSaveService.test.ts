@@ -1,6 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { TeamId, TeamMemberId, type TeamMember } from "@t3tools/contracts";
+import { TeamId, TeamMemberId, type TeamMember } from "@t3tools/contracts/team";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";

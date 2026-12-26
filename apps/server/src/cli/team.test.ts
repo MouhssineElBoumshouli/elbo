@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - CLI integration exercises the filesystem boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- CLI integration exercises the filesystem boundary.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -6,25 +6,21 @@ import * as NodeURL from "node:url";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-import {
-  EnvironmentId,
-  GitCommandError,
-  TEAM_STATE_REF,
-  TeamFile,
-  TeamId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { GitCommandError } from "@t3tools/contracts/git";
+import { TeamFile, TeamId } from "@t3tools/contracts/team";
+import { TEAM_STATE_REF } from "@t3tools/contracts/teamState";
 import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
 import * as NetService from "@t3tools/shared/Net";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as TestConsole from "effect/testing/TestConsole";
-import { Command } from "effect/cli";
-import { ChildProcessSpawner } from "effect/process";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { cli } from "../binCli.ts";
+import { runCliWith } from "../binCli.ts";
 import * as TeamHost from "../team/state/TeamHost.ts";
 import { commitAll, git } from "../team/testing/gitRepo.ts";
 import {
@@ -45,10 +41,10 @@ import {
 } from "./team.ts";
 
 const runCli = (args: ReadonlyArray<string>) =>
-  Command.runWith(cli, { version: "0.0.0" })(args).pipe(
+  runCliWith(args, { version: "0.0.0" }).pipe(
     Effect.provide(
       Layer.mergeAll(
-        Layer.mergeAll(NodeServices.layer, NodeCrypto.layer),
+        Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, FetchHttpClient.layer),
         NetService.layer,
         TestConsole.layer,
       ),
@@ -387,9 +383,15 @@ const initRemote = (
     Effect.provide(
       Layer.mergeAll(
         options.gitHubOrigin === true
-          ? Layer.merge(originLooksLikeGitHub, Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))
+          ? Layer.merge(
+              originLooksLikeGitHub,
+              Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, FetchHttpClient.layer),
+            )
           : options.lsRemoteTimesOut === true
-            ? Layer.merge(lsRemoteTimesOut, Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))
+            ? Layer.merge(
+                lsRemoteTimesOut,
+                Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, FetchHttpClient.layer),
+              )
             : TestTeamGitLayer,
         TestConsole.layer,
       ),

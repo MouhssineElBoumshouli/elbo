@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - reads apps/web/vite.config.ts as text.
+// oxlint-disable effecttsgo/node-builtin-import -- reads apps/web/vite.config.ts as text.
 /**
  * Fork-only checks on the dev runner's `team-layer:` defaults (team/DESIGN.md 7.3):
  * two dev servers from one checkout get separate Vite deps caches, and dev runs

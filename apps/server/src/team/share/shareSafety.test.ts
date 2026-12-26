@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - removes files of the temp copy.
+// oxlint-disable effecttsgo/node-builtin-import -- removes files of the temp copy.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

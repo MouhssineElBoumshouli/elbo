@@ -15,16 +15,17 @@
  */
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ClaudeSettings, CodexSettings } from "@t3tools/contracts";
+import { ClaudeSettings, CodexSettings } from "@t3tools/contracts/settings";
 import { vendorCliInstallCommand } from "@t3tools/shared/vendorCliInstall";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
-import { FetchHttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { makeAntigravityInstallation } from "../src/provider/AntigravityInstallation.ts";
 import { checkClaudeProviderStatus } from "../src/provider/ClaudeProvider.ts";

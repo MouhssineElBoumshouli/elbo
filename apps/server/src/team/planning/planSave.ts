@@ -1,15 +1,14 @@
 // team-layer: saving a plan into the project (team/PLANNING_FEATURE_PLAN.md section 7), as data.
 // From the plan and what the project already has, works out every file, rulebook line and task a
 // save writes. Nothing here touches the disk; planSaveService.ts does, after showing this preview.
-import type { TeamMember, TeamMemberId, TeamTask, TeamTaskId } from "@t3tools/contracts";
+import type { TeamMember, TeamMemberId, TeamTask, TeamTaskId } from "@t3tools/contracts/team";
 import {
   normalizeTeamPath,
   TEAM_DIRECTORY_NAME,
-  TEAM_PLAN_FIRST_VERSION,
-  TEAM_PLAN_TASK_NOTE_START,
   TEAM_RULEBOOK_FILE_NAME,
   teamPathProblem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
+import { TEAM_PLAN_FIRST_VERSION, TEAM_PLAN_TASK_NOTE_START } from "@t3tools/contracts/teamTasks";
 
 import { readCodeRulesSection, replaceCodeRules } from "../../mcp/toolkits/team/rulebook.ts";
 import { TEAM_RULEBOOK_TEMPLATE } from "../TeamProjectFiles.ts";

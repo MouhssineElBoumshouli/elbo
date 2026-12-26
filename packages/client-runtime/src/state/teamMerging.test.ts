@@ -1,15 +1,11 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  TeamClaimId,
-  TeamId,
-  TeamMemberId,
-  type TeamCombinedCheck,
-  type TeamFeedTeam,
-  type TeamMergeFile,
-  type TeamMergePair,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TeamClaimId, TeamId, TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import type {
+  TeamCombinedCheck,
+  TeamMergeFile,
+  TeamMergePair,
+} from "@t3tools/contracts/teamMerging";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildCatchUp } from "./teamHome.ts";

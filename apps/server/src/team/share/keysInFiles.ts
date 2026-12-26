@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - small steps inside traced ones.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- small steps inside traced ones.
 // team-layer: keys typed inside ordinary files. Only shapes that are always a secret: a key made to
 // be public, such as Firebase's "AIza…", would block a share with no way out.
 import * as Effect from "effect/Effect";

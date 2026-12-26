@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Reads the user's Codex config.toml once per launch.
+// oxlint-disable effecttsgo/node-builtin-import -- Reads the user's Codex config.toml once per launch.
 // team-layer: The Codex desktop app writes a node_repl setting that sends Computer Use through a
 // named pipe only that app hosts. Codex started by Elbo shares ~/.codex/config.toml, so while the
 // desktop app is closed every Computer Use call fails with "native pipe is unavailable". With the

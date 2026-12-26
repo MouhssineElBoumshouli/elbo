@@ -1,9 +1,9 @@
-// @effect-diagnostics nodeBuiltinImport:off - temp repositories, made and removed synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- temp repositories, made and removed synchronously.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { CheckpointRef } from "@t3tools/contracts";
+import { CheckpointRef } from "@t3tools/contracts/baseSchemas";
 import { afterEach, assert, beforeEach, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

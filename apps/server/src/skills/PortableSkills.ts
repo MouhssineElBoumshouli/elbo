@@ -11,8 +11,8 @@ import {
   type PortableSkillSaveInput,
   type PortableSkillSaveResult,
   type PortableSkillScope,
-  type ServerProviderSkill,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/portableSkills";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

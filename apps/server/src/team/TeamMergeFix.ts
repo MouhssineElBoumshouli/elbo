@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * "Fix it" for a merge clash (fork-only, team/MERGE_HELP_PLAN.md section 5).
  *
@@ -34,13 +34,10 @@
  *
  * @module TeamMergeFix
  */
+import { CommandId, MessageId, type ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { TeamId, TeamMemberId, TeamThreadRef } from "@t3tools/contracts/team";
 import {
-  CommandId,
-  MessageId,
-  type ProjectId,
   type TeamCombinedCheck,
-  type TeamId,
-  type TeamMemberId,
   type TeamMergeFix as TeamMergeFixView,
   TeamMergeFixError,
   type TeamMergeFixInput,
@@ -48,9 +45,7 @@ import {
   TeamMergeMine,
   TeamMergeOther,
   type TeamMergePair,
-  type TeamThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamMerging";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -84,6 +79,7 @@ import * as TeamCombineCheck from "./TeamCombineCheck.ts";
 import * as TeamMergeCheck from "./TeamMergeCheck.ts";
 import { findRepoRoot } from "./TeamProjectFiles.ts";
 import * as TeamService from "./TeamService.ts";
+import { replaceError } from "./replaceError.ts";
 
 /** Notes read per fix, newest first. */
 const NOTES_READ = 100;
@@ -199,9 +195,7 @@ export const make = Effect.gen(function* () {
 
   const contextOf = (threadId: ThreadId) =>
     resolve({ environmentId, threadId }).pipe(
-      Effect.mapError(
-        () => new TeamMergeFixError({ detail: "This chat's team could not be read." }),
-      ),
+      replaceError(() => new TeamMergeFixError({ detail: "This chat's team could not be read." })),
       Effect.flatMap((resolved) =>
         resolved._tag === "InTeam"
           ? Effect.succeed(resolved.context)

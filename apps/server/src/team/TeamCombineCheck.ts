@@ -1,5 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - free memory comes from `os.freemem`.
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * Typecheck on the combined result (fork-only, team/MERGE_HELP_PLAN.md
  * section 2): runs the project's check command on a pair that Git merges
@@ -31,8 +30,8 @@
  */
 import * as NodeOS from "node:os";
 
+import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  type ProjectId,
   TEAM_MERGE_LIMITS,
   type TeamCombinedCheck as TeamCombinedCheckView,
   type TeamCombinedError,
@@ -40,8 +39,7 @@ import {
   TeamMergeFixError,
   type TeamMergeOther,
   type TeamMergePair,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamMerging";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

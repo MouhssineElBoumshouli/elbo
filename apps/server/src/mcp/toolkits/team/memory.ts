@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * `team_memory_search` (team/DESIGN.md D5, D7): keyword search over handoff
  * notes (written and automatic) and `.team/decisions/*.md`, with a freshness
@@ -9,7 +9,7 @@ import {
   TEAM_DECISIONS_DIRECTORY_NAME,
   TEAM_DIRECTORY_NAME,
   type TeamHandoff,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
 import * as DateTime from "effect/DateTime";
 import { readPicked } from "../../../team/planning/pickedLine.ts";
 import { projectFile } from "./paths.ts";

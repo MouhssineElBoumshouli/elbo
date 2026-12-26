@@ -1,4 +1,4 @@
-import type { RuntimeMode } from "@t3tools/contracts";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { T, Var } from "gt-react";
 import { ArrowRightIcon, ShieldCheck } from "lucide-react";
 import { teamAccessLabel } from "./TeamPermissionList";

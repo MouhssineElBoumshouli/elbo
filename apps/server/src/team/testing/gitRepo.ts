@@ -1,7 +1,18 @@
-// @effect-diagnostics nodeBuiltinImport:off - synchronous Git and file setup for tests.
+// oxlint-disable effecttsgo/node-builtin-import -- synchronous Git and file setup for tests.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
+
+// The shared test setup hides this computer's Git settings, so the code under test needs a name to
+// commit with. Added to that setup's own list, which clones and worktrees all read.
+const configured = Number(process.env.GIT_CONFIG_COUNT ?? 0);
+Object.assign(process.env, {
+  GIT_CONFIG_COUNT: String(configured + 2),
+  [`GIT_CONFIG_KEY_${configured}`]: "user.name",
+  [`GIT_CONFIG_VALUE_${configured}`]: "Test",
+  [`GIT_CONFIG_KEY_${configured + 1}`]: "user.email",
+  [`GIT_CONFIG_VALUE_${configured + 1}`]: "test@example.com",
+});
 
 const GIT_ENV = {
   ...process.env,

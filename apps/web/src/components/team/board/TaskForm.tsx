@@ -1,10 +1,7 @@
 // team-layer: writing a task by hand, a new one or one already on the board.
-import {
-  TEAM_TASK_LIMITS,
-  type TeamFeedTeam,
-  type TeamMemberId,
-  type TeamTask,
-} from "@t3tools/contracts";
+import type { TeamMemberId, TeamTask } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import { TEAM_TASK_LIMITS } from "@t3tools/contracts/teamTasks";
 import { useState } from "react";
 
 import { Button } from "../../ui/button";

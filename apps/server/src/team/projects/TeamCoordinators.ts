@@ -1,11 +1,10 @@
 // team-layer: each project's coordinator chat on this computer (PROJECTS_PLAN.md slice 2), in
 // `<stateDir>/team/coordinators.json`, held in memory after the first read.
+import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  type ProjectId,
   TeamCoordinatorError,
   type TeamSetCoordinatorInput,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamProjects";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -24,6 +23,7 @@ import {
   isCoordinator,
   withCoordinator,
 } from "./coordinators.ts";
+import { replaceError } from "../replaceError.ts";
 
 export class TeamCoordinators extends Context.Service<
   TeamCoordinators,
@@ -57,7 +57,7 @@ const make = Effect.gen(function* () {
         yield* writeFileStringAtomically({ filePath, contents: encodeCoordinators(next) }).pipe(
           Effect.provideService(FileSystem.FileSystem, fs),
           Effect.provideService(Path.Path, path),
-          Effect.mapError(
+          replaceError(
             () => new TeamCoordinatorError({ detail: "The coordinator could not be saved." }),
           ),
         );

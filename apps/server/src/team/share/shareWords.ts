@@ -1,5 +1,6 @@
 // team-layer: what "Share" tells the person when something does not go in.
-import { type TeamCombinedCheck, TeamShareError } from "@t3tools/contracts";
+import type { TeamCombinedCheck } from "@t3tools/contracts/teamMerging";
+import { TeamShareError } from "@t3tools/contracts/teamShare";
 import * as Effect from "effect/Effect";
 
 export const fail = (detail: string) => Effect.fail(new TeamShareError({ detail }));

@@ -1,12 +1,10 @@
-// @effect-diagnostics nodeBuiltinImport:off - Inspects host Codex CUA paths using win32/posix path rules.
+// oxlint-disable effecttsgo/node-builtin-import -- Inspects host Codex CUA paths using win32/posix path rules.
 import * as NodeFSP from "node:fs/promises";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodePath from "node:path";
-import type {
-  OrchestratorMcpCapabilitiesResult,
-  ProviderInstanceId,
-  RuntimeMode,
-} from "@t3tools/contracts";
+import type { OrchestratorMcpCapabilitiesResult } from "@t3tools/contracts/orchestratorMcp";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import * as Effect from "effect/Effect";
 import { parse } from "smol-toml";
 

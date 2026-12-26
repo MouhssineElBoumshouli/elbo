@@ -6,7 +6,8 @@
  * Note paths are relative to the team's root, like claims; a project may sit
  * in a folder of the repo (`pathPrefix`). Case is ignored, as the server does.
  */
-import type { TeamFeedTeam, TeamNote } from "@t3tools/contracts";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+import type { TeamNote } from "@t3tools/contracts/teamNotes";
 
 import { claimPathInProject, type ProjectTeam } from "./teamMarkers.ts";
 

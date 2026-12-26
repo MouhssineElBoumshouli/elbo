@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * `git merge-tree` for merging help (fork-only, team/MERGE_HELP_PLAN.md
  * section 1): combines two commits in the object store and says which files
@@ -7,7 +7,7 @@
  *
  * @module mergeTree
  */
-import type { TeamMergeStatus } from "@t3tools/contracts";
+import type { TeamMergeStatus } from "@t3tools/contracts/teamMerging";
 import * as Effect from "effect/Effect";
 
 import type * as GitVcsDriver from "../vcs/GitVcsDriver.ts";

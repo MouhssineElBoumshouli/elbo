@@ -1,6 +1,6 @@
-// @effect-diagnostics nodeBuiltinImport:off - synchronous SHA-256 keeps cache keys pure.
+// oxlint-disable effecttsgo/node-builtin-import -- synchronous SHA-256 keeps cache keys pure.
 import * as NodeCrypto from "node:crypto";
-import type { TeamReviewFinding as Finding } from "@t3tools/contracts";
+import type { TeamReviewFinding as Finding } from "@t3tools/contracts/teamReview";
 import type { Change } from "./reviewDiff.ts";
 
 export const cacheKey = (...parts: ReadonlyArray<unknown>) =>

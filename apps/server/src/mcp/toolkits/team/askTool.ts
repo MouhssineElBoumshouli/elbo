@@ -1,5 +1,5 @@
 // team-layer: `team_ask_teammate` (PROJECTS_PLAN.md slice 4); ask.ts answers it.
-import { TEAM_NOTE_LIMITS } from "@t3tools/contracts";
+import { TEAM_NOTE_LIMITS } from "@t3tools/contracts/teamNotes";
 import * as Schema from "effect/Schema";
 import * as McpSchema from "effect/ai/McpSchema";
 import * as Tool from "effect/ai/Tool";

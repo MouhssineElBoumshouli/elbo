@@ -2,15 +2,14 @@
  * team-layer: the pure rules of portable SKILL.md skills. Reading and writing
  * files lives in `PortableSkills.ts`; everything here is data in, data out.
  */
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect's Digest is effectful; the hash stays a pure function.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect's Digest is effectful; the hash stays a pure function.
 import * as NodeCrypto from "node:crypto";
 
 import {
   PORTABLE_SKILL_NAME_PATTERN,
   type PortableSkillScope,
-  type ServerProvider,
-  type ServerProviderSkill,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/portableSkills";
+import type { ServerProvider, ServerProviderSkill } from "@t3tools/contracts/server";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 
 export const PORTABLE_SKILL_LIMITS = {

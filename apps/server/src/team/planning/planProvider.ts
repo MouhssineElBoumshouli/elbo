@@ -1,9 +1,6 @@
-import {
-  ClaudeSettings,
-  CodexSettings,
-  ProviderInstanceId,
-  type TextGenerationError,
-} from "@t3tools/contracts";
+import type { TextGenerationError } from "@t3tools/contracts/git";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { ClaudeSettings, CodexSettings } from "@t3tools/contracts/settings";
 import type * as TextGenerationOperations from "@t3tools/provider-core/server/textGenerationOperations";
 import type { TokenUsage } from "@t3tools/provider-core/server/textGenerationOperations";
 import * as Effect from "effect/Effect";

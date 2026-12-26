@@ -2,7 +2,8 @@
 // `<folder>/<login>/<environmentId>/…` belongs to the server that writes
 // `writers/<login>/<environmentId>.json`, so that server's own files are the whole truth there: a
 // file it removed locally must also leave the shared tree, or it would stay there forever.
-import { TEAM_STATE_COPIES_DIRECTORY, TEAM_STATE_WRITERS_DIRECTORY } from "@t3tools/contracts";
+import { TEAM_STATE_COPIES_DIRECTORY } from "@t3tools/contracts/teamChatCopy";
+import { TEAM_STATE_WRITERS_DIRECTORY } from "@t3tools/contracts/teamState";
 
 const OWNED_FOLDERS: ReadonlyArray<string> = [TEAM_STATE_COPIES_DIRECTORY];
 const WRITER_PATH = new RegExp(`^${TEAM_STATE_WRITERS_DIRECTORY}/([^/]+)/([^/]+)\\.json$`, "u");

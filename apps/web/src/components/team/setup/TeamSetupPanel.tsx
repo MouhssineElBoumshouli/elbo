@@ -3,13 +3,10 @@
 // upstream's Welcome page; Git, the GitHub CLI and Codex tools run in an app terminal. A row turns
 // green by itself once it is checked again.
 import { useAtomValue } from "@effect/atom-react";
-import {
-  AuthProvidersManageScope,
-  AuthTerminalOperateScope,
-  type EnvironmentId,
-  type ProviderInstanceId,
-  type TeamSetupFacts,
-} from "@t3tools/contracts";
+import { AuthProvidersManageScope, AuthTerminalOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { TeamSetupFacts } from "@t3tools/contracts/teamSetup";
 import {
   buildTeamSetupRows,
   TEAM_SETUP_INTRO,
@@ -21,7 +18,7 @@ import { FolderGit2Icon, GithubIcon, PlugIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { usePersistEnvironmentProviderInstanceMutation } from "../../../hooks/useSettings";
-import { turnedOnInstance } from "../../../onboarding/welcomePage.logic";
+import { withProviderEnabled } from "@t3tools/client-runtime/provider-instance-settings";
 import { serverEnvironment } from "../../../state/server";
 import { useEnvironmentScope } from "../../../state/session";
 import { teamSetup } from "../../../state/teamSetup";
@@ -226,7 +223,7 @@ export function TeamSetupRows({
       await persistProviderInstance({
         operation: "upsert",
         instanceId: provider.instanceId,
-        instance: turnedOnInstance(instance),
+        instance: withProviderEnabled(instance, true),
       });
       await refreshRow(row);
     } else if ((action.kind === "dontUse" || action.kind === "useAgain") && row.codexTool) {

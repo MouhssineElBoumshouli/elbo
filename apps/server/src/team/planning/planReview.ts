@@ -1,4 +1,4 @@
-import { normalizeTeamPath, teamPathsOverlap } from "@t3tools/contracts";
+import { normalizeTeamPath, teamPathsOverlap } from "@t3tools/contracts/team";
 
 import {
   MAX_LEAD_QUESTIONS,

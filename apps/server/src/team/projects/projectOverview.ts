@@ -1,11 +1,11 @@
 // team-layer: the project page's content from the team's `.team` files (PROJECTS_PLAN.md slice 1).
 // Pure; TeamProjectOverview.ts reads the files.
-import {
-  type TeamProjectDecision,
-  TeamPlanBrief,
-  type TeamProjectOverviewResult,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TeamPlanBrief } from "@t3tools/contracts/teamPlanning";
+import type {
+  TeamProjectDecision,
+  TeamProjectOverviewResult,
+} from "@t3tools/contracts/teamProjects";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

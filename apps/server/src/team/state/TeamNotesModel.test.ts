@@ -1,10 +1,7 @@
-import {
-  EnvironmentId,
-  type TeamLogin,
-  TeamMemberId,
-  teamNoteConcerns,
-  type TeamWriterFile,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { TeamMemberId } from "@t3tools/contracts/team";
+import { teamNoteConcerns } from "@t3tools/contracts/teamNotes";
+import type { TeamLogin, TeamWriterFile } from "@t3tools/contracts/teamState";
 import { assert, describe, it } from "@effect/vitest";
 
 import {

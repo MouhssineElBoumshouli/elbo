@@ -5,7 +5,7 @@
  * the page itself.
  */
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 
 import { useProjects } from "~/state/entities";
 import { useEnvironment, usePrimaryEnvironmentId } from "~/state/environments";

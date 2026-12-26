@@ -2,7 +2,8 @@
 // here, in `<stateDir>/team/chat-questions.json`; the delivery loop brings the asked person's first
 // reply back into the asking chat as a message, then forgets the question. Kept in a file, so an
 // answer that came while this computer was off arrives on the next start.
-import { CommandId, MessageId, type TeamId } from "@t3tools/contracts";
+import { CommandId, MessageId } from "@t3tools/contracts/baseSchemas";
+import type { TeamId } from "@t3tools/contracts/team";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

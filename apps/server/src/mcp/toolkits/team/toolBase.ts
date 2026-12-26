@@ -2,7 +2,7 @@
  * What every team tool shares (fork-only): the caller checks, the failures and the not-in-team
  * answer. Apart from tools.ts so a tool can be declared in its own file without an import cycle.
  */
-import { OrchestratorMcpFailure } from "@t3tools/contracts";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import * as Schema from "effect/Schema";
 
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";

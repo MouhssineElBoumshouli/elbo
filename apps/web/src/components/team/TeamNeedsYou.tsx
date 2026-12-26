@@ -3,12 +3,9 @@
 import { taskPullRequest, tasksToCheck } from "@t3tools/client-runtime/state/teamBoard";
 import { teamMemberName } from "@t3tools/client-runtime/state/teamMarkers";
 import { teamQuestionsForMe } from "@t3tools/client-runtime/state/teamNotes";
-import {
-  teamDecisionState,
-  teamDecisionsWaiting,
-  type TeamFeedTeam,
-  type TeamTask,
-} from "@t3tools/contracts";
+import type { TeamTask } from "@t3tools/contracts/team";
+import { teamDecisionState, teamDecisionsWaiting } from "@t3tools/contracts/teamDecisions";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 
 import { cn } from "~/lib/utils";
 

@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * The team's checked-in files in a project repo: `.team/team.json`,
  * `.team/rulebook.md`, and the `defaultThreadEnvMode` field of `t3.json`.
@@ -12,16 +12,15 @@
  * @module TeamProjectFiles
  */
 import { unsafeTeamRoot } from "./folders.ts";
+import { T3_PROJECT_FILE_NAME, T3_PROJECT_FILE_SCHEMA_URL } from "@t3tools/contracts/t3ProjectFile";
 import {
-  T3_PROJECT_FILE_NAME,
-  T3_PROJECT_FILE_SCHEMA_URL,
   TEAM_DIRECTORY_NAME,
   TEAM_FILE_NAME,
   TEAM_RULEBOOK_FILE_NAME,
   TEAM_RULEBOOK_MAX_WORDS,
   TeamFile,
   TeamId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
 import { fromJsonStringPretty, fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

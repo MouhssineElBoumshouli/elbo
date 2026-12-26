@@ -1,6 +1,7 @@
 // team-layer: team cards in the timeline (team/V2_PORT_PLAN.md D1, PREVENTION_PLAN.md slice 3a).
 import { teamCardRows } from "@t3tools/client-runtime/work-log/team-cards";
-import { RunId, type TeamCardEntry } from "@t3tools/contracts";
+import { RunId } from "@t3tools/contracts/baseSchemas";
+import type { TeamCardEntry } from "@t3tools/contracts/teamCards";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { TimelineEntry } from "../../session-logic";

@@ -1,5 +1,5 @@
 import "~/index.css";
-import type { TeamReviewResult } from "@t3tools/contracts";
+import type { TeamReviewResult } from "@t3tools/contracts/teamReview";
 import { expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 import { render } from "../../../test/render";

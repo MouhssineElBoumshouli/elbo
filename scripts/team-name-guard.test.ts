@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - a plain test that reads tracked files.
+// oxlint-disable effecttsgo/node-builtin-import -- a plain test that reads tracked files.
 // team-layer: shipped text says Elbo, never "T3 Code", "T3 Connect" or "T3 home". Upstream source
 // keeps T3's names and every build brands them (lib/team-branding/); this checks the branded text, so
 // a name the rules miss fails here. Fix it with a rule in brand.ts, or, only when the text must

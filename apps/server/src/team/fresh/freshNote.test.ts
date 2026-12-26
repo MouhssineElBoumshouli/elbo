@@ -1,8 +1,6 @@
-import {
-  type OrchestrationV2TurnItem,
-  TEAM_FRESH_NOTE_MAX_CHARS,
-  type TeamChatCopyMessage,
-} from "@t3tools/contracts";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { TeamChatCopyMessage } from "@t3tools/contracts/teamChatCopy";
+import { TEAM_FRESH_NOTE_MAX_CHARS } from "@t3tools/contracts/teamFreshChat";
 import { freshStartMessage } from "@t3tools/shared/teamFreshMessage";
 import { assert, describe, it } from "vite-plus/test";
 

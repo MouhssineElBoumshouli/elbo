@@ -1,6 +1,6 @@
 // team-layer: the challenge loop's rules (team/PLANNING_FEATURE_PLAN.md section 2, slice 5), as
 // data: which plan parts a decision touches, how an answer changes the plan, and the decision states.
-import { teamPlanNeedsAnswer } from "@t3tools/contracts";
+import { teamPlanNeedsAnswer } from "@t3tools/contracts/teamPlanning";
 
 import type {
   Decision,

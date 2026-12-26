@@ -19,11 +19,9 @@
  *
  * @module TeamWait
  */
-import {
-  type TeamChoiceActivityPayload,
-  type TeamPlanHolder,
-  teamPathsOverlap,
-} from "@t3tools/contracts";
+import { teamPathsOverlap } from "@t3tools/contracts/team";
+import type { TeamChoiceActivityPayload } from "@t3tools/contracts/teamChoice";
+import type { TeamPlanHolder } from "@t3tools/contracts/teamPlan";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";

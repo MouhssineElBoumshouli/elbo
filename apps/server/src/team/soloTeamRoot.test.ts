@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - checks both platforms' path rules.
+// oxlint-disable effecttsgo/node-builtin-import -- checks both platforms' path rules.
 import * as NodePath from "node:path";
 
 import { assert, it } from "@effect/vitest";

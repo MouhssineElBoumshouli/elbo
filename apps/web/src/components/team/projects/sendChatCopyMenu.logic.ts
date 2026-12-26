@@ -1,6 +1,9 @@
 // team-layer: "Send a copy to…" in a chat's menus (PROJECTS_PLAN.md slice 3), pure.
 import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
-import type { ContextMenuItem, ProjectId, TeamFeedTeam, TeamMember } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
+import type { TeamMember } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 
 export type SendCopyMenuId = `team-copy:${string}`;
 

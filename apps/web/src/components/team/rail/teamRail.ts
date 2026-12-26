@@ -1,11 +1,8 @@
 // team-layer: the left rail's logic (team/WINDOWS_RELEASE_PLAN.md section 6): which entry is
 // current, and when Setup carries its "needs you" dot.
 import { teamNoteLists, teamQuestionsForMe } from "@t3tools/client-runtime/state/teamNotes";
-import {
-  teamDecisionsWaiting,
-  teamDecisionsWaitingText,
-  type TeamFeedTeam,
-} from "@t3tools/contracts";
+import { teamDecisionsWaiting, teamDecisionsWaitingText } from "@t3tools/contracts/teamDecisions";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import type { TeamSetupRow } from "@t3tools/shared/teamSetupRows";
 
 export type TeamRailEntry = "chats" | "team" | "setup" | "settings";

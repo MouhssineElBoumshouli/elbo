@@ -1,4 +1,5 @@
-import { TEAM_NOTE_LIMITS, TeamId, type TeamMember, TeamMemberId } from "@t3tools/contracts";
+import { TeamId, type TeamMember, TeamMemberId } from "@t3tools/contracts/team";
+import { TEAM_NOTE_LIMITS } from "@t3tools/contracts/teamNotes";
 import { expect, it } from "vite-plus/test";
 
 import { checkQuestion, matchTeammate, questionChatTitle } from "./ask.ts";

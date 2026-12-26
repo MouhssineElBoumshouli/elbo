@@ -1,5 +1,5 @@
 /** When a task on the board moves by itself: its chat started, its pull request opened or merged. */
-import type { TeamTask, TeamTaskStatus } from "@t3tools/contracts";
+import type { TeamTask, TeamTaskStatus } from "@t3tools/contracts/team";
 
 /** The furthest thing a task's chat has reached, and when. */
 export interface TaskSignal {

@@ -10,15 +10,15 @@ import {
   teamMemberName,
 } from "@t3tools/client-runtime/state/teamMarkers";
 import { notePathInProject } from "@t3tools/client-runtime/state/teamNotes";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import {
   canMarkTeamNoteDone,
-  type EnvironmentId,
   TEAM_NOTE_LIMITS,
-  type TeamFeedTeam,
-  type TeamMemberId,
   type TeamNote,
   type TeamNoteInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamNotes";
 import { BotIcon, FileIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -28,7 +28,7 @@ import { Input } from "~/components/ui/input";
 import { toastManager } from "~/components/ui/toast";
 import { teamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 import { TeamDecisionCard } from "./TeamDecisionCard";
 import { TeamFace } from "./TeamHolderMarks";
@@ -121,7 +121,7 @@ export function NoteItem(props: {
             <span>·</span>
           </>
         )}
-        <span>{formatRelativeTimeLabel(note.createdAt)}</span>
+        <span>{teamRelativeTime(note.createdAt)}</span>
         {path === null ? null : (
           <span className="inline-flex items-center gap-1">
             <FileIcon aria-hidden className="size-3" />
@@ -165,7 +165,7 @@ export function NoteItem(props: {
       {done ? (
         <p className="text-muted-foreground">
           Done{note.doneBy === null || team.solo ? "" : ` by ${nameOf(team, note.doneBy)}`}{" "}
-          {formatRelativeTimeLabel(note.doneAt!)}
+          {teamRelativeTime(note.doneAt!)}
         </p>
       ) : null}
       {replying ? (

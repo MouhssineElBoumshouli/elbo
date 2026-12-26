@@ -1,5 +1,5 @@
 // team-layer: which project the Team home / Today entries open (team/UI_PLAN.md slice 4).
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 
 interface ProjectRef {
   readonly environmentId: EnvironmentId;

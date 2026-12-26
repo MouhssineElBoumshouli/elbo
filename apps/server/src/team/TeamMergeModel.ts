@@ -10,6 +10,7 @@
  *
  * @module TeamMergeModel
  */
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   TEAM_MERGE_LIMITS,
   type TeamCombinedCheck,
@@ -18,8 +19,7 @@ import {
   type TeamMergePair,
   type TeamMergeStatus,
   type TeamMerging,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamMerging";
 
 import { mergeStatusOf, type MergeTreeResult } from "./mergeTree.ts";
 

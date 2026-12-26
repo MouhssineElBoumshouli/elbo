@@ -29,11 +29,11 @@ export function deviceFlag(key: string, fallback: () => boolean) {
     const onStorage = (event: StorageEvent) => {
       if (event.key === key) listener();
     };
-    // Stores subscribe at module load, which unit tests run without a window.
-    globalThis.window?.addEventListener("storage", onStorage);
+    // Stores subscribe at module load, which unit tests run without a real window.
+    globalThis.window?.addEventListener?.("storage", onStorage);
     return () => {
       listeners.delete(listener);
-      globalThis.window?.removeEventListener("storage", onStorage);
+      globalThis.window?.removeEventListener?.("storage", onStorage);
     };
   };
   const use = (): boolean => useSyncExternalStore(subscribe, read, fallback);

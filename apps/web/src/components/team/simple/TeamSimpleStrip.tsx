@@ -5,7 +5,7 @@
  * Nothing to show: no row at all.
  */
 import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { EllipsisIcon } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 

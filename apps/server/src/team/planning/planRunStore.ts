@@ -1,13 +1,13 @@
 // team-layer: plans survive a restart (the Update button restarts the app). Each run is kept as
 // one JSON file in Elbo's data folder, rewritten after every step; a turn a restart cut off comes
 // back as "interrupted" with the means to try it again.
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
-  ProviderInstanceId,
   TeamPlanAgent,
   TeamPlanBrief,
   TeamPlanRunState,
   TeamPlanSize,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamPlanning";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * GitTeamService - the team service on the Git team state (team/STORAGE_PLAN.md
  * 3.1 to 3.4): the same reads and writes M1's tools use, kept in this server's
@@ -31,10 +31,9 @@
  *
  * @module GitTeamService
  */
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  canMarkTeamNoteDone,
   countTeamWords,
-  type EnvironmentId,
   normalizeTeamPath,
   teamPathProblem,
   type Team,
@@ -44,22 +43,22 @@ import {
   type TeamHandoff,
   TeamHandoffId,
   TeamId,
-  type TeamLogin,
   type TeamMember,
   TEAM_HANDOFF_MAX_WORDS,
   TEAM_PRESENCE_MINUTES,
+  TeamMemberId,
+  TeamTaskId,
+} from "@t3tools/contracts/team";
+import type { TeamAnswer, TeamQuestion } from "@t3tools/contracts/teamAsk";
+import { canMarkTeamNoteDone, teamNoteConcerns } from "@t3tools/contracts/teamNotes";
+import {
+  type TeamLogin,
   TEAM_STATE_FORMAT,
   TEAM_STATE_TEAM_FILE,
-  TeamMemberId,
-  type TeamAnswer,
-  type TeamQuestion,
   type TeamStateQuestion,
   type TeamStateTask,
-  TeamTaskId,
-  teamNoteConcerns,
-  type ThreadId,
   type TeamWriterFile,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamState";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";

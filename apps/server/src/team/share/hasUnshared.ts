@@ -1,4 +1,3 @@
-// @effect-diagnostics effectFnOpportunity:off - one small read inside traced steps.
 import * as Effect from "effect/Effect";
 
 import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";

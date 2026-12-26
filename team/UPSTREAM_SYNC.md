@@ -121,3 +121,15 @@ The first sync to a release tag instead of main. 34 conflicted files, about 90 s
 - **Team MCP tools** need `ToolFailures` now, like `McpHttpServer.layer`.
 - **New upstream workflow disabled**: `mobile-nitro-cd`.
 - **Release found two CI traps.** Team CI's `check:changed` killed its test step at 900 s on the sync's ~2,100 changed test files and skipped the team tests: `CHECK_CHANGED_TIMEOUT` is 2700 now. Team release's preflight did a cone-mode checkout then a non-cone one; on the runners' git 2.56 the second left out `.github/actions`. Both use the same patterns now.
+
+## 2026-12-26 sync to v0.1.18 (v0.1.16, v0.1.17 and v0.1.18, one merge each)
+
+- **Checks:** plain `vp lint` and `vp check` fail with an unknown `effecttsgo` plugin since v0.1.16. Use `npx effect-tsgo vp check <paths>`. The web typecheck shows 44 false errors in `packages/shared/src/wrappedReport.ts` (`Map.groupBy`); upstream's own check does not see them.
+- **`@t3tools/contracts` has no barrel any more:** import from `@t3tools/contracts/<module>`. Rewriting our imports before the merge kept the clashes readable.
+- **Tests hide the computer's Git settings** (`packages/shared/src/testing/gitEnv.ts`), so commits in our tests had no author. `apps/server/src/team/testing/gitRepo.ts` adds one.
+- **New module mocks** must be listed: `oxlint-plugin-t3code/team-mock-soup-allowlist.json` is ours.
+- **Usage data** was rewritten with levels. `TEAM_IDENTITY.usageData: false` still turns all of it off: no host, no settings section, no search entry. Our opt-in problem reports live in `apps/server/src/team/setup/problemReportSender.ts`.
+- **Dropped ours for theirs:** the "file changed on disk" protection and the question before disconnecting a device.
+- **Hidden:** the year in review page (`TEAM_IDENTITY.yearInReview`), because it is drawn around T3's logo on screen and on its share picture.
+- **`Orchestrator.control-reads.test.ts` is a good alarm:** it fails when one of our hooks reads finished runs. Ask for the run statuses you need.
+- **Live test on copied data:** copy `~/.t3-dev`, start the built server on the copy. The browser must pair again, because the cookie name depends on the folder. Every chat's first message then starts a new Claude session here, only because this server runs in WSL with Windows' Claude: the resume check looks for the conversation in WSL's home.

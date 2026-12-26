@@ -2,10 +2,11 @@
 // everything that marks or counts waiting chats asks here.
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { EMPTY_TEAM_FEED_STATE } from "@t3tools/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { EMPTY_TEAM_FEED_STATE } from "@t3tools/contracts/teamFeed";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
-import { useThreadShells } from "~/state/entities";
+import { useQuietThreadShells } from "~/state/entities";
 import { teamAwaitsUser, teamFeed } from "~/state/teamFeed";
 import { environmentThreadShells } from "~/state/threads";
 
@@ -48,7 +49,7 @@ export function useAttention(): (thread: EnvironmentThreadShell) => string | nul
 /** How many chats wait, on every connected computer. A subagent's question counts at its parent. */
 export function useWaitingChatCount(): number {
   const attention = useAttention();
-  return useThreadShells().filter(
+  return useQuietThreadShells().filter(
     (thread) => thread.lineage.relationshipToParent !== "subagent" && attention(thread) !== null,
   ).length;
 }

@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * TeamStateRepo - one team's state on this server: a bare Git repo used only
  * for the hidden ref {@link TEAM_STATE_REF} (team/STORAGE_PLAN.md 3.3). Its
@@ -16,7 +16,7 @@
  * @module TeamStateRepo
  */
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
-import { TEAM_STATE_REF } from "@t3tools/contracts";
+import { TEAM_STATE_REF } from "@t3tools/contracts/teamState";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

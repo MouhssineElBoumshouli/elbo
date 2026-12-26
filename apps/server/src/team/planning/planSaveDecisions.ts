@@ -1,11 +1,8 @@
 // team-layer: the decision files a plan save writes (team/PLANNING_FEATURE_PLAN.md section 7).
 // "Plan the next part" keeps earlier decisions active; only a decision this plan changes is
 // replaced. Replacing a whole plan (slice 7) will mark the dropped ones as replaced.
-import {
-  TEAM_DECISIONS_DIRECTORY_NAME,
-  TEAM_DIRECTORY_NAME,
-  type TeamPlanDecisionStep,
-} from "@t3tools/contracts";
+import { TEAM_DECISIONS_DIRECTORY_NAME, TEAM_DIRECTORY_NAME } from "@t3tools/contracts/team";
+import type { TeamPlanDecisionStep } from "@t3tools/contracts/teamPlanning";
 
 import { readFrontMatter } from "../../mcp/toolkits/team/memory.ts";
 import { openDecisions } from "./planChallenge.ts";

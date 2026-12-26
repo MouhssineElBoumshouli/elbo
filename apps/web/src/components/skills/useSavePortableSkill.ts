@@ -1,6 +1,6 @@
 // team-layer: the save call behind SaveSkillDialog, with the server's refusal as text.
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 
 import { portableSkills } from "~/state/portableSkills";
 import { useAtomCommand } from "~/state/use-atom-command";

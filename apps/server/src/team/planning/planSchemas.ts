@@ -4,7 +4,7 @@ import {
   TEAM_PLAN_OLD_QUESTION,
   TeamPlanDecisionStatus,
   TeamPlanDecisionStep,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamPlanning";
 
 import { PlanSize } from "./planLimits.ts";
 

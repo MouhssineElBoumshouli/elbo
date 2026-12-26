@@ -1,4 +1,4 @@
-import type { TeamShareView } from "@t3tools/contracts";
+import type { TeamShareView } from "@t3tools/contracts/teamShare";
 import { expect, it, vi } from "vite-plus/test";
 import { render } from "../../../../test/render";
 import { ShareBarView } from "./ShareBar";

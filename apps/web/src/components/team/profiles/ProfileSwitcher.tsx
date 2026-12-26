@@ -1,6 +1,6 @@
 // team-layer: the profile menu at the top of the sidebar. The button names the open profile in its
 // color; the menu lists every profile, with how many chats wait in each, and the profile actions.
-import type { SidebarProfile } from "@t3tools/contracts";
+import type { SidebarProfile } from "@t3tools/contracts/sidebarProfiles";
 import { CheckIcon, ChevronsUpDownIcon, LayersIcon } from "lucide-react";
 import type { ReactNode } from "react";
 

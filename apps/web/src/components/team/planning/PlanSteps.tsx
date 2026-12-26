@@ -1,10 +1,10 @@
 // team-layer: the size check, the writing-and-review line, and the finished plan (slices 4, 5).
+import type { ServerProvider } from "@t3tools/contracts/server";
 import type {
-  ServerProvider,
   TeamPlanBrief,
   TeamPlanRunState,
   TeamPlanSize,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamPlanning";
 import { CircleAlertIcon, CircleCheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 

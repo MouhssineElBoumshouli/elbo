@@ -1,7 +1,8 @@
 // team-layer: "Save the plan" (team/PLANNING_FEATURE_PLAN.md section 7): preview, the AGENTS.md /
 // CLAUDE.md choice, then the save. The preview is asked again when the choice changes, so the
 // dialog always shows exactly what will be written.
-import type { EnvironmentId, TeamPlanSavePreview } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TeamPlanSavePreview } from "@t3tools/contracts/teamPlanning";
 import { useState } from "react";
 
 import { teamPlanning } from "~/state/teamPlanning";

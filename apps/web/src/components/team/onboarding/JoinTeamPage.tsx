@@ -1,7 +1,8 @@
 // team-layer: "Join a team" (team/FINISH_LINE.md row 8): invites waiting for you, repos shared with
 // you, and a box for a link. One click accepts the invite, downloads the repo into Elbo projects
 // and opens it as a team project.
-import type { EnvironmentId, TeamJoinable } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TeamJoinable } from "@t3tools/contracts/teamOnboarding";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

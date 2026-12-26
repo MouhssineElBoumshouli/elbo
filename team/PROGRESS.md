@@ -1,3 +1,11 @@
+## 2026-12-26: T3 Code v0.1.16, v0.1.17 and v0.1.18 are in
+
+- **How.** One version at a time on a separate copy, landed on `main` as one commit without upstream's history. Lessons are in `UPSTREAM_SYNC.md`.
+- **Tests.** Elbo's server tests 587 passed. T3's own tests for every server file we hook into: 2004 passed, 5 failed, all 5 fixed and run again. Shared 1906, client-runtime 335, contracts 183 passed. Web 1412: 4 failed, fixed and run again. Desktop passes except one test that needs `pkg-config`, which this computer lacks.
+- **Found by those tests:** changing the permission mode read every old turn of the chat; it now reads only the running one.
+- **Checked live with Claude Haiku 5.5** on a copy of older data: the data upgrade, Share, undoing a Share, two people changing the same place (both changes kept), a task with its team card, undoing a message with its file, Fresh start, saving a file that changed on disk, every page, profiles, search, dark mode.
+- **Not tried:** the installed Windows app, GPT, Gemini and other AIs, real GitHub, phones, the microphone, two real people.
+
 ## 2026-12-24: Fresh start, so a long chat uses less
 
 - **What it does.** From 120k tokens a notice above the message box offers "Fresh start" (`apps/web/src/components/team/fresh/`). A small AI writes a note: goal, what was decided and why, what is left, what failed. The person can correct it. "Continue from this note" sends it in the same chat with upstream's `freshContext`, so the AI starts a new session and the old messages stay above. "Not now" asks again 60k tokens later. An AI with a window under 200k is never offered it: a new session here starts at about 64k.

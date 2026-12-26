@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * Lists read from the rulebook.
  *
@@ -19,7 +19,7 @@ import {
   normalizeTeamPath,
   TEAM_DIRECTORY_NAME,
   TEAM_RULEBOOK_FILE_NAME,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/team";
 import { projectFile } from "./paths.ts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -1,6 +1,6 @@
 // team-layer: the first planning screen: what it is, when it is due, and who is in the group. The AI
 // asks for anything else it needs, one question at a time (PlanInterview.tsx).
-import type { TeamMember } from "@t3tools/contracts";
+import type { TeamMember } from "@t3tools/contracts/team";
 import type { ReactNode } from "react";
 
 import { Button } from "../../ui/button";

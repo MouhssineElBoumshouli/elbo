@@ -1,13 +1,13 @@
 // team-layer: the planning questions as data (team/PLANNING_FEATURE_PLAN.md section 4): the answers,
 // the brief they become, the size sentence, and the words on the progress line and error card.
+import type { ServerProvider } from "@t3tools/contracts/server";
 import {
-  type ServerProvider,
   suggestTeamPlanSize,
   type TeamPlanBrief,
   teamPlanHours,
   type TeamPlanRunState,
   type TeamPlanSize,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/teamPlanning";
 import { classifyTurnFailure } from "@t3tools/shared/limitFailure";
 
 import { aiName, limitCardWords, resetPhrase } from "../limits/limitCard.logic";

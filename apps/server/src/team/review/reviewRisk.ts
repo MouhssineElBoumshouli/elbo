@@ -1,4 +1,7 @@
-import type { TeamReviewFinding as Finding, TeamReviewOverlapKind } from "@t3tools/contracts";
+import type {
+  TeamReviewFinding as Finding,
+  TeamReviewOverlapKind,
+} from "@t3tools/contracts/teamReview";
 import type { Change, Diff } from "./reviewDiff.ts";
 
 function overlap(

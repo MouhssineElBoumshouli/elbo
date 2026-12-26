@@ -1,10 +1,8 @@
 // team-layer: the note behind "Fresh start", pure: what the note writer reads of the chat, and the
 // note it answers with.
-import {
-  type OrchestrationV2TurnItem,
-  TEAM_FRESH_NOTE_MAX_CHARS,
-  type TeamChatCopyMessage,
-} from "@t3tools/contracts";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { TeamChatCopyMessage } from "@t3tools/contracts/teamChatCopy";
+import { TEAM_FRESH_NOTE_MAX_CHARS } from "@t3tools/contracts/teamFreshChat";
 import { noteOfFreshStart } from "@t3tools/shared/teamFreshMessage";
 import * as Schema from "effect/Schema";
 

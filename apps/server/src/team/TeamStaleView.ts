@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - team code predates this style rule (v0.1.10 sync).
+// oxlint-disable effecttsgo/effect-fn-opportunity -- team code predates this style rule (v0.1.10 sync).
 /**
  * The stale-view line (fork-only, team/VISION.md 3.6 point 3): at the start of
  * each turn, the agent is told which files it touched or planned changed
@@ -24,7 +24,8 @@
  *
  * @module TeamStaleView
  */
-import { type TeamHandoff, type ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { TeamHandoff } from "@t3tools/contracts/team";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

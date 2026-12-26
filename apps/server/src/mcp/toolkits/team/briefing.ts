@@ -12,12 +12,8 @@
  * would change the cached prompt prefix (OpenCode's system text, Codex's
  * context entry) for that turn and the next (team/VISION.md 6.5).
  */
-import {
-  type EnvironmentId,
-  TEAM_DIRECTORY_NAME,
-  TEAM_RULEBOOK_FILE_NAME,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TEAM_DIRECTORY_NAME, TEAM_RULEBOOK_FILE_NAME } from "@t3tools/contracts/team";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

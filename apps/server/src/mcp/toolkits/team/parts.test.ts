@@ -1,10 +1,6 @@
-import {
-  EnvironmentId,
-  OrchestrationV2ThreadLaunchWorkspaceStrategy,
-  TeamMemberId,
-  type TeamTask,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "@t3tools/contracts/orchestrationV2";
+import { TeamMemberId, type TeamTask } from "@t3tools/contracts/team";
 import * as Schema from "effect/Schema";
 import { expect, it } from "vite-plus/test";
 

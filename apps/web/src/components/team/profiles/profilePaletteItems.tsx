@@ -1,6 +1,6 @@
 // team-layer: the profile actions as command palette rows, each with the picture of the profile
 // it leads to.
-import type { SidebarProfiles } from "@t3tools/contracts";
+import type { SidebarProfiles } from "@t3tools/contracts/sidebarProfiles";
 import { LayersIcon } from "lucide-react";
 
 import { type CommandPaletteActionItem, ITEM_ICON_CLASS } from "../../CommandPalette.logic";

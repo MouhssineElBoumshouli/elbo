@@ -1,4 +1,4 @@
-import { suggestTeamPlanSize, TeamPlanSize } from "@t3tools/contracts";
+import { suggestTeamPlanSize, TeamPlanSize } from "@t3tools/contracts/teamPlanning";
 
 export const PlanSize = TeamPlanSize;
 export type PlanSize = TeamPlanSize;

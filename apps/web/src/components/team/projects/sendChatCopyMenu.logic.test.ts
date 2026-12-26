@@ -1,4 +1,6 @@
-import { ProjectId, TeamId, TeamMemberId, type TeamFeedTeam } from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { TeamId, TeamMemberId } from "@t3tools/contracts/team";
+import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { expect, it } from "vite-plus/test";
 
 import { copyRecipients, pickedRecipient, sendCopyMenuItems } from "./sendChatCopyMenu.logic";

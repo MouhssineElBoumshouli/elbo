@@ -1,22 +1,17 @@
-// @effect-diagnostics nodeBuiltinImport:off - temp folders and a local origin, made synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- temp folders and a local origin, made synchronously.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-import {
-  EnvironmentId,
-  type OrchestrationProjectShell,
-  ProjectId,
-  TeamFile,
-  TeamId,
-  type TeamFeedEvent,
-  type TeamMerging,
-  TEAM_PLAN_ACTIVITY_KIND,
-  type TeamCardEntry,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import { TeamFile, TeamId } from "@t3tools/contracts/team";
+import type { TeamCardEntry } from "@t3tools/contracts/teamCards";
+import type { TeamFeedEvent } from "@t3tools/contracts/teamFeed";
+import type { TeamMerging } from "@t3tools/contracts/teamMerging";
+import { TEAM_PLAN_ACTIVITY_KIND } from "@t3tools/contracts/teamPlan";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

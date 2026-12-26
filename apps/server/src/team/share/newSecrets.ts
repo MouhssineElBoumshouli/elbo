@@ -1,4 +1,4 @@
-// @effect-diagnostics effectFnOpportunity:off - small steps inside traced ones.
+// oxlint-disable effecttsgo/effect-fn-opportunity -- small steps inside traced ones.
 // team-layer: the files with passwords or keys a share would bring into the project. Looked for in
 // the files and in the chat's saved versions: a pushed version keeps a file deleted after it.
 import * as Effect from "effect/Effect";
@@ -8,6 +8,7 @@ import { QUIET_GIT_ENV } from "../quietGit.ts";
 import { keysInHistory, keysNow } from "./keysInFiles.ts";
 import { ShareGitError } from "./shareGitError.ts";
 import { secretFiles } from "./shareRules.ts";
+import { replaceError } from "../replaceError.ts";
 
 const LIST = ["--name-only", "--no-renames", "--diff-filter=A", "-z"];
 
@@ -15,9 +16,7 @@ const reader = (git: GitVcsDriver.GitVcsDriver["Service"], folder: string) => {
   return (args: ReadonlyArray<string>) =>
     git.execute({ operation: "TeamShare.newSecrets", cwd: folder, args, env: QUIET_GIT_ENV }).pipe(
       Effect.map((result) => result.stdout.split("\0").filter((path) => path !== "")),
-      Effect.mapError(
-        () => new ShareGitError({ detail: "The chat's new files could not be read." }),
-      ),
+      replaceError(() => new ShareGitError({ detail: "The chat's new files could not be read." })),
     );
 };
 

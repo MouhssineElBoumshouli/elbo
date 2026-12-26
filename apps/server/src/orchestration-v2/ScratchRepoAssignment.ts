@@ -1,11 +1,6 @@
 import * as NodeOS from "node:os";
-import {
-  CommandId,
-  type OrchestrationV2TurnItem,
-  ProjectId,
-  type RunId,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { CommandId, ProjectId, type RunId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { latestExecutedRun } from "@t3tools/shared/orchestrationV2ThreadError";
 import { normalizeProjectPathForComparison } from "@t3tools/shared/path";

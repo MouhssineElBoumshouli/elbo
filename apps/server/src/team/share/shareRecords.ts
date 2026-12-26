@@ -1,6 +1,6 @@
 // team-layer: what this server remembers about each chat's share, in `<stateDir>/team/shares.json`.
 // Only what cannot be read back from Git: a version being fitted together, or the last share.
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

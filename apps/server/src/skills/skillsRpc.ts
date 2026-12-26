@@ -2,12 +2,12 @@
 // the project's folder and the home folder; the rules live in PortableSkills.ts.
 import * as NodeOS from "node:os";
 
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   PortableSkillError,
   type PortableSkillListInput,
   type PortableSkillSaveInput,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/portableSkills";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
