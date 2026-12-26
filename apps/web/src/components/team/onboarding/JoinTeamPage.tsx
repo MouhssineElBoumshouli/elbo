@@ -5,8 +5,10 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { TeamJoinable } from "@t3tools/contracts/teamOnboarding";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
+import { UserPlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { isElectron } from "~/env";
 import { teamOnboarding } from "~/state/teamOnboarding";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { Button } from "../../ui/button";
@@ -14,6 +16,7 @@ import { Input } from "../../ui/input";
 import { ScrollArea } from "../../ui/scroll-area";
 import { SidebarInset } from "../../ui/sidebar";
 import { WorkspacePageContainer } from "../../WorkspacePageContainer";
+import { WorkspacePageHeader } from "../../WorkspacePageHeader";
 import { useAddProjectFolder } from "./useAddProjectFolder";
 import { useOnboardingCall } from "./useOnboardingCall";
 
@@ -83,14 +86,38 @@ export function JoinTeamPage(props: { readonly environmentId: EnvironmentId }) {
   );
 
   return (
-    <SidebarInset>
-      <ScrollArea className="h-full">
+    <SidebarInset className="h-dvh min-h-0 overflow-hidden">
+      <WorkspacePageHeader electron={isElectron}>
+        <span className="flex items-center gap-2 text-sm font-medium">
+          <UserPlusIcon className="size-4" />
+          Join a team
+        </span>
+      </WorkspacePageHeader>
+      <ScrollArea className="min-h-0 flex-1">
         <WorkspacePageContainer>
           <h1 className="text-xl font-semibold">Join a team</h1>
           <p className="text-sm text-muted-foreground">
             Elbo downloads the team's project into Elbo projects and opens it. You need the GitHub
             sign-in from Setup.
           </p>
+          <form
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void joinRepo(link.trim(), null);
+            }}
+          >
+            <Input
+              className="min-w-0 flex-1"
+              aria-label="A link to the team's project"
+              placeholder="https://github.com/owner/project"
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+            />
+            <Button type="submit" disabled={busy || joining !== null || link.trim() === ""}>
+              {joining === link.trim() ? "Downloading…" : "Join"}
+            </Button>
+          </form>
           {joinable === null ? (
             <p className="text-sm text-muted-foreground">Asking GitHub…</p>
           ) : joinable.problem !== null ? (
@@ -122,7 +149,7 @@ export function JoinTeamPage(props: { readonly environmentId: EnvironmentId }) {
               <section className="flex flex-col gap-2" aria-label="Shared with you" data-join-repos>
                 <h2 className="text-sm font-medium">Shared with you</h2>
                 {joinable.repos.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No repos shared with you yet.</p>
+                  <p className="text-xs text-muted-foreground">No projects shared with you yet.</p>
                 ) : (
                   joinable.repos.map((entry) => (
                     <div key={entry.repo} className="flex flex-wrap items-center gap-2 text-sm">
@@ -134,24 +161,6 @@ export function JoinTeamPage(props: { readonly environmentId: EnvironmentId }) {
               </section>
             </>
           )}
-          <form
-            className="flex flex-wrap items-center gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void joinRepo(link.trim(), null);
-            }}
-          >
-            <Input
-              className="min-w-0 flex-1"
-              aria-label="A link to the team's repo"
-              placeholder="https://github.com/owner/project"
-              value={link}
-              onChange={(event) => setLink(event.target.value)}
-            />
-            <Button type="submit" disabled={busy || joining !== null || link.trim() === ""}>
-              {joining === link.trim() ? "Downloading…" : "Join"}
-            </Button>
-          </form>
         </WorkspacePageContainer>
       </ScrollArea>
     </SidebarInset>

@@ -1,3 +1,13 @@
+## 2026-12-26: Looking for small flaws, first round
+
+- **How.** The real screens in light and dark, wide and narrow, with very long names; and Neon High read Elbo's own screens separately. Its 20 findings were checked against the code first: the ones about pressing Enter on an empty form were wrong (a disabled button already blocks it).
+- **Old warning cards popped up at every start.** Chats load before the team feed, so a waiting card looked new. Fixed, with a test that fails without the fix.
+- **Clicks that failed without a word:** saving an OpenCode key (the pasted key was lost too), Check again, Turn on, and Stop on a plan. They now say so.
+- **Limit card:** it offered a Free Claude account that cannot run chats, and switched the chat's AI even when continuing failed.
+- **Also:** removing a team note asks first; Fresh start has "Try again"; the inbox filter can always be cleared; the coordinator cannot be started twice; the link box on "Join a team" is above the list; the rail names the page it opens; shorter draft rows; plainer words when work is combined; initials readable on every color; "Reduce motion" is followed.
+- **Tried in the real app:** alerts at start, notes (add, reply, remove), Join, Setup, the rail, chats at 900 px. **Not tried live:** the failure messages, the limit card, the coordinator, and the installed Windows app.
+- **Left out:** the welcome page in a browser (step 1 cannot finish there; the Windows app is fine).
+
 ## 2026-12-26: T3 Code v0.1.16, v0.1.17 and v0.1.18 are in
 
 - **How.** One version at a time on a separate copy, landed on `main` as one commit without upstream's history. Lessons are in `UPSTREAM_SYNC.md`.

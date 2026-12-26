@@ -42,7 +42,7 @@ function Waiting({ count }: { readonly count: number }) {
   if (count === 0) return null;
   return (
     <span
-      className="ms-auto flex items-center gap-1.5 text-xs text-warning"
+      className="ms-auto flex items-center gap-1.5 text-xs text-warning-foreground"
       aria-label={waitingText(count)}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-warning" />

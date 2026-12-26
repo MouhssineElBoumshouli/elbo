@@ -110,6 +110,11 @@ export function FreshStartDialog(props: {
               <CircleAlertIcon />
               <AlertTitle>The note was not written</AlertTitle>
               <AlertDescription>{writeError}</AlertDescription>
+              <AlertAction>
+                <Button size="xs" variant="outline" onClick={writeAgain}>
+                  Try again
+                </Button>
+              </AlertAction>
             </Alert>
           ) : (
             <div className="flex flex-col gap-3">

@@ -106,7 +106,10 @@ export const NowSection = (props: {
   readonly count: number;
 }) =>
   props.kind === "waiting" ? (
-    <ProfileSection label="Needs you" count={{ value: props.count, className: "text-warning" }} />
+    <ProfileSection
+      label="Needs you"
+      count={{ value: props.count, className: "text-warning-foreground" }}
+    />
   ) : (
     <ProfileSection label="Running" count={{ value: props.count, className: "text-info" }} />
   );

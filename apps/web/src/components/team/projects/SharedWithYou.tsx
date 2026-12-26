@@ -1,12 +1,10 @@
 // team-layer: the project page's "Shared with you" (PROJECTS_PLAN.md slice 3): copies of chats
 // teammates sent to this person, each opened as a new chat whose AI already knows it.
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { TeamChatCopySummary } from "@t3tools/contracts/teamChatCopy";
 import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
+
+import { useState } from "react";
 
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { useEnvironmentQuery } from "~/state/query";
@@ -15,13 +13,17 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 import { Button } from "../../ui/button";
-import { toastManager } from "../../ui/toast";
+import { toastIfFailed } from "../failureToast";
 import { Section } from "../TeamHomeParts";
 
 const firstMessageFor = (fromName: string) =>
   `${fromName} shared this chat with me. Tell me briefly where it stands and what is left to do.`;
 
-function SharedCopyRow(props: { readonly copy: TeamChatCopySummary; readonly onOpen: () => void }) {
+function SharedCopyRow(props: {
+  readonly copy: TeamChatCopySummary;
+  readonly opening: boolean;
+  readonly onOpen: () => void;
+}) {
   const { copy } = props;
   return (
     <li className="flex min-w-0 items-center gap-3">
@@ -32,7 +34,7 @@ function SharedCopyRow(props: { readonly copy: TeamChatCopySummary; readonly onO
           {copy.truncated ? " · earlier messages left out" : ""}
         </span>
       </div>
-      <Button size="xs" variant="outline" onClick={props.onOpen}>
+      <Button size="xs" variant="outline" disabled={props.opening} onClick={props.onOpen}>
         Open as a new chat
       </Button>
     </li>
@@ -51,6 +53,7 @@ export function SharedWithYou(props: {
   );
   const newThread = useNewThreadHandler();
   const openChatCopy = useAtomCommand(teamPlanning.openChatCopy, { reportFailure: false });
+  const [opening, setOpening] = useState(false);
   const copies = query.data?.copies ?? [];
   if (!teamProject || copies.length === 0) return null;
 
@@ -65,20 +68,22 @@ export function SharedWithYou(props: {
       environmentId,
       input: { projectId, copyId: copy.copyId, threadId: opened.threadId },
     });
-    if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
-    const error = squashAtomCommandFailure(result);
-    toastManager.add({
-      type: "error",
-      title: "The shared chat was not opened",
-      description: error instanceof Error ? error.message : "Try again.",
-    });
+    toastIfFailed("The shared chat was not opened", result);
   };
 
   return (
     <Section title="Shared with you">
       <ul className="flex flex-col gap-3">
         {copies.map((copy) => (
-          <SharedCopyRow key={copy.copyId} copy={copy} onOpen={() => void open(copy)} />
+          <SharedCopyRow
+            key={copy.copyId}
+            copy={copy}
+            opening={opening}
+            onOpen={() => {
+              setOpening(true);
+              void open(copy).finally(() => setOpening(false));
+            }}
+          />
         ))}
       </ul>
     </Section>

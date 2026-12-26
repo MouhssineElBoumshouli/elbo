@@ -67,6 +67,13 @@ describe("continueChoices", () => {
     expect(choices).toEqual([]);
   });
 
+  it("does not offer a Free Claude, whose chats would fail at once", () => {
+    const freeClaude = provider("claudeAgent", "claudeAgent", {
+      auth: { status: "authenticated", type: "free" },
+    });
+    expect(continueChoices([provider("codex", "codex"), freeClaude], current, NOW)).toEqual([]);
+  });
+
   it("offers nothing for a chat whose account it does not know", () => {
     expect(continueChoices([provider("claudeAgent", "claudeAgent")], current, NOW)).toEqual([]);
   });

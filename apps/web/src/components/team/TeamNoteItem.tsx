@@ -26,6 +26,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { toastManager } from "~/components/ui/toast";
+import { ensureLocalApi } from "~/localApi";
 import { teamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { teamRelativeTime } from "~/components/team/teamRelativeTime";
@@ -88,9 +89,20 @@ export function NoteItem(props: {
       return saved;
     });
   };
+  const canSend =
+    !pending && reply.trim().length > 0 && !isTooLong(reply.trim(), TEAM_NOTE_LIMITS.text);
+  const remove = async () => {
+    const others = team.solo ? "" : " It goes away for everyone in the team.";
+    const confirmed = await ensureLocalApi().dialogs.confirm(`Remove this note?${others}`);
+    if (!confirmed) return;
+    void run(
+      { _tag: "remove", teamId: team.teamId, noteId: note.noteId },
+      "The note was not removed",
+    );
+  };
   const sendReply = () => {
+    if (!canSend) return;
     const text = reply.trim();
-    if (text.length === 0 || isTooLong(text, TEAM_NOTE_LIMITS.text)) return;
     void run(
       { _tag: "reply", teamId: team.teamId, noteId: note.noteId, text },
       "Your reply was not sent",
@@ -103,8 +115,9 @@ export function NoteItem(props: {
 
   return (
     <li
-      className="flex flex-col gap-1.5 rounded-lg border border-border/70 p-2.5 text-xs"
+      className="flex flex-col gap-1.5 rounded-lg border border-border/70 p-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       data-team-note={note.noteId}
+      tabIndex={-1}
     >
       <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
         {team.solo ? null : (
@@ -184,7 +197,7 @@ export function NoteItem(props: {
               if (event.key === "Escape") setReplying(false);
             }}
           />
-          <Button size="compact" variant="outline" disabled={pending} onClick={sendReply}>
+          <Button size="compact" variant="outline" disabled={!canSend} onClick={sendReply}>
             Send
           </Button>
           <TooLong text={reply} limit={TEAM_NOTE_LIMITS.text} />
@@ -216,12 +229,7 @@ export function NoteItem(props: {
             size="compact"
             variant="ghost-destructive"
             disabled={pending}
-            onClick={() =>
-              void run(
-                { _tag: "remove", teamId: team.teamId, noteId: note.noteId },
-                "The note was not removed",
-              )
-            }
+            onClick={() => void remove()}
           >
             Remove
           </Button>

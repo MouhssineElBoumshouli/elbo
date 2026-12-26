@@ -192,7 +192,7 @@ export function TeamHomePage(props: {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {envProjects.length > 1 ? (
+                {(realProjects.length > 0 ? realProjects : envProjects).length > 1 ? (
                   <TeamProjectPicker
                     projectId={projectId}
                     projects={realProjects}
@@ -237,11 +237,11 @@ export function TeamHomePage(props: {
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/8 px-4 py-3 text-xs">
                 <div className="min-w-0">
                   <p className="font-medium text-foreground">
-                    You&apos;re viewing &ldquo;No project&rdquo; (temporary scratch chats)
+                    You&apos;re viewing &ldquo;No project&rdquo; (chats without a folder)
                   </p>
                   <p className="mt-0.5 text-muted-foreground">
-                    Pick a real project folder above to track team state, file claims, or share it
-                    on GitHub.
+                    Pick a project folder above to see its tasks and notes, or to work on it with
+                    others.
                   </p>
                 </div>
                 {realProjects[0] ? (

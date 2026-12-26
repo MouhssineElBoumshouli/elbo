@@ -34,6 +34,7 @@ import { PlanSaveDialog } from "./PlanSaveDialog";
 import { PlanError, PlanInterrupted, PlanProgress, PlanResult } from "./PlanSteps";
 import { usePlanDraft } from "./usePlanDraft";
 import { usePlanSave } from "./usePlanSave";
+import { toastIfFailed } from "../failureToast";
 import { failureText } from "./planFailure";
 import { PlanLater } from "./PlanLater";
 
@@ -83,8 +84,12 @@ export function PlanPage(props: {
   const stopRun = async () => {
     if (props.runId === undefined) return;
     setBusy(true);
-    await stop({ environmentId: props.environmentId, input: { runId: props.runId } });
+    const result = await stop({
+      environmentId: props.environmentId,
+      input: { runId: props.runId },
+    });
     setBusy(false);
+    toastIfFailed("Could not stop the plan", result);
   };
 
   const tryAgain = async () => {

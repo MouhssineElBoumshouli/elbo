@@ -32,7 +32,7 @@ export function PlanSizeCheck(props: {
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-5">
       <p className="text-base font-medium">{sizeSentence(props.brief, props.suggested)}</p>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Plan size">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Plan size">
         {SIZES.map((size) => (
           <Toggle
             key={size}

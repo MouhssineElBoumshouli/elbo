@@ -22,7 +22,7 @@ export function PlanLater(props: {
     >
       <h2 className="text-sm font-medium">Saved for later</h2>
       <p className="text-xs text-muted-foreground">
-        Ideas for after this version, in .team/later.md. Nobody builds them now.
+        Ideas for after this version. Nobody builds them now.
       </p>
       {ideas.length > 0 ? (
         <ul className="list-disc space-y-0.5 ps-5 text-sm">

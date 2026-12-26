@@ -22,7 +22,7 @@ export function TeamReviewCard({ result }: { readonly result: TeamReviewResult }
         </span>
       </span>
       {coverage.notes.map((note) => (
-        <span key={note} className="mt-1 block text-warning">
+        <span key={note} className="mt-1 block text-warning-foreground">
           {note}
         </span>
       ))}
@@ -38,7 +38,7 @@ export function TeamReviewCard({ result }: { readonly result: TeamReviewResult }
                 f.severity === "high"
                   ? "bg-destructive/10 text-destructive"
                   : f.severity === "medium"
-                    ? "bg-warning/10 text-warning"
+                    ? "bg-warning/10 text-warning-foreground"
                     : "bg-muted text-muted-foreground",
               )}
             >

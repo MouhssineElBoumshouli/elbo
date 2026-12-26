@@ -17,8 +17,8 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { useThreadShell } from "~/state/entities";
 import { useTeamFeed } from "~/state/teamFeed";
 
-/** Readable on light and dark backgrounds with white text. */
-const holderColor = (hue: number) => `hsl(${hue} 55% 45%)`;
+/** Oklch keeps every hue equally dark, so white initials read on yellow and green too. */
+const holderColor = (hue: number) => `oklch(0.52 0.13 ${hue})`;
 
 /** A person's initials in their color. Its name goes on the surrounding tooltip or label. */
 export function TeamFace(props: {

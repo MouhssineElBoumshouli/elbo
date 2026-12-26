@@ -46,6 +46,16 @@ The agent runs the manual tests itself in a headless browser, so a slice reaches
 - **Memory.** This laptop runs out of memory. Never run two dev servers and a full typecheck at the same time. Stop the browser (`browser_close`) when done.
 - **Honesty.** A self-test is a real check, so report it like one: what you clicked, what you saw, which screenshot shows it. It does not replace your own manual test when a slice asks for one.
 
+## Looking for small flaws
+
+Taken from how Linear works (Quality Wednesdays, zero bugs) and from Emil Kowalski's "break the UI" method.
+
+- **Look, then code.** Open the real screens before each Beta: wide and 900 px, light and dark, sidebar open and closed. Write down what looks off. Fix it now, or decide not to; no pile for later.
+- **Break it.** Give each screen the worst real content: a very long name, an email, zero items, thirty items.
+- **Every click answers.** A button shows that it is busy, cannot be pressed twice, and says so when it fails (`components/team/failureToast.ts`). Typed text stays until it is saved.
+- **Old news is not news.** Whatever was already true when Elbo started does not pop up.
+- **One solid button per list.** The rest are outlined.
+
 ## Usage budget
 
 - At most 6 screenshots per round, only of things that are new or changed. Look at each once.

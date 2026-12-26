@@ -55,7 +55,7 @@ const ELBO: typeof UPSTREAM = {
   notificationsDescription:
     "Alerts when a chat needs you: a question, an approval, a limit reached or a teammate's choice. Click one to open that chat.",
   terminalTooltip: "Show or hide the terminal",
-  rightPanelTooltip: "Show or hide files and changes",
+  rightPanelTooltip: "Show or hide files and tools",
 };
 
 export type TeamWords = typeof UPSTREAM;
@@ -74,6 +74,8 @@ export function useTeamWords(): TeamWords {
 /** For code outside React; does not follow a later switch. */
 export const teamWordsNow = (): TeamWords => (readTeamSimpleModeNow() ? ELBO : advancedWords());
 
+export const CHANGES = "Changes";
+export const CHANGES_TOOLTIP = "Show or hide what changed";
 export const STOPPED = "Stopped";
 
 /** Why a chat stopped, without the one reason that only says how early it was. */

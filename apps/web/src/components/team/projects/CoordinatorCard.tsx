@@ -1,11 +1,8 @@
 // team-layer: the project page's Coordinator card (PROJECTS_PLAN.md slice 2): start the chat that
 // starts a chat for each part and reports where everything stands, or open it.
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { teamPlanning } from "~/state/teamPlanning";
@@ -13,7 +10,7 @@ import { useAtomCommand } from "~/state/use-atom-command";
 
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
-import { toastManager } from "../../ui/toast";
+import { toastIfFailed } from "../failureToast";
 import { Muted, Section } from "../TeamHomeParts";
 import { type CoordinatorState, coordinatorState, type ProjectChat } from "./coordinatorState";
 import type { ProjectOverviewState } from "./useProjectOverview";
@@ -28,6 +25,7 @@ const STATUS_BADGE = {
 
 function CoordinatorCardView(props: {
   readonly state: CoordinatorState;
+  readonly starting: boolean;
   readonly onStart: () => void;
   readonly onOpen: (threadId: string) => void;
 }) {
@@ -37,8 +35,8 @@ function CoordinatorCardView(props: {
       <Section
         title="Coordinator"
         action={
-          <Button size="xs" variant="outline" onClick={props.onStart}>
-            Start the coordinator
+          <Button size="xs" variant="outline" disabled={props.starting} onClick={props.onStart}>
+            {props.starting ? "Starting…" : "Start the coordinator"}
           </Button>
         }
       >
@@ -77,6 +75,7 @@ export function CoordinatorCard(props: {
   const navigate = useNavigate();
   const newThread = useNewThreadHandler();
   const setCoordinator = useAtomCommand(teamPlanning.setCoordinator, { reportFailure: false });
+  const [starting, setStarting] = useState(false);
   if (overview?.kind !== "ready") return null;
 
   const start = async () => {
@@ -90,19 +89,17 @@ export function CoordinatorCard(props: {
       environmentId,
       input: { projectId, threadId: opened.threadId },
     });
-    if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
-    const error = squashAtomCommandFailure(result);
-    toastManager.add({
-      type: "error",
-      title: "The coordinator was not saved",
-      description: error instanceof Error ? error.message : "Try again.",
-    });
+    toastIfFailed("The coordinator was not saved", result);
   };
 
   return (
     <CoordinatorCardView
       state={coordinatorState(overview.overview.coordinatorThreadId, props.chats)}
-      onStart={() => void start()}
+      starting={starting}
+      onStart={() => {
+        setStarting(true);
+        void start().finally(() => setStarting(false));
+      }}
       onOpen={(threadId) =>
         void navigate({ to: "/$environmentId/$threadId", params: { environmentId, threadId } })
       }

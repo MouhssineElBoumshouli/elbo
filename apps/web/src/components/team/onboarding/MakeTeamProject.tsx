@@ -133,9 +133,8 @@ export function MakeTeamProject(props: {
             <DialogHeader>
               <DialogTitle>Make this a team project</DialogTitle>
               <DialogDescription>
-                {projectTitle
-                  ? `Set up shared team state, file claims, tasks and handoffs for "${projectTitle}" via a private GitHub repository.`
-                  : "Set up shared team state, file claims, tasks and handoffs via a private GitHub repository."}
+                Everyone you invite sees the tasks, the notes and who is on what
+                {projectTitle ? ` in "${projectTitle}"` : ""}. It uses a private GitHub project.
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>
@@ -145,7 +144,7 @@ export function MakeTeamProject(props: {
                   data-make-team-loading=""
                 >
                   <Loader2Icon className="size-4 shrink-0 animate-spin" aria-hidden />
-                  Checking Git repository and GitHub sign-in…
+                  Checking the project and your GitHub sign-in…
                 </div>
               ) : errorText !== null ? (
                 <div

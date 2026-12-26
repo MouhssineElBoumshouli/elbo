@@ -40,7 +40,7 @@ export function TeamVersionDone(props: {
     >
       <h2 className="text-base font-medium">Version 1 is done</h2>
       <p className="text-sm text-muted-foreground">
-        Every task in the plan is done. Check each "Done when" in .team/plan.md, then ship it.
+        Every task in the plan is done. Check each "Done when" in the plan, then ship it.
         {later > 0 ? ` ${later} ${later === 1 ? "idea is" : "ideas are"} saved for later.` : ""}
       </p>
       <div className="flex flex-wrap gap-2">

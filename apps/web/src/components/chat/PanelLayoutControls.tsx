@@ -1,4 +1,4 @@
-import { useTeamWords } from "../team/simple/teamWords"; // team-layer
+import { CHANGES, CHANGES_TOOLTIP, useTeamWords } from "../team/simple/teamWords"; // team-layer
 import {
   PanelBottomIcon,
   PanelRightIcon,
@@ -72,22 +72,23 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       className="relative shrink-0 [-webkit-app-region:no-drag]"
       pressed={threadPanelOpen}
       onPressedChange={threadPanelPresentation === "popover" ? undefined : onToggleThreadPanel}
-      aria-label={gt`Toggle thread details panel`}
+      aria-label={teamSimpleMode ? CHANGES : gt`Toggle thread details panel`} // team-layer
       variant="ghost"
       size="sm"
     >
       <SquareMenuIcon className="size-4" />
-      {/* oxlint-disable-next-line t3code/no-untranslated-copy -- team-layer: English-only */}
-      {teamSimpleMode ? <span className="pe-0.5 text-xs">Changes</span> : null /* team-layer */}
+      {teamSimpleMode ? <span className="pe-0.5 text-xs">{CHANGES}</span> : null /* team-layer */}
     </Toggle>
   );
   const threadPanelControl = (
     <SharedTooltipTrigger
       render={<span className="flex shrink-0" data-thread-panel-toggle />}
       label={
-        threadPanelShortcutLabel
-          ? gt`Toggle thread details (${{ shortcut: threadPanelShortcutLabel }})`
-          : gt`Toggle thread details`
+        teamSimpleMode // team-layer
+          ? `${CHANGES_TOOLTIP}${threadPanelShortcutLabel ? ` (${threadPanelShortcutLabel})` : ""}`
+          : threadPanelShortcutLabel
+            ? gt`Toggle thread details (${{ shortcut: threadPanelShortcutLabel }})`
+            : gt`Toggle thread details`
       }
       side="bottom"
     >

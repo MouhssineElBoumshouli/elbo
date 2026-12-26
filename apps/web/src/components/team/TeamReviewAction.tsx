@@ -108,7 +108,7 @@ export function TeamReviewAction({
       {expanded && (
         <span className="inline-flex items-center gap-1">
           <Button size="xs" variant="outline" onClick={() => review("quick")}>
-            Quick · 0 tokens
+            Quick · free
           </Button>
           <Button
             size="xs"

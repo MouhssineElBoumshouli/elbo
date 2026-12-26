@@ -50,7 +50,9 @@ function readElboFrosted(): boolean {
 
 function readElboBackdropAnimate(): boolean {
   try {
-    return window.localStorage.getItem(ANIMATE_KEY) !== "off";
+    const chosen = window.localStorage.getItem(ANIMATE_KEY);
+    if (chosen !== null) return chosen !== "off";
+    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   } catch {
     return true;
   }

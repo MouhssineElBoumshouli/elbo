@@ -173,8 +173,8 @@ export function MakeTeamSection(props: {
     <Section title="Team collaboration">
       <Muted>
         {props.isScratch
-          ? "Switch to a real project folder to share file claims, tasks, notes and handoffs with teammates via a private GitHub repo."
-          : "Share live file claims, tasks, notes and handoffs with teammates through a private GitHub repo. Nothing is shared until you confirm."}
+          ? "Open a project folder to work on it with others."
+          : "Work on this with others. Everyone sees the tasks, the notes and who is on what. It uses a private GitHub project, and nothing is shared until you confirm."}
       </Muted>
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
         {props.isScratch ? null : (

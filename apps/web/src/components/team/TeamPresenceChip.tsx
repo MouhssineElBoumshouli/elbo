@@ -102,7 +102,7 @@ export const TeamPresenceChip = memo(function TeamPresenceChip(props: {
                 <button
                   type="button"
                   data-team-presence
-                  aria-label={`Team ${team.name}: ${teammates.length} teammates, ${label.text}`}
+                  aria-label={`Team ${team.name}: ${teammates.length} ${teammates.length === 1 ? "teammate" : "teammates"}, ${label.text}`}
                   className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/70 px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 />
               }
@@ -182,7 +182,7 @@ export const TeamPresenceChip = memo(function TeamPresenceChip(props: {
         <div className="mt-3 flex flex-col gap-2.5">
           {teammates.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              No teammates yet. People with push access to the repo join by opening the project.
+              No teammates yet. Invite someone from the Team page.
             </p>
           ) : (
             teammates.map((teammate) => {

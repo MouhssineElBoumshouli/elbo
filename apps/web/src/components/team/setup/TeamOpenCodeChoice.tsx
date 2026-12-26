@@ -101,14 +101,16 @@ export function TeamOpenCodeChoice(props: {
     const result = await persist(
       { operation: "upsert", instanceId: provider.instanceId, instance: next },
       model === null ? {} : { defaultModelSelection: { instanceId: provider.instanceId, model } },
-    ).catch(() => null);
+    );
     setBusy(false);
-    if (result === null) setProblem("Could not save. Try again.");
+    if (result._tag === "Success") return true;
+    setProblem("Could not save. Try again.");
+    return false;
   };
 
-  const saveKey = (keyed: TeamOpenCodeKeyed, key: string) => {
-    setKeys((all) => ({ ...all, [keyed.id]: "" }));
-    void save(withTeamKey(instance, keyed, key), null);
+  const saveKey = async (keyed: TeamOpenCodeKeyed, key: string) => {
+    const saved = await save(withTeamKey(instance, keyed, key), null);
+    if (saved) setKeys((all) => ({ ...all, [keyed.id]: "" }));
   };
 
   return (
@@ -157,7 +159,7 @@ export function TeamOpenCodeChoice(props: {
                   size="xs"
                   variant="ghost"
                   disabled={busy}
-                  onClick={() => saveKey(keyed, "")}
+                  onClick={() => void saveKey(keyed, "")}
                 >
                   Remove key
                 </Button>
@@ -167,7 +169,7 @@ export function TeamOpenCodeChoice(props: {
                 className="flex flex-wrap items-center gap-2"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  saveKey(keyed, keys[keyed.id] ?? "");
+                  void saveKey(keyed, keys[keyed.id] ?? "");
                 }}
               >
                 <Input

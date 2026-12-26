@@ -58,9 +58,10 @@ export function TeamProjectBody(props: {
   const openNote = (noteId: string) => {
     // The note is only on the page once its tab is drawn.
     flushSync(() => setTab("notes"));
-    document
-      .querySelector(`[data-team-note="${CSS.escape(noteId)}"]`)
-      ?.scrollIntoView({ block: "center" });
+    const note = document.querySelector<HTMLElement>(`[data-team-note="${CSS.escape(noteId)}"]`);
+    note?.scrollIntoView({ block: "center" });
+    // The button that was pressed left with its tab; the keyboard goes on from the note.
+    note?.focus({ preventScroll: true });
   };
 
   const work = (

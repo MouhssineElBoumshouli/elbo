@@ -133,9 +133,6 @@ export function useLimitCard(input: LimitCardInput): {
   const continueWith = async (choice: ContinueChoice) => {
     if (busy || threadRef === null || threadKey === null || run === null) return;
     setBusy(true);
-    useComposerDraftStore.getState().setModelSelection(threadRef, choice.selection, {
-      explicit: true,
-    });
     const text = projection?.messages.find((message) => message.id === run.userMessageId)?.text;
     const result = await startThreadTurn({
       environmentId: input.environmentId,
@@ -168,6 +165,9 @@ export function useLimitCard(input: LimitCardInput): {
       });
       return;
     }
+    useComposerDraftStore.getState().setModelSelection(threadRef, choice.selection, {
+      explicit: true,
+    });
     limitStore.recordSwitch(threadKey, {
       from: run.modelSelection,
       // Names that tell the two apart: the emails of two accounts, or the names of two AIs.
@@ -183,7 +183,7 @@ export function useLimitCard(input: LimitCardInput): {
   };
 
   const toggleWait = async () => {
-    if (!canWait || input.resumableRunId === null || resetAt === null) return;
+    if (busy || !canWait || input.resumableRunId === null || resetAt === null) return;
     setBusy(true);
     await input
       .onRecoveryChange({ runId: input.resumableRunId, resetAt, autoResume: !waiting })

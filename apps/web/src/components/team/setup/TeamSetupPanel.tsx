@@ -29,6 +29,7 @@ import { Button } from "../../ui/button";
 import { toastManager } from "../../ui/toast";
 import { TeamOpenCodeChoice } from "./TeamOpenCodeChoice";
 import { TeamSetupTerminal, type TeamSetupRun } from "./TeamSetupTerminal";
+import { toastIfFailed } from "../failureToast";
 import { newAccountInstance } from "./newAccount";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
 
@@ -69,6 +70,7 @@ export function useTeamSetupRows(environmentId: EnvironmentId) {
   const load = async (refresh: boolean) => {
     const result = await loadFacts({ environmentId, input: { refresh } });
     if (result._tag === "Success") publishSharedFacts(environmentId, result.value);
+    return result;
   };
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- asks the server for this computer's setup facts when the environment changes
@@ -80,13 +82,10 @@ export function useTeamSetupRows(environmentId: EnvironmentId) {
 
   const checkAgain = async () => {
     setChecking(true);
-    try {
-      await refreshProviders({ environmentId, input: {} });
-      await load(true);
-    } catch {
-      // Refresh errors are reported via toast; clear busy state below.
-    }
+    const refreshed = await refreshProviders({ environmentId, input: {} });
+    const loaded = await load(true);
     setChecking(false);
+    toastIfFailed("Could not check your setup", refreshed._tag === "Failure" ? refreshed : loaded);
   };
 
   return {
@@ -182,6 +181,9 @@ export function TeamSetupRows({
   const [busyRow, setBusyRow] = useState<string | null>(null);
   const hasDesktop = typeof window !== "undefined" && window.desktopBridge !== undefined;
 
+  // One solid button at a time: the first thing left to do.
+  const nextRowId = rows.find((row) => row.state === "needsAction")?.id;
+
   const refreshRow = async (row: TeamSetupRow) => {
     await refreshProviders({
       environmentId,
@@ -220,11 +222,12 @@ export function TeamSetupRows({
       const instance = serverConfig.settings.providerInstances[provider.instanceId] ?? {
         driver: provider.driver,
       };
-      await persistProviderInstance({
+      const saved = await persistProviderInstance({
         operation: "upsert",
         instanceId: provider.instanceId,
         instance: withProviderEnabled(instance, true),
       });
+      if (toastIfFailed(`Could not turn on ${row.name}`, saved)) return;
       await refreshRow(row);
     } else if ((action.kind === "dontUse" || action.kind === "useAgain") && row.codexTool) {
       const result = await choose({
@@ -232,6 +235,7 @@ export function TeamSetupRows({
         input: { codexTool: row.codexTool, use: action.kind === "useAgain" },
       });
       if (result._tag === "Success") setFacts(result.value);
+      else toastIfFailed(`Could not change ${row.name}`, result);
     } else if (action.kind === "useWsl") {
       await window.desktopBridge?.setWslBackendEnabled(true);
       toastManager.add({
@@ -339,7 +343,7 @@ export function TeamSetupRows({
                 >
                   <RowBadge row={row} />
                   <div className="min-w-0 flex-1 basis-40">
-                    <div className="text-sm font-semibold">{row.name}</div>
+                    <div className="text-sm font-semibold wrap-anywhere">{row.name}</div>
                     <div className="mt-0.5 text-sm text-muted-foreground">{row.message}</div>
                     {row.note ? (
                       <div className="mt-1 text-xs text-muted-foreground/80">{row.note}</div>
@@ -365,7 +369,7 @@ export function TeamSetupRows({
                         <Button
                           key={`${action.kind}:${action.label}`}
                           size="sm"
-                          variant={index === 0 && row.state !== "ready" ? "default" : "outline"}
+                          variant={index === 0 && row.id === nextRowId ? "default" : "outline"}
                           disabled={busyRow === row.id || disabledFor(action)}
                           onClick={() => void act(row, action)}
                         >

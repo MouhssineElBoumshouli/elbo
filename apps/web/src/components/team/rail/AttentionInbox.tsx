@@ -46,6 +46,8 @@ export function AttentionInbox({
 
   if (items.length === 0) return null;
 
+  // A filter in use keeps its box, or a list that got shorter could not be cleared.
+  const showsFilter = items.length > searchThreshold || query !== "";
   const needle = query.trim().toLocaleLowerCase();
   const requests = needle
     ? items.filter(({ thread, reason }) =>
@@ -97,7 +99,7 @@ export function AttentionInbox({
         />
       </button>
 
-      {expanded && items.length > searchThreshold ? (
+      {expanded && showsFilter ? (
         <input
           type="search"
           aria-label={gt`Filter inbox`}

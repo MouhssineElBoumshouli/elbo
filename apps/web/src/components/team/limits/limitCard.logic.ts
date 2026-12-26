@@ -36,6 +36,7 @@ const ready = (provider: ServerProvider, now: number) =>
   isProviderAvailable(provider) &&
   provider.auth.status === "authenticated" &&
   provider.status !== "error" &&
+  !teamPlanLacksCoding(provider) &&
   exhaustedUsageWindow(provider, now) === undefined;
 
 function selectionFor(

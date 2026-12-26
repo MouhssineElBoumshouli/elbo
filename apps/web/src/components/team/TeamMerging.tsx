@@ -190,7 +190,7 @@ function useMergeFixAction(environmentId: EnvironmentId, onUpdateConflict?: () =
           outcome.update === "conflict"
             ? {
                 type: "warning",
-                title: "Not updated: Git stopped on a conflict",
+                title: "Not updated: both of you changed the same place",
                 description: outcome.detail ?? "Use Fix it to merge instead.",
               }
             : outcome.update === "checked"
@@ -208,15 +208,15 @@ function useMergeFixAction(environmentId: EnvironmentId, onUpdateConflict?: () =
         outcome.push === "failed"
           ? {
               type: "warning",
-              title: "Merge committed, but the push failed",
+              title: "Combined on this computer, but not sent to GitHub",
               description: outcome.detail ?? "Push it from the chat.",
             }
           : {
               type: "success",
               title:
                 outcome.push === "pushed"
-                  ? "Merge committed and pushed"
-                  : "Merge committed (the branch is not pushed)",
+                  ? "Combined and sent to GitHub"
+                  : "Combined on this computer",
             },
       );
     });
