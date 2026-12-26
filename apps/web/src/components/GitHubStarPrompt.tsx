@@ -41,7 +41,6 @@ import { serverEnvironment } from "../state/server";
 import { environmentSession, sessionHasScope } from "../state/session";
 import { sourceControlEnvironment } from "../state/sourceControl";
 import { toastManager } from "./ui/toast";
-import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer
 
 const SENT_KEY = GITHUB_STAR_PROMPT_SENT_KEY;
 const DISMISSED_KEY = GITHUB_STAR_PROMPT_DISMISSED_KEY;

@@ -133,3 +133,5 @@ The first sync to a release tag instead of main. 34 conflicted files, about 90 s
 - **Hidden:** the year in review page (`TEAM_IDENTITY.yearInReview`), because it is drawn around T3's logo on screen and on its share picture.
 - **`Orchestrator.control-reads.test.ts` is a good alarm:** it fails when one of our hooks reads finished runs. Ask for the run statuses you need.
 - **Live test on copied data:** copy `~/.t3-dev`, start the built server on the copy. The browser must pair again, because the cookie name depends on the folder. Every chat's first message then starts a new Claude session here, only because this server runs in WSL with Windows' Claude: the resume check looks for the conversation in WSL's home.
+- **Before landing, run upstream's own check on the whole tree:** `npx effect-tsgo vp check` without paths. Three leftover imports got past a check of single files. Then compare every line Elbo had added with the merged tree, so a dropped edit is not mistaken for a leftover.
+- **Team CI on a sync:** `gh workflow run team-ci.yml -R MouhssineElBoumshouli/elbo -f base=<commit before the sync>` checks the whole sync again after a fix.

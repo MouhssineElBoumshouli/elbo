@@ -5,7 +5,6 @@ import {
   gitCommandErrorDetail,
   thrownErrorMessage,
 } from "@t3tools/client-runtime/errors";
-import { useTeamWords } from "../team/simple/teamWords"; // team-layer
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
@@ -172,7 +171,6 @@ interface ThreadLifecycleInput {
  * banners, opening related threads, and standalone slash commands.
  */
 export function useThreadLifecycle(input: ThreadLifecycleInput) {
-  const words = useTeamWords(); // team-layer
   const {
     environmentId,
     routeThreadKey,

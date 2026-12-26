@@ -6,6 +6,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      base:
+        description: Check everything changed since this commit (for a sync too big for the push run)
+        default: ""
 
 concurrency:
   group: team-ci-${{ github.ref }}
@@ -19,7 +23,7 @@ jobs:
     name: Check
     if: github.repository == 'MouhssineElBoumshouli/elbo'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -73,9 +77,9 @@ jobs:
       # Format, lint, knip, typecheck of changed packages and dependents, tests beside the changes.
       - name: Checks for the pushed changes
         env:
-          BEFORE: ${{ github.event.before }}
-          # An upstream sync changes about 2,000 test files; the default 900 s per step cut them off.
-          CHECK_CHANGED_TIMEOUT: "2700"
+          BEFORE: ${{ inputs.base || github.event.before }}
+          # An upstream sync changes about 2,300 test files; the default 900 s per step cut them off, and so did 2700.
+          CHECK_CHANGED_TIMEOUT: "5400"
         run: |
           base="$BEFORE"
           if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
