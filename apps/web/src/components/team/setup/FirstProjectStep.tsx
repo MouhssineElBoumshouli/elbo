@@ -73,6 +73,11 @@ export function FirstProjectStep(props: {
         <Button size="sm" variant="outline" render={<Link to="/join" />}>
           Join a team
         </Button>
+        {props.title === null ? null : (
+          <Button size="sm" variant="ghost-muted" onClick={() => setAnother(false)}>
+            <span className="max-w-48 truncate">Keep {props.title}</span>
+          </Button>
+        )}
       </div>
     </div>
   );

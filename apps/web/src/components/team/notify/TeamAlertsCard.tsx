@@ -4,10 +4,11 @@ import { useParams } from "@tanstack/react-router";
 import { BellIcon } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
-import { useClientSettings } from "~/hooks/useSettings";
+import { getClientSettings, updateClientSettings, useClientSettings } from "~/hooks/useSettings";
 import { hasDesktopNotifications } from "~/threadNotifications";
 
 import { Button } from "../../ui/button";
+import { withoutAlerts } from "./teamNotify.logic";
 import { allowAlerts } from "./teamNotifyAsk";
 
 const ASKED_KEY = "elbo:notify-asked:v1";
@@ -58,7 +59,16 @@ export function TeamAlertsCard() {
         >
           Allow alerts
         </Button>
-        <Button size="xs" variant="ghost-muted" onClick={answer}>
+        <Button
+          size="xs"
+          variant="ghost-muted"
+          onClick={() => {
+            answer();
+            void updateClientSettings({
+              notificationMode: withoutAlerts(getClientSettings().notificationMode),
+            });
+          }}
+        >
           Not now
         </Button>
       </div>

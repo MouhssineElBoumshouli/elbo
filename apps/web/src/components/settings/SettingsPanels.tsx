@@ -904,7 +904,7 @@ export function GeneralSettingsPanel() {
         <NotificationSettings />
         <TeamFinishedChatsRow /> {/* team-layer */}
         {/* team-layer: "Also when a chat finishes" above already decides this in simple mode. */}
-        {teamSimple && !settings.notificationsOnlyWhenNeeded ? null : (
+        {teamSimple ? null : (
           <SettingsRow
             {...setting("notifications-only-when-needed")}
             description={<T>Approvals, questions and failures. Finished turns stay quiet.</T>}

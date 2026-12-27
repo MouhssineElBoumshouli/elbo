@@ -4,6 +4,7 @@ import {
   branchChangesStatusRevision,
   revisionedQuery,
 } from "@t3tools/client-runtime/state/revisionedQuery";
+import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { ListIcon, SlidersHorizontalIcon } from "lucide-react";
 
@@ -84,7 +85,7 @@ export function TeamChangedFiles(props: {
   const { threadRef, cwd } = props;
   const { environmentId } = threadRef;
   const { resolvedTheme } = useTheme();
-  const openPage = useOpenPage(threadRef, cwd);
+  const browser = useOpenPage(threadRef, cwd);
   const status = useEnvironmentQuery(
     vcsEnvironment.status({ environmentId, input: { cwd, omitWorkingTreeFiles: false } }),
   );
@@ -123,8 +124,7 @@ export function TeamChangedFiles(props: {
       <ul className="flex list-none flex-col">
         {files.slice(0, SHOWN).map((file) => {
           const { openPath } = file;
-          const opensPage =
-            openPath !== null && openPage !== null && isBrowserPreviewFile(openPath);
+          const opensPage = openPath !== null && browser !== null && isBrowserPreviewFile(openPath);
           return (
             <FileRow
               key={file.path}
@@ -136,8 +136,10 @@ export function TeamChangedFiles(props: {
                   ? null
                   : () =>
                       opensPage
-                        ? void openPage(openPath)
-                        : useRightPanelStore.getState().openFile(threadRef, openPath)
+                        ? void browser?.openPage(openPath)
+                        : useRightPanelStore
+                            .getState()
+                            .openFile(threadRef, projectPanelPath(openPath))
               }
             />
           );

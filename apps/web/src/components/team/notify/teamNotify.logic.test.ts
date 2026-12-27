@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { alertPrior, teamNotifyAdoption, teamShowsNotification } from "./teamNotify.logic";
+import {
+  alertPrior,
+  teamNotifyAdoption,
+  teamShowsNotification,
+  withoutAlerts,
+} from "./teamNotify.logic";
 
 describe("teamNotify", () => {
   it("always shows a chat that needs you, and a finished one only when asked", () => {
@@ -14,6 +19,11 @@ describe("teamNotify", () => {
     expect(alertPrior(prior, { waits: true, feedJustArrived: true })).toBeUndefined();
     expect(alertPrior(prior, { waits: true, feedJustArrived: false })).toBe(prior);
     expect(alertPrior(prior, { waits: false, feedJustArrived: true })).toBe(prior);
+  });
+
+  it("turns alerts off after Not now, and keeps a sound the person chose", () => {
+    expect(withoutAlerts("notifications")).toBe("off");
+    expect(withoutAlerts("notifications-and-sound")).toBe("sound");
   });
 
   it("turns alerts on once; whoever had them on keeps finished chats too", () => {

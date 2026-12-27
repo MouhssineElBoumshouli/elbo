@@ -8,9 +8,12 @@ import { AuthPreviewOperateScope } from "@t3tools/contracts/auth";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { resolveWorkspaceFilePath } from "@t3tools/shared/path";
 
+import { useRef, useState } from "react";
+
 import { openFileInPreview } from "~/browser/openFileInPreview";
 import { usePreviewAvailable } from "~/browser/previewRuntime";
 import { readThreadPreviewState } from "~/previewStateStore";
+import { rightPanelHostRef } from "~/rightPanelStore";
 import { assetEnvironment } from "~/state/assets";
 import { useEnvironmentHttpBaseUrl } from "~/state/environments";
 import { previewEnvironment } from "~/state/preview";
@@ -24,7 +27,7 @@ import { toastManager } from "../../ui/toast";
 /** The tab each page was last opened in, so opening it again replaces that tab. */
 const tabByPage = new Map<string, string>();
 
-/** Null where this device has no browser to show a page in. */
+/** Null where this device has no browser to show a page in. `opening` is the page on its way. */
 export function useOpenPage(threadRef: ScopedThreadRef, cwd: string) {
   const available = usePreviewAvailable(threadRef.environmentId);
   const allowed = useEnvironmentScope(threadRef.environmentId, AuthPreviewOperateScope);
@@ -35,8 +38,10 @@ export function useOpenPage(threadRef: ScopedThreadRef, cwd: string) {
   });
   const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
   const closePreview = useAtomCommand(previewEnvironment.close, { reportFailure: false });
+  const busy = useRef(false);
+  const [opening, setOpening] = useState<string | null>(null);
   if (!available || !allowed || !httpBaseUrl) return null;
-  return async (path: string) => {
+  const open = async (path: string) => {
     const result = await openFileInPreview({
       threadRef,
       filePath: resolveWorkspaceFilePath(path, cwd),
@@ -46,13 +51,15 @@ export function useOpenPage(threadRef: ScopedThreadRef, cwd: string) {
       openPreview,
     });
     if (result._tag === "Success") {
-      const page = `${scopedThreadKey(threadRef)}:${path}`;
-      const { activeTabId, sessions } = readThreadPreviewState(threadRef);
+      // A side chat's page opens in the panel of the chat beside it.
+      const host = rightPanelHostRef(threadRef);
+      const page = `${scopedThreadKey(host)}:${resolveWorkspaceFilePath(path, cwd)}`;
+      const { activeTabId, sessions } = readThreadPreviewState(host);
       const earlier = tabByPage.get(page);
       if (activeTabId !== null) tabByPage.set(page, activeTabId);
       const snapshot = earlier === undefined ? undefined : sessions[earlier];
       if (earlier !== undefined && earlier !== activeTabId && snapshot !== undefined) {
-        await closePreviewSession({ closePreview, snapshot, tabId: earlier, threadRef });
+        await closePreviewSession({ closePreview, snapshot, tabId: earlier, threadRef: host });
       }
       return;
     }
@@ -64,4 +71,13 @@ export function useOpenPage(threadRef: ScopedThreadRef, cwd: string) {
       description: error instanceof Error ? error.message : "Try again.",
     });
   };
+  const openPage = async (path: string) => {
+    if (busy.current) return;
+    busy.current = true;
+    setOpening(path);
+    await open(path);
+    busy.current = false;
+    setOpening(null);
+  };
+  return { openPage, opening };
 }

@@ -458,7 +458,7 @@ function CommandPaletteDialog(props: {
       finalFocus={() => {
         // team-layer: the page this menu just opened has a box waiting for typing.
         const waiting = document.querySelector<HTMLElement>("[data-team-takes-focus]");
-        if (waiting) return waiting;
+        if (waiting && getCommandPaletteReturnFocus() === false) return waiting;
         if (restoreWorkspaceFocusFromPalette()) return false;
         const returnFocus = getCommandPaletteReturnFocus();
         if (returnFocus === false) return false;

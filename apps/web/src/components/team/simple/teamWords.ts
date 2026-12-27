@@ -123,6 +123,8 @@ export const teamWordsNow = (): TeamWords => (readTeamSimpleModeNow() ? ELBO : a
 
 export const CHANGES = "Changes";
 export const CHANGES_TOOLTIP = "Show or hide what changed";
+export const DETAILS = "Details";
+export const DETAILS_TOOLTIP = "Show or hide details about this chat";
 export const STOPPED = "Stopped";
 
 /** Why a chat stopped, without the one reason that only says how early it was. */

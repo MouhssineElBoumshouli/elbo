@@ -191,11 +191,12 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
     setIsRefreshing(false);
   };
   const slowCheck = teamSimple && isSlowCheck(status);
-  const recheckedRef = useRef(false);
+  const recheckedRef = useRef<string | null>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- team-layer: a check that ran out of time is tried once more by itself, so the notice clears when the AI is fine
   useEffect(() => {
-    if (!slowCheck || !canRefresh || recheckedRef.current) return;
-    recheckedRef.current = true;
+    const checked = `${environmentId}:${status?.instanceId}`;
+    if (!slowCheck || !canRefresh || recheckedRef.current === checked) return;
+    recheckedRef.current = checked;
     void refresh();
   });
 

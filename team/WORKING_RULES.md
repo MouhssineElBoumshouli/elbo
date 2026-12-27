@@ -52,6 +52,7 @@ Taken from how Linear works (Quality Wednesdays, zero bugs) and from Emil Kowals
 
 - **Look, then code.** Open the real screens before each Beta: wide and 900 px, light and dark, sidebar open and closed. Write down what looks off. Fix it now, or decide not to; no pile for later.
 - **Break it.** Give each screen the worst real content: a very long name, an email, zero items, thirty items.
+- **Test in the owner's conditions.** Installed Windows app, dark, Pixel Sharks on, Windows animations off, a taskbar that hides itself, chats without a project inside a repository, background work still running.
 - **Every click answers.** A button shows that it is busy, cannot be pressed twice, and says so when it fails (`components/team/failureToast.ts`). Typed text stays until it is saved.
 - **Old news is not news.** Whatever was already true when Elbo started does not pop up.
 - **One solid button per list.** The rest are outlined.

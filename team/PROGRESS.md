@@ -1,3 +1,16 @@
+## 2026-12-27: What the installed Windows app showed
+
+The owner installed Beta 19 and reported three faults in minutes. All three needed conditions we had never tested. Neon High reviewed the same commits separately, found the same cause for the first two, and listed ten more; each was checked against the code.
+
+- **"Open page" failed** ("Workspace asset was not found") and touched the "Waiting" line. Git names files from the repository's top folder; a chat can live in a folder below it, as chats without a project do on the owner's PC. Paths now go through `openPathInChat`. The row shows the file's name with its folder in small, stays until a later answer changes files, and cannot be pressed twice.
+- **The sharks stood still.** The 2026-12-26 round made them follow Windows' "animation effects", which the owner has off. The picture is opt-in and its own switch promises it moves anyway, so only that switch stops it now.
+- **Two rows at the bottom showed the app behind.** With a taskbar that hides itself, Chromium leaves two pixels free for it and nothing paints them (1078 of 1080 rows). `apps/desktop/src/team/taskbarGap.ts` covers them with a thin window in the page's color. Making the window taller would also cover them, but Windows may then treat Elbo as full screen and keep the taskbar hidden.
+- **Changes card:** a chat without a project showed only "Technical details". It lists its files now; where nothing tracks files the button says "Details". Files of other folders in the same repository are left out.
+- **Also:** "Not now" on the alerts card really turns alerts off; "Also when a chat finishes" works again when "Only when a thread needs you" was on; the slow-start notice checks again for each AI; "Use another" on Welcome has a way back; closing the menu with Escape returns to where you were.
+- **Tried:** the strip in a real Electron 44 window on the owner's PC (maximized, restored, minimized, full screen, theme change, taskbar still on top); pages, card and sharks in a browser with animations off, in a chat without a project inside a repository, with background work running. **Not tried:** all of it in the packaged app, other screen scales than 100% (only the arithmetic is tested), the Welcome and slow-start changes.
+- **Left out:** a new project stays hidden while a computer filter is on (the filter must be able to end in "nothing here"). T3's own "Open in diff" is missing on file links in chats below a repository's top folder.
+- **Nearly shipped:** the first fix read a field the chat screen does not have and crashed the whole chat. Only trying it showed that, because `ChatView.tsx` is not type-checked locally.
+
 ## 2026-12-27: Used like a first-time student, second round
 
 - **How.** The app was used in a real browser as "Sara", a student who does not code and is in a hurry: first start, new project, plan, build, approve, open the page, Share, Undo, tasks, settings, dark mode, keyboard, 900 px, very long names. Review skills used: `ux-audit`, `cognitive-walkthrough`, `break-ui`, `interrupt-ui`, `emil-design-eng`, `design-critique`, `accessibility-review`.

@@ -1,5 +1,5 @@
 // team-layer: the notification rules, pure (teamNotify.ts applies them).
-import type { ClientSettings } from "@t3tools/contracts/settings";
+import type { ClientSettings, NotificationMode } from "@t3tools/contracts/settings";
 
 /** Upstream notifies both kinds through one mode; Elbo shows a finished chat only when asked. */
 export const teamShowsNotification = (kind: "input" | "completion", finishedOn: boolean) =>
@@ -13,6 +13,10 @@ export const alertPrior = <State>(
   prior: State | undefined,
   card: { readonly waits: boolean; readonly feedJustArrived: boolean },
 ): State | undefined => (card.waits && card.feedJustArrived ? undefined : prior);
+
+/** "Not now" to alerts: a sound the person chose stays. */
+export const withoutAlerts = (mode: NotificationMode): NotificationMode =>
+  mode === "notifications-and-sound" || mode === "sound" ? "sound" : "off";
 
 /** Once per device: notifications on. Whoever already had them on keeps finished chats too. */
 export function teamNotifyAdoption(

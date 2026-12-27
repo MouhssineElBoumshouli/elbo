@@ -4074,7 +4074,7 @@ export default function ChatView(props: ChatViewProps) {
   // team-layer: the pages the last answer made, with a button that shows them.
   const pagesMade =
     phase === "ready" && !isSendBusy && gitCwd !== null && isServerThread
-      ? madePages(turnDiffSummaries, activeLatestRun?.runId ?? null)
+      ? madePages(turnDiffSummaries)
       : [];
   const timelineFooter =
     pagesMade.length === 0 && // team-layer
@@ -4238,6 +4238,7 @@ export default function ChatView(props: ChatViewProps) {
     />
   ) : null;
   const panelToggleControlProps = {
+    listsChanges: isGitRepo, // team-layer
     terminalAvailable: activeProject !== null,
     terminalOpen: terminalUiState.terminalOpen,
     terminalShortcutLabel: shortcutLabelForCommand(keybindings, "terminal.toggle"),

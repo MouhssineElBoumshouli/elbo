@@ -1,4 +1,10 @@
-import { CHANGES, CHANGES_TOOLTIP, useTeamWords } from "../team/simple/teamWords"; // team-layer
+import {
+  CHANGES,
+  CHANGES_TOOLTIP,
+  DETAILS,
+  DETAILS_TOOLTIP,
+  useTeamWords,
+} from "../team/simple/teamWords"; // team-layer
 import {
   PanelBottomIcon,
   PanelRightIcon,
@@ -28,6 +34,8 @@ export interface PanelLayoutControlsProps {
   showThreadPanelControl?: boolean;
   showTerminalControl?: boolean;
   showRightPanelControl?: boolean;
+  /** team-layer: without git the panel has no changed files to list. */
+  listsChanges?: boolean;
   terminalAvailable: boolean;
   terminalOpen: boolean;
   terminalShortcutLabel: string | null;
@@ -48,6 +56,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   showThreadPanelControl = true,
   showTerminalControl = true,
   showRightPanelControl = true,
+  listsChanges = true, // team-layer
   terminalAvailable,
   terminalOpen,
   terminalShortcutLabel,
@@ -65,6 +74,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
 }: PanelLayoutControlsProps) {
   const gt = useGT();
   const teamSimpleMode = useTeamSimpleMode(); // team-layer
+  const panelWord = listsChanges ? CHANGES : DETAILS; // team-layer
   const ownerDocument = useOwnerWindow().document;
   const closeFromPanelByPointer = useRef(false);
   const threadPanelToggle = (
@@ -72,12 +82,12 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       className="relative shrink-0 [-webkit-app-region:no-drag]"
       pressed={threadPanelOpen}
       onPressedChange={threadPanelPresentation === "popover" ? undefined : onToggleThreadPanel}
-      aria-label={teamSimpleMode ? CHANGES : gt`Toggle thread details panel`} // team-layer
+      aria-label={teamSimpleMode ? panelWord : gt`Toggle thread details panel`} // team-layer
       variant="ghost"
       size="sm"
     >
       <SquareMenuIcon className="size-4" />
-      {teamSimpleMode ? <span className="pe-0.5 text-xs">{CHANGES}</span> : null /* team-layer */}
+      {teamSimpleMode ? <span className="pe-0.5 text-xs">{panelWord}</span> : null /* team-layer */}
     </Toggle>
   );
   const threadPanelControl = (
@@ -85,7 +95,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       render={<span className="flex shrink-0" data-thread-panel-toggle />}
       label={
         teamSimpleMode // team-layer
-          ? `${CHANGES_TOOLTIP}${threadPanelShortcutLabel ? ` (${threadPanelShortcutLabel})` : ""}`
+          ? `${listsChanges ? CHANGES_TOOLTIP : DETAILS_TOOLTIP}${threadPanelShortcutLabel ? ` (${threadPanelShortcutLabel})` : ""}`
           : threadPanelShortcutLabel
             ? gt`Toggle thread details (${{ shortcut: threadPanelShortcutLabel }})`
             : gt`Toggle thread details`

@@ -1,9 +1,8 @@
 import type { VcsStatusResult } from "@t3tools/contracts/git";
-import { RunId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { changedFiles } from "./changedFiles.logic";
-import { madePages } from "./madePages.logic";
+import { madePages, pagesInChat } from "./madePages.logic";
 
 const status = (files: ReadonlyArray<string>, rootPath = "/work/quiz") =>
   ({
@@ -23,32 +22,54 @@ describe("changedFiles", () => {
     ]);
   });
 
-  it("offers nothing to open for a deleted file or one outside this chat's folder", () => {
+  it("names files from this chat's folder and leaves out the rest of the repository", () => {
     const files = changedFiles({
       compared: [
-        { path: "gone.md", previousPath: null, changeType: "deleted", additions: 0, deletions: 3 },
+        {
+          path: "quiz/pages/gone.md",
+          previousPath: null,
+          changeType: "deleted",
+          additions: 0,
+          deletions: 3,
+        },
         { path: "other/a.md", previousPath: null, changeType: "new", additions: 1, deletions: 0 },
+        { path: "quiz/b.md", previousPath: null, changeType: "new", additions: 1, deletions: 0 },
       ],
       status: status([], "/work"),
       cwd: "/work/quiz",
     });
-    expect(files.map(({ what, openPath }) => [what, openPath])).toEqual([
-      ["deleted", null],
-      ["new", null],
-    ]);
+    expect(files.map(({ what, name, folder, openPath }) => [what, name, folder, openPath])).toEqual(
+      [
+        ["new", "b.md", "", "b.md"],
+        ["deleted", "gone.md", "pages", null],
+      ],
+    );
   });
 });
 
 describe("madePages", () => {
   const file = (path: string, kind = "added") => ({ path, kind, additions: 1, deletions: 0 });
-  const run = RunId.make("run-2");
+  const answer = (...files: ReturnType<typeof file>[]) => ({ files });
 
-  it("lists only the pages of the newest answer that still exist", () => {
-    const summaries = [
-      { runId: RunId.make("run-1"), files: [file("old.html")] },
-      { runId: run, files: [file("quiz.html"), file("style.css"), file("gone.html", "deleted")] },
-    ];
-    expect(madePages(summaries, run)).toEqual(["quiz.html"]);
-    expect(madePages(summaries, RunId.make("run-3"))).toEqual([]);
+  it("lists only the pages of the last answer that changed files", () => {
+    const old = answer(file("old.html"));
+    const newest = answer(file("quiz.html"), file("a.css"), file("gone.html", "deleted"));
+    expect(madePages([old, newest])).toEqual(["quiz.html"]);
+    expect(madePages([old, answer(file("a.css"))])).toEqual([]);
+  });
+
+  it("keeps the page through answers that change nothing", () => {
+    const page = answer(file("quiz.html"));
+    expect(madePages([page, answer()])).toEqual(["quiz.html"]);
+  });
+
+  it("opens a page from the chat's own folder when the repository starts above it", () => {
+    expect(
+      pagesInChat(
+        ["chats/my-chat/site/draft.html", "chats/other-chat/theirs.html"],
+        "C:/Users/sara/work",
+        "C:\\Users\\sara\\work\\chats\\my-chat",
+      ),
+    ).toEqual([{ name: "draft.html", folder: "site", openPath: "site/draft.html" }]);
   });
 });

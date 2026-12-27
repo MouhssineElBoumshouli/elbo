@@ -114,7 +114,10 @@ const scratchWorkspaceRootAtomFamily = Atom.family((environmentId: EnvironmentId
 export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   // team-layer: simple mode shows the changed files; the project's technical rows wait behind a button.
   const simple = useTeamSimpleMode();
-  const [technical, setTechnical] = useState(false);
+  const [technicalOpen, setTechnical] = useState(false);
+  // Without git there are no changed files to list, so the technical rows are all there is.
+  const listsChanges = simple && props.isGitRepo;
+  const technical = technicalOpen || !listsChanges;
   const chosen = useClientSettings(resolveThreadDetailsVisibility);
   const visible =
     simple && !technical
@@ -166,6 +169,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
     (props.forceNewWorktree || (props.envMode === "worktree" && props.worktreePath === null));
   const changesWanted = visible.changes && !awaitsNewWorktree;
   const showChanges = changesWanted && !simple; // team-layer
+  const showTeamChanges = listsChanges && folderIsRepo && changesWanted; // team-layer
   const branchToolbarProps = {
     showGitControls: folderIsRepo,
     environmentId: props.environmentId,
@@ -382,7 +386,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         return (
           <>
             {/* team-layer */}
-            {simple && offersGit && folderIsRepo && changesWanted && props.gitCwd ? (
+            {showTeamChanges && props.gitCwd ? (
               <div className="p-1.5">
                 <TeamChangedFiles
                   threadRef={activeThreadRef}
@@ -392,11 +396,15 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 />
               </div>
             ) : null}
-            <div className={cn("group/details-items", simple && "border-t border-border/65")}>
+            <div
+              className={cn("group/details-items", showTeamChanges && "border-t border-border/65")}
+            >
               <ThreadDetailsBlocks order={order} blocks={blocks} />
 
               {/* team-layer */}
-              {simple ? <TeamTechnicalToggle open={technical} onChange={setTechnical} /> : null}
+              {listsChanges ? (
+                <TeamTechnicalToggle open={technical} onChange={setTechnical} />
+              ) : null}
 
               {/* Shown only when no section above has content, so an emptied card can be refilled.
                   `:not(:empty)` instead of `>*` makes WebKit restyle the page for each added icon. */}
