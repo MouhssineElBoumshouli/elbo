@@ -17,8 +17,7 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 
 ## State
 
-- Newest Beta: `v1.0.1-nightly.20261226.18`, from `817b7828ff3`: T3 Code v0.1.16 to v0.1.18, plus **Fresh start** (see below). The owner had not updated yet; the installed Windows app is untested with it.
-- `main` is ahead of that Beta: two rounds of design and bug fixes (the 2026-12-26 and 2026-12-27 entries of `PROGRESS.md`). **Ask the owner before releasing.**
+- Newest Beta: `v1.0.1-nightly.20261227.19`, from `7e134874c7e`: T3 Code v0.1.16 to v0.1.18, **Fresh start** (see below), and two rounds of design and bug fixes (the 2026-12-26 and 2026-12-27 entries of `PROGRESS.md`). The owner had not updated yet; the installed Windows app is untested by hand with it.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order
