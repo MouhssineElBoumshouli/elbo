@@ -28,7 +28,10 @@ vi.mock("electron", async (importOriginal) => ({
         bounds: { x: 0, y: 0, width: 1920, height: 1080 },
       },
     ]),
-    getDisplayMatching: vi.fn(() => ({ workAreaSize: { width: 1024, height: 1040 } })),
+    getDisplayMatching: vi.fn(() => ({
+      workAreaSize: { width: 1024, height: 1040 },
+      workArea: { x: 0, y: 0, width: 1920, height: 1040 }, // team-layer
+    })),
   },
 }));
 
@@ -126,6 +129,7 @@ function makeFakeBrowserWindow() {
     focus: vi.fn(),
     getBackgroundColor: vi.fn(() => "#000000"),
     getBounds: vi.fn(() => ({ x: 0, y: 0, width: 1100, height: 780 })),
+    getContentBounds: vi.fn(() => ({ x: 0, y: 0, width: 1100, height: 780 })), // team-layer
     getNormalBounds: vi.fn(() => ({ x: 0, y: 0, width: 1100, height: 780 })),
     hide: vi.fn(),
     isDestroyed: vi.fn(() => false),

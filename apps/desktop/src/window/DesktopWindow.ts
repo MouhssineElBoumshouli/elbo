@@ -29,6 +29,7 @@ import * as ElectronPowerMonitor from "../electron/ElectronPowerMonitor.ts";
 import { getDesktopOrigin, getDesktopUrl } from "../electron/ElectronProtocol.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronTheme from "../electron/ElectronTheme.ts";
+import { coverTaskbarGap } from "../team/taskbarGap.ts"; // team-layer
 import { teamWindowHasGlass } from "../team/windowGlass.ts"; // team-layer
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import {
@@ -1015,6 +1016,7 @@ export const make = Effect.gen(function* () {
         popout.on("maximize", readPopoutState);
         popout.on("unmaximize", readPopoutState);
         returnToDisplayAfterRestore(popout, readPopoutState);
+        coverTaskbarGap(popout, window.webContents); // team-layer
       }
       popout.webContents.setWindowOpenHandler(openWebLink);
       // A focused pop-out must not let the quit shortcut skip its confirmation.
@@ -1118,6 +1120,7 @@ export const make = Effect.gen(function* () {
     window.on("move", scheduleBoundsPersist);
     window.on("maximize", scheduleBoundsPersist);
     window.on("unmaximize", scheduleBoundsPersist);
+    if (environment.platform === "win32") coverTaskbarGap(window, window.webContents); // team-layer
     const shouldHideOnClose = Effect.gen(function* () {
       if (yield* Ref.get(desktopState.quitting)) return false;
       return yield* Ref.get(desktopState.closeToTray);
