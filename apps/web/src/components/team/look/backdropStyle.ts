@@ -50,9 +50,9 @@ function readElboFrosted(): boolean {
 
 function readElboBackdropAnimate(): boolean {
   try {
-    const chosen = window.localStorage.getItem(ANIMATE_KEY);
-    if (chosen !== null) return chosen !== "off";
-    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The person picked a moving picture, so Windows' animations being off does not stop it; the
+    // switch under it does.
+    return window.localStorage.getItem(ANIMATE_KEY) !== "off";
   } catch {
     return true;
   }
