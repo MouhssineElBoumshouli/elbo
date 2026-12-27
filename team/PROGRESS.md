@@ -10,6 +10,7 @@
 - **A slow AI start** is a calm notice that checks again by itself, not a red error.
 - **Approvals** ask a plain question and give the AI's own reason. **Alerts** are asked for on a card. The **inbox** lists only chats that need the person. The Changes card, project menus, settings and team page lost their developer words.
 - **Checks.** Server team and client-runtime state tests 1231 passed. Web 1391 passed, 12 timed out while the computer was overloaded; those ten files pass when run alone. `ChatView.tsx` and `CommandPalette.tsx` cannot be type-checked locally (it hangs), GitHub covers them.
+- **Caught by GitHub's check:** the rule that shows a new project before its first chat ignored the computer filter, which hid "Show all environments". Fixed. Run `Sidebar.browser.test.tsx` after touching the sidebar.
 - **Not tried:** the installed Windows app, two real people, other AIs than Claude, profiles and Fresh start in this round.
 - **Testing trap:** a Windows AI started from WSL dies with "code 1" and no message when the `wsl` window that started the server closes. Restart the server in one call and run the AI in the next. Turn Codex off in the test copies.
 

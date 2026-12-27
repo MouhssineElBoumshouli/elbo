@@ -1311,7 +1311,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     routeThreadRef === null
       ? null
       : scopedThreadKey(resolveListedAncestorThreadRef(routeThreadRef, threads));
-  const newestProjects = newestProjectKeys([...projectByKey.values()]); // team-layer
+  // team-layer: a computer filter must be able to end in "nothing here", which offers the way back.
+  const newestProjects = newestProjectKeys(
+    excludedEnvironmentIds.size === 0 ? [...projectByKey.values()] : [],
+  );
   // team-layer: profiles (School, Work); a search looks through all of them.
   const profiles = useSidebarProfiles({
     threads: listedThreads,
