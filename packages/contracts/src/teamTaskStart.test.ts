@@ -1,6 +1,12 @@
 import { assert, describe, it } from "@effect/vitest";
 
-import { isFirstVersionTask, taskDetail, taskNoteWith, taskStartMessage } from "./teamTaskStart.ts";
+import {
+  isFirstVersionTask,
+  taskDetail,
+  taskDetailLine,
+  taskNoteWith,
+  taskStartMessage,
+} from "./teamTaskStart.ts";
 
 const task = (title: string, note: string | null, paths: ReadonlyArray<string> = []) => ({
   title,
@@ -14,6 +20,16 @@ describe("a task's first chat message", () => {
     assert.strictEqual(taskDetail(task("Logo", "  By hand  ")), "By hand");
     assert.strictEqual(taskDetail(task("Logo", "From the plan")), null);
     assert.strictEqual(taskDetail(task("Logo", null)), null);
+  });
+
+  it("does not say First version twice when the title says it", () => {
+    const note = "From the plan · First version · Step 1 · 2 h";
+    assert.strictEqual(taskDetailLine(task("First version: a list", note)), "Step 1 · 2 h");
+    assert.strictEqual(taskDetailLine(task("A list", note)), "First version · Step 1 · 2 h");
+    assert.strictEqual(
+      taskDetailLine(task("First version", "From the plan · First version")),
+      null,
+    );
   });
 
   it("keeps a plan task's mark when a person changes its details", () => {

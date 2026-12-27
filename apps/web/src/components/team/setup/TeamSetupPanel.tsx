@@ -24,6 +24,7 @@ import { useEnvironmentScope } from "../../../state/session";
 import { teamSetup } from "../../../state/teamSetup";
 import { useAtomCommand } from "../../../state/use-atom-command";
 import { cn } from "../../../lib/utils";
+import { ProviderInstanceIcon } from "../../chat/ProviderInstanceIcon";
 import { AntigravityIcon, ClaudeAI, GitIcon, OpenAI } from "../../Icons";
 import { Button } from "../../ui/button";
 import { toastManager } from "../../ui/toast";
@@ -110,6 +111,14 @@ function RowMark({ row }: { readonly row: TeamSetupRow }) {
   if (row.driver === "codex") return <OpenAI className="size-4.5 text-foreground" />;
   if (row.driver === "claudeAgent") return <ClaudeAI className="size-4.5 text-[#d97757]" />;
   if (row.driver === "antigravity") return <AntigravityIcon className="size-4.5" />;
+  if (row.driver !== undefined)
+    return (
+      <ProviderInstanceIcon
+        driverKind={row.driver}
+        displayName={row.name}
+        iconClassName="size-4.5"
+      />
+    );
   if (row.group === "agentTool") return <PlugIcon className="size-4.5" />;
   if (row.id === "git") return <GitIcon className="size-4.5" />;
   if (row.id === "gh") return <GithubIcon className="size-4.5 text-foreground" />;
@@ -344,7 +353,10 @@ export function TeamSetupRows({
                   <RowBadge row={row} />
                   <div className="min-w-0 flex-1 basis-40">
                     <div className="text-sm font-semibold wrap-anywhere">{row.name}</div>
-                    <div className="mt-0.5 text-sm text-muted-foreground">{row.message}</div>
+                    {/* The "Ready" pill already says it for a working AI. */}
+                    {row.state === "ready" && row.driver !== undefined ? null : (
+                      <div className="mt-0.5 text-sm text-muted-foreground">{row.message}</div>
+                    )}
                     {row.note ? (
                       <div className="mt-1 text-xs text-muted-foreground/80">{row.note}</div>
                     ) : null}

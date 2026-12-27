@@ -1251,6 +1251,16 @@ export function hasServerAcknowledgedLocalDispatch(input: {
     return true;
   }
 
+  // team-layer: a new chat's record can land before its first run. Nothing works yet, so the wait
+  // stays on screen instead of vanishing until the run starts.
+  if (
+    latestRun === null &&
+    input.localDispatch.latestRunId === null &&
+    runtime?.status === "idle"
+  ) {
+    return false;
+  }
+
   return (
     latestRunChanged ||
     input.localDispatch.runtimeStatus !== (runtime?.status ?? null) ||

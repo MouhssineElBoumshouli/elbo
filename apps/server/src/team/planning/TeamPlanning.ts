@@ -399,11 +399,13 @@ const make = Effect.gen(function* () {
 
   const retry = Effect.fn("TeamPlanning.retry")(function* (input: TeamPlanRunInput) {
     const run = yield* runOf(input.runId);
-    const { interrupted } = yield* SubscriptionRef.get(run.state);
+    const { interrupted, status } = yield* SubscriptionRef.get(run.state);
     if (interrupted?.kind === "decision" && run.pending !== null) {
       return yield* answerOn(run, run.pending.number, run.pending.ask);
     }
-    if (interrupted?.kind !== "run") return yield* fail("Nothing here was interrupted.");
+    if (interrupted?.kind !== "run" && status !== "failed") {
+      return yield* fail("This plan does not need another try.");
+    }
     run.stopRequested = false;
     yield* setState(run, () => ({
       status: "running" as const,

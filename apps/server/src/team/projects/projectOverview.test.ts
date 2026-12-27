@@ -3,6 +3,7 @@ import type { TeamPlanBrief } from "@t3tools/contracts/teamPlanning";
 import { expect, it } from "vite-plus/test";
 
 import { parseDecision } from "../../mcp/toolkits/team/memory.ts";
+import { TEAM_RULEBOOK_TEMPLATE } from "../TeamProjectFiles.ts";
 import { INSTRUCTIONS_MAX_CHARS, projectOverview } from "./projectOverview.ts";
 
 const brief = {
@@ -133,4 +134,12 @@ it("lists decisions in force, newest first, and skips replaced ones", () => {
       date: "2026-12-01",
     },
   ]);
+});
+
+it("shows no instructions while the rulebook is still the empty form", () => {
+  const read = (rulebook: string) =>
+    projectOverview({ planText: null, rulebook, decisions: [], coordinatorThreadId: null })
+      .instructions;
+  expect(read(TEAM_RULEBOOK_TEMPLATE)).toBeNull();
+  expect(read(`${TEAM_RULEBOOK_TEMPLATE}\nNever edit the logo.`)).toContain("Never edit the logo.");
 });

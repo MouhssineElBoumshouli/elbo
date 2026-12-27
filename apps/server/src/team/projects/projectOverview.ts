@@ -10,6 +10,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import type { MemoryEntry } from "../../mcp/toolkits/team/memory.ts";
+import { TEAM_RULEBOOK_TEMPLATE } from "../TeamProjectFiles.ts";
 
 /** Enough for any rulebook kept under its word limit; a longer one is cut, not refused. */
 export const INSTRUCTIONS_MAX_CHARS = 8_000;
@@ -58,7 +59,9 @@ export function projectOverview(input: {
   const brief = Option.getOrNull(
     input.planText === null ? Option.none() : decodeBrief(input.planText),
   )?.brief;
-  const instructions = textOrNull(input.rulebook);
+  const written = textOrNull(input.rulebook);
+  // The untouched template is a form to fill in, not the team's instructions.
+  const instructions = written === TEAM_RULEBOOK_TEMPLATE.trim() ? null : written;
   return {
     goal: textOrNull(brief?.what),
     lead: textOrNull(brief?.lead),

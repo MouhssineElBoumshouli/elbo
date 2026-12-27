@@ -222,7 +222,7 @@ export function PolicyTooltip({ children }: { readonly children: string }) {
 }
 
 export function SettingsSection({
-  title,
+  title: givenTitle,
   hideTitle = false,
   icon,
   titleAction,
@@ -244,6 +244,9 @@ export function SettingsSection({
   children: ReactNode;
 }) {
   const targetRef = useSettingsSearchTarget<HTMLElement>(sectionProps.id);
+  const teamSimple = useTeamSimpleMode(); // team-layer: plain titles
+  const title =
+    typeof givenTitle === "string" ? teamSettingsTitle(givenTitle, teamSimple) : givenTitle;
 
   return (
     <section

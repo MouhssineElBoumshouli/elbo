@@ -10,9 +10,18 @@ export const decodeBrief = Schema.decodeUnknownEffect(Schema.fromJsonString(Plan
 
 export const totalHours = teamPlanHours;
 
+/** The questions keep a stand-in length when no date is given; the plan must not read it as one. */
+export const hasDeadline = (brief: Pick<PlanBrief, "deadline">) => brief.deadline.trim().length > 0;
+
 /** People often leave their hours empty; a plan for 0 hours would be nonsense. */
-const hoursText = (hours: number) =>
-  hours > 0 ? `${hours} hours in total` : "hours not said, assume about 5 a week";
+function hoursText(hours: number, brief: PlanBrief): string {
+  if (hasDeadline(brief)) {
+    return hours > 0 ? `${hours} hours in total` : "hours not said, assume about 5 a week";
+  }
+  return hours > 0
+    ? `about ${Math.max(1, Math.round((hours * 7) / brief.deadlineDays))} hours a week`
+    : "hours not said";
+}
 
 const NOT_SURE = "not sure, suggest something";
 const answer = (text: string) => (text.trim().length === 0 ? NOT_SURE : text.trim());
@@ -24,7 +33,7 @@ export function briefText(brief: PlanBrief): string {
   const people = brief.people
     .map(
       (person) =>
-        `- ${person.name}: ${person.skills.length > 0 ? person.skills.join(", ") : "no listed skills"}; ${hoursText(person.hours)}`,
+        `- ${person.name}: ${person.skills.length > 0 ? person.skills.join(", ") : "no listed skills"}; ${hoursText(person.hours, brief)}`,
     )
     .join("\n");
   return [
@@ -32,8 +41,10 @@ export function briefText(brief: PlanBrief): string {
     `For whom: ${answer(brief.users)}`,
     `Must do on day one:\n${list(brief.mustHaves)}`,
     `Nice to have, can wait:\n${list(brief.niceToHaves)}`,
-    `Deadline: ${answer(brief.deadline)} (${brief.deadlineDays} days)`,
-    `Team${totalHours(brief) > 0 ? ` (${totalHours(brief)} hours in total)` : ""}:\n${people}`,
+    hasDeadline(brief)
+      ? `Deadline: ${brief.deadline.trim()} (${brief.deadlineDays} days)`
+      : "Deadline: none given",
+    `Team${hasDeadline(brief) && totalHours(brief) > 0 ? ` (${totalHours(brief)} hours in total)` : ""}:\n${people}`,
     ...(brief.lead ? [`Project lead: ${brief.lead}, who starts the project and decides`] : []),
     `Budget: ${answer(brief.budget)}`,
     `Outside rules:\n${brief.outsideRules.length === 0 ? "none" : list(brief.outsideRules)}`,

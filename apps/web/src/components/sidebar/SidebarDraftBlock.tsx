@@ -39,6 +39,7 @@ import {
 } from "./SidebarThreadRow";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import type { SidebarRowLayout } from "./sidebarRowLayout";
+import { TeamPlain } from "../team/simple/TeamPlain"; // team-layer
 
 /** team-layer: Elbo lists chats as single lines, so a draft is only as tall as its own two lines. */
 const DRAFT_ROW_HEIGHT = "3.75rem";
@@ -232,6 +233,12 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
               dir={props.projectDisplayName ? textDirection(props.projectDisplayName) : undefined}
             >
               {props.projectDisplayName}
+            </span>
+            <span
+              aria-hidden
+              className="shrink-0 text-2xs text-muted-foreground group-hover/sidebar-row:hidden"
+            >
+              <TeamPlain words="Not sent">{null}</TeamPlain>
             </span>
             <span
               className={cn(

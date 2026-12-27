@@ -14,7 +14,7 @@ import { briefFromAnswers, type PlanAnswers, suggestedSize } from "./planAnswers
 import { failureText } from "./planFailure";
 import { type InterviewState, PlanInterview } from "./PlanInterview";
 import { PlanLater } from "./PlanLater";
-import { PlanQuestions } from "./PlanQuestions";
+import { PlanQuestions, PlanWhat } from "./PlanQuestions";
 import { PlanSizeCheck } from "./PlanSteps";
 import type { PlanDraft } from "./usePlanDraft";
 
@@ -26,7 +26,8 @@ export function PlanBefore(props: {
   readonly fresh: boolean;
   readonly members: ReadonlyArray<TeamMember> | null;
   readonly draft: PlanDraft;
-  readonly onSkip: () => void;
+  /** Straight to a chat, with what was written so far already in its message box. */
+  readonly onSkip: (written: string) => void;
   readonly onStarted: (runId: string) => Promise<void>;
 }) {
   const { environmentId, projectId, draft } = props;
@@ -42,6 +43,8 @@ export function PlanBefore(props: {
   // Only the newest question counts: an answer changed or skipped meanwhile drops the older reply.
   const asked = useRef(0);
 
+  const described = answers.what.trim() !== "";
+  const skip = () => props.onSkip(answers.what.trim());
   const brief = briefFromAnswers(answers, draft.lead);
   const suggested = suggestedSize(brief);
 
@@ -95,16 +98,20 @@ export function PlanBefore(props: {
 
   if (step === "start") {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <Button autoFocus onClick={() => setStep("describe")}>
-          Plan it first
-        </Button>
-        <Button variant="outline" onClick={props.onSkip}>
-          Start building
-        </Button>
-        <span className="text-sm text-muted-foreground">
-          A plan takes a few minutes. You can skip it any time.
-        </span>
+      <div className="flex max-w-2xl flex-col gap-4">
+        <PlanWhat autoFocus answers={answers} onChange={setAnswers} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button disabled={!described} onClick={() => setStep("describe")}>
+            Plan it first
+          </Button>
+          <Button variant="outline" onClick={skip}>
+            Start building
+          </Button>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          A plan takes a few minutes and suits group work or a big project. For something small,
+          start building.
+        </p>
       </div>
     );
   }
@@ -113,14 +120,21 @@ export function PlanBefore(props: {
       <>
         <PlanQuestions answers={answers} members={props.members} onChange={setAnswers} />
         <div className="flex flex-wrap items-center gap-3">
-          <Button disabled={answers.what.trim() === ""} onClick={() => void ask(answers)}>
+          <Button disabled={!described} onClick={() => void ask(answers)}>
             Next
+          </Button>
+          <Button variant="ghost" onClick={skip}>
+            Skip and start building
           </Button>
           <span className="text-sm text-muted-foreground">
             Next come a few questions, one at a time. "I don't know" is a fine answer.
           </span>
         </div>
-        <PlanLater environmentId={environmentId} projectId={projectId} />
+        {props.fresh ? null : (
+          <div className="max-w-3xl">
+            <PlanLater environmentId={environmentId} projectId={projectId} />
+          </div>
+        )}
       </>
     );
   }

@@ -1,7 +1,4 @@
-import {
-  threadRuntimeIsActive,
-  type EnvironmentThreadShell,
-} from "@t3tools/client-runtime/state/models";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { T, useGT } from "gt-react";
 import { ChevronRight, Inbox } from "lucide-react";
 import { useState } from "react";
@@ -10,11 +7,7 @@ import { useAttention } from "./useAttention";
 const batchSize = 25;
 const searchThreshold = 5;
 
-/**
- * Quiet, single-purpose sidebar attention strip.
- * Only renders when chats genuinely need your input (approval / question / plan) or are actively
- * running — never duplicates the main sidebar chat list below.
- */
+/** Chats that need the person (approval, question, plan). A running chat already shows in the list. */
 export function AttentionInbox({
   threads,
   projectTitle,
@@ -30,19 +23,11 @@ export function AttentionInbox({
   const [limit, setLimit] = useState(batchSize);
   const [query, setQuery] = useState("");
   const quickChatLabel = gt`Quick chat`;
-  const runningLabel = gt`Running`;
 
-  const nonArchived = threads.filter((thread) => thread.archivedAt == null);
-  const pending = nonArchived.flatMap((thread) => {
-    const reason = attention(thread);
-    return reason ? [{ thread, reason, running: false }] : [];
+  const items = threads.flatMap((thread) => {
+    const reason = thread.archivedAt == null ? attention(thread) : null;
+    return reason ? [{ thread, reason }] : [];
   });
-  const activeOnly = nonArchived.flatMap((thread) => {
-    if (attention(thread) !== null) return [];
-    if (!threadRuntimeIsActive(thread.runtime)) return [];
-    return [{ thread, reason: runningLabel, running: true }];
-  });
-  const items = [...pending, ...activeOnly];
 
   if (items.length === 0) return null;
 
@@ -78,16 +63,9 @@ export function AttentionInbox({
         <Inbox className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
         <T>Inbox</T>
         <span className="ms-auto flex items-center gap-1 tabular-nums">
-          {pending.length > 0 ? (
-            <span className="rounded bg-warning/15 px-1.5 py-0.5 text-2xs leading-none font-semibold text-warning-foreground">
-              {pending.length}
-            </span>
-          ) : null}
-          {activeOnly.length > 0 ? (
-            <span className="rounded bg-primary/15 px-1.5 py-0.5 text-2xs leading-none font-semibold text-primary">
-              {activeOnly.length}
-            </span>
-          ) : null}
+          <span className="rounded bg-warning/15 px-1.5 py-0.5 text-2xs leading-none font-semibold text-warning-foreground">
+            {items.length}
+          </span>
         </span>
         <ChevronRight
           aria-hidden
@@ -121,7 +99,7 @@ export function AttentionInbox({
 
       {expanded && visible.length > 0 ? (
         <div className="mt-1 flex max-h-48 flex-col gap-0.5 overflow-y-auto">
-          {visible.map(({ thread, reason, running }) => (
+          {visible.map(({ thread, reason }) => (
             <button
               key={thread.environmentId + ":" + thread.id}
               type="button"
@@ -130,14 +108,7 @@ export function AttentionInbox({
               className="flex w-full cursor-pointer flex-col gap-0.5 rounded-md px-1.5 py-1.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <span className="flex items-center gap-1.5 text-xs">
-                <span
-                  aria-hidden
-                  className={
-                    running
-                      ? "size-1.5 shrink-0 rounded-full bg-primary"
-                      : "size-1.5 shrink-0 rounded-full bg-warning"
-                  }
-                />
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
                 <span className="min-w-0 grow truncate font-medium text-foreground">
                   {thread.title}
                 </span>

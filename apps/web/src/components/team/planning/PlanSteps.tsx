@@ -17,9 +17,10 @@ import {
   planErrorWords,
   progressText,
   SIZE_HINTS,
-  sameProviderNote,
+  planWorkNote,
   sizeSentence,
 } from "./planAnswers.logic";
+import { PlanFailureCard } from "./PlanFailureCard";
 
 const SIZES: ReadonlyArray<TeamPlanSize> = ["small", "medium", "large"];
 
@@ -56,7 +57,6 @@ export function PlanProgress(props: {
   readonly stopping: boolean;
   readonly onStop: () => void;
 }) {
-  const note = sameProviderNote(props.state);
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-border/70 bg-card p-5">
       <div className="flex items-center gap-3" role="status" aria-live="polite">
@@ -66,11 +66,7 @@ export function PlanProgress(props: {
           {props.stopping ? "Stopping…" : "Stop"}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {props.state.writer.name} makes the technical choices and writes the plan,{" "}
-        {props.state.reviewer.name} looks for mistakes. This takes a few minutes.
-      </p>
-      {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
+      <p className="text-xs text-muted-foreground">{planWorkNote(props.state)}</p>
     </div>
   );
 }
@@ -78,14 +74,18 @@ export function PlanProgress(props: {
 export function PlanError(props: {
   readonly state: TeamPlanRunState;
   readonly provider: ServerProvider | undefined;
+  readonly busy: boolean;
+  readonly onRetry: () => void;
 }) {
   const words = planErrorWords(props.state, props.provider);
   return (
-    <Alert variant="warning">
-      <CircleAlertIcon />
-      <AlertTitle>{words.title}</AlertTitle>
-      <AlertDescription>{words.description}</AlertDescription>
-    </Alert>
+    <PlanFailureCard
+      title={words.title}
+      description={words.description}
+      details={words.details}
+      busy={props.busy}
+      onRetry={props.onRetry}
+    />
   );
 }
 
@@ -170,7 +170,7 @@ export function PlanInterrupted(props: {
   readonly onRetry: () => void;
 }) {
   return (
-    <Alert variant="warning">
+    <Alert variant="warning" controlAlignment="first-line">
       <CircleAlertIcon />
       <AlertTitle>{props.text}</AlertTitle>
       <AlertDescription>

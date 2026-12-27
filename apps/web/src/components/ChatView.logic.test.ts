@@ -189,6 +189,25 @@ describe("hasServerAcknowledgedLocalDispatch", () => {
     ).toBe(acknowledged);
   });
 
+  // team-layer
+  it("keeps waiting while a new chat exists but its first run does not", () => {
+    const created = {
+      localDispatch: createLocalDispatchSnapshot(undefined, {
+        environmentId: EnvironmentId.make("environment-local"),
+      }),
+      phase: "ready",
+      latestRun: null,
+      runtime: { ...readySession, status: "idle" },
+      hasPendingApproval: false,
+      hasPendingUserInput: false,
+      threadError: null,
+    } as const;
+
+    expect(hasServerAcknowledgedLocalDispatch(created)).toBe(false);
+    expect(hasServerAcknowledgedLocalDispatch({ ...created, threadError: "No AI" })).toBe(true);
+    expect(hasServerAcknowledgedLocalDispatch({ ...created, latestRun: completedTurn })).toBe(true);
+  });
+
   it("waits for the matching running turn before acknowledging", () => {
     const localDispatch = createLocalDispatchSnapshot(
       makeThread({ latestRun: completedTurn, runtime: readySession }),

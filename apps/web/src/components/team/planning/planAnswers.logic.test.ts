@@ -9,7 +9,7 @@ import {
   type PlanAnswers,
   planErrorWords,
   progressText,
-  sameProviderNote,
+  planWorkNote,
   sizeSentence,
   suggestedSize,
 } from "./planAnswers.logic";
@@ -60,6 +60,9 @@ describe("briefFromAnswers", () => {
     expect(sizeSentence(weekend, "small")).toBe(
       "This looks like a small project: 1 person, 2 days.",
     );
+    expect(sizeSentence({ ...weekend, deadline: "" }, "small")).toBe(
+      "This looks like a small project: 1 person.",
+    );
     const unsure = briefFromAnswers({ ...team, deadlineAmount: "" }, null);
     expect([unsure.deadline, unsure.deadlineDays]).toEqual(["", 42]);
   });
@@ -103,15 +106,17 @@ describe("progress and errors", () => {
       "Codex is fixing 1 point",
       "Stopped. Nothing was saved.",
     ]);
-    expect(sameProviderNote(running({}))).toBeNull();
+    expect(planWorkNote(running({}))).toBe(
+      "Codex writes the plan and Claude looks for mistakes. This takes a few minutes.",
+    );
     expect(
-      sameProviderNote(
+      planWorkNote(
         running({
           sameProvider: true,
           reviewer: { driver: "codex", name: "Codex", model: "gpt-6-astra" },
         }),
       ),
-    ).toBe("Only Codex is connected, so it reviews its own plan in a fresh session.");
+    ).toBe("Codex writes the plan, then checks it again from scratch. This takes a few minutes.");
   });
 
   it("uses the limit card's words when an account ran out", () => {
@@ -138,7 +143,11 @@ describe("progress and errors", () => {
         }),
         undefined,
       ),
-    ).toEqual({ title: "Claude could not finish the plan", description: "Timed out." });
+    ).toEqual({
+      title: "Claude could not finish the plan",
+      description: "Your answers are kept. A second try usually works.",
+      details: "Timed out.",
+    });
   });
 });
 

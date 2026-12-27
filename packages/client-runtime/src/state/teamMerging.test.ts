@@ -125,7 +125,7 @@ describe("teamMerging", () => {
         "app",
       ),
     ).toBe(
-      'Your "login" chat and `main` both changed `pnpm-lock.yaml`: regenerate it after merging.',
+      'Your "login" chat and the shared version both changed `pnpm-lock.yaml`: regenerate it after merging.',
     );
   });
 
@@ -139,14 +139,14 @@ describe("teamMerging", () => {
     );
     expect(
       mergePairSentence(team([]), pair({ status: "clean", files: [], fileCount: 0 }), ""),
-    ).toBe('Your "login" chat and Sara\'s `search` branch merge cleanly.');
+    ).toBe('Your "login" chat and Sara\'s `search` branch fit together.');
     expect(
       mergePairSentence(
         team([]),
         pair({ status: "clean", files: [], fileCount: 0, previous: "clash" }),
         "",
       ),
-    ).toBe('Your "login" chat and Sara\'s `search` branch merge cleanly now.');
+    ).toBe('Your "login" chat and Sara\'s `search` branch fit together now.');
   });
 
   it("gives a clean pair a line only when both sides changed the same file", () => {
@@ -167,10 +167,10 @@ describe("teamMerging", () => {
     expect(shown).toEqual([clash, shared]);
     expect(folded).toEqual([quiet]);
     expect(mergePairSentence(team([]), shared, "app")).toBe(
-      'Your "login" chat and Sara\'s `search` branch both changed `greet.ts` and merge cleanly.',
+      'Your "login" chat and Sara\'s `search` branch both changed `greet.ts` and fit together.',
     );
-    expect(foldedMergeLine(4, false)).toBe("4 other pairs merge cleanly");
-    expect(foldedMergeLine(1, true)).toBe("1 pair merges cleanly");
+    expect(foldedMergeLine(4, false)).toBe("4 other pairs fit together");
+    expect(foldedMergeLine(1, true)).toBe("1 pair fits together");
   });
 
   it("words a fix and matches it to its pair; the shared checkout cannot be fixed here", () => {
@@ -348,7 +348,7 @@ describe("teamMerging", () => {
     // A clean pair with news gets its own line; Fix it is open for new errors.
     expect(foldMergePairs([clean, renamed]).shown).toEqual([renamed]);
     expect(mergeFixBlocked(renamed)).toBeNull();
-    expect(mergeFixBlocked(clean)).toBe("It merges cleanly.");
+    expect(mergeFixBlocked(clean)).toBe("It fits together already.");
     expect(combinedCheckOffered(clean)).toBe(true);
     expect(combinedCheckOffered(withCheck({ ...base, status: "running" }))).toBe(false);
     expect(combinedCheckOffered(pair())).toBe(false);
@@ -373,7 +373,7 @@ describe("teamMerging", () => {
       bothChanged: ["app/src/api/routes.ts"],
     });
     expect(mergeUpdateStoppedSentence(team([onMain]), onMain)).toBe(
-      'Your "login" chat and `main`: the update stopped on a conflict, so nothing changed. Fix it lets the agent resolve it.',
+      'Your "login" chat and the shared version: the update stopped on a conflict, so nothing changed. Fix it lets the agent resolve it.',
     );
 
     const fix = {
@@ -503,7 +503,7 @@ describe("teamMerging", () => {
     });
     expect(catchUp.sentences).toEqual([
       'Your "login" chat and Sara\'s `search` branch clash in 2 places in `src/api/routes.ts`.',
-      'Your "fixed" chat and Sara\'s `search` branch merge cleanly now.',
+      'Your "fixed" chat and Sara\'s `search` branch fit together now.',
     ]);
   });
 });

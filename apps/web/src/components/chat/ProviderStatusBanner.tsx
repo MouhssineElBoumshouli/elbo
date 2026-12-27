@@ -7,7 +7,7 @@ import type { ServerProvider } from "@t3tools/contracts/server";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { mSource, msg, T, useGT, useMessages } from "gt-react";
-import { memo, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { InfoIcon, XIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button, InlineButton } from "../ui/button";
@@ -21,6 +21,8 @@ import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { RefreshIcon } from "../ui/refresh-icon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { isSlowCheck, slowCheckWords } from "../team/setup/slowCheck"; // team-layer
+import { useTeamSimpleMode } from "../team/simple/simpleMode"; // team-layer
 
 function getIncompatibleVersion(status: ServerProvider) {
   const compatibility = status.compatibilityAdvisory;
@@ -164,6 +166,7 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
   status: ServerProvider | null;
 }) {
   const gt = useGT();
+  const teamSimple = useTeamSimpleMode(); // team-layer
   const messages = useMessages();
   const navigate = useNavigate();
   const { environments } = useEnvironments();
@@ -187,6 +190,14 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
     refreshingRef.current = false;
     setIsRefreshing(false);
   };
+  const slowCheck = teamSimple && isSlowCheck(status);
+  const recheckedRef = useRef(false);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- team-layer: a check that ran out of time is tried once more by itself, so the notice clears when the AI is fine
+  useEffect(() => {
+    if (!slowCheck || !canRefresh || recheckedRef.current) return;
+    recheckedRef.current = true;
+    void refresh();
+  });
 
   if (!status || getProviderStatusBannerKey(status) === null) {
     return null;
@@ -254,16 +265,21 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
   }
   const isUnauthenticated = status.status === "error" && status.auth.status === "unauthenticated";
   const incompatible = getIncompatibleVersion(status);
-  const title = isUnauthenticated
+  // team-layer: a check that ran out of time is a busy computer, not a broken AI.
+  const slow = slowCheck ? slowCheckWords(providerName) : null;
+  const upstreamTitle = isUnauthenticated
     ? gt`${{ provider: providerName }} is unauthenticated`
     : incompatible
       ? incompatible.status === "broken"
         ? gt`${{ provider: providerName }} ${{ version: status.version ?? "" }} is known to be broken`
         : gt`${{ provider: providerName }} ${{ version: status.version ?? "" }} is unsupported`
       : gt`${{ provider: providerName }} provider status`;
-  const message = incompatible?.message ?? getProviderStatusMessage(status, messages);
+  const title = slow?.title ?? upstreamTitle;
+  const message =
+    slow?.message ?? incompatible?.message ?? getProviderStatusMessage(status, messages);
   const isWarning =
-    incompatible?.status !== "broken" && (status.status === "warning" || incompatible !== null);
+    slow !== null ||
+    (incompatible?.status !== "broken" && (status.status === "warning" || incompatible !== null));
 
   return (
     <div className="pointer-events-auto mx-auto w-fit max-w-[calc(100%-2rem)] pt-3">
@@ -285,7 +301,7 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
               {message}
             </SharedTooltipTrigger>
             <div className="flex flex-wrap items-center justify-end gap-3">
-              {onOpenProviderSetup && hasProviderSetup(status) ? (
+              {onOpenProviderSetup && slow === null && hasProviderSetup(status) ? (
                 <InlineButton onClick={() => onOpenProviderSetup(status.instanceId)}>
                   <T>Open provider setup</T>
                 </InlineButton>
@@ -298,7 +314,7 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
                 variant="outline"
               >
                 <RefreshIcon />
-                {isRefreshing ? gt`Refreshing...` : gt`Refresh`}
+                {isRefreshing ? gt`Refreshing...` : (slow?.retry ?? gt`Refresh`)}
               </Button>
             </div>
           </div>

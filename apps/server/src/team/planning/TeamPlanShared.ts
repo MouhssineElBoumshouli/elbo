@@ -249,7 +249,7 @@ const make = Effect.gen(function* () {
         rulesFromDecisionFiles(files),
       );
       yield* writeFileStringAtomically({ filePath: rulebookFile, contents: next.rulebook });
-      // Only touch AGENTS.md when it already exists so opting out of "Tell AI tools" is respected.
+      // Only touch AGENTS.md when it already exists so opting out of "Tell the AI" is respected.
       if (existingAgents !== null) {
         yield* writeFileStringAtomically({ filePath: agentsFile, contents: next.agents });
       }

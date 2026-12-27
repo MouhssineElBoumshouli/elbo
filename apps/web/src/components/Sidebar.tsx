@@ -90,6 +90,7 @@ import {
 import { rememberStartedFrom } from "./team/profiles/profileStore"; // team-layer
 import { ProfileSwitcher } from "./team/profiles/ProfileSwitcher"; // team-layer
 import { OpenChats } from "./team/profiles/OpenChats"; // team-layer
+import { newestProjectKeys } from "./team/profiles/newestProjects"; // team-layer
 import { useSendChatCopyMenu } from "./team/projects/useSendChatCopyMenu"; // team-layer
 import { profileTint } from "./team/profiles/profileLook"; // team-layer
 import { type SidebarProfilesView, useSidebarProfiles } from "./team/profiles/useSidebarProfiles"; // team-layer
@@ -1310,6 +1311,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     routeThreadRef === null
       ? null
       : scopedThreadKey(resolveListedAncestorThreadRef(routeThreadRef, threads));
+  const newestProjects = newestProjectKeys([...projectByKey.values()]); // team-layer
   // team-layer: profiles (School, Work); a search looks through all of them.
   const profiles = useSidebarProfiles({
     threads: listedThreads,
@@ -1619,7 +1621,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         : scopedProjectGroups
       : null,
     keepEmptyFolders: (group) =>
-      scopedProjectGroups.length > 0 || (group.pinned && !group.archived),
+      scopedProjectGroups.length > 0 ||
+      (group.pinned && !group.archived) ||
+      (!group.archived &&
+        group.memberProjectRefs.some((ref) =>
+          newestProjects.has(`${ref.environmentId}:${ref.projectId}`),
+        )), // team-layer: a new project shows before its first chat
   });
 
   const setThreadGroups = useSetThreadGroups();
@@ -3973,6 +3980,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               <OpenChats
                 view={profiles}
                 routeThreadKey={routeRowThreadKey}
+                projectTitle={searchProjectTitleOf}
                 onOpen={(thread) =>
                   void navigateToThread(scopeThreadRef(thread.environmentId, thread.id))
                 }

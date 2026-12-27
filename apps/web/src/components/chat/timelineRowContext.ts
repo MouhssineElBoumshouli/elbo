@@ -48,6 +48,8 @@ export interface TurnItemSource {
 
 export interface TimelineRowSharedState {
   pendingApprovals: ReadonlyMap<RuntimeRequestId, PendingApproval>;
+  /** team-layer: what each command waiting for a yes is for. */
+  approvalPurposes?: ReadonlyMap<RuntimeRequestId, string>;
   respondingRequestIds: ReadonlyArray<RuntimeRequestId>;
   canOperateThread: boolean;
   onRespondToApproval:

@@ -6,6 +6,7 @@ import {
   type EnvironmentThreadShell,
   threadRuntimeIsActive,
 } from "@t3tools/client-runtime/state/models";
+import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
 import { LayersIcon, XIcon } from "lucide-react";
 import { useEffect } from "react";
@@ -17,9 +18,10 @@ import { useUiStateStore } from "~/uiStateStore";
 import { resolveThreadLastVisitedAt } from "../../Sidebar.logic";
 import { Button } from "../../ui/button";
 import { attentionReason } from "../rail/attention";
+import { teamRelativeTime } from "../teamRelativeTime";
 import { ProfileIcon } from "./profileLook";
 import { profileById, profileIdOf, threadKeyOf } from "./profiles.logic";
-import { isPutAway, neighbourChat } from "./openChats.logic";
+import { isPutAway, neighbourChat, twinHint } from "./openChats.logic";
 import { closeOpenChat, stayInProfileFor, useOpenChats } from "./openChatsStore";
 import type { SidebarProfilesView } from "./useSidebarProfiles";
 
@@ -41,6 +43,8 @@ function OpenChatRow(props: {
   readonly view: SidebarProfilesView;
   readonly thread: EnvironmentThreadShell;
   readonly active: boolean;
+  /** What tells it from another open chat with the same title. */
+  readonly hint: string | null;
   readonly onOpen: () => void;
 }) {
   const { view, thread, active } = props;
@@ -61,8 +65,8 @@ function OpenChatRow(props: {
     teamWaits,
   );
   const profile = profileById(view.state, profileIdOf(view.state, thread));
-  const label = [thread.title, profile?.name ?? "no profile", status?.words]
-    .filter((part) => part !== undefined)
+  const label = [thread.title, props.hint, profile?.name ?? "no profile", status?.words]
+    .filter((part) => part != null)
     .join(", ");
   return (
     <li className="group/open-chat relative list-none">
@@ -84,6 +88,11 @@ function OpenChatRow(props: {
           <ProfileIcon profile={profile} />
         )}
         <span className="min-w-0 flex-1 truncate">{thread.title}</span>
+        {props.hint === null ? null : (
+          <span className="max-w-[40%] shrink-0 truncate text-xs text-sidebar-muted-foreground">
+            {props.hint}
+          </span>
+        )}
       </button>
       {status === null ? null : (
         <span
@@ -114,6 +123,7 @@ function OpenChatRow(props: {
 export function OpenChats(props: {
   readonly view: SidebarProfilesView;
   readonly routeThreadKey: string | null;
+  readonly projectTitle: (thread: EnvironmentThreadShell) => string | null;
   readonly onOpen: (thread: EnvironmentThreadShell) => void;
 }) {
   const { view, routeThreadKey, onOpen } = props;
@@ -124,6 +134,11 @@ export function OpenChats(props: {
     return thread === undefined || (isPutAway(thread) && key !== routeThreadKey) ? [] : [thread];
   });
   const shown = view.on && chats.length > 1;
+  const twins = chats.map((thread) => ({
+    title: thread.title,
+    project: props.projectTitle(thread),
+    age: teamRelativeTime(resolveThreadActivityTimestamp(thread) ?? thread.createdAt),
+  }));
 
   const open = (thread: EnvironmentThreadShell) => {
     if (threadKeyOf(thread) === routeThreadKey) return;
@@ -149,18 +164,23 @@ export function OpenChats(props: {
 
   if (!shown) return null;
   return (
-    <section aria-label="Open chats" className="mt-2" data-open-chats="">
+    <section
+      aria-label="Open chats"
+      className="mt-2 border-b border-sidebar-border pb-2"
+      data-open-chats=""
+    >
       <h2 className="flex h-7 items-center justify-between ps-2.5 pe-2 text-xs font-medium text-sidebar-muted-foreground">
         Open chats
         <span className="font-normal">Ctrl+Tab</span>
       </h2>
       <ul className="flex flex-col gap-px">
-        {chats.map((thread) => (
+        {chats.map((thread, index) => (
           <OpenChatRow
             key={threadKeyOf(thread)}
             view={view}
             thread={thread}
             active={threadKeyOf(thread) === routeThreadKey}
+            hint={twinHint(twins[index]!, twins)}
             onOpen={() => open(thread)}
           />
         ))}

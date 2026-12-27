@@ -3991,7 +3991,6 @@
   "5c159f439485e134": [["error"], " Use Publicar repositório no menu do Git para tentar novamente."],
   "2b0b172fde910204": ["Publicado no ", ["label"]],
   "0d6e856d1fabda98": "Não foi possível criar o projeto",
-  "e1670cb909e66935": [["name"], " criado"],
   "d13cfe60eca8e859": [["name"], " criado sem um primeiro commit"],
   "9415847bb6dca558": [["error"], " O projeto está em ", ["path"], "."],
   "6d9a543832f6486a": [["error"], " Ele vai aparecer na barra lateral quando este cliente se atualizar."],

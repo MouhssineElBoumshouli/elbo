@@ -35,7 +35,7 @@ export function MergingSection(props: {
     return null;
   }
   return (
-    <Section title="Merging">
+    <Section title="Does it fit together?">
       <TeamMergingList {...props} />
     </Section>
   );

@@ -1,4 +1,4 @@
-import { expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   closeChat,
@@ -7,6 +7,7 @@ import {
   openChat,
   type OpenChat,
   readOpenChats,
+  twinHint,
 } from "./openChats.logic";
 
 const keys = (list: ReadonlyArray<OpenChat>) => list.map((entry) => entry.key);
@@ -47,4 +48,26 @@ it("reads a damaged save as empty", () => {
   expect(readOpenChats("{")).toEqual([]);
   expect(readOpenChats('{"a":1}')).toEqual([]);
   expect(readOpenChats('[{"key":"a","used":1},{"key":2},null]')).toEqual([{ key: "a", used: 1 }]);
+});
+
+describe("twinHint", () => {
+  const chat = (title: string, project: string | null, age = "1d ago") => ({ title, project, age });
+
+  it("says nothing for a title no other open chat has", () => {
+    const only = chat("Fix the quiz", "quiz");
+    expect(twinHint(only, [only, chat("Add a page", "quiz")])).toBeNull();
+  });
+
+  it("names the project when the same title is open in two projects", () => {
+    const one = chat("Fix the quiz", "history");
+    const two = chat("Fix the quiz", "maths");
+    expect([one, two].map((c) => twinHint(c, [one, two]))).toEqual(["history", "maths"]);
+  });
+
+  it("falls back to the age when the project is the same or there is none", () => {
+    const pair = [chat("Hello", "quiz", "1d ago"), chat("Hello", "quiz", "5d ago")];
+    expect(pair.map((c) => twinHint(c, pair))).toEqual(["1d ago", "5d ago"]);
+    const loose = [chat("Hello", null, "2d ago"), chat("Hello", "quiz")];
+    expect(loose.map((c) => twinHint(c, loose))).toEqual(["2d ago", "quiz"]);
+  });
 });

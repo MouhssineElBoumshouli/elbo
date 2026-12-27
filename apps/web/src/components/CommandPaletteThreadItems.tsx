@@ -47,6 +47,7 @@ import {
   ThreadSearchPullRequestNumber,
 } from "./ThreadStatusIndicators";
 import { threadOpens } from "~/state/threadOpens";
+import { useTeamSimpleMode } from "./team/simple/simpleMode"; // team-layer
 
 type PaletteProviderEntry = Pick<
   ProviderInstanceEntry,
@@ -155,6 +156,7 @@ function useThreadActionItems(input: {
   const messages = useMessages();
   const gt = useGT();
   const threads = usePaletteThreadShells();
+  const teamSimple = useTeamSimpleMode(); // team-layer
   const { projectEnvironmentLocationById } = useEnvironmentLookups();
   const providerEntryByEnvironmentAndInstanceId = useAtomValue(
     providerEntryByEnvironmentAndInstanceIdAtom,
@@ -193,10 +195,13 @@ function useThreadActionItems(input: {
             projectIconFallbacks={projectIconFallbacksByKey.get(projectKey) ?? []}
             projectTitle={projectTitle ?? null}
             environmentLabel={
-              projectEnvironmentLocationById.get(thread.environmentId)?.label ??
-              gt({ context: "machine location" })`Remote`
+              // team-layer: simple mode names the computer only when there are several, no branch.
+              teamSimple && projectEnvironmentLocationById.size < 2
+                ? null
+                : (projectEnvironmentLocationById.get(thread.environmentId)?.label ??
+                  gt({ context: "machine location" })`Remote`)
             }
-            branch={thread.branch}
+            branch={teamSimple ? null : thread.branch}
             worktreePath={thread.worktreePath}
             isCurrent={
               thread.id === activeThread?.id && thread.environmentId === activeThread.environmentId

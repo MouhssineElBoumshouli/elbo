@@ -165,7 +165,7 @@ export function PlanPage(props: {
             Plan
           </span>
         </WorkspacePageHeader>
-        <ScrollArea className="min-h-0 flex-1">
+        <ScrollArea observeContent className="min-h-0 flex-1">
           <WorkspacePageContainer width="wide" data-plan-step={props.runId ? "run" : "before"}>
             <div className="flex flex-col gap-1">
               <span className="text-sm text-muted-foreground">
@@ -189,7 +189,9 @@ export function PlanPage(props: {
                 fresh={props.fresh}
                 members={members}
                 draft={draft}
-                onSkip={() => void handleNewThread(projectRef)}
+                onSkip={(written) =>
+                  void handleNewThread(projectRef, written === "" ? undefined : { prompt: written })
+                }
                 onStarted={toRun}
               />
             ) : null}
@@ -207,7 +209,14 @@ export function PlanPage(props: {
             {run && running ? (
               <PlanProgress state={run} stopping={busy} onStop={() => void stopRun()} />
             ) : null}
-            {run?.status === "failed" ? <PlanError state={run} provider={provider} /> : null}
+            {run?.status === "failed" ? (
+              <PlanError
+                state={run}
+                provider={provider}
+                busy={busy}
+                onRetry={() => void tryAgain()}
+              />
+            ) : null}
             {run?.status === "stopped" ? (
               <p className="text-sm text-muted-foreground">{progressText(run)}</p>
             ) : null}
@@ -248,9 +257,7 @@ export function PlanPage(props: {
                   </Button>
                 ) : null}
                 <Button
-                  variant={
-                    run.status === "done" || run.status === "interrupted" ? "outline" : "default"
-                  }
+                  variant={run.status === "stopped" ? "default" : "outline"}
                   onClick={changeAnswers}
                 >
                   {run.status === "done" ? "Change the answers" : "Back to the description"}
@@ -280,6 +287,12 @@ export function PlanPage(props: {
           onShare={(share) => void saving.setShare(share)}
           onSave={() => void saving.confirm()}
           onClose={saving.close}
+          onOpenTasks={() =>
+            void navigate({
+              to: "/team",
+              search: { environmentId: props.environmentId, projectId: props.projectId },
+            })
+          }
         />
       ) : null}
     </SidebarInset>

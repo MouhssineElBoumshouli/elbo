@@ -1,15 +1,15 @@
 // team-layer: the AI's questions before a plan, one at a time. Each has a suggestion, so nobody is
 // stuck on one; earlier answers stay in view and can be changed.
 import type { TeamPlanAskResult } from "@t3tools/contracts/teamPlanning";
-import { CircleAlertIcon, CircleCheckIcon } from "lucide-react";
+import { CircleCheckIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Alert, AlertDescription, AlertTitle } from "../../ui/alert";
 import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import { Spinner } from "../../ui/spinner";
 import { type PlanAnswered, YOU_CHOOSE } from "./planAnswers.logic";
+import { PlanFailureCard } from "./PlanFailureCard";
 
 export type InterviewState =
   | { readonly kind: "thinking" }
@@ -66,18 +66,12 @@ export function PlanInterview(props: {
           {answered.length === 0 ? "Reading what you wrote…" : "Thinking about your answer…"}
         </p>
       ) : state.kind === "failed" ? (
-        <Alert variant="warning">
-          <CircleAlertIcon />
-          <AlertTitle>The next question could not be asked</AlertTitle>
-          <AlertDescription>
-            <p>{state.message}</p>
-            <div>
-              <Button size="sm" onClick={props.onRetry}>
-                Try again
-              </Button>
-            </div>
-          </AlertDescription>
-        </Alert>
+        <PlanFailureCard
+          title="The next question did not come"
+          description="Your answers are kept. A second try usually works."
+          details={state.message}
+          onRetry={props.onRetry}
+        />
       ) : question === null ? null : (
         <QuestionCard
           key={question.question}

@@ -1,6 +1,7 @@
 // team-layer: the first start (team/WINDOWS_RELEASE_PLAN.md section 4b). Three steps only: pick a
-// project folder, connect one AI (upstream's Welcome agents, which install and sign in on the
+// project, connect one AI (upstream's Welcome agents, which install and sign in on the
 // server), start a chat. Upstream's whole welcome page stays one click away as "More options".
+import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
@@ -8,7 +9,6 @@ import { TEAM_CLAUDE_FREE_PLAN_MESSAGE, teamPlanLacksCoding } from "@t3tools/sha
 import { buildTeamSetupRows, hasReadyAgent } from "@t3tools/shared/teamSetupRows";
 import { useAtomValue } from "@effect/atom-react";
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity";
-import { Link } from "@tanstack/react-router";
 import { CheckIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -23,6 +23,9 @@ import { AgentsSection } from "../../onboarding/WelcomePage";
 import { serverEnvironment } from "../../../state/server";
 import { useAddProjectFolder } from "../onboarding/useAddProjectFolder";
 import { ProblemReportsQuestion } from "../ProblemReports";
+import { useCreateProject } from "../projects/useCreateProject";
+import { FirstProjectStep } from "./FirstProjectStep";
+import { useProjects } from "../../../state/entities";
 
 function Step({
   number,
@@ -65,7 +68,18 @@ export function TeamFirstStart({
 }) {
   const addProjectFolder = useAddProjectFolder(environmentId);
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
-  const [project, setProject] = useState<{ ref: ScopedProjectRef; title: string } | null>(null);
+  const createProject = useCreateProject(environmentId);
+  const [chosen, setPicked] = useState<{ ref: ScopedProjectRef; title: string } | null>(null);
+  // A project made in another window or on an earlier visit counts too.
+  const latest = useProjects()
+    .filter((entry) => entry.environmentId === environmentId && !entry.isScratch)
+    .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  const project =
+    chosen ??
+    (latest === undefined
+      ? null
+      : { ref: scopeProjectRef(environmentId, latest.id), title: latest.title });
+  const [moreAis, setMoreAis] = useState(false);
   const [picking, setPicking] = useState(false);
   const [starting, setStarting] = useState(false);
   // An AI the person chose to set up from the Free-plan notice; the agent list opens it.
@@ -80,9 +94,18 @@ export function TeamFirstStart({
       row.state === "ready" &&
       row.instanceId !== defaultModel?.instanceId,
   );
-  const aiReady = hasReadyAgent(
-    rows.filter((row) => row.driver !== "opencode" || row.instanceId === defaultModel?.instanceId),
+  const usable = rows.filter(
+    (row) => row.driver !== "opencode" || row.instanceId === defaultModel?.instanceId,
   );
+  const aiReady = hasReadyAgent(usable);
+  // A row's name can end in its account's e-mail; the AI's own name is enough here.
+  const readyNames = [
+    ...new Set(
+      usable
+        .filter((row) => row.group === "agent" && row.state === "ready")
+        .map((row) => row.name.replace(/ \(.*\)$/, "")),
+    ),
+  ];
   const canPickNatively = typeof window !== "undefined" && window.desktopBridge !== undefined;
 
   const addPickedFolder = async () => {
@@ -98,7 +121,7 @@ export function TeamFirstStart({
     setPicking(true);
     const picked = await addPickedFolder().catch(() => null);
     setPicking(false);
-    if (picked !== null) setProject(picked);
+    if (picked !== null) setPicked(picked);
   };
 
   const finish = async (projectRef: ScopedProjectRef | undefined) => {
@@ -119,34 +142,34 @@ export function TeamFirstStart({
           <h1 className="text-2xl font-semibold">Welcome to {TEAM_IDENTITY.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">Three steps, then you can work.</p>
 
-          <Step number={1} title="Pick a project folder" done={project !== null}>
-            {project === null ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <Button disabled={picking} onClick={() => void pickFolder()}>
-                  {picking ? "Opening…" : "Pick a folder"}
-                </Button>
-                <Button variant="outline" render={<Link to="/join" />}>
-                  Join a team
-                </Button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3 text-sm">
-                <span>{project.title}</span>
-                <Button size="xs" variant="outline" onClick={() => void pickFolder()}>
-                  Pick another
-                </Button>
-              </div>
-            )}
+          <Step number={1} title="Start a project" done={project !== null}>
+            <FirstProjectStep
+              title={project?.title ?? null}
+              opening={picking}
+              onCreate={async (name) => {
+                const made = await createProject(name);
+                if (made !== null) setPicked(made);
+                return made !== null;
+              }}
+              onOpenFolder={() => void pickFolder()}
+            />
           </Step>
 
           <Step number={2} title="Connect one AI" done={aiReady}>
-            <p className="mb-2 text-sm text-muted-foreground">
-              {aiReady
-                ? "One is ready. That's enough to start."
-                : openCodeWaiting
-                  ? "Pick a model under Free or other models, then Use this model."
-                  : "One working AI is enough."}
-            </p>
+            <div className="mb-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+              <p>
+                {aiReady
+                  ? `${readyNames.join(" and ")} ${readyNames.length === 1 ? "is" : "are"} ready. That's enough to start.`
+                  : openCodeWaiting
+                    ? "Pick a model under Free or other models, then Use this model."
+                    : "One working AI is enough."}
+              </p>
+              {aiReady ? (
+                <Button size="xs" variant="outline" onClick={() => setMoreAis(!moreAis)}>
+                  {moreAis ? "Hide the others" : "Add another"}
+                </Button>
+              ) : null}
+            </div>
             {freeClaude ? (
               <div
                 className="mb-3 flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/8 p-3 text-sm"
@@ -172,7 +195,10 @@ export function TeamFirstStart({
               </div>
             ) : null}
             {/* Upstream's section is a page block; inside a step it drops its margins, lines and label. */}
-            <div className="[&>div]:mt-0 [&>div]:border-t-0 [&_section]:border-b-0 [&_section]:py-0 sm:[&_section]:grid-cols-1 [&_section>div:first-child]:hidden">
+            <div
+              hidden={aiReady && !moreAis}
+              className="[&>div]:mt-0 [&>div]:border-t-0 [&_section]:border-b-0 [&_section]:py-0 sm:[&_section]:grid-cols-1 [&_section>div:first-child]:hidden"
+            >
               <AgentsSection
                 key={setupTarget ?? "none"}
                 environmentId={environmentId}
@@ -194,7 +220,7 @@ export function TeamFirstStart({
             </Button>
             {project === null || !aiReady ? (
               <p className="mt-2 text-xs text-muted-foreground">
-                {project === null ? "Pick a folder first." : "Connect one AI first."}
+                {project === null ? "Start a project first." : "Connect one AI first."}
               </p>
             ) : null}
           </Step>

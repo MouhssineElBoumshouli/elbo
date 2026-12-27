@@ -17,7 +17,6 @@ import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { memo } from "react";
 
-import { cn } from "~/lib/utils";
 import { useTeamFeed } from "~/state/teamFeed";
 import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
@@ -32,7 +31,7 @@ import { seenText } from "./seenText";
 export function syncLabel(sync: TeamFeedTeam["sync"]): { text: string; warn: boolean } {
   switch (sync.status) {
     case "synced":
-      return { text: sync.unshared ? "sharing…" : "synced", warn: false };
+      return { text: sync.unshared ? "sharing…" : "up to date", warn: false };
     case "offline":
       return { text: "offline", warn: true };
     case "notFresh":
@@ -77,6 +76,9 @@ export const TeamPresenceChip = memo(function TeamPresenceChip(props: {
   // Solo: no faces, no empty team UI.
   if (team === null || team.solo) return null;
   const label = syncLabel(team.sync);
+  // "Up to date" beside a chat whose changes are not shared yet reads as a contradiction, so the
+  // chip only speaks up when there is something to say.
+  const saysState = label.warn || team.sync.unshared || teammates.length === 0;
   const questions = team.questions ?? [];
   const names = (memberId: string) => teamMemberName(team, memberId);
   // team-layer: fixes of clashes with this teammate's branch (MERGE_HELP_PLAN.md section 5).
@@ -128,13 +130,14 @@ export const TeamPresenceChip = memo(function TeamPresenceChip(props: {
               ) : null}
             </span>
           ) : null}
-          <span className="flex items-center gap-1">
-            <span
-              aria-hidden
-              className={cn("size-1.5 rounded-full", label.warn ? "bg-warning" : "bg-success")}
-            />
-            {label.text}
-          </span>
+          {saysState ? (
+            <span className="flex items-center gap-1">
+              {label.warn ? (
+                <span aria-hidden className="size-1.5 rounded-full bg-warning" />
+              ) : null}
+              {teammates.length === 0 && !label.warn ? "Team" : label.text}
+            </span>
+          ) : null}
           {questions.length > 0 ? (
             <span className="font-medium text-warning-foreground">
               · {questions.length} {questions.length === 1 ? "question" : "questions"}
@@ -212,10 +215,10 @@ export const TeamPresenceChip = memo(function TeamPresenceChip(props: {
                         {task.title}
                       </div>
                     ))}
-                    <div className="truncate font-mono text-2xs text-muted-foreground">
+                    <div className="truncate text-2xs text-muted-foreground">
                       {paths.length === 0
-                        ? "holds nothing"
-                        : `holds ${paths.slice(0, MAX_PATHS).join(", ")}${
+                        ? "not working on anything now"
+                        : `working on ${paths.slice(0, MAX_PATHS).join(", ")}${
                             paths.length > MAX_PATHS ? ` +${paths.length - MAX_PATHS}` : ""
                           }`}
                     </div>

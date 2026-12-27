@@ -12,7 +12,7 @@ import {
 } from "@t3tools/client-runtime/state/teamMarkers";
 import type { TeamMemberId, TeamTask, TeamTaskStatus } from "@t3tools/contracts/team";
 import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
-import { taskDetail, taskNoteWith } from "@t3tools/contracts/teamTaskStart";
+import { taskDetail, taskDetailLine, taskNoteWith } from "@t3tools/contracts/teamTaskStart";
 import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -42,6 +42,8 @@ interface TaskRowProps {
   readonly team: TeamFeedTeam;
   /** The task's chat, when it is on this computer and has been sent. */
   readonly chat: TaskChat | undefined;
+  /** The next task to start: the only "Start" that stands out. */
+  readonly next: boolean;
   readonly onStart: () => Promise<void>;
   readonly onOpenChat: (threadId: string) => void;
   readonly onReview: () => void;
@@ -60,6 +62,7 @@ export function TaskRow(props: TaskRowProps) {
   const owner = team.members.find((member) => member.memberId === task.ownerMemberId);
   const done = task.status === "done";
   const detail = taskDetail(task);
+  const shownDetail = taskDetailLine(task);
   const pullRequest = taskPullRequest(team, task);
   const live = done || chat === undefined || !(chat.awaitsYou || chat.working) ? null : chat;
   const who = team.solo
@@ -121,8 +124,8 @@ export function TaskRow(props: TaskRowProps) {
         >
           {task.title}
         </p>
-        {detail === null || done ? null : (
-          <p className="line-clamp-3 whitespace-pre-line break-words">{detail}</p>
+        {shownDetail === null || done ? null : (
+          <p className="line-clamp-3 whitespace-pre-line break-words">{shownDetail}</p>
         )}
         {facts.length === 0 ? null : (
           <p className="flex items-center gap-1.5">
@@ -178,7 +181,9 @@ function NextStep(
   }
   if (team.solo || task.ownerMemberId === team.me) {
     const waits = waitsForFirstVersion(team, task);
-    return button(waits ? "Start anyway" : "Start", !waits, () => props.during(props.onStart()));
+    return button(waits ? "Start anyway" : "Start", props.next, () =>
+      props.during(props.onStart()),
+    );
   }
   if (task.status === "in_review") return button("Review", false, props.onReview);
   return task.ownerMemberId === null

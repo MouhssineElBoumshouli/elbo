@@ -2,7 +2,13 @@ import { TeamMemberId, type TeamTask } from "@t3tools/contracts/team";
 import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { assert, describe, it } from "@effect/vitest";
 
-import { boardColumns, boardHasPlan, tasksToCheck, waitsForFirstVersion } from "./teamBoard.ts";
+import {
+  boardColumns,
+  boardHasPlan,
+  nextToStart,
+  tasksToCheck,
+  waitsForFirstVersion,
+} from "./teamBoard.ts";
 
 const ME = TeamMemberId.make("me");
 const SARA = TeamMemberId.make("sara");
@@ -67,5 +73,23 @@ describe("the task board", () => {
       "Login",
     ]);
     assert.isFalse(waitsForFirstVersion(team({ tasks: [login] }), login));
+  });
+
+  it("points at one task: the first this person can start now", () => {
+    const first = task("First version: a list", {
+      note: "From the plan · First version · Step 1",
+      paths: ["app"],
+      ownerMemberId: SARA,
+    });
+    const login = task("Login", {
+      note: "From the plan · Step 2",
+      paths: ["app/users"],
+      ownerMemberId: ME,
+    });
+    const poster = task("Poster", { note: "From the plan · Step 3", ownerMemberId: ME });
+    const tasks = [first, login, poster];
+    assert.strictEqual(nextToStart(team({ tasks }))?.title, "Poster");
+    assert.strictEqual(nextToStart(team({ tasks, solo: true }))?.title, first.title);
+    assert.isUndefined(nextToStart(team({ tasks: [task("Done", { status: "done" })] })));
   });
 });

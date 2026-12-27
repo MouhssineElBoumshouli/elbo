@@ -1,5 +1,7 @@
 import { copySnapshot } from "./copySnapshot";
 import { YOU_CHOOSE } from "../team/planning/planAnswers.logic"; // team-layer
+import { TeamPlain } from "../team/simple/TeamPlain"; // team-layer
+import { useTeamWords } from "../team/simple/teamWords"; // team-layer
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { recordingFile } from "../files/voiceWaveform";
@@ -754,6 +756,7 @@ function createComposerCitationVoiceDraft(input: {
 
 export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps) {
   const gt = useGT();
+  const words = useTeamWords(); // team-layer
   const m = useMessages();
   const {
     composerDraftTarget,
@@ -5427,7 +5430,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     placeholder={
                       isComposerApprovalState
                         ? activePendingApproval?.supportsFeedback
-                          ? gt`Send feedback to decline this request`
+                          ? (words.declineWithFeedback ?? gt`Send feedback to decline this request`) // team-layer
                           : gt`Send a message to decline and redirect the agent`
                         : activePendingProgress
                           ? isChoiceOnlyPendingQuestion
@@ -5568,10 +5571,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   >
                     {composerControls}
                     {activeThreadId !== null && !isComposerPrimaryActionsCompact ? (
-                      <ComposerThreadSpendBadge
-                        environmentId={environmentId}
-                        threadId={activeThreadId}
-                      />
+                      // team-layer: a token count means nothing to most people
+                      <TeamPlain words="">
+                        <ComposerThreadSpendBadge
+                          environmentId={environmentId}
+                          threadId={activeThreadId}
+                        />
+                      </TeamPlain>
                     ) : null}
                   </div>
                   <ComposerFooterPrimaryActions

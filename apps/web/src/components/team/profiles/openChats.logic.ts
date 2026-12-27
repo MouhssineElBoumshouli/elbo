@@ -63,3 +63,18 @@ export function neighbourChat(
   if (at < 0) return keys[0]!;
   return keys[(at + by + keys.length) % keys.length]!;
 }
+
+interface Twin {
+  readonly title: string;
+  readonly project: string | null;
+  /** How long ago it was used, in words. */
+  readonly age: string;
+}
+
+/** What tells a chat from others with its title: the project, or its age where that is the same. */
+export function twinHint(chat: Twin, chats: ReadonlyArray<Twin>): string | null {
+  const twins = chats.filter((other) => other.title === chat.title);
+  if (twins.length < 2) return null;
+  const sameProject = twins.filter((other) => other.project === chat.project).length > 1;
+  return sameProject || chat.project === null ? chat.age : chat.project;
+}

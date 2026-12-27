@@ -1,9 +1,28 @@
 // team-layer: Elbo's word list (team/mockups/slice3/README.md, "Plain words"). Simple mode uses
 // these; with it off, upstream's sentences come back, still saying "chat" (elboWords.ts).
+import type { ProviderRequestKind } from "@t3tools/contracts/providerPolicy";
 import { elboText } from "@t3tools/shared/elboWords";
 
 import { readTeamSimpleModeNow, TEAM_SIMPLE_MODE_DEFAULT, useTeamSimpleMode } from "./simpleMode";
 
+type ApprovalTitles = Readonly<Record<ProviderRequestKind, string>>;
+
+interface AddProjectWords {
+  readonly sources: string;
+  readonly newHint: string;
+  readonly folder: string;
+  readonly folderHint: string;
+  readonly link: string;
+  readonly linkHint: string;
+  readonly from: (host: string) => string;
+  readonly fromHint: (host: string) => string;
+  readonly notReady: string;
+  readonly name: string;
+  readonly existingHint: string;
+  readonly keepCopy: (host: string) => string;
+}
+
+/** A null keeps upstream's own translated text at the place that shows it. */
 const UPSTREAM = {
   newChat: "New thread",
   newChatIn: "New thread in",
@@ -29,6 +48,9 @@ const UPSTREAM = {
     "System alerts when a thread needs input or approval, fails, or hits a usage limit. Applies to this device while Elbo is open.",
   terminalTooltip: "Toggle terminal drawer",
   rightPanelTooltip: "Toggle right panel",
+  declineWithFeedback: null as string | null,
+  addProject: null as AddProjectWords | null,
+  approvalTitles: null as ApprovalTitles | null,
 };
 
 const ELBO: typeof UPSTREAM = {
@@ -56,12 +78,37 @@ const ELBO: typeof UPSTREAM = {
     "Alerts when a chat needs you: a question, an approval, a limit reached or a teammate's choice. Click one to open that chat.",
   terminalTooltip: "Show or hide the terminal",
   rightPanelTooltip: "Show or hide files and tools",
+  addProject: {
+    sources: "How do you want to start?",
+    newHint: "Start an empty one, you only pick a name",
+    folder: "Folder on this computer",
+    folderHint: "Open a project you already have",
+    link: "From a link",
+    linkHint: "Download a project from its web address",
+    from: (host) => `From ${host}`,
+    fromHint: (host) => `Download one of your ${host} projects`,
+    notReady: "Set up first",
+    name: "Name your project",
+    existingHint: "Open a folder, or download a project",
+    keepCopy: (host) => `Keep a private copy on ${host}`,
+  },
+  declineWithFeedback: "Or say no, and tell it what to do instead",
+  approvalTitles: {
+    command: "Can the AI run this command?",
+    "file-change": "Can the AI change this file?",
+    "file-read": "Can the AI read this file?",
+    permission: "Can the AI do this?",
+    "mcp-elicitation": "Can the AI use this app?",
+  },
 };
 
 export type TeamWords = typeof UPSTREAM;
 
 const ADVANCED = Object.fromEntries(
-  Object.entries(UPSTREAM).map(([key, text]) => [key, elboText(text)]),
+  Object.entries(UPSTREAM).map(([key, text]) => [
+    key,
+    typeof text === "string" ? elboText(text) : text,
+  ]),
 ) as TeamWords;
 
 /** Upstream's own tests look for upstream's words; they are the ones that change the default. */

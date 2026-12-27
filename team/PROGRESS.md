@@ -1,3 +1,18 @@
+## 2026-12-27: Used like a first-time student, second round
+
+- **How.** The app was used in a real browser as "Sara", a student who does not code and is in a hurry: first start, new project, plan, build, approve, open the page, Share, Undo, tasks, settings, dark mode, keyboard, 900 px, very long names. Review skills used: `ux-audit`, `cognitive-walkthrough`, `break-ui`, `interrupt-ui`, `emil-design-eng`, `design-critique`, `accessibility-review`.
+- **Sending** showed nothing for a while in a new chat. "Starting Claude" now shows at once.
+- **After an answer that made a page:** a row with "Open page". Pressing it again reuses the tab.
+- **Plans invented a date.** With no due date, a hidden 42 days reached the AI and gave ten slides a six-week plan. Now the brief says none was given and the plan is laid out as Step 1, Step 2.
+- **"Save the plan"** shows the tasks first; the files are folded away. After saving, "See the tasks".
+- **A failed plan** says so in plain words, keeps the raw message under "Details", and has "Try again".
+- **Task list:** only the next task has the strong button.
+- **A slow AI start** is a calm notice that checks again by itself, not a red error.
+- **Approvals** ask a plain question and give the AI's own reason. **Alerts** are asked for on a card. The **inbox** lists only chats that need the person. The Changes card, project menus, settings and team page lost their developer words.
+- **Checks.** Server team and client-runtime state tests 1231 passed. Web 1391 passed, 12 timed out while the computer was overloaded; those ten files pass when run alone. `ChatView.tsx` and `CommandPalette.tsx` cannot be type-checked locally (it hangs), GitHub covers them.
+- **Not tried:** the installed Windows app, two real people, other AIs than Claude, profiles and Fresh start in this round.
+- **Testing trap:** a Windows AI started from WSL dies with "code 1" and no message when the `wsl` window that started the server closes. Restart the server in one call and run the AI in the next. Turn Codex off in the test copies.
+
 ## 2026-12-26: Looking for small flaws, first round
 
 - **How.** The real screens in light and dark, wide and narrow, with very long names; and Neon High read Elbo's own screens separately. Its 20 findings were checked against the code first: the ones about pressing Enter on an empty form were wrong (a disabled button already blocks it).

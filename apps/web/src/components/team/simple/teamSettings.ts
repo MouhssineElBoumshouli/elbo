@@ -46,6 +46,10 @@ const SIMPLE_TITLES: Readonly<Record<string, string>> = {
   Threads: "Chats",
   "Thread notifications": "Chat notifications",
   "Thread details": "Chat details",
+  Composer: "Message box",
+  "Rich text composer": "Formatted text",
+  "Follow-ups": "While the AI works",
+  "Follow-up behavior": "If you write while the AI works",
   "Environment identification": "Beta and Dev label",
 };
 

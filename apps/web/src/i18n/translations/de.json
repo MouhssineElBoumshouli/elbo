@@ -4192,7 +4192,6 @@
   "5c159f439485e134": [["error"], " Verwende „Repository veröffentlichen“ im Git-Menü, um es erneut zu versuchen."],
   "2b0b172fde910204": ["Auf ", ["label"], " veröffentlicht"],
   "0d6e856d1fabda98": "Das Projekt konnte nicht erstellt werden",
-  "e1670cb909e66935": [["name"], " erstellt"],
   "d13cfe60eca8e859": [["name"], " ohne ersten Commit erstellt"],
   "9415847bb6dca558": [["error"], " Das Projekt liegt in ", ["path"], "."],
   "6d9a543832f6486a": [["error"], " Es erscheint in der Seitenleiste, sobald dieser Client aufgeholt hat."],

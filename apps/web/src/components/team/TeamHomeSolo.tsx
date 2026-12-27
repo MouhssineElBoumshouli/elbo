@@ -45,11 +45,7 @@ export function SoloChats(props: {
   const shown = showAll ? sorted : sorted.slice(0, MAX_RECENT_CHATS);
 
   if (shown.length === 0) {
-    return (
-      <Muted>
-        No chats in this project yet. Click New chat in the header to start your first conversation.
-      </Muted>
-    );
+    return <Muted>No chats in this project yet. New chat, at the top, starts the first one.</Muted>;
   }
   return (
     <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -78,7 +74,7 @@ export function SoloChats(props: {
             ? "Running"
             : chat.failed
               ? "Failed"
-              : "Recent";
+              : null;
         const updatedLabel = shell.updatedAt ? teamRelativeTime(shell.updatedAt) : null;
         return (
           <button
@@ -170,11 +166,11 @@ export function MakeTeamSection(props: {
   readonly onJoinTeam: () => void;
 }) {
   return (
-    <Section title="Team collaboration">
+    <Section title="Work with others">
       <Muted>
         {props.isScratch
           ? "Open a project folder to work on it with others."
-          : "Work on this with others. Everyone sees the tasks, the notes and who is on what. It uses a private GitHub project, and nothing is shared until you confirm."}
+          : "Everyone sees the tasks, the notes and who is on what. It uses a private GitHub project, and nothing is shared until you confirm."}
       </Muted>
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
         {props.isScratch ? null : (

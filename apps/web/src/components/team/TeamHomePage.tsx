@@ -4,6 +4,7 @@
  * and the brief.
  * This file holds the header and the solo page; TeamProjectBody is the team's page.
  */
+import { nextToStart } from "@t3tools/client-runtime/state/teamBoard";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { buildCatchUp, type TeamHomeChat } from "@t3tools/client-runtime/state/teamHome";
 import { findProjectTeam } from "@t3tools/client-runtime/state/teamMarkers";
@@ -46,7 +47,6 @@ import { TeamProjectPicker } from "./TeamProjectPicker";
 import { projectChatsById } from "./projects/coordinatorState";
 import { ProjectGoal } from "./projects/ProjectBrief";
 import { useProjectOverview } from "./projects/useProjectOverview";
-import { MakeTeamProject } from "./onboarding/MakeTeamProject";
 import { TeamLatestBanner } from "./onboarding/TeamLatestBanner";
 import { syncLabel } from "./TeamPresenceChip";
 import { teamPullRequestSearch } from "./teamPullRequests";
@@ -161,10 +161,13 @@ export function TeamHomePage(props: {
               <BookMarkedIcon className="size-3.5" />
               Skills
             </Button>
-            <Button size="compact" variant="ghost" onClick={() => void navigate({ to: "/join" })}>
-              <UserPlusIcon className="size-3.5" />
-              Join a team
-            </Button>
+            {/* A solo project has it lower down, beside what working together means. */}
+            {solo ? null : (
+              <Button size="compact" variant="ghost" onClick={() => void navigate({ to: "/join" })}>
+                <UserPlusIcon className="size-3.5" />
+                Join a team
+              </Button>
+            )}
           </div>
         </WorkspacePageHeader>
         <SkillsManagerDialog
@@ -174,7 +177,7 @@ export function TeamHomePage(props: {
           projectId={currentIsScratch ? null : projectId}
         />
 
-        <ScrollArea className="min-h-0 flex-1">
+        <ScrollArea observeContent className="min-h-0 flex-1">
           <WorkspacePageContainer width="wide" data-team-home={solo ? "solo" : "team"}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex min-w-0 flex-col gap-1.5">
@@ -184,14 +187,14 @@ export function TeamHomePage(props: {
                   </h1>
                   {solo ? (
                     <Badge variant="outline">Only you</Badge>
-                  ) : sync ? (
-                    <Badge variant={sync.warn ? "warning" : "success"}>{sync.text}</Badge>
+                  ) : sync && (sync.warn || team?.sync.unshared) ? (
+                    <Badge variant={sync.warn ? "warning" : "outline"}>{sync.text}</Badge>
                   ) : null}
                 </div>
                 <ProjectGoal overview={overview?.kind === "ready" ? overview.overview : null} />
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {(realProjects.length > 0 ? realProjects : envProjects).length > 1 ? (
                   <TeamProjectPicker
                     projectId={projectId}
@@ -206,15 +209,6 @@ export function TeamHomePage(props: {
                     onSwitch={switchProject}
                   />
                 ) : null}
-                {solo && !currentIsScratch ? (
-                  <MakeTeamProject
-                    environmentId={environmentId}
-                    projectId={projectId}
-                    projectTitle={project?.title}
-                    variant="outline"
-                    size="compact"
-                  />
-                ) : null}
                 {solo ? null : (
                   <Popover>
                     <PopoverTrigger render={<Button size="compact" variant="outline" />}>
@@ -226,7 +220,11 @@ export function TeamHomePage(props: {
                     </PopoverPopup>
                   </Popover>
                 )}
-                <Button size="compact" onClick={startNewChat}>
+                <Button
+                  size="compact"
+                  variant={team && nextToStart(team) ? "outline" : "default"}
+                  onClick={startNewChat}
+                >
                   <MessageSquarePlusIcon className="size-3.5" />
                   New chat
                 </Button>
@@ -285,7 +283,10 @@ export function TeamHomePage(props: {
                     openPullRequests={openPullRequests}
                   />
                 )}
-                <Section title="Chats" aside={String(chats.length)}>
+                <Section
+                  title="Chats"
+                  {...(chats.length === 0 ? {} : { aside: String(chats.length) })}
+                >
                   <SoloChats
                     chats={chats}
                     team={team}

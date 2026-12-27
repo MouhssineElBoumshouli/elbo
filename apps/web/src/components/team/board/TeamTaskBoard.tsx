@@ -1,7 +1,7 @@
 // team-layer: the task list on Team home / Today. Everything shown comes from the team feed; each
 // action is one `team.task` call and the feed brings the result back. Tasks also move by themselves
 // as their chat gets on (server: TeamTaskProgress.ts).
-import { boardColumns, boardHasPlan } from "@t3tools/client-runtime/state/teamBoard";
+import { boardColumns, boardHasPlan, nextToStart } from "@t3tools/client-runtime/state/teamBoard";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -11,9 +11,11 @@ import type { TeamTask } from "@t3tools/contracts/team";
 import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { taskStartMessage } from "@t3tools/contracts/teamTaskStart";
 import type { TeamTaskInput } from "@t3tools/contracts/teamTasks";
+import { useNavigate } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
+import { useComposerDraftStore } from "~/composerDraftStore";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { teamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -25,6 +27,7 @@ import { useUnsavedPlan } from "../planning/useUnsavedPlan";
 import { Section } from "../TeamHomeParts";
 import { TaskForm } from "./TaskForm";
 import { type TaskChat, TaskRow } from "./TaskRow";
+import { unsentDraft } from "./unsentDraft";
 
 const LIST_ORDER = ["in_progress", "in_review", "todo", "done"] as const;
 
@@ -59,6 +62,7 @@ export function TeamTaskBoard(props: {
   const act = useTaskAction(environmentId);
   const openPlan = useOpenPlan();
   const newThread = useNewThreadHandler();
+  const navigate = useNavigate();
   const [adding, setAdding] = useState(false);
   const columns = boardColumns(team);
   const [showDone, setShowDone] = useState(false);
@@ -67,13 +71,17 @@ export function TeamTaskBoard(props: {
     columns.filter((column) => column.status === status && column.tasks.length > 0),
   );
   const empty = shownColumns.length === 0;
+  const next = nextToStart(team);
   const planWaits = useUnsavedPlan(environmentId, projectId);
 
   const start = async (task: TeamTask) => {
-    const opened = await newThread(
-      { environmentId, projectId },
-      { prompt: taskStartMessage(task, team.solo) },
-    );
+    const prompt = taskStartMessage(task, team.solo);
+    const waiting = unsentDraft(useComposerDraftStore.getState(), projectId, prompt);
+    if (waiting !== null) {
+      await navigate({ to: "/draft/$draftId", params: { draftId: waiting } });
+      return;
+    }
+    const opened = await newThread({ environmentId, projectId }, { prompt });
     if (opened === null) return;
     await act({
       _tag: "start",
@@ -86,7 +94,7 @@ export function TeamTaskBoard(props: {
   const planButton = (
     <Button
       size="xs"
-      variant={empty ? "default" : "ghost"}
+      variant={empty ? "outline" : "ghost"}
       onClick={() => void openPlan(environmentId, projectId)}
     >
       {planWaits
@@ -162,6 +170,7 @@ export function TeamTaskBoard(props: {
                           ? props.chats.get(task.thread.threadId)
                           : undefined
                       }
+                      next={task.taskId === next?.taskId}
                       onStart={() => start(task)}
                       onOpenChat={props.openChat}
                       onReview={props.openPullRequests}

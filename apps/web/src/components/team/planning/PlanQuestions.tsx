@@ -47,9 +47,7 @@ function PersonRow(props: {
   const { person } = props;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {props.members === null ? (
-        <span className="min-w-24 text-sm font-medium">{person.name}</span>
-      ) : (
+      {props.members === null ? null : (
         <>
           <Select
             value={person.memberId ?? NOT_IN_ELBO}
@@ -90,8 +88,8 @@ function PersonRow(props: {
       )}
       <Input
         size="sm"
-        className="w-56"
-        placeholder="What they know: Python, never coded…"
+        className="w-64"
+        placeholder="A bit of Python, never coded…"
         aria-label={`${person.name || `Person ${props.index + 1}`} knows`}
         value={person.skills}
         onChange={(event) => props.onChange({ ...person, skills: event.target.value })}
@@ -101,7 +99,6 @@ function PersonRow(props: {
         type="number"
         min={0}
         className="w-24"
-        placeholder="Hours"
         aria-label={`${person.name || `Person ${props.index + 1}`} hours ${props.perWeek ? "a week" : "in total"}`}
         value={person.hours}
         onChange={(event) => props.onChange({ ...person, hours: event.target.value })}
@@ -118,6 +115,24 @@ function PersonRow(props: {
   );
 }
 
+export function PlanWhat(props: {
+  readonly answers: PlanAnswers;
+  readonly autoFocus?: boolean;
+  readonly onChange: (answers: PlanAnswers) => void;
+}) {
+  return (
+    <Textarea
+      rows={4}
+      autoFocus={props.autoFocus}
+      data-team-takes-focus={props.autoFocus ? "" : undefined}
+      placeholder="For example: a quiz page about Morocco for my history class"
+      value={props.answers.what}
+      aria-label="What are you making"
+      onChange={(event) => props.onChange({ ...props.answers, what: event.target.value })}
+    />
+  );
+}
+
 export function PlanQuestions(props: {
   readonly answers: PlanAnswers;
   /** The Elbo team's members, or null for a solo project (just you). */
@@ -127,15 +142,9 @@ export function PlanQuestions(props: {
   const { answers } = props;
   const set = (patch: Partial<PlanAnswers>) => props.onChange({ ...answers, ...patch });
   return (
-    <div className="flex flex-col gap-5 rounded-xl border border-border/70 bg-card p-5">
+    <div className="flex max-w-3xl flex-col gap-5 rounded-xl border border-border/70 bg-card p-5">
       <Part title="Tell it like you would tell a friend">
-        <Textarea
-          rows={4}
-          placeholder="We need an app for our class that… The teacher asked for…"
-          value={answers.what}
-          aria-label="What are you making"
-          onChange={(event) => set({ what: event.target.value })}
-        />
+        <PlanWhat answers={answers} onChange={props.onChange} />
       </Part>
       <Part title="When is it due?" hint="Leave it empty if there is no date.">
         <div className="flex flex-wrap items-center gap-2">
@@ -162,7 +171,11 @@ export function PlanQuestions(props: {
         </div>
       </Part>
       <Part
-        title={props.members === null ? "What do you know already?" : "Who is in the group?"}
+        title={
+          props.members === null
+            ? "What can you do already, and how much time do you have?"
+            : "Who is in the group, what can they do, and how much time do they have?"
+        }
         hint="A guess is fine."
       >
         {answers.people.map((person, index) => (

@@ -1,4 +1,4 @@
-import { briefText, type PlanBrief } from "./planBrief.ts";
+import { briefText, hasDeadline, type PlanBrief } from "./planBrief.ts";
 import {
   MAX_LEAD_QUESTIONS,
   PLAN_LIMITS,
@@ -22,10 +22,14 @@ const brief = (input: PlanBrief) => `## The brief\n${briefText(input)}`;
 
 const people = (input: PlanBrief) => input.people.map((person) => person.name).join(", ");
 
-const schedule = (input: PlanBrief) =>
-  input.deadlineDays <= SHORT_DEADLINE_DAYS
+function schedule(input: PlanBrief): string {
+  if (!hasDeadline(input)) {
+    return 'Nobody gave a date, so never name or assume one, nor a number of weeks: lay the work out as "Step 1", "Step 2" in order, each with its hours, and take only the hours the work itself needs.';
+  }
+  return input.deadlineDays <= SHORT_DEADLINE_DAYS
     ? "The deadline is days or hours away: lay the steps out by day or by block of hours, keep the last block for rehearsal and fixes, and pick the simplest storage the team can run (for example SQLite or one file) unless the brief needs more."
     : "Lay the steps out by week, and keep the last week for testing and fixes.";
+}
 
 /** A version that runs comes before everything else, so the lead can see it instead of trusting it. */
 const firstVersion = (input: PlanBrief) => `

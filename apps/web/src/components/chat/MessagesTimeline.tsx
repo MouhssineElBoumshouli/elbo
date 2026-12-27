@@ -1,3 +1,4 @@
+import { approvalPurposes } from "../team/simple/approvalPurpose"; // team-layer
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
@@ -1489,6 +1490,9 @@ const ConversationTimeline = memo(function ConversationTimeline({
   );
   const sharedState: TimelineRowSharedState = {
     pendingApprovals: pendingApprovalsByRequestId,
+    ...(pendingApprovals.length > 0
+      ? { approvalPurposes: approvalPurposes(pendingApprovals, timelineEntries) }
+      : {}), // team-layer
     respondingRequestIds,
     canOperateThread,
     onRespondToApproval,

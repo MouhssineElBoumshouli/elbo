@@ -15,6 +15,7 @@ import {
 import { CheckIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
 import { TeamPlain } from "../team/simple/TeamPlain"; // team-layer
+import { useTeamSimpleMode } from "../team/simple/simpleMode"; // team-layer
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import type { DesktopUpdateChannel } from "@t3tools/contracts/ipc";
@@ -889,6 +890,7 @@ export function GeneralSettingsPanel() {
   const lastEnabledProjectGroupingMode = useRef<SidebarProjectGroupingMode>(
     readLastEnabledProjectGroupingMode(),
   );
+  const teamSimple = useTeamSimpleMode(); // team-layer
   const languageValue = SUPPORTED_LOCALES.includes(settings.language)
     ? settings.language
     : SYSTEM_LANGUAGE;
@@ -901,20 +903,23 @@ export function GeneralSettingsPanel() {
       <SettingsSection id="notifications" title={gt`Notifications`}>
         <NotificationSettings />
         <TeamFinishedChatsRow /> {/* team-layer */}
-        <SettingsRow
-          {...setting("notifications-only-when-needed")}
-          description={<T>Approvals, questions and failures. Finished turns stay quiet.</T>}
-          control={
-            <Switch
-              checked={settings.notificationsOnlyWhenNeeded}
-              disabled={settings.notificationMode === "off"}
-              onCheckedChange={(checked) =>
-                updateSettings({ notificationsOnlyWhenNeeded: checked })
-              }
-              aria-label={gt`Only when a thread needs you`}
-            />
-          }
-        />
+        {/* team-layer: "Also when a chat finishes" above already decides this in simple mode. */}
+        {teamSimple && !settings.notificationsOnlyWhenNeeded ? null : (
+          <SettingsRow
+            {...setting("notifications-only-when-needed")}
+            description={<T>Approvals, questions and failures. Finished turns stay quiet.</T>}
+            control={
+              <Switch
+                checked={settings.notificationsOnlyWhenNeeded}
+                disabled={settings.notificationMode === "off"}
+                onCheckedChange={(checked) =>
+                  updateSettings({ notificationsOnlyWhenNeeded: checked })
+                }
+                aria-label={gt`Only when a thread needs you`}
+              />
+            }
+          />
+        )}
         <SettingsRow
           {...setting("in-app-notifications")}
           description={
@@ -1515,11 +1520,15 @@ export function ChatSettingsPanel() {
         <SettingsRow
           {...setting("follow-up-behavior")}
           description={
-            settings.sendShortcut === "mod-enter-multiline"
-              ? gt`Queue follow-ups while the agent runs or steer the current run. Press ${{ modifier: modifierLabel }} + Enter for single-line prompts or ${{ modifier: modifierLabel }} + Shift + Enter for multiline prompts to do the opposite for one message.`
-              : settings.sendShortcut === "mod-enter"
-                ? gt`Queue follow-ups while the agent runs or steer the current run. Press ${{ modifier: modifierLabel }} + Shift + Enter to do the opposite for one message.`
-                : gt`Queue follow-ups while the agent runs or steer the current run. Press ${{ modifier: modifierLabel }} + Enter to do the opposite for one message.`
+            <TeamPlain
+              words={`Send it to the AI right away, or keep it until the AI is done. ${modifierLabel}${settings.sendShortcut === "enter" ? "" : " + Shift"} + Enter does the other one, for one message.`}
+            >
+              {settings.sendShortcut === "mod-enter-multiline"
+                ? gt`Queue follow-ups while the agent runs or steer the current run. Press ${{ modifier: modifierLabel }} + Enter for single-line prompts or ${{ modifier: modifierLabel }} + Shift + Enter for multiline prompts to do the opposite for one message.`
+                : settings.sendShortcut === "mod-enter"
+                  ? gt`Queue follow-ups while the agent runs or steer the current run. Press ${{ modifier: modifierLabel }} + Shift + Enter to do the opposite for one message.`
+                  : gt`Queue follow-ups while the agent runs or steer the current run. Press ${{ modifier: modifierLabel }} + Enter to do the opposite for one message.`}
+            </TeamPlain>
           }
           resetAction={
             settings.followUpBehavior !== DEFAULT_UNIFIED_SETTINGS.followUpBehavior ? (
@@ -1548,15 +1557,23 @@ export function ChatSettingsPanel() {
                 aria-label={gt`Follow-up behavior`}
               >
                 <SelectValue>
-                  {settings.followUpBehavior === "queue" ? gt`Queue` : gt`Steer`}
+                  {settings.followUpBehavior === "queue" ? (
+                    <TeamPlain words="When it's done">{gt`Queue`}</TeamPlain>
+                  ) : (
+                    <TeamPlain words="Right away">{gt`Steer`}</TeamPlain>
+                  )}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
                 <SelectItem value="queue">
-                  <T>Queue</T>
+                  <TeamPlain words="When it's done">
+                    <T>Queue</T>
+                  </TeamPlain>
                 </SelectItem>
                 <SelectItem value="steer">
-                  <T>Steer</T>
+                  <TeamPlain words="Right away">
+                    <T>Steer</T>
+                  </TeamPlain>
                 </SelectItem>
               </SelectPopup>
             </Select>

@@ -54,6 +54,8 @@ import {
   THREAD_DETAILS_PANEL_LABEL_CLASS,
 } from "./threadDetailsPanelStyles";
 import { Menu, MenuPopup } from "../ui/menu";
+import { TeamChangedFiles, TeamTechnicalToggle } from "../team/changes/TeamChangedFiles"; // team-layer
+import { useTeamSimpleMode } from "../team/simple/simpleMode"; // team-layer
 
 interface ThreadDetailsPanelProps extends Pick<
   ComponentProps<typeof ThreadDetailsCard>,
@@ -110,7 +112,24 @@ const scratchWorkspaceRootAtomFamily = Atom.family((environmentId: EnvironmentId
 );
 
 export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
-  const visible = useClientSettings(resolveThreadDetailsVisibility);
+  // team-layer: simple mode shows the changed files; the project's technical rows wait behind a button.
+  const simple = useTeamSimpleMode();
+  const [technical, setTechnical] = useState(false);
+  const chosen = useClientSettings(resolveThreadDetailsVisibility);
+  const visible =
+    simple && !technical
+      ? {
+          ...chosen,
+          environment: false,
+          workspace: false,
+          openIn: false,
+          scripts: false,
+          branch: false,
+          gitActions: false,
+          repositories: false,
+          machineLoad: false,
+        }
+      : chosen;
   const order = useClientSettings(resolveThreadDetailsOrder);
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const t3File = useT3ProjectFileState(
@@ -145,7 +164,8 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const awaitsNewWorktree =
     props.offersWorkspaceModes &&
     (props.forceNewWorktree || (props.envMode === "worktree" && props.worktreePath === null));
-  const showChanges = visible.changes && !awaitsNewWorktree;
+  const changesWanted = visible.changes && !awaitsNewWorktree;
+  const showChanges = changesWanted && !simple; // team-layer
   const branchToolbarProps = {
     showGitControls: folderIsRepo,
     environmentId: props.environmentId,
@@ -181,7 +201,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
       handle={props.handle}
       contentKey={`${order.join()}:${THREAD_DETAILS_ITEMS.filter((item) => visible[item.id])
         .map((item) => item.id)
-        .join()}:${showChanges}`}
+        .join()}:${showChanges}:${technical}`}
       onContextMenu={(event) => {
         // Popups the card opens bubble here through React; they, fields, links, and selected text
         // keep their own menus.
@@ -361,12 +381,31 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         };
         return (
           <>
-            <div className="group/details-items">
+            {/* team-layer */}
+            {simple && offersGit && folderIsRepo && changesWanted && props.gitCwd ? (
+              <div className="p-1.5">
+                <TeamChangedFiles
+                  threadRef={activeThreadRef}
+                  cwd={props.gitCwd}
+                  workspaceMutationId={props.workspaceMutationId}
+                  onOpenChanges={props.onOpenChanges}
+                />
+              </div>
+            ) : null}
+            <div className={cn("group/details-items", simple && "border-t border-border/65")}>
               <ThreadDetailsBlocks order={order} blocks={blocks} />
+
+              {/* team-layer */}
+              {simple ? <TeamTechnicalToggle open={technical} onChange={setTechnical} /> : null}
 
               {/* Shown only when no section above has content, so an emptied card can be refilled.
                   `:not(:empty)` instead of `>*` makes WebKit restyle the page for each added icon. */}
-              <div className="p-2 group-has-[[data-thread-details-block]>*]/details-items:hidden">
+              <div
+                className={cn(
+                  "p-2 group-has-[[data-thread-details-block]>*]/details-items:hidden",
+                  simple && "hidden", // team-layer
+                )}
+              >
                 <ThreadDetailsControl
                   size="xs"
                   variant="ghost"

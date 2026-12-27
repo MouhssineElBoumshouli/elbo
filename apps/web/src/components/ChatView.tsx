@@ -15,6 +15,8 @@ import {
 import { ElboBackdropCanvas } from "./team/look/ElboBackdropCanvas"; // team-layer
 import { TurnPermissions } from "./team/simple/TurnPermissions"; // team-layer
 import { ShareBar } from "./team/share/ShareBar"; // team-layer
+import { madePages } from "./team/changes/madePages.logic"; // team-layer
+import { TeamMadePages } from "./team/changes/TeamMadePages"; // team-layer
 import { useLimitCard } from "./team/limits/useLimitCard"; // team-layer
 import { useFreshStart } from "./team/fresh/useFreshStart"; // team-layer
 import type { OrchestrationV2LimitRecoveryUpdate } from "@t3tools/contracts/orchestrationV2"; // team-layer
@@ -428,6 +430,7 @@ import {
   shouldShowComposerContextStrip,
   shouldShowEnvironmentIndicator,
 } from "./BranchToolbar.logic";
+import { isSlowCheck } from "./team/setup/slowCheck"; // team-layer
 import {
   getProviderStatusDismissalKey,
   shouldShowProviderStatusBanner,
@@ -2145,12 +2148,11 @@ export default function ChatView(props: ChatViewProps) {
     activeProviderStatus,
   );
   const providerStatusDismissed = useProviderStatusBannerDismissed(providerStatusDismissalKey);
-  const visibleProviderStatus = shouldShowProviderStatusBanner(
-    activeProviderStatus,
-    providerStatusDismissed,
-  )
-    ? activeProviderStatus
-    : null;
+  const visibleProviderStatus =
+    shouldShowProviderStatusBanner(activeProviderStatus, providerStatusDismissed) &&
+    !(isWorking && isSlowCheck(activeProviderStatus)) // team-layer: it is answering
+      ? activeProviderStatus
+      : null;
   const changeLimitRecovery = async (limitRecovery: OrchestrationV2LimitRecoveryUpdate) => {
     if (activeThreadShell === null) return;
     const result = await updateThreadMetadata({
@@ -4069,7 +4071,13 @@ export default function ChatView(props: ChatViewProps) {
       .join(" · ") || null;
   // The end of the timeline holds the thread's present and next turns: what it is doing now,
   // its lifecycle status, guest messages awaiting you, then your queued messages.
+  // team-layer: the pages the last answer made, with a button that shows them.
+  const pagesMade =
+    phase === "ready" && !isSendBusy && gitCwd !== null && isServerThread
+      ? madePages(turnDiffSummaries, activeLatestRun?.runId ?? null)
+      : [];
   const timelineFooter =
+    pagesMade.length === 0 && // team-layer
     !mergeBackPending &&
     !hasThreadNow &&
     threadStatusLine === null &&
@@ -4079,6 +4087,9 @@ export default function ChatView(props: ChatViewProps) {
       pendingHandoff
     ) : (
       <>
+        {pagesMade.length > 0 && activeThreadRef && gitCwd !== null ? (
+          <TeamMadePages threadRef={activeThreadRef} cwd={gitCwd} paths={pagesMade} />
+        ) : null}
         {pendingHandoff}
         {mergeBackPending ? (
           <div className="chat-content-lane">

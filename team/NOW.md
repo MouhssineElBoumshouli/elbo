@@ -1,4 +1,4 @@
-# Now: where we stopped (2026-12-26)
+# Now: where we stopped (2026-12-27)
 
 Read this first when a chat starts with "continue Elbo". Then read `WORKING_RULES.md` and the newest entry of `PROGRESS.md`. Code and git are the truth where they differ from this note. Rewrite this file when work stops; don't append.
 
@@ -18,7 +18,7 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 ## State
 
 - Newest Beta: `v1.0.1-nightly.20261226.18`, from `817b7828ff3`: T3 Code v0.1.16 to v0.1.18, plus **Fresh start** (see below). The owner had not updated yet; the installed Windows app is untested with it.
-- `main` is ahead of that Beta: a first round of small fixes (newest entry of `PROGRESS.md`). **Ask the owner before releasing.**
+- `main` is ahead of that Beta: two rounds of design and bug fixes (the 2026-12-26 and 2026-12-27 entries of `PROGRESS.md`). **Ask the owner before releasing.**
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order
@@ -37,7 +37,7 @@ The owner and friends are on $20 plans and hit limits. Measured on the owner's P
 - A new chat starts at about 50k tokens. Skill and connector lists are roughly 40% of that (estimate).
 - An outside test of CodeGraph on about 280 files: 55% fewer tool calls, cost +7%. Not worth it for small projects.
 
-Built: **Fresh start** (2026-12-24, newest entry of `PROGRESS.md`). The AI gets a new session inside the same chat, from a note the person can correct. Not a second chat: two chats on one project copy break Undo. The owner should watch in real use whether the AI forgets things after one.
+Built: **Fresh start** (2026-12-24 entry of `PROGRESS.md`). The AI gets a new session inside the same chat, from a note the person can correct. Not a second chat: two chats on one project copy break Undo. The owner should watch in real use whether the AI forgets things after one.
 
 Agreed next, none approved for building yet: a one-page project map for team projects; CodeGraph on a separate copy of Elbo, measured with and without; lighter new chats, done by Elbo itself, because the owner wants to keep all apps connected.
 

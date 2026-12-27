@@ -44,7 +44,6 @@ import { startDefaultThemeAdoption } from "./hooks/useDefaultTheme";
 import { startElboThemeAdoption } from "./components/team/look/teamLook"; // team-layer
 import { startElboMathDefault } from "./components/team/look/mathDefault"; // team-layer
 import { startTeamNotifyDefault } from "./components/team/notify/teamNotify"; // team-layer
-import { startTeamNotifyAsk } from "./components/team/notify/teamNotifyAsk"; // team-layer
 import { startTeamWindowGlass } from "./components/team/look/windowGlass"; // team-layer
 import { startTeamMapBackground } from "./components/team/look/mapBackground"; // team-layer
 import { startEnvironmentThemeRepaint } from "./hooks/useEnvironmentTheme";
@@ -333,7 +332,6 @@ export function startAppServices(): AppRouter {
   startElboThemeAdoption(); // team-layer: before the environment default, so that one wins
   void startElboMathDefault(); // team-layer
   void startTeamNotifyDefault(); // team-layer: "needs you" notifications on
-  startTeamNotifyAsk(router); // team-layer
   startTeamWindowGlass(); // team-layer
   startTeamMapBackground(); // team-layer
   startDefaultThemeAdoption();

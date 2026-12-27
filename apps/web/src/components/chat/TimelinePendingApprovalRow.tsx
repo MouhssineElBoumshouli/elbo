@@ -14,6 +14,7 @@ import { ApprovalText } from "./ApprovalText";
 import { ComposerPendingApprovalActions } from "./ComposerPendingApprovalActions";
 import { PushHooksApprovalDetails } from "./PushHooksApprovalDetails";
 import { TimelineRowCtx } from "./timelineRowContext";
+import { useTeamWords } from "../team/simple/teamWords"; // team-layer
 
 const APPROVAL_PRESENTATION = {
   command: {
@@ -32,13 +33,23 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
 }: {
   approval: PendingApproval;
 }) {
-  const { respondingRequestIds, canOperateThread, onRespondToApproval, activeThreadEnvironmentId } =
-    use(TimelineRowCtx);
+  const {
+    respondingRequestIds,
+    canOperateThread,
+    onRespondToApproval,
+    activeThreadEnvironmentId,
+    approvalPurposes,
+  } = use(TimelineRowCtx);
+  // team-layer: a plain question, then the AI's own words for it, above the raw request.
+  const plainTitles = useTeamWords().approvalTitles;
+  const purpose = plainTitles === null ? undefined : approvalPurposes?.get(approval.requestId);
   const m = useMessages();
   const presentation = APPROVAL_PRESENTATION[approval.requestKind];
   // T3 Code's own question reads as the app asking: a plain sentence, then what it names.
   const { pushHooks } = approval;
-  const label = pushHooks ? PUSH_HOOKS_APPROVAL_LABEL : presentation.label;
+  const label = pushHooks
+    ? PUSH_HOOKS_APPROVAL_LABEL
+    : (plainTitles?.[approval.requestKind] ?? presentation.label); // team-layer
   const canRespond = approval.responseCapability === "live";
   return (
     <div
@@ -77,6 +88,9 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
           </span>
         ) : null}
       </div>
+      {purpose ? (
+        <p className="text-sm text-foreground select-text wrap-anywhere">{purpose}</p>
+      ) : null}
       <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-background px-2.5 py-2">
         {pushHooks ? (
           <>

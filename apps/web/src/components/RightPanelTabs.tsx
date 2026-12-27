@@ -102,6 +102,8 @@ import {
 import { useBrowserDefaults } from "~/browser/browserDefaults";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { PanelTabCloseButton } from "~/components/ui/panel-tab-close-button";
+import { CHANGES } from "~/components/team/simple/teamWords"; // team-layer
+import { readTeamSimpleModeNow } from "~/components/team/simple/simpleMode"; // team-layer
 import { TeamFileHoldersLine, TeamFileMarks } from "~/components/team/TeamHolderMarks"; // team-layer
 import { faviconUrlForOrigin } from "@t3tools/shared/favicon";
 import { useTheme } from "~/hooks/useTheme";
@@ -423,7 +425,7 @@ function RightPanelEmptyState(props: {
       onClick: props.onAddFiles,
     },
     {
-      label: msg("Diff"),
+      label: readTeamSimpleModeNow() ? CHANGES : msg("Diff"), // team-layer
       icon: FileDiff,
       shortcut: "D",
       available: props.diffAvailable,
@@ -666,7 +668,7 @@ function surfaceTitle(
 ): string {
   switch (surface.kind) {
     case "diff":
-      return resolve(msg("Diff"));
+      return readTeamSimpleModeNow() ? CHANGES : resolve(msg("Diff")); // team-layer
     case "files":
       return resolve(msg("Files"));
     case "file":
@@ -1408,7 +1410,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       onClick: props.onAddFiles,
     },
     {
-      label: msg("Diff"),
+      label: readTeamSimpleModeNow() ? CHANGES : msg("Diff"), // team-layer
       icon: FileDiff,
       shortcut: "D",
       available: props.diffAvailable,

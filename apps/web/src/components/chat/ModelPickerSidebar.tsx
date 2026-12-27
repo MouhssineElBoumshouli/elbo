@@ -181,7 +181,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
       }}
     >
       <div className="w-full overflow-x-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="flex items-center gap-1 p-1.5">
+        <div className="flex flex-wrap items-center gap-1 p-1.5">
           {showFavorites ? (
             <>
               <div className="relative shrink-0" data-model-picker-provider="favorites">

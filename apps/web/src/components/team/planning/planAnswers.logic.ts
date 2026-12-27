@@ -107,10 +107,11 @@ function deadlineWords(days: number): string {
   return days === 1 ? "1 day" : `${days} days`;
 }
 
-/** "This looks like a medium project: 3 people, 6 weeks." */
+/** "This looks like a medium project: 3 people, 6 weeks." Never names a deadline nobody gave. */
 export function sizeSentence(brief: TeamPlanBrief, size: TeamPlanSize): string {
   const people = brief.people.length === 1 ? "1 person" : `${brief.people.length} people`;
-  return `This looks like a ${size} project: ${people}, ${deadlineWords(brief.deadlineDays)}.`;
+  const time = brief.deadline === "" ? "" : `, ${deadlineWords(brief.deadlineDays)}`;
+  return `This looks like a ${size} project: ${people}${time}.`;
 }
 
 export const SIZE_HINTS: Record<TeamPlanSize, string> = {
@@ -140,18 +141,19 @@ export function progressText(state: TeamPlanRunState): string {
   }
 }
 
-/** Said under the progress line when one AI does both jobs. */
-export function sameProviderNote(state: TeamPlanRunState): string | null {
+/** Said under the progress line. One AI doing both jobs reads as one sentence, not its name twice. */
+export function planWorkNote(state: TeamPlanRunState): string {
+  const writer = state.writer.name;
   return state.sameProvider
-    ? `Only ${state.writer.name} is connected, so it reviews its own plan in a fresh session.`
-    : null;
+    ? `${writer} writes the plan, then checks it again from scratch. This takes a few minutes.`
+    : `${writer} writes the plan and ${state.reviewer.name} looks for mistakes. This takes a few minutes.`;
 }
 
-/** An error in the limit card's words when an account ran out; else the message as it came. */
+/** An error in the limit card's words when an account ran out; else the raw message is only a detail. */
 export function planErrorWords(
   state: TeamPlanRunState,
   provider: ServerProvider | undefined,
-): { readonly title: string; readonly description: string } {
+): { readonly title: string; readonly description: string; readonly details?: string } {
   const message = state.error?.message ?? "";
   const kind = classifyTurnFailure({
     class: state.error?.failureClass ?? null,
@@ -173,7 +175,8 @@ export function planErrorWords(
   const name = aiName(state.error?.driver ?? "");
   return {
     title: `${name.length > 0 ? name : "The AI"} could not finish the plan`,
-    description: message.length > 0 ? message : "Try again in a moment.",
+    description: "Your answers are kept. A second try usually works.",
+    ...(message.length > 0 ? { details: message } : {}),
   };
 }
 

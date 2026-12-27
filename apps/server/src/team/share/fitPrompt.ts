@@ -68,6 +68,6 @@ export const buildFitPrompt = (input: FitPromptInput): string =>
       ? "If the project has a quick test, run it once. If not, read the result through instead."
       : `Then run \`${oneLine(input.check)}\` and fix what fails because of combining them.`,
     "Do not commit, stage, merge, push or switch branches: the user looks at the result and presses a button.",
-    "End with one or two plain sentences for someone who does not read code: what now works together, and what to try to see it.",
+    "End with one or two plain sentences for someone who does not read code: what now works together, and what to try to see it. Say nothing about Git: the user already knows nothing was sent.",
     "</team_share_fit>",
   ].join("\n");

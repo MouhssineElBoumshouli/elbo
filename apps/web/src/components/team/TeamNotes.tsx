@@ -226,7 +226,7 @@ function NoteForm(props: {
         <Input
           size="compact"
           className="min-w-40 flex-1"
-          placeholder="On a file or folder (optional), e.g. src/db"
+          placeholder="About a file or folder? (optional)"
           aria-label="File or folder the note is about (optional)"
           value={path}
           disabled={pending}
@@ -234,21 +234,19 @@ function NoteForm(props: {
         />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-xs">
-          <Checkbox
-            checked={hasPath && forAgents}
-            disabled={!hasPath || pending}
-            onCheckedChange={(checked) => setForAgents(checked === true)}
-          />
-          Tell the AI too
-          <span className="text-muted-foreground">
-            {hasPath
-              ? "· when a chat works on that file or folder"
-              : "· add a file or folder above first"}
-          </span>
-        </label>
+        {hasPath ? (
+          <label className="flex items-center gap-2 text-xs">
+            <Checkbox
+              checked={forAgents}
+              disabled={pending}
+              onCheckedChange={(checked) => setForAgents(checked === true)}
+            />
+            Tell the AI too, when a chat works on it
+          </label>
+        ) : null}
         <Button
           size="compact"
+          className="ms-auto"
           disabled={pending || text.trim().length === 0 || isTooLong(text, TEAM_NOTE_LIMITS.text)}
           onClick={send}
         >

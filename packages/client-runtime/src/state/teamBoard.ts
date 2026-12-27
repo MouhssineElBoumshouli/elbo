@@ -36,6 +36,14 @@ export const waitsForFirstVersion = (team: TeamFeedTeam, task: TeamTask) =>
   !isFirstVersionTask(task) &&
   team.tasks.some((other) => isFirstVersionTask(other) && other.status !== "done");
 
+/** The one task the board points at: the first this person can start now, in the list's order. */
+export const nextToStart = (team: TeamFeedTeam): TeamTask | undefined =>
+  boardColumns(team)
+    .find((column) => column.status === "todo")
+    ?.tasks.find(
+      (task) => (team.solo || task.ownerMemberId === team.me) && !waitsForFirstVersion(team, task),
+    );
+
 /** The pull request of the chat working on the task, as its owner's claims carry it. */
 export function taskPullRequest(team: TeamFeedTeam, task: TeamTask): TeamClaimPullRequest | null {
   const { thread } = task;

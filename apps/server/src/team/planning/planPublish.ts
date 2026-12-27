@@ -34,5 +34,5 @@ export function porcelainPaths(output: string): ReadonlyArray<string> {
 export function shareBlockedText(blocked: ReadonlyArray<string>): string | null {
   if (blocked.length === 0) return null;
   const list = blocked.join(", ");
-  return `${list} ${blocked.length === 1 ? "has" : "have"} your own unsaved changes, which sharing would send to the team. Save or undo them first (or turn off "Tell AI tools" for AGENTS.md and CLAUDE.md).`;
+  return `${list} ${blocked.length === 1 ? "has" : "have"} your own unsaved changes, which sharing would send to the team. Save or undo them first (or turn off "Tell the AI" for AGENTS.md and CLAUDE.md).`;
 }

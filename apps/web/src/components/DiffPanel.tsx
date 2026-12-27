@@ -149,6 +149,7 @@ import {
   type TurnDiffSection,
 } from "@t3tools/client-runtime/state/thread-repositories";
 import { useOpenLink } from "../browser/useOpenLink";
+import { useTeamSimpleMode } from "./team/simple/simpleMode"; // team-layer
 
 type DiffThemeType = "light" | "dark";
 const AUTOMATIC_BASE_REF = "__automatic_base_ref__";
@@ -281,6 +282,9 @@ interface DiffPanelProps {
   visible: boolean;
 }
 
+// team-layer
+const FEW_FILES = 3;
+
 export default function DiffPanel({
   mode = "inline",
   threadRef,
@@ -289,6 +293,7 @@ export default function DiffPanel({
   visible,
 }: DiffPanelProps) {
   const gt = useGT();
+  const simple = useTeamSimpleMode(); // team-layer
   const messages = useMessages();
   const resolvedTheme = useRenderedAppearance();
   const diffThemeName = useDiffThemeName(resolvedTheme);
@@ -889,7 +894,8 @@ export default function DiffPanel({
     }
     return currentLoadDiffFiles(fileDiff);
   });
-  const canSelectBranchBase = canReadFiles && canRefreshGitDiff && selectedGitScope === "branch";
+  const canSelectBranchBase =
+    canReadFiles && canRefreshGitDiff && selectedGitScope === "branch" && !simple; // team-layer
   const branchRefsCwd = preview?.cwd ?? gitCwd;
   const branchRefsTarget =
     visible && baseRefPickerOpen && canSelectBranchBase && activeThread && branchRefsCwd
@@ -1020,7 +1026,9 @@ export default function DiffPanel({
   const shownFileEntries = renderableFileEntries.filter(({ fileDiff }) => isFileShown(fileDiff));
   const shownFileKeys = shownFileEntries.map((file) => file.fileKey);
   const defaultCollapsedDiffFileKeys =
-    !toolCallSelection && settings.diffFilesCollapsed
+    !toolCallSelection &&
+    settings.diffFilesCollapsed &&
+    !(simple && diffFileKeys.length <= FEW_FILES) // team-layer: a few files open, not folded away
       ? new Set(diffFileKeys)
       : EMPTY_COLLAPSED_DIFF_FILE_KEYS;
   const storedCollapsedDiffFileKeys = useDiffPanelSessionStore((state) =>

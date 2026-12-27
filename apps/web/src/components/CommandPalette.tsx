@@ -456,6 +456,9 @@ function CommandPaletteDialog(props: {
       data-palette-mode={props.mode}
       data-testid="command-palette"
       finalFocus={() => {
+        // team-layer: the page this menu just opened has a box waiting for typing.
+        const waiting = document.querySelector<HTMLElement>("[data-team-takes-focus]");
+        if (waiting) return waiting;
         if (restoreWorkspaceFocusFromPalette()) return false;
         const returnFocus = getCommandPaletteReturnFocus();
         if (returnFocus === false) return false;
@@ -1389,8 +1392,8 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: localFolderItemValue,
         searchTerms: ["local", "folder", "directory", "browse"],
-        title: gt`Local folder`,
-        description: gt`Browse a folder on disk`,
+        title: words.addProject?.folder ?? gt`Local folder`, // team-layer
+        description: words.addProject?.folderHint ?? gt`Browse a folder on disk`,
         icon: <FolderPlusIcon className={ITEM_ICON_CLASS} />,
         keepOpen: true,
         run: async () => {
@@ -1405,7 +1408,7 @@ function OpenCommandPaletteDialog(props: {
         value: `action:add-project:${environmentId}:new`,
         searchTerms: ["new project", "create", "empty", "repository", "git init"],
         title: gt`New project`,
-        description: gt`Start a new Git repository from a name`,
+        description: words.addProject?.newHint ?? gt`Start a new Git repository from a name`, // team-layer
         icon: <FolderGit2Icon className={ITEM_ICON_CLASS} />,
         keepOpen: true,
         run: async () => {
@@ -1421,11 +1424,16 @@ function OpenCommandPaletteDialog(props: {
 
     for (const source of orderedSources) {
       const label = addProjectRemoteSourceLabel(source, messages);
-      const title = source === "url" ? gt`Git URL` : gt`${{ source: label }} repository`;
+      const plain = words.addProject; // team-layer
+      const title =
+        source === "url"
+          ? (plain?.link ?? gt`Git URL`)
+          : (plain?.from(label) ?? gt`${{ source: label }} repository`);
       const description =
         source === "url"
-          ? gt`Clone from a remote URL`
-          : gt`Clone ${{ source: label }} ${{ hint: addProjectRemoteSourcePathHint(source, messages) }}`;
+          ? (plain?.linkHint ?? gt`Clone from a remote URL`)
+          : (plain?.fromHint(label) ??
+            gt`Clone ${{ source: label }} ${{ hint: addProjectRemoteSourcePathHint(source, messages) }}`);
       const readiness = readinessBySource(source);
       const disabledHint = readiness.hint;
 
@@ -1440,7 +1448,7 @@ function OpenCommandPaletteDialog(props: {
                   openSourceControlSettings();
                 }}
               >
-                <T>Setup Required</T>
+                {plain?.notReady ?? <T>Setup Required</T>}
               </Button>
             }
             label={
@@ -1483,7 +1491,13 @@ function OpenCommandPaletteDialog(props: {
       });
     }
 
-    return [{ value: `sources:${environmentId}`, label: gt`Sources`, items: sourceItems }];
+    return [
+      {
+        value: `sources:${environmentId}`,
+        label: words.addProject?.sources ?? gt`Sources`,
+        items: sourceItems,
+      },
+    ];
   };
 
   const startAddProjectSourceSelection = (environmentId: EnvironmentId): void => {
@@ -3184,7 +3198,8 @@ function OpenCommandPaletteDialog(props: {
               value: "new-project:existing",
               searchTerms: [],
               title: gt`Add existing project`,
-              description: gt`Open a folder or clone a repository`,
+              description:
+                words.addProject?.existingHint ?? gt`Open a folder or clone a repository`, // team-layer
               icon: <FolderPlusIcon className={ITEM_ICON_CLASS} />,
               titleTrailingContent: (
                 <ChevronRightIcon className="-me-0.5 ms-auto size-4 shrink-0 text-muted-foreground/70" />
@@ -3211,7 +3226,8 @@ function OpenCommandPaletteDialog(props: {
                 title:
                   newProjectPublishTargets.length > 1
                     ? gt`Create private repository`
-                    : gt`Create private repository on ${{ host: newProjectPublishTarget.definition.label }}`,
+                    : (words.addProject?.keepCopy(newProjectPublishTarget.definition.label) ??
+                      gt`Create private repository on ${{ host: newProjectPublishTarget.definition.label }}`), // team-layer
                 description:
                   newProjectName.length > 0
                     ? getNewProjectRepository(newProjectPublishTarget, newProjectPathPreview)
@@ -3266,7 +3282,7 @@ function OpenCommandPaletteDialog(props: {
     workspaceFolder !== null
       ? gt`Choose a workspace folder`
       : newProjectFlow !== null
-        ? gt`Project name`
+        ? (words.addProject?.name ?? gt`Project name`) // team-layer
         : (remoteProjectInputPlaceholder(addProjectCloneFlow, messages) ??
           // team-layer: plain words for the root search.
           (paletteMode === "root"
@@ -3915,7 +3931,7 @@ function OpenCommandPaletteDialog(props: {
       onValueChange={(nextQuery, { event }) => handleQueryChange(nextQuery, event.target)}
       pendingSelectionRef={remountSelectionRef}
       escapeLabel={isSubmenu ? gt`Back` : undefined}
-      showBackHint={isSubmenu}
+      showBackHint={isSubmenu && words.addProject === null} // team-layer: Esc already says Back
       value={query}
     >
       {newProjectPathPreview !== null ? (

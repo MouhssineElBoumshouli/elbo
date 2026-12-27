@@ -50,7 +50,7 @@ function mergePairSubject(team: TeamFeedTeam, pair: Pick<TeamMergePair, "mine" |
     case "branch":
       return `Your ${mine} chat and ${memberName(team, pair.other.memberId)}'s ${code(pair.other.branch)} branch`;
     case "base":
-      return `Your ${mine} chat and ${code(pair.other.branch)}`;
+      return `Your ${mine} chat and the shared version`;
   }
 }
 
@@ -84,8 +84,8 @@ export function mergePairSentence(
     case "clean": {
       const now = pair.previous !== null && pair.previous !== "clean" ? " now" : "";
       return pair.bothChanged.length === 0
-        ? `${subject} merge cleanly${now}.`
-        : `${subject} both changed ${fileList(pair.bothChanged, pair.bothChanged.length, pathPrefix)} and merge cleanly${now}.`;
+        ? `${subject} fit together${now}.`
+        : `${subject} both changed ${fileList(pair.bothChanged, pair.bothChanged.length, pathPrefix)} and fit together${now}.`;
     }
     case "regenerate":
       return `${subject} both changed ${fileList(paths(regenerate), regenerate.length, pathPrefix)}: regenerate ${regenerate.length === 1 ? "it" : "them"} after merging.`;
@@ -127,7 +127,7 @@ export function foldMergePairs(pairs: ReadonlyArray<TeamMergePair>): {
 /** "4 other pairs merge cleanly"; without "other" when it is the only line. */
 export function foldedMergeLine(count: number, alone: boolean): string {
   const other = alone ? "" : "other ";
-  return count === 1 ? `1 ${other}pair merges cleanly` : `${count} ${other}pairs merge cleanly`;
+  return count === 1 ? `1 ${other}pair fits together` : `${count} ${other}pairs fit together`;
 }
 
 /**
@@ -180,7 +180,8 @@ export const fixIsForPair = (fix: TeamMergeFix, pair: TeamMergePair) =>
  * the chat's own worktree, so the shared checkout is merged by hand.
  */
 export function mergeFixBlocked(pair: TeamMergePair): string | null {
-  if (pair.status === "clean" && pair.combined?.status !== "broken") return "It merges cleanly.";
+  if (pair.status === "clean" && pair.combined?.status !== "broken")
+    return "It fits together already.";
   if (!pair.mine.worktree) {
     return "This chat works in the shared checkout, where a merge would change every chat there. Merge it by hand.";
   }

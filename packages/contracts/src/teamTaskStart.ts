@@ -24,6 +24,16 @@ export const isFirstVersionTask = (task: Pick<TeamTask, "note">) =>
   task.note?.startsWith(TEAM_PLAN_TASK_NOTE_START) === true &&
   taskDetail(task)?.startsWith(TEAM_PLAN_FIRST_VERSION) === true;
 
+/** The detail under a task's title, without the "First version" its title already says. */
+export function taskDetailLine(task: Pick<TeamTask, "note" | "title">): string | null {
+  const detail = taskDetail(task);
+  if (detail === null || !task.title.startsWith(TEAM_PLAN_FIRST_VERSION)) return detail;
+  const rest = detail.startsWith(TEAM_PLAN_FIRST_VERSION)
+    ? detail.slice(TEAM_PLAN_FIRST_VERSION.length).replace(/^[\s·]+/u, "")
+    : detail;
+  return rest === "" ? null : rest;
+}
+
 /** The first message of the chat a task is started in. */
 export function taskStartMessage(
   task: Pick<TeamTask, "title" | "note" | "paths">,
