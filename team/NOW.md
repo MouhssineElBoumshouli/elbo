@@ -17,12 +17,12 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 
 ## State
 
-- Newest Beta: `v1.0.1-nightly.20261227.19`, from `7e134874c7e`. The owner uses it on Windows and found three faults. They are fixed on `main` (top entry of `PROGRESS.md`) and not released yet; ask the owner before a new Beta.
+- Newest Beta: `v1.0.1-nightly.20261227.20`, from `7106ccfab9a`: fixes the three faults the owner found in Beta 19 on Windows (top entry of `PROGRESS.md`). Not yet confirmed by the owner in the installed app.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order
 
-1. A Beta with those fixes when the owner says so. The owner uses it alone for a few minutes, then does the friends' test. Fix what it finds.
+1. The owner updates to Beta 20, checks the three fixes, uses it alone for a few minutes, then does the friends' test. Fix what it finds.
 2. After 2 to 3 days of use without losing work: one more Beta, which could become the first stable version.
 3. Test Share on a bigger real project, also with a weaker AI. If it passes, remove the "someone is on this file" card.
 4. Build the handover ("give my part to a teammate").
