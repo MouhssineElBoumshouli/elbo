@@ -33,7 +33,7 @@ import { commitAll, git, writeFile } from "./testing/gitRepo.ts";
 import { fitMessageStart } from "./share/fitRun.ts";
 import * as TeamCards from "./TeamCards.ts";
 import * as TeamChoices from "./TeamChoices.ts";
-import { checkTeamEdit, claudeTeamEditHooks } from "./teamEditCheck.ts";
+import { checkTeamEdit, claudeTeamHooks } from "./teamEditCheck.ts";
 import * as TeamGuard from "./TeamGuard.ts";
 import * as TeamOrchestrator from "./teamOrchestrator.testkit.ts";
 import * as TeamService from "./TeamService.ts";
@@ -323,7 +323,7 @@ describe("TeamGuard", () => {
       assert.isUndefined(yield* guard.checkEdit(THREAD_A, ["/elsewhere/src/auth/login.ts"]));
 
       // Claude's hook refuses with the same reason, and lets other writes through undecided.
-      const hook = claudeTeamEditHooks(THREAD_A, Effect.runPromise).PreToolUse![0]!.hooks[0]!;
+      const hook = claudeTeamHooks(THREAD_A, Effect.runPromise).PreToolUse![0]!.hooks[0]!;
       // oxlint-disable-next-line effecttsgo/abort-controller-in-effect -- the Claude SDK hook API takes a plain AbortSignal.
       const signal = new AbortController().signal;
       const hookInput = (file: string) =>

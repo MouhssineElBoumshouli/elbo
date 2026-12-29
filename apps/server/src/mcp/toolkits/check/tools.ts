@@ -14,6 +14,8 @@ import * as Toolkit from "effect/ai/Toolkit";
 
 import * as ServerConfig from "../../../config.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
+import * as ProjectService from "../../../project/ProjectService.ts";
+import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const text = (max: number) => Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(max));
@@ -30,7 +32,8 @@ const CheckItemInput = Schema.Struct({
   ),
   picture: Schema.optional(
     text(CHECK_REPORT_LIMITS.picture).annotate({
-      description: "`screenshotPath` from preview_snapshot. Required for 'works'.",
+      description:
+        "File name of a picture from try_page, or the screenshotPath of preview_snapshot with save=true. Required for 'works'. Without one, 'broken' is shown as 'Maybe broken'.",
     }),
   ),
 });
@@ -60,6 +63,8 @@ const CheckReportTool = Tool.make(CHECK_REPORT_TOOL_NAME, {
     ServerConfig.ServerConfig,
     FileSystem.FileSystem,
     Path.Path,
+    ProjectService.ProjectService,
+    GitVcsDriver.GitVcsDriver,
   ],
 })
   .annotate(Tool.Title, "Show what was checked")
@@ -69,6 +74,6 @@ const CheckReportTool = Tool.make(CHECK_REPORT_TOOL_NAME, {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, false)
   .annotate(Tool.OpenWorld, false)
-  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenWhileCheckWorkOff);
 
 export const CheckToolkit = Toolkit.make(CheckReportTool);

@@ -96,7 +96,8 @@ const invoke = Effect.fn("PreviewToolkit.invoke")(function* <A>(
   };
 });
 
-const invokeTargeted = <A extends object>(
+// team-layer: exported for `try_page`.
+export const invokeTargeted = <A extends object>(
   operation: PreviewAutomationOperation,
   input: {
     readonly tabId?: PreviewTabId | undefined;

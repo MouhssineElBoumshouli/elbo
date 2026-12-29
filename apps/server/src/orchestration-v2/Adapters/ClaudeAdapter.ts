@@ -282,7 +282,7 @@ import {
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
 // team-layer: the team briefing and the guard on held files (team/V2_PORT_PLAN.md).
 import { readTeamBriefing } from "../../team/TeamBriefing.ts";
-import { claudeTeamEditHooks } from "../../team/teamEditCheck.ts";
+import { claudeTeamHooks } from "../../team/teamEditCheck.ts";
 import {
   extractStreamedToolField,
   mcpToolPresentation,
@@ -16931,7 +16931,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             supportedDialogKinds: ["resume_return"],
             // team-layer: the team briefing and the guard on held files (team/V2_PORT_PLAN.md).
             teamContext: yield* readTeamBriefing(turnInput.threadId),
-            hooks: claudeTeamEditHooks(turnInput.threadId, runPromise),
+            hooks: claudeTeamHooks(turnInput.threadId, runPromise),
             ...(appendSystemPromptFileText === undefined ? {} : { appendSystemPromptFileText }),
             ...(toolSearchOverride === undefined ? {} : { toolSearchOverride }),
             claudeInChrome,

@@ -36,6 +36,7 @@ import { TeamWaitLive } from "./TeamWait.ts";
 import * as TeamWarmup from "./TeamWarmup.ts";
 import * as TeamSetup from "./setup/TeamSetup.ts";
 import { ProblemReportEventsLive } from "./setup/ProblemReportEvents.ts";
+import * as ProgramGuard from "./programGuard/ProgramGuard.ts";
 import * as TeamPlanSave from "./planning/planSaveService.ts";
 import * as TeamPlanning from "./planning/TeamPlanning.ts";
 import * as TeamPlanShared from "./planning/TeamPlanShared.ts";
@@ -57,6 +58,7 @@ export const layer = Layer.mergeAll(
   TeamClaimAutoReleaseLive,
   TeamAutoNotesLive,
   TeamGuardLive,
+  ProgramGuard.layer,
   TeamStaleViewLive,
   TeamWaitLive,
   TeamPushedBranchesLive,

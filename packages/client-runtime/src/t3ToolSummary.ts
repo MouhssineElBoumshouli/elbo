@@ -1113,6 +1113,22 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    // team-layer
+    case "check-work": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried the page`,
+                other: part`Tried the page ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(msg("Could not try the page"));
+      break;
+    }
     case "html-render": {
       const count = selected.length;
       label = done

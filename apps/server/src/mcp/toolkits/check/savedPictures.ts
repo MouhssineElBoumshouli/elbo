@@ -4,8 +4,8 @@ import type { PictureFacts } from "@t3tools/shared/checkReport";
 const MAX_PICTURES = 500;
 const pictures = new Map<string, PictureFacts>();
 
-export const remember = (path: string, { screenWidth, faults }: PictureFacts) => {
-  pictures.set(path, { screenWidth, faults });
+export const remember = (path: string, takenAt: number, { screenWidth, faults }: PictureFacts) => {
+  pictures.set(path, { takenAt, screenWidth, faults });
   const [oldest] = pictures.keys();
   if (pictures.size > MAX_PICTURES && oldest !== undefined) pictures.delete(oldest);
 };

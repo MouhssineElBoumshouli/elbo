@@ -3497,6 +3497,8 @@
   "0d15945149507ad6": [
     ["count", "plural", { "few": ["Próbowano wyświetlić podgląd ", ["count"], " stron HTML"], "many": ["Próbowano wyświetlić podgląd ", ["count"], " stron HTML"], "one": ["Próbowano wyświetlić podgląd ", ["count"], " strony HTML"], "other": ["Próbowano wyświetlić podgląd ", ["count"], " stron HTML"] }]
   ],
+  "96129749269947cd": [["count", "plural", { "one": "Wypróbowano stronę", "few": ["Wypróbowano stronę ", ["count"], " razy"], "many": ["Wypróbowano stronę ", ["count"], " razy"], "other": ["Wypróbowano stronę ", ["count"], " raza"] }]],
+  "c510ca2a5404e636": "Nie udało się wypróbować strony",
   "610a9e5faa8b697b": [["count", "plural", { "few": ["Wyrenderowano ", ["count"], " strony HTML"], "many": ["Wyrenderowano ", ["count"], " stron HTML"], "one": ["Wyrenderowano ", ["count"], " stronę HTML"], "other": ["Wyrenderowano ", ["count"], " stron HTML"] }]],
   "d3a26798256de86d": [["count", "plural", { "few": ["Próbowano wyrenderować ", ["count"], " strony HTML"], "many": ["Próbowano wyrenderować ", ["count"], " stron HTML"], "one": ["Próbowano wyrenderować ", ["count"], " stronę HTML"], "other": ["Próbowano wyrenderować ", ["count"], " stron HTML"] }]],
   "2fdb19ea67ff5c1b": [["count", "plural", { "few": ["Wysłano ", ["count"], " wiadomości"], "many": ["Wysłano ", ["count"], " wiadomości"], "one": ["Wysłano ", ["count"], " wiadomość"], "other": ["Wysłano ", ["count"], " wiadomości"] }]],

@@ -13,7 +13,7 @@ import * as Effect from "effect/Effect";
 import * as ClaudeAdapter from "../orchestration-v2/Adapters/ClaudeAdapter.ts";
 import * as CodexAdapter from "../orchestration-v2/Adapters/CodexAdapter.ts";
 import { installTeamBriefingResolver } from "./TeamBriefing.ts";
-import { claudeTeamEditHooks } from "./teamEditCheck.ts";
+import { claudeTeamHooks } from "./teamEditCheck.ts";
 import { installTeamTurnNote } from "./teamTurnNote.ts";
 import { withTeamTurnText } from "./teamTurnText.ts";
 
@@ -88,18 +88,21 @@ describe("Claude", () => {
       cwd: "/workspace",
       ...(input.teamContext === undefined ? {} : { teamContext: input.teamContext }),
       ...(input.hooks === true
-        ? { hooks: claudeTeamEditHooks(ThreadId.make("claude-1"), Effect.runPromise) }
+        ? { hooks: claudeTeamHooks(ThreadId.make("claude-1"), Effect.runPromise) }
         : {}),
     });
 
-  it("appends the briefing to the system prompt and passes the edit hook", () => {
+  it("appends the briefing to the system prompt and passes the edit and shell hooks", () => {
     const team = options({ teamContext: BRIEFING, hooks: true });
     const prompt = team.systemPrompt as { readonly append: string };
     assert.include(
       prompt.append,
       `${buildRuntimeInstructions({ harness: "Claude Code" })}\n\n${BRIEFING}`,
     );
-    assert.lengthOf(team.hooks?.PreToolUse ?? [], 1);
+    assert.deepEqual(
+      team.hooks?.PreToolUse?.map(({ matcher }) => matcher),
+      ["Edit|Write|MultiEdit|NotebookEdit", "Bash|PowerShell"],
+    );
     const plain = options({});
     assert.notInclude((plain.systemPrompt as { readonly append: string }).append, "team_context");
     assert.isUndefined(plain.hooks);

@@ -1405,6 +1405,13 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "agents-check-their-work",
+    title: msg("Agents check their work"),
+    to: "/settings/browser",
+    scope: "environment-defaults",
+    searchTerms: ["try test page pictures card verify proof check work"],
+  },
+  {
     id: "agent-browser-access",
     title: msg("Agent browser access"),
     to: "/settings/browser",

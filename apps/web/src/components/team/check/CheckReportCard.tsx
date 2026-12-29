@@ -5,17 +5,21 @@
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { CheckItem, CheckReport, CheckResult } from "@t3tools/shared/checkReport";
 import { useGT } from "gt-react";
-import { CheckIcon, CircleDashedIcon, XIcon } from "lucide-react";
+import { CheckIcon, CircleDashedIcon, CircleHelpIcon, XIcon } from "lucide-react";
 
 import { ChatMarkdownAssetImage } from "~/components/chat/ChatMarkdownMedia";
 import type { ExpandedImagePreview } from "~/components/chat/ExpandedImagePreview";
 import { cn } from "~/lib/utils";
 
 const LOOK = {
-  works: { Icon: CheckIcon, color: "text-success" },
+  works: { Icon: CheckIcon, color: "text-success-foreground" },
   broken: { Icon: XIcon, color: "text-destructive-foreground" },
   not_checked: { Icon: CircleDashedIcon, color: "text-muted-foreground" },
 } as const satisfies Record<CheckResult, unknown>;
+
+/** Broken by the agent's word alone: it read the code, or misread it. */
+const UNPROVEN = { Icon: CircleHelpIcon, color: "text-warning-foreground" };
+const isUnproven = ({ result, picture }: CheckItem) => result === "broken" && picture === undefined;
 
 export function CheckReportCard(props: {
   readonly report: CheckReport;
@@ -40,7 +44,7 @@ export function CheckReportCard(props: {
           <CheckRow
             key={item.what}
             item={item}
-            word={words[item.result]}
+            word={isUnproven(item) ? gt`Maybe broken` : words[item.result]}
             threadRef={props.threadRef}
             onImageExpand={props.onImageExpand}
           />
@@ -57,7 +61,7 @@ function CheckRow(props: {
   readonly onImageExpand: (preview: ExpandedImagePreview) => void;
 }) {
   const { item, threadRef } = props;
-  const { Icon, color } = LOOK[item.result];
+  const { Icon, color } = isUnproven(item) ? UNPROVEN : LOOK[item.result];
   return (
     <li className="flex items-start gap-3 px-3 py-2.5">
       <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", color)} />

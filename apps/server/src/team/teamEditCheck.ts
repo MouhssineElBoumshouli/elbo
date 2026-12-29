@@ -11,6 +11,8 @@ import type { Options as ClaudeQueryOptions } from "@anthropic-ai/claude-agent-s
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 
+import { claudeProgramHooks } from "./programGuard/programCheck.ts";
+
 /** Why the write must wait (told to the agent), or `undefined` to let it through. Never fails. */
 export type TeamEditCheck = (
   threadId: ThreadId,
@@ -47,12 +49,12 @@ function claudeEditToolPath(toolInput: unknown): string | undefined {
 const CLAUDE_EDIT_TOOLS_MATCHER = "Edit|Write|MultiEdit|NotebookEdit";
 
 /**
- * Claude's PreToolUse hook on its edit tools: a held file is refused with the
- * reason, which Claude reads as the tool's error. Hooks run in every
+ * Claude's PreToolUse hooks. On its shells: `ProgramGuard`'s. On its edit tools: a held file is
+ * refused with the reason, which Claude reads as the tool's error. Hooks run in every
  * permission mode, `bypassPermissions` included. Allowed writes return no
  * decision, so the usual permission flow still applies.
  */
-export const claudeTeamEditHooks = (
+export const claudeTeamHooks = (
   threadId: ThreadId,
   run: <A>(effect: Effect.Effect<A>) => Promise<A>,
 ): NonNullable<ClaudeQueryOptions["hooks"]> => ({
@@ -77,5 +79,6 @@ export const claudeTeamEditHooks = (
         },
       ],
     },
+    ...claudeProgramHooks(threadId, run),
   ],
 });

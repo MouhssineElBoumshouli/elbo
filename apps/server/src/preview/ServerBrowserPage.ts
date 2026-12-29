@@ -20,8 +20,9 @@ import type {
   PreviewAutomationUploadInput,
   PreviewAutomationWaitForInput,
 } from "@t3tools/contracts/previewAutomation";
-import { pageFaults, type PageLook } from "@t3tools/shared/pageFaults"; // team-layer
+import { pageFaults, readPageLook } from "@t3tools/shared/pageFaults"; // team-layer
 import * as Function from "effect/Function";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type { CDPSession, ConsoleMessage, Frame, Locator, Page } from "playwright-core";
 import * as NodeCrypto from "node:crypto";
@@ -804,6 +805,7 @@ type SnapshotInput = {
   /** Headless pages render at the scale the server set; a desktop page at its display's. */
   readonly renderScale: number | "display";
   readonly fullScreenshot?: boolean | undefined;
+  readonly maxWidth?: number | undefined; // team-layer
   readonly consoleEntries: ReadonlyArray<PreviewAutomationConsoleEntry>;
   readonly networkEntries: ReadonlyArray<PreviewAutomationNetworkEntry>;
   readonly actionTimeline: PreviewAutomationSnapshot["actionTimeline"];
@@ -851,7 +853,10 @@ const capture = async (
   const { renderScale, viewport } = await track("metrics", () => renderingOf(input));
   // A late metrics reply must not begin a capture after viewers have resumed.
   if (Date.now() >= deadline) throw snapshotTimedOut();
-  const scale = Math.min(1, MAX_SCREENSHOT_WIDTH / (viewport.width * renderScale));
+  const scale = Math.min(
+    1,
+    (input.maxWidth ?? MAX_SCREENSHOT_WIDTH) / (viewport.width * renderScale), // team-layer
+  );
   const state = refsFor(input.page);
   invalidateRefs(input.page);
   const generation = state.generation;
@@ -916,7 +921,7 @@ const capture = async (
   // team-layer: a page that breaks the measuring still gets its snapshot.
   const look = await track("page state", () =>
     input.page.evaluate(PAGE_LOOK_SCRIPT).then(
-      (measured) => measured as PageLook,
+      (measured) => Option.getOrUndefined(readPageLook(measured)),
       () => undefined,
     ),
   );

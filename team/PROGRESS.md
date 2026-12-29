@@ -1,3 +1,15 @@
+## 2026-12-29: Agents try the web pages they change
+
+- **What it does.** After changing a web page, the agent uses it at computer and phone size and shows a card above its reply: works, broken, maybe broken (said without a picture) or not checked, each with its picture. The owner approved the card.
+- **Pieces.** `try_page` does all steps in one call and returns pictures from before and after the last click. `check_report` draws the card and refuses a "works" without a picture, one older than the last file change, or one that shows a fault nobody admitted. `pageLook.raw.js` and `pageFaults.ts` measure unreadable text, covered buttons and pages that are too wide. Instructions: `checkWorkInstructions.ts`.
+- **Program guard** (`team/programGuard/`). A practice agent on Full access closed the owner's own app by stopping whatever used a port. Claude now has to ask before a command stops a program its chat did not start, in every permission mode. Other providers have only the written rule.
+- **Switch.** Settings, Browser, "Agents check their work" (`agentsCheckTheirWork`, on). Off hides both tools.
+- **Measured** on Windows with Haiku 5.5 and one practice shop ("the order button does nothing, fix it", four things to get right). Without: 1 of 4, 50k units of work. With: five runs at 3 of 4 and one at 4 of 4, 137k to 231k. Opening any chat costs about 150k on top, so a whole small task costs about 1.4 to 1.9 times as much. The point usually missed is a wrong price outside the request; the card reports it. Switched off: 1 of 4, 63k, and it says it did not try. A comment-only change is not checked.
+- **On a copy of a real project** (an HTML slide deck): the right slide was changed and shown, but it took 306k to 467k. Reaching a slide in the middle is slow. Slides are the next step, not finished.
+- **Checked.** Type check, lint, format, knip, translations, name guard; tests for server mcp, provider, team, preview and adapters, and for provider-core, shared, contracts and client-runtime. Four settings browser tests timed out under load and passed alone.
+- **Not checked.** The guard on macOS; the card in the phone app; providers other than Claude.
+- The agent context budget rose (`agentContextBudget.json`): about 1.6 KB of instructions and 3 KB of tool descriptions.
+
 ## 2026-12-27: What the installed Windows app showed
 
 The owner installed Beta 19 and reported three faults in minutes. All three needed conditions we had never tested. Neon High reviewed the same commits separately, found the same cause for the first two, and listed ten more; each was checked against the code.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { checkReportProblem, readCheckReport, type CheckItem } from "./checkReport.ts";
+import { cardItems, checkReportProblem, readCheckReport, type CheckItem } from "./checkReport.ts";
 import { checkReportFromToolItem } from "./toolOutput.ts";
 
 const works = { what: "Order button", result: "works", picture: "/shots/a.png" } as const;
@@ -15,6 +15,21 @@ describe("readCheckReport", () => {
   it("refuses the whole report when one line is unreadable", () => {
     expect(readCheckReport({ items: [works, { what: "Total", result: "maybe" }] })).toBeUndefined();
     expect(readCheckReport({ items: [] })).toBeUndefined();
+  });
+});
+
+describe("cardItems", () => {
+  const phone = { what: "Ordering on a phone", result: "works", picture: "/shots/b.png" } as const;
+
+  it("adds the phone line", () => {
+    expect(cardItems([works], phone)).toEqual([works, phone]);
+  });
+
+  it("says it once when the items already have it, but never hides a different result", () => {
+    const listed = { ...phone, what: "ordering on a phone " };
+    expect(cardItems([works, listed], phone)).toEqual([works, listed]);
+    const broken = { ...phone, result: "broken" } as const;
+    expect(cardItems([listed], broken)).toEqual([listed, broken]);
   });
 });
 
@@ -46,6 +61,15 @@ describe("checkReportProblem", () => {
   it("refuses a wide picture as proof for a phone", () => {
     const wide = { ...phone, picture: works.picture };
     expect(checkReportProblem(report([works], wide), taken)).toContain("1280 wide");
+  });
+
+  it("refuses a picture from before the last change, for 'works' only", () => {
+    const facts = () => ({ screenWidth: 390, takenAt: 1_000 });
+    const change = { file: "js/order.js", at: 2_000 };
+    expect(checkReportProblem(report([works]), facts, change)).toContain("js/order.js changed");
+    expect(checkReportProblem(report([works]), facts, { ...change, at: 900 })).toBeNull();
+    const left = { what: "Total", result: "not_checked" } as const;
+    expect(checkReportProblem(report([left], left), facts, change)).toBeNull();
   });
 
   it("asks once to fix a fault the picture shows, then accepts a report that admits it", () => {

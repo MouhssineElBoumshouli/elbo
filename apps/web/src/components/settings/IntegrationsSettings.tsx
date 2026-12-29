@@ -128,6 +128,7 @@ import { BrowserImportWizard, type WizardTarget } from "./BrowserImportWizard";
 import type { ImportOutcome } from "./browserImportWizard.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { APP_DISPLAY_NAME } from "~/branding"; // team-layer
+import { CheckWorkSetting } from "../team/check/CheckWorkSetting"; // team-layer
 
 const FILL_VALUE = "fill";
 const RESPONSIVE_VALUE = "responsive";
@@ -1701,6 +1702,7 @@ export function BrowserSettingsPanel() {
     <SettingsPageContainer>
       <SettingsSection id="browser-agent-access" title={gt`Agent access`}>
         <AgentBrowserAccessSetting />
+        <CheckWorkSetting {...searchableSetting("agents-check-their-work")} /> {/* team-layer */}
       </SettingsSection>
       <SettingsSection id="browser" title={gt`Browsing`}>
         <SettingsUnavailableGroup message={desktopOnlyMessage}>

@@ -446,6 +446,8 @@
   "0d15945149507ad6": [
     ["count", "plural", { "few": ["Próbowano wyświetlić podgląd ", ["count"], " stron HTML"], "many": ["Próbowano wyświetlić podgląd ", ["count"], " stron HTML"], "one": ["Próbowano wyświetlić podgląd ", ["count"], " strony HTML"], "other": ["Próbowano wyświetlić podgląd ", ["count"], " stron HTML"] }]
   ],
+  "96129749269947cd": [["count", "plural", { "one": "Wypróbowano stronę", "few": ["Wypróbowano stronę ", ["count"], " razy"], "many": ["Wypróbowano stronę ", ["count"], " razy"], "other": ["Wypróbowano stronę ", ["count"], " raza"] }]],
+  "c510ca2a5404e636": "Nie udało się wypróbować strony",
   "610a9e5faa8b697b": [["count", "plural", { "few": ["Wyrenderowano ", ["count"], " strony HTML"], "many": ["Wyrenderowano ", ["count"], " stron HTML"], "one": ["Wyrenderowano ", ["count"], " stronę HTML"], "other": ["Wyrenderowano ", ["count"], " stron HTML"] }]],
   "d3a26798256de86d": [["count", "plural", { "few": ["Próbowano wyrenderować ", ["count"], " strony HTML"], "many": ["Próbowano wyrenderować ", ["count"], " stron HTML"], "one": ["Próbowano wyrenderować ", ["count"], " stronę HTML"], "other": ["Próbowano wyrenderować ", ["count"], " stron HTML"] }]],
   "2fdb19ea67ff5c1b": [["count", "plural", { "few": ["Wysłano ", ["count"], " wiadomości"], "many": ["Wysłano ", ["count"], " wiadomości"], "one": ["Wysłano ", ["count"], " wiadomość"], "other": ["Wysłano ", ["count"], " wiadomości"] }]],
@@ -12359,6 +12361,7 @@
   "17705d2a5c2f4986": "odśwież dostępność wersje stan uwierzytelniania modele sondy w tle sekundy wyłączone",
   "d0a704131bf21945": "narzędzia tools mcp serwer dodaj edytuj usuń zaloguj wyloguj oauth brama konektor token unieważnij",
   "152ac21fae301582": "importuj mcp serwery claude codex grok cursor kiro antigravity konfiguracja",
+  "8f523b81fd225a2e": "Agenci sprawdzają swoją pracę",
   "9218dce2812c9f0d": "zezwól wyłącz włącz otwórz steruj podgląd narzędzia sesje nadpisanie projektu",
   "81aca3de1b2118ca": "hosty urządzeń ssh zdalny mac mini tożsamość klucz połączenie eas expo cloud simlock pula brama lokalne symulatory",
   "13af20be1cca2a7e": "Agenci mogą używać urządzeń",
@@ -13315,6 +13318,11 @@
   "6d7f7e9d1c304fbf": "Przewodnik przeglądu nie powiódł się",
   "3c0251c48f1b09b1": "Otwórz przewodnik",
   "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu",
+  "2017f50f8e3dbf05": "Działa",
+  "0b30114c91344562": "Nie działa",
+  "0b91bc6d9866812f": "Co sprawdzono",
+  "6de603a4d32bca55": "Wypróbowano tak, jak Ty",
+  "2a773d21a448f7d1": "Może nie działać",
   "60b223a4ed49fb07": "Klucz tego komputera się zmienił. Odśwież i ponownie porównaj kod.",
   "93cd1976850fed52": ["Relay odrzucił żądanie komputera (", ["reason"], ")."],
   "2bd26446508bc312": "To żądanie komputera już nie istnieje.",

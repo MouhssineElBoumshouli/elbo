@@ -1,6 +1,14 @@
+import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";
 
-import { alwaysCovered, contrast, pageFaults, type Colour, type PageLook } from "./pageFaults.ts";
+import {
+  alwaysCovered,
+  contrast,
+  pageFaults,
+  readPageLook,
+  type Colour,
+  type PageLook,
+} from "./pageFaults.ts";
 
 const white: Colour = [255, 255, 255, 1];
 const black: Colour = [0, 0, 0, 1];
@@ -87,5 +95,13 @@ describe("pageFaults", () => {
   it("leaves an open dialog alone", () => {
     const dialog = { name: "Sign in", box: box(0, 0, 390, 800) };
     expect(pageFaults({ ...page, controls: [order], pins: [dialog] })).toEqual([]);
+  });
+});
+
+describe("readPageLook", () => {
+  it("reads what the script measured and refuses anything else a page answers", () => {
+    expect(Option.getOrUndefined(readPageLook(page))).toEqual(page);
+    expect(Option.isNone(readPageLook({ ...page, texts: undefined }))).toBe(true);
+    expect(Option.isNone(readPageLook("nothing"))).toBe(true);
   });
 });

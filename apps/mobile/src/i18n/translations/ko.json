@@ -3374,6 +3374,8 @@
   "3ba884d2d1a3bf41": [["count", "plural", { "other": ["연결된 이슈 ", ["count"], "회 확인 시도함"] }]],
   "323f1084062c25e2": [["count", "plural", { "other": ["HTML 페이지 ", ["count"], "개를 미리 봄"] }]],
   "0d15945149507ad6": [["count", "plural", { "other": ["HTML 페이지 ", ["count"], "개 미리 보기 시도함"] }]],
+  "96129749269947cd": [["count", "plural", { "other": ["페이지를 ", ["count"], "번 사용해 봄"] }]],
+  "c510ca2a5404e636": "페이지를 사용해 보지 못했습니다",
   "610a9e5faa8b697b": [["count", "plural", { "other": ["HTML 페이지 ", ["count"], "개를 렌더링함"] }]],
   "d3a26798256de86d": [["count", "plural", { "other": ["HTML 페이지 ", ["count"], "개 렌더링 시도함"] }]],
   "2fdb19ea67ff5c1b": [["count", "plural", { "other": ["메시지 ", ["count"], "개를 보냄"] }]],

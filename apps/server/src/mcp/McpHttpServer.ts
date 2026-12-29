@@ -131,6 +131,9 @@ import {
 import * as HtmlHandlers from "./toolkits/html/handlers.ts";
 import { MessageToolkit } from "./toolkits/message/tools.ts";
 import * as CheckHandlers from "./toolkits/check/handlers.ts"; // team-layer
+import { PreviewScreenshotSaveError, saveScreenshot } from "./browserPictures.ts"; // team-layer
+import * as TryPage from "./toolkits/check/tryPageHandler.ts"; // team-layer
+import { TryPageTool, TryPageToolkit } from "./toolkits/check/tryPageTool.ts"; // team-layer
 import * as SavedPictures from "./toolkits/check/savedPictures.ts"; // team-layer
 import { CheckToolkit } from "./toolkits/check/tools.ts"; // team-layer
 import * as MessageHandlers from "./toolkits/message/handlers.ts";
@@ -348,11 +351,13 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       agentFeedback: settings.agentFeedback.mode,
       workflows: settings.workflowsEnabled,
       threadGroups: settings.threadGroupsEnabled,
+      checkWork: settings.agentsCheckTheirWork, // team-layer
     })),
     Effect.orElseSucceed(() => ({
       agentFeedback: "off" as const,
       workflows: false,
       threadGroups: false,
+      checkWork: true, // team-layer
     })),
   );
   const pullRequests = yield* Effect.serviceOption(PullRequestService.PullRequestService);
@@ -477,7 +482,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
     );
     if (asked === undefined) return invalidModeLimit;
     const limited = McpInvocationContext.withRuntimeModeCeiling(asked, runtimeModeCeiling);
-    const { agentFeedback, workflows, threadGroups } = yield* settingsFlags;
+    const flags = yield* settingsFlags;
     if (limited.client?.linked === true && linksDisabled !== undefined) {
       return linkedEnvironmentsOff;
     }
@@ -492,9 +497,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
           ? request.headers[McpInvocationContext.QUESTION_CURSOR_HEADER]
           : undefined,
       linkedEnvironments: linksDisabled === undefined,
-      agentFeedback,
-      workflows,
-      threadGroups,
+      ...flags,
       origin,
       ...(forge === undefined ? {} : { forge }),
       ...(toolExposure === undefined ? {} : { toolExposure }),
@@ -668,50 +671,6 @@ const boundSnapshotMetadata = (metadata: SnapshotMetadata) => {
   return { value: value(), text, omitted };
 };
 
-export class PreviewScreenshotSaveError extends Schema.TaggedError<PreviewScreenshotSaveError>()(
-  "PreviewScreenshotSaveError",
-  { screenshotPath: Schema.String, cause: Schema.Defect() },
-) {
-  override get message(): string {
-    return `Could not save preview screenshot to ${this.screenshotPath}.`;
-  }
-}
-
-const MAX_SCREENSHOT_SITE_SLUG_LENGTH = 40;
-
-const screenshotSiteSlug = (rawUrl: string): string => {
-  try {
-    const slug = new URL(rawUrl).hostname
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, MAX_SCREENSHOT_SITE_SLUG_LENGTH)
-      .replace(/-+$/g, "");
-    return slug || "site";
-  } catch {
-    return "site";
-  }
-};
-
-const saveScreenshot = Effect.fn("McpHttpServer.saveScreenshot")(function* (
-  pageUrl: string,
-  data: Uint8Array,
-) {
-  const config = yield* ServerConfig.ServerConfig;
-  const fileSystem = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const millis = yield* Clock.currentTimeMillis;
-  const random = yield* SecureRandom.SecureRandom;
-  const unique = (yield* random.uuidV4()).slice(0, 8);
-  const fileName = `browser-screenshot-${screenshotSiteSlug(pageUrl)}-${millis.toString(36)}-${unique}.png`;
-  const screenshotPath = path.join(config.browserArtifactsDir, fileName);
-  yield* fileSystem.makeDirectory(config.browserArtifactsDir, { recursive: true }).pipe(
-    Effect.andThen(fileSystem.writeFile(screenshotPath, data)),
-    Effect.mapError((cause) => new PreviewScreenshotSaveError({ screenshotPath, cause })),
-  );
-  return screenshotPath;
-});
-
 const MAX_NAMED_ARGUMENTS = 5;
 const MAX_ARGUMENT_NAME_CHARS = 64;
 
@@ -877,6 +836,7 @@ const registerPreviewSnapshot = Effect.fn("McpHttpServer.registerPreviewSnapshot
                 readonly faults?: ReadonlyArray<string>; // team-layer
                 readonly screenWidth?: number; // team-layer
               };
+              const takenAt = yield* Clock.currentTimeMillis; // team-layer
               const { screenshot, fullScreenshot, ...page } = snapshot;
               const includeImage = payload?.includeImage === true;
               const needsPixels = payload?.save === true || includeImage;
@@ -900,7 +860,9 @@ const registerPreviewSnapshot = Effect.fn("McpHttpServer.registerPreviewSnapshot
                     )
                   : undefined;
               // team-layer: `check_report` holds the agent to what this picture showed.
-              if (screenshotPath !== undefined) SavedPictures.remember(screenshotPath, snapshot);
+              if (screenshotPath !== undefined) {
+                SavedPictures.remember(screenshotPath, takenAt, snapshot);
+              }
               // Providers replay images on later requests, and some reject them; include images only when requested.
               if (screenshotPath !== undefined && !includeImage) {
                 const saved = {
@@ -970,6 +932,8 @@ interface ImageToolResult {
     readonly width: number;
     readonly height: number;
   };
+  /** team-layer: base64 PNGs shown after `screenshot`. */
+  readonly morePictures?: ReadonlyArray<string>;
   readonly [key: string]: unknown;
 }
 
@@ -1045,6 +1009,7 @@ const registerImageTool = Effect.fn("McpHttpServer.registerImageTool")(function*
       name: tool.name,
       description: Tool.getDescription(tool),
       inputSchema: advertisedJsonSchema(tool),
+      _meta: Context.getOrUndefined(tool.annotations, Tool.Meta), // team-layer
       annotations: {
         ...Context.getOption(tool.annotations, Tool.Title).pipe(
           Option.map((title) => ({ title })),
@@ -1068,7 +1033,7 @@ const registerImageTool = Effect.fn("McpHttpServer.registerImageTool")(function*
           Effect.matchCauseEffect({
             onFailure: imageToolFailure(tool.name, operation, failureText),
             onSuccess: ({ encodedResult }) => {
-              const { screenshot, ...rest } = encodedResult as ImageToolResult;
+              const { screenshot, morePictures = [], ...rest } = encodedResult as ImageToolResult;
               const metadata = {
                 ...rest,
                 screenshot: {
@@ -1088,6 +1053,11 @@ const registerImageTool = Effect.fn("McpHttpServer.registerImageTool")(function*
                       data: new Uint8Array(Buffer.from(screenshot.data, "base64")),
                       mimeType: screenshot.mimeType,
                     },
+                    ...morePictures.map((data) => ({
+                      type: "image" as const,
+                      data: new Uint8Array(Buffer.from(data, "base64")),
+                      mimeType: "image/png" as const,
+                    })),
                   ],
                 }),
               );
@@ -1160,6 +1130,27 @@ const registerHtmlPreview = Effect.fn("McpHttpServer.registerHtmlPreview")(funct
       isOrchestratorMcpFailure(error) || AiError.isAiError(error)
         ? error.message
         : "HTML preview failed.",
+  );
+});
+
+// team-layer
+const registerTryPage = Effect.fn("McpHttpServer.registerTryPage")(function* () {
+  const services = yield* Effect.context<TryPage.TryPageServices>();
+  const built = yield* decodeAsAdvertised(TryPageToolkit);
+  yield* registerImageTool(
+    TryPageTool,
+    (payload) =>
+      built
+        .handle("try_page", payload)
+        .pipe(Stream.unwrap, Stream.run(Sink.last()), Effect.flatMap(Effect.fromOption)),
+    (effect) => effect.pipe(Effect.provide(services)),
+    "try",
+    (error) =>
+      isPreviewAutomationError(error) ||
+      isPreviewScreenshotSaveError(error) ||
+      isOrchestratorMcpFailure(error)
+        ? error.message
+        : (parameterValidationMessage(error) ?? "The page could not be tried."),
   );
 });
 
@@ -1673,7 +1664,11 @@ export const layerOrchestratorToolkit = servedToolkitRegistration(
 export const layerThreadToolkit = servedToolkitRegistration(ThreadToolkit, ThreadHandlers.layer);
 const layerWorkflowToolkit = servedToolkitRegistration(WorkflowToolkit, WorkflowHandlers.layer);
 
-const layerCheckToolkit = servedToolkitRegistration(CheckToolkit, CheckHandlers.layer); // team-layer
+// team-layer
+const layerCheckToolkit = Layer.mergeAll(
+  servedToolkitRegistration(CheckToolkit, CheckHandlers.layer),
+  imageToolRegistration(registerTryPage(), TryPage.layer),
+);
 
 export const layerMessageToolkit = servedToolkitRegistration(MessageToolkit, MessageHandlers.layer);
 

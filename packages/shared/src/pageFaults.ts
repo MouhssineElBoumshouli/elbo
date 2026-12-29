@@ -2,40 +2,46 @@
  * team-layer: plain faults a person would notice on a web page, worked out from measurements.
  * Agents read a page's text and miss them, so Elbo's browser reports them with every snapshot.
  */
+import * as Schema from "effect/Schema";
 
 /** Red, green and blue from 0 to 255, alpha from 0 to 1. */
-export type Colour = readonly [number, number, number, number];
+const Colour = Schema.Tuple([Schema.Number, Schema.Number, Schema.Number, Schema.Number]);
+export type Colour = typeof Colour.Type;
 
-export interface Box {
-  readonly left: number;
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-}
+const Box = Schema.Struct({
+  left: Schema.Number,
+  top: Schema.Number,
+  right: Schema.Number,
+  bottom: Schema.Number,
+});
+export type Box = typeof Box.Type;
 
-interface NamedBox {
-  readonly name: string;
-  readonly box: Box;
-}
+const NamedBox = Schema.Struct({ name: Schema.String, box: Box });
 
 /** What `pageLook.raw.js` measures. Boxes are relative to the screen as it is scrolled now. */
-export interface PageLook {
-  readonly width: number;
-  readonly height: number;
-  readonly pageWidth: number;
-  readonly scrollsSideways: boolean;
-  readonly scrolled: number;
-  readonly canScroll: number;
-  readonly texts: ReadonlyArray<{
-    readonly text: string;
-    readonly colour: Colour;
-    /** Backgrounds from the text outwards; the page itself is white below them. */
-    readonly layers: ReadonlyArray<Colour>;
-  }>;
-  readonly controls: ReadonlyArray<NamedBox>;
+const PageLook = Schema.Struct({
+  width: Schema.Number,
+  height: Schema.Number,
+  pageWidth: Schema.Number,
+  scrollsSideways: Schema.Boolean,
+  scrolled: Schema.Number,
+  canScroll: Schema.Number,
+  texts: Schema.Array(
+    Schema.Struct({
+      text: Schema.String,
+      colour: Colour,
+      /** Backgrounds from the text outwards; the page itself is white below them. */
+      layers: Schema.Array(Colour),
+    }),
+  ),
+  controls: Schema.Array(NamedBox),
   /** Elements that stay in place while the page scrolls. */
-  readonly pins: ReadonlyArray<NamedBox>;
-}
+  pins: Schema.Array(NamedBox),
+});
+export type PageLook = typeof PageLook.Type;
+
+/** The page runs the measuring, so its answer is checked before use. */
+export const readPageLook = Schema.decodeUnknownOption(PageLook);
 
 const MAX_FAULTS = 6;
 /** Far below the 4.5 accessibility asks for: at this point the text is simply gone. */
@@ -81,7 +87,7 @@ export const alwaysCovered = (control: Box, pin: Box, look: PageLook) => {
   return highest <= lowest && pin.top <= highest && pin.bottom >= lowest;
 };
 
-const isDialog = ({ box }: NamedBox, look: PageLook) =>
+const isDialog = ({ box }: typeof NamedBox.Type, look: PageLook) =>
   (box.right - box.left) * (box.bottom - box.top) > DIALOG_SHARE * look.width * look.height;
 
 /** One plain sentence per fault, the worst kinds first; empty when nothing stands out. */
