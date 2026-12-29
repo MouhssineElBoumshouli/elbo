@@ -1,4 +1,4 @@
-# Now: where we stopped (2026-12-27)
+# Now: where we stopped (2026-12-29)
 
 Read this first when a chat starts with "continue Elbo". Then read `WORKING_RULES.md` and the newest entry of `PROGRESS.md`. Code and git are the truth where they differ from this note. Rewrite this file when work stops; don't append.
 
@@ -18,6 +18,7 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 ## State
 
 - Newest Beta: `v1.0.1-nightly.20261227.20`, from `7106ccfab9a`: fixes the three faults the owner found in Beta 19 on Windows (top entry of `PROGRESS.md`). Not yet confirmed by the owner in the installed app.
+- In main, not in any Beta yet: agents try the web pages they change and show a card, and Claude asks before closing programs its chat did not start (top entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order
