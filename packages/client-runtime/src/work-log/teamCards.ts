@@ -18,6 +18,7 @@ import {
   TeamChoiceMadePayload,
 } from "@t3tools/contracts/teamChoice";
 import { TEAM_PLAN_ACTIVITY_KIND, TeamPlanActivityPayload } from "@t3tools/contracts/teamPlan";
+import type { CheckReport } from "@t3tools/shared/checkReport";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -35,7 +36,8 @@ export interface TeamQuestionCard extends TeamQuestionActivityPayload {
 export type TeamCard =
   | { readonly kind: "plan"; readonly plan: TeamPlanActivityPayload }
   | { readonly kind: "choice"; readonly card: TeamChoiceCard }
-  | { readonly kind: "question"; readonly card: TeamQuestionCard };
+  | { readonly kind: "question"; readonly card: TeamQuestionCard }
+  | { readonly kind: "check"; readonly report: CheckReport };
 
 const decodePlan = Schema.decodeUnknownOption(TeamPlanActivityPayload);
 const decodeChoice = Schema.decodeUnknownOption(TeamChoiceActivityPayload);

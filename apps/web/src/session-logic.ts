@@ -26,6 +26,7 @@ import { turnItemDetailRevision } from "@t3tools/client-runtime/work-log/item-de
 import type { McpAppReference } from "@t3tools/shared/mcpApp";
 import {
   homeWidgetIdFromToolItem,
+  checkReportFromToolItem, // team-layer
   htmlRenderFromToolItem,
   mcpAppFromToolItem,
   sentMessageFromToolItem,
@@ -726,6 +727,30 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
         historyOrdinal: item.ordinal,
         runId: item.runId,
         htmlRender,
+        ...attemptMetadata,
+      });
+      continue;
+    }
+
+    // team-layer: the card of what the agent checked
+    const checkReport =
+      item.type === "dynamic_tool" && item.status === "completed"
+        ? checkReportFromToolItem(item)
+        : undefined;
+    if (checkReport !== undefined) {
+      entries.push({
+        id: item.id,
+        kind: "team-card",
+        createdAt,
+        historyOrdinal: item.ordinal,
+        runId: item.runId,
+        teamCard: {
+          id: item.id,
+          createdAt,
+          runId: item.runId,
+          key: item.id,
+          card: { kind: "check", report: checkReport },
+        },
         ...attemptMetadata,
       });
       continue;

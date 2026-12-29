@@ -130,6 +130,9 @@ import {
 } from "./toolkits/device/tools.ts";
 import * as HtmlHandlers from "./toolkits/html/handlers.ts";
 import { MessageToolkit } from "./toolkits/message/tools.ts";
+import * as CheckHandlers from "./toolkits/check/handlers.ts"; // team-layer
+import * as SavedPictures from "./toolkits/check/savedPictures.ts"; // team-layer
+import { CheckToolkit } from "./toolkits/check/tools.ts"; // team-layer
 import * as MessageHandlers from "./toolkits/message/handlers.ts";
 import { HtmlPreviewTool, HtmlPreviewToolkit, HtmlRenderToolkit } from "./toolkits/html/tools.ts";
 import { MCP_HTTP_PATH } from "../httpCors.ts";
@@ -871,6 +874,8 @@ const registerPreviewSnapshot = Effect.fn("McpHttpServer.registerPreviewSnapshot
                   readonly height: number;
                 };
                 readonly fullScreenshot?: { readonly data: string };
+                readonly faults?: ReadonlyArray<string>; // team-layer
+                readonly screenWidth?: number; // team-layer
               };
               const { screenshot, fullScreenshot, ...page } = snapshot;
               const includeImage = payload?.includeImage === true;
@@ -894,11 +899,14 @@ const registerPreviewSnapshot = Effect.fn("McpHttpServer.registerPreviewSnapshot
                         : png,
                     )
                   : undefined;
+              // team-layer: `check_report` holds the agent to what this picture showed.
+              if (screenshotPath !== undefined) SavedPictures.remember(screenshotPath, snapshot);
               // Providers replay images on later requests, and some reject them; include images only when requested.
               if (screenshotPath !== undefined && !includeImage) {
                 const saved = {
                   url: cutText(snapshot.url, MAX_SNAPSHOT_IDENTIFIER_CHARS),
                   screenshotPath,
+                  ...(snapshot.faults?.length ? { faults: snapshot.faults } : {}), // team-layer
                 };
                 return new McpSchema.CallToolResult({
                   isError: false,
@@ -1665,6 +1673,8 @@ export const layerOrchestratorToolkit = servedToolkitRegistration(
 export const layerThreadToolkit = servedToolkitRegistration(ThreadToolkit, ThreadHandlers.layer);
 const layerWorkflowToolkit = servedToolkitRegistration(WorkflowToolkit, WorkflowHandlers.layer);
 
+const layerCheckToolkit = servedToolkitRegistration(CheckToolkit, CheckHandlers.layer); // team-layer
+
 export const layerMessageToolkit = servedToolkitRegistration(MessageToolkit, MessageHandlers.layer);
 
 const layerWorktreeToolkitRegistration = servedToolkitRegistration(
@@ -1789,6 +1799,7 @@ export const layerTools = Layer.mergeAll(
   layerDeviceToolkit,
   layerHtmlToolkit,
   layerMessageToolkit,
+  layerCheckToolkit, // team-layer
 );
 
 const enabledWhenFallbackClient = {

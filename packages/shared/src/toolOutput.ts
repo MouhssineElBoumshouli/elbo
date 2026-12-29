@@ -1,3 +1,4 @@
+import { CHECK_REPORT_TOOL_NAME, readCheckReport, type CheckReport } from "./checkReport.ts"; // team-layer
 import {
   isProviderSendTurnSupportedImageMimeType,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
@@ -67,6 +68,7 @@ interface CompactToolOutput {
   guides?: Array<{ outcome: "started" | "running" | "failed" }>;
   checks?: Array<{ rerun: boolean }>;
   sentMessage?: string;
+  checkReport?: CheckReport; // team-layer
   homeWidgetId?: string;
 }
 
@@ -221,6 +223,8 @@ export function compactDynamicToolOutput(
     if (homeWidgetId !== undefined) output.homeWidgetId = homeWidgetId;
     const htmlRender = readHtmlRenderReference(data.htmlRender);
     if (htmlRender !== undefined) output.htmlRender = htmlRender;
+    const checkReport = readCheckReport(data.checkReport); // team-layer
+    if (checkReport !== undefined) output.checkReport = checkReport;
     const mcpApp = readMcpAppReference(data[MCP_APP_OUTPUT_KEY]);
     if (mcpApp !== undefined) output[MCP_APP_OUTPUT_KEY] = mcpApp;
     const thread = Predicate.isObject(data.thread) ? data.thread : undefined;
@@ -318,6 +322,21 @@ export function sentMessageFromToolItem(item: {
   }
   const output = compactDynamicToolOutput(item.output);
   return output?.isError ? undefined : output?.sentMessage;
+}
+
+/** team-layer: what the agent saw when it checked its work, which clients draw as a card. */
+export function checkReportFromToolItem(item: {
+  readonly toolName: string | null | undefined;
+  readonly output?: unknown;
+}): CheckReport | undefined {
+  if (
+    item.toolName !== OPENCODE_CODE_MODE_TOOL_NAME &&
+    resolveT3McpToolId(item.toolName) !== CHECK_REPORT_TOOL_NAME
+  ) {
+    return undefined;
+  }
+  const output = compactDynamicToolOutput(item.output);
+  return output?.isError ? undefined : output?.checkReport;
 }
 
 /** The thread-owned file `preview_recording_stop` stored for the agent. */

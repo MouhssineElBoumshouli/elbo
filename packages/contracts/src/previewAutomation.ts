@@ -560,6 +560,9 @@ export const PreviewAutomationSnapshot = Schema.Struct({
   fullScreenshot: Schema.optional(
     Schema.Struct({ data: Schema.String, width: Schema.Int, height: Schema.Int }),
   ),
+  /** team-layer: what `pageFaults` found, and the screen width it was found at. */
+  faults: Schema.optional(Schema.Array(Schema.String)),
+  screenWidth: Schema.optional(Schema.Int),
 });
 export type PreviewAutomationSnapshot = typeof PreviewAutomationSnapshot.Type;
 

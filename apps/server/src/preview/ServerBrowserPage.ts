@@ -20,6 +20,7 @@ import type {
   PreviewAutomationUploadInput,
   PreviewAutomationWaitForInput,
 } from "@t3tools/contracts/previewAutomation";
+import { pageFaults, type PageLook } from "@t3tools/shared/pageFaults"; // team-layer
 import * as Function from "effect/Function";
 import * as Schema from "effect/Schema";
 import type { CDPSession, ConsoleMessage, Frame, Locator, Page } from "playwright-core";
@@ -211,6 +212,7 @@ const targetPoint = async (
 };
 
 const SNAPSHOT_SCRIPT = rawAsset("preview/snapshot.raw.js");
+const PAGE_LOOK_SCRIPT = rawAsset("preview/pageLook.raw.js"); // team-layer
 
 const MASKED_VALUE = "••••••••";
 
@@ -911,6 +913,13 @@ const capture = async (
     if (frame && unread.includes(frame)) throw frameUnanswered();
   }
   const [page, { full, data }] = await pageAndScreenshot;
+  // team-layer: a page that breaks the measuring still gets its snapshot.
+  const look = await track("page state", () =>
+    input.page.evaluate(PAGE_LOOK_SCRIPT).then(
+      (measured) => measured as PageLook,
+      () => undefined,
+    ),
+  );
   if (state.generation !== generation) throw pageChanged();
   const mask = (text: string) => (dotted ? text.replace(dotted, MASKED_VALUE) : text);
   // Redacted before the cut, so a payload crossing it can't leave its start showing, and before
@@ -937,6 +946,7 @@ const capture = async (
       ? scaledSize(jpegSize(data), scale)
       : { mimeType: "image/png" as const, data, ...pngSize(data) },
     ...(full !== undefined ? { fullScreenshot: { data: full, ...pngSize(full) } } : {}),
+    ...(look ? { faults: pageFaults(look).map(mask), screenWidth: look.width } : {}), // team-layer
   };
 };
 
