@@ -18,7 +18,8 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 ## State
 
 - Newest Beta: `v1.0.1-nightly.20261230.21`, from `89d83bbe5a8`: agents check the web pages they change, and Claude asks before closing programs. Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
-- New in Beta 21: agents try the web pages they change and show a card, and Claude asks before closing programs its chat did not start (top entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
+- New in Beta 21: agents try the web pages they change and show a card, and Claude asks before closing programs its chat did not start (2026-12-29 entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
+- After Beta 21, on `main` but in no Beta yet: the fixes of the 2026-12-30 bug hunt (top entry of `PROGRESS.md`).
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order
@@ -51,7 +52,7 @@ Creating a team, pull request or issue on the real GitHub; the installed Windows
 
 ## Known small limits
 
-Two windows of one chat share a draft. Undo in one of two chats sharing a folder can leave its line. Ctrl+L does nothing in an empty chat. French is half translated.
+Two windows of one chat share a draft. Undo in one of two chats sharing a folder can leave its line. Ctrl+L does nothing in an empty chat. French is half translated. A missing project folder is only reported after a message is sent.
 
 ## Practical
 

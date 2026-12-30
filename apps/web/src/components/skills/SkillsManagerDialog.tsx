@@ -21,6 +21,7 @@ import {
 } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { SaveSkillDialog } from "./SaveSkillDialog";
+import { SkillDescription } from "./SkillDescription"; // team-layer
 import { groupSkills } from "./skillDraft";
 import { useSavePortableSkill } from "./useSavePortableSkill";
 
@@ -168,9 +169,7 @@ function SkillGroup({
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate font-mono text-sm">{skill.name}</span>
                 {skill.description || skill.shortDescription ? (
-                  <span className="line-clamp-2 text-muted-foreground text-xs">
-                    {skill.shortDescription ?? skill.description}
-                  </span>
+                  <SkillDescription text={skill.shortDescription ?? skill.description ?? ""} />
                 ) : null}
               </div>
               {skill.locked ? (

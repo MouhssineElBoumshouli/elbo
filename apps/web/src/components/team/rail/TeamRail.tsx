@@ -1,7 +1,7 @@
 /**
  * team-layer: the left rail (team/WINDOWS_RELEASE_PLAN.md section 6): Chats, Team (Today when
  * solo), Setup with a dot while something needs the person, and Settings. Always the same four
- * places, words under the icons. Wide windows only; phones keep the sidebar sheet. Below
+ * places, words under the icons. Wide windows only; phones have TeamSheetPlaces in the sidebar. Below
  * {@link NARROW_QUERY} the chat list folds away: "Chats" opens it and opening a chat folds it again.
  */
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -26,7 +26,7 @@ import { ElboIcon } from "../look/ElboIcon";
 import { useTeamSetupRows } from "../setup/TeamSetupPanel";
 import { useHomeTeam } from "../useOpenTeamProject";
 import { useWaitingChatCount } from "./useAttention";
-import { TEAM_SETUP_PATH, teamRailActive, teamSetupNeedsYou, teamWaitingText } from "./teamRail";
+import { TEAM_SETUP_PATH, teamRailActive, teamSetupNeedsText, teamWaitingText } from "./teamRail";
 
 function RailButton(props: {
   readonly label: string;
@@ -70,20 +70,13 @@ function SetupEntry(props: {
   readonly active: boolean;
   readonly onClick: () => void;
 }) {
-  const needsYou = teamSetupNeedsYou(useTeamSetupRows(props.environmentId).rows);
   return (
     <RailButton
       label="Setup"
       icon={ListChecksIcon}
       active={props.active}
       onClick={props.onClick}
-      dot={
-        needsYou === 0
-          ? undefined
-          : needsYou === 1
-            ? "1 thing needs you"
-            : `${needsYou} things need you`
-      }
+      dot={teamSetupNeedsText(useTeamSetupRows(props.environmentId).rows)}
     />
   );
 }

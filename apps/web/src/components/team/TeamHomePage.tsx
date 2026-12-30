@@ -95,7 +95,9 @@ export function TeamHomePage(props: {
           shell.hasPendingUserInput ||
           teamAwaitsUser(cardsByThread.get(shell.id), shell.latestRun?.runId ?? null),
         failed: shell.latestRun?.status === "failed",
-        completedAt: shell.latestRun?.completedAt ?? null,
+        // A stopped or failed run ended too, but did not finish.
+        completedAt:
+          shell.latestRun?.status === "completed" ? (shell.latestRun.completedAt ?? null) : null,
       } satisfies TeamHomeChat,
     }));
   const chatsById = projectChatsById(chats);

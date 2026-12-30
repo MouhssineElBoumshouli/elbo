@@ -600,6 +600,8 @@ export interface ChatComposerProps {
   getShortcutContext: (eventTarget: EventTarget | null) => ShortcutMatchContext;
   terminalOpen: boolean;
   gitCwd: string | null;
+  mentionsFiles: boolean; // team-layer
+  onCancelQueuedEdit: () => void; // team-layer
   pullRequestProjectId: ProjectId | null;
   pullRequestRepository: string | null;
   threadPullRequests: ReadonlyArray<ThreadPullRequestLink> | undefined;
@@ -811,6 +813,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     getShortcutContext,
     terminalOpen,
     gitCwd,
+    mentionsFiles,
+    onCancelQueuedEdit,
     pullRequestProjectId,
     pullRequestRepository,
     threadPullRequests,
@@ -891,6 +895,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const activePendingIsResponding = !holdingUserInput && incomingPendingIsResponding;
   const isLiteralPendingAnswer = activePendingProgress?.activeQuestion?.initialAnswer !== undefined;
   const isEditingQueuedMessage = editingQueuedAttachments !== null;
+  const mentionCwd = mentionsFiles ? gitCwd : null; // team-layer
   const applyThreadModelPick = useApplyThreadModelPick();
   const composerDraft = useComposerThreadDraft(composerDraftTarget);
   const composerDraftTargetKeyRef = useRef("");
@@ -1596,7 +1601,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     composerTrigger,
     environmentId,
     linkedEnvironments,
-    gitCwd,
+    gitCwd: mentionCwd,
     activeThreadId,
     pullRequestProjectId,
     pullRequestRepository,
@@ -2700,7 +2705,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     const { snapshot, trigger } = resolveActiveComposerTrigger();
     if (!trigger) return;
     if (item.type === "path") {
-      if (!isPathSuggestionCurrent(item.searchTarget, trigger, environmentId, gitCwd)) return;
+      if (!isPathSuggestionCurrent(item.searchTarget, trigger, environmentId, mentionCwd)) return;
       const replacement = `${serializeComposerFileLink(item.path)} `;
       const replacementRangeEnd = extendReplacementRangeForTrailingSpace(
         snapshot.value,
@@ -3367,7 +3372,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       cancelHeldSend();
       return true;
     }
-    return composerCommandKeyHandler({
+    const taken = composerCommandKeyHandler({
       keybindings,
       getShortcutContext,
       sendShortcut: settings.sendShortcut,
@@ -3414,6 +3419,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       promptSuggestion: offeredPromptSuggestion,
       dismissPromptSuggestion,
     })(key, event, isTaskItem);
+    if (taken || key !== "Escape" || !isEditingQueuedMessage || event.isComposing) return taken;
+    onCancelQueuedEdit(); // team-layer
+    return true;
   };
 
   const {
@@ -5078,6 +5086,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         ) {
           event.preventDefault();
           cancelHeldSend();
+        }
+        // team-layer: Escape leaves the edit of a waiting message, from the box's buttons too.
+        if (
+          event.key === "Escape" &&
+          isEditingQueuedMessage &&
+          !event.defaultPrevented &&
+          !event.nativeEvent.isComposing
+        ) {
+          event.preventDefault();
+          onCancelQueuedEdit();
         }
       }}
       onFocusCapture={(event) => {

@@ -1052,40 +1052,44 @@ export function GeneralSettingsPanel() {
             </Select>
           }
         />
-        <SettingsRow
-          {...setting("working-shelf")}
-          description={
-            <TeamPlain words="Put chats that are working into their own Working group. They move back to the top when they need you.">
-              <T>
-                {/* team-layer: without upstream's note about the Labs sidebar. */}
-                Fold working and monitoring threads into a Working section. They return to the top
-                of the inbox when they need you.
-              </T>
-            </TeamPlain>
-          }
-          resetAction={
-            settings.sidebarWorkingShelfEnabled !==
-            DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled ? (
-              <SettingResetButton
-                ariaLabel={gt`Reset working section to default`}
-                onClick={() =>
-                  updateSettings({
-                    sidebarWorkingShelfEnabled: DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled,
-                  })
+        {/* team-layer: with profiles on, chats that work are always in "Now". */}
+        {settings.sidebarProfiles.profiles.length > 0 ? null : (
+          <SettingsRow
+            {...setting("working-shelf")}
+            description={
+              <TeamPlain words="Put chats that are working into their own Working group. They move back to the top when they need you.">
+                <T>
+                  {/* team-layer: without upstream's note about the Labs sidebar. */}
+                  Fold working and monitoring threads into a Working section. They return to the top
+                  of the inbox when they need you.
+                </T>
+              </TeamPlain>
+            }
+            resetAction={
+              settings.sidebarWorkingShelfEnabled !==
+              DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled ? (
+                <SettingResetButton
+                  ariaLabel={gt`Reset working section to default`}
+                  onClick={() =>
+                    updateSettings({
+                      sidebarWorkingShelfEnabled:
+                        DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled,
+                    })
+                  }
+                />
+              ) : null
+            }
+            control={
+              <Switch
+                checked={settings.sidebarWorkingShelfEnabled}
+                onCheckedChange={(checked) =>
+                  updateSettings({ sidebarWorkingShelfEnabled: Boolean(checked) })
                 }
+                aria-label={gt`Working section`}
               />
-            ) : null
-          }
-          control={
-            <Switch
-              checked={settings.sidebarWorkingShelfEnabled}
-              onCheckedChange={(checked) =>
-                updateSettings({ sidebarWorkingShelfEnabled: Boolean(checked) })
-              }
-              aria-label={gt`Working section`}
-            />
-          }
-        />
+            }
+          />
+        )}
       </SettingsSection>
 
       <SettingsSection id="confirmations" title={gt`Confirmations`}>

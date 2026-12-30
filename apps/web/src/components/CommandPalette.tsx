@@ -193,6 +193,7 @@ import {
   resolveProjectPathForDispatch,
 } from "@t3tools/client-runtime/state/projects";
 import { resolvePastedPath } from "@t3tools/shared/path";
+import { typedFullPath } from "./team/projects/typedFullPath"; // team-layer
 import {
   dispatchCommandPalette,
   getCommandPaletteReturnFocus,
@@ -1280,7 +1281,9 @@ function OpenCommandPaletteDialog(props: {
       cloneLookupGeneration.current += 1;
       setIsRemoteProjectLookingUp(false);
     }
-    const resolvedQuery = canBrowsePaths ? resolvePastedPath(query, nextQuery) : nextQuery;
+    const resolvedQuery = canBrowsePaths
+      ? typedFullPath(resolvePastedPath(query, nextQuery)) // team-layer
+      : nextQuery;
     // A rewritten paste has no matching offsets, so its caret lands at the end.
     if (
       source instanceof HTMLInputElement &&

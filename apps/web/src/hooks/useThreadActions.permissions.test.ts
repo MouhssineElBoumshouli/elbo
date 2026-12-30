@@ -576,7 +576,10 @@ describe("thread action permissions", () => {
     expect(state.confirm).toHaveBeenNthCalledWith(
       2,
       expect.stringContaining("Delete this chat's folder too?"), // team-layer: Elbo's words
-      { labels: { cancel: "Keep folder", confirm: "Delete folder" }, variant: "destructive" },
+      expect.objectContaining({
+        labels: { cancel: "Keep folder", confirm: "Delete folder" },
+        variant: "destructive",
+      }),
     );
     expect(state.requests.map((request) => request.action)).toEqual([
       "delete",

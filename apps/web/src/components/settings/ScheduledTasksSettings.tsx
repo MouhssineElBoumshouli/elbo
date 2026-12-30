@@ -98,6 +98,7 @@ import { useClientSettings, useEnvironmentSettings } from "../../hooks/useSettin
 import { getCustomModelOptionsByInstance, selectsPlanAgent } from "../../modelSelection";
 import { providerInstanceEntriesFor } from "../../providerInstances";
 import { usePrimaryCloudLinkState } from "../../cloud/cloudLinkState";
+import { TaskPermissionSelect } from "../team/simple/TaskPermissionSelect"; // team-layer
 import { requestConfirmDialog } from "../../confirmDialog";
 import { webhookAddress } from "@t3tools/client-runtime/webhook-address";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -1746,6 +1747,9 @@ function ScheduledTaskEditorForm({
           projectId: defaultScheduledTaskProjectId(scopedProjects, scope),
         },
   );
+  // team-layer: shown in the form; a mode above the administrator's ceiling would fail every run.
+  const runtimeMode =
+    clampManagedRuntimeMode(managedPolicy, draft.runtimeMode) ?? draft.runtimeMode;
   // Pinned first. The chosen project stays listed after it is archived.
   const projects = scopedProjects
     .filter(
@@ -1920,10 +1924,7 @@ function ScheduledTaskEditorForm({
       ...(draft.sendMode === (task?.sendMode ?? "queue") ? {} : { sendMode: draft.sendMode }),
       workspaceStrategy,
       modelSelection: selection,
-      // Tasks have no mode picker; a mode above the administrator's ceiling would fail every run.
-      runtimeMode:
-        clampManagedRuntimeMode(environment?.serverConfig?.managedPolicy, draft.runtimeMode) ??
-        draft.runtimeMode,
+      runtimeMode,
       interactionMode: draft.interactionMode,
       ...(offersGateScripts ? { gateScript: draft.gateScript.trim() || null } : {}),
       creationSource: "web",
@@ -2262,6 +2263,18 @@ function ScheduledTaskEditorForm({
               ) : null}
             </div>
           </Field>
+
+          {/* team-layer: a task sent to an existing chat runs with that chat's own permissions. */}
+          {draft.threadId === "" ? (
+            <Field label={gt`Permissions`} htmlFor="scheduled-task-permissions">
+              <TaskPermissionSelect
+                id="scheduled-task-permissions"
+                value={runtimeMode}
+                policy={managedPolicy}
+                onChange={(mode) => setDraft((current) => ({ ...current, runtimeMode: mode }))}
+              />
+            </Field>
+          ) : null}
 
           <div className="space-y-3">
             {task?.schedule.type === "interval" &&

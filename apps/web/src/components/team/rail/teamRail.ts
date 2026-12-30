@@ -21,6 +21,12 @@ export function teamSetupNeedsYou(rows: ReadonlyArray<Pick<TeamSetupRow, "state"
   return rows.filter((row) => row.state === "needsAction").length;
 }
 
+export function teamSetupNeedsText(rows: ReadonlyArray<Pick<TeamSetupRow, "state">>) {
+  const count = teamSetupNeedsYou(rows);
+  if (count === 0) return undefined;
+  return count === 1 ? "1 thing needs you" : `${count} things need you`;
+}
+
 /** What waits for this person on the Team page, or null: decisions, questions, then new notes. */
 export function teamWaitingText(team: TeamFeedTeam): string | null {
   if (team.me === null) return null;

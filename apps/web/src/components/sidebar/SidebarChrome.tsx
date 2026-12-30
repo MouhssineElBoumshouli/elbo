@@ -1,4 +1,5 @@
 import { TeamAlertsCard } from "../team/notify/TeamAlertsCard"; // team-layer
+import { TeamSheetPlaces } from "../team/rail/TeamSheetPlaces"; // team-layer
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -390,6 +391,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
         <TeamAlertsCard /> {/* team-layer */}
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
+        <TeamSheetPlaces /> {/* team-layer */}
       </div>
       <div className={cn(isElectron && "drag-region")}>
         <SidebarUtilityMenu />

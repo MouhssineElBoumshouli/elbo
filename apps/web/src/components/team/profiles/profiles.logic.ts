@@ -183,14 +183,17 @@ function placeOfFolder(state: SidebarProfiles, folderKey: string) {
 
 /**
  * Files chats that just appeared: where they were started from, or else the profile on screen. An
- * empty draft keeps the folder it was opened from, which is out of date in another profile.
+ * empty draft keeps the folder it was opened from, which is out of date in another profile. A
+ * project that already had chats stays where it is, or one new chat would move them all.
  */
 export function fileNewChats(
   state: SidebarProfiles,
   appeared: ReadonlyArray<ProfileNewThread>,
   nowMs: number,
   startedFrom: (thread: ProfileNewThread) => string | null,
+  earlier: ReadonlyArray<ProfileThread> = [],
 ): SidebarProfiles {
+  const usedProjects = new Set(earlier.map(projectKeyOf));
   const current = currentProfile(state)?.id ?? null;
   return appeared.reduce((next, thread) => {
     if (nowMs - Date.parse(thread.createdAt) > FRESH_MS) return next;
@@ -202,6 +205,7 @@ export function fileNewChats(
           ? null
           : { profileId: current, groupId: null };
     if (place === null || profileIdOf(next, thread) !== null) return next;
+    if (!thread.isScratch && usedProjects.has(projectKeyOf(thread))) return next;
     return thread.isScratch
       ? moveChat(next, threadKeyOf(thread), place.profileId, place.groupId)
       : moveProject(next, [thread], place.profileId);

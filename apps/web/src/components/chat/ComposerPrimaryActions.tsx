@@ -372,6 +372,10 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   // Keep the clicked target at the right edge even if typing changes the primary action.
   const withStopButton = (action: ReactNode) => (
     <>
+      {/* team-layer: Stop stays while you type, left of Send so a click meant for Send can't stop. */}
+      {canInterrupt && stopPhase !== "pending" && stopPhase !== "timedOut"
+        ? renderStopGenerationButton(false)
+        : null}
       {action}
       {stopPhase === "pending" || stopPhase === "timedOut"
         ? renderStopGenerationButton(false)

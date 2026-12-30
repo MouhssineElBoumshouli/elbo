@@ -158,11 +158,11 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const folderIsRepo = props.isGitRepo && taskFolder?.projectIsWorktree !== false;
   // A No project thread's folder sits inside the shared scratch root, so it must never get git.
   // Until the config and project load, a No project thread looks like any other folder.
-  const offersGit =
-    props.gitCwd !== null &&
+  const inRealProject =
     scratchWorkspaceRoot !== undefined &&
     project !== null &&
     !isScratchProject(project, scratchWorkspaceRoot);
+  const offersGit = props.gitCwd !== null && inRealProject;
   // Until its new worktree exists, `gitCwd` is the project's checkout, whose changes it won't get.
   const awaitsNewWorktree =
     props.offersWorkspaceModes &&
@@ -231,7 +231,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           environment: visible.environment,
           workspace: visible.workspace,
           openIn: visible.openIn && props.showOpenInPicker,
-          scripts: visible.scripts && props.activeProjectScripts !== undefined,
+          scripts: visible.scripts && props.activeProjectScripts !== undefined && inRealProject, // team-layer
           branch: offersGit && folderIsRepo && visible.branch,
           // Without a branch selector, linked pull requests and issues still need somewhere to show.
           pullRequests: !(offersGit && folderIsRepo) && visible.branch,

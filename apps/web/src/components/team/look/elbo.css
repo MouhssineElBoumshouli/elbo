@@ -223,6 +223,16 @@ html[data-window-material] [data-app-sidebar] .surface-grain {
     box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.22);
   }
 
+  /* Buttons pinned to the window's top follow the panel in, so they stay level with its header. */
+  html:not(.wco)[data-theme-id="elbo"]:not([data-window-material]):is(
+      .dark[data-team-map-dark="on"],
+      :not(.dark)[data-team-map-light="on"]
+    )
+    [data-slot="sidebar-wrapper"][data-team-rail-room]
+    :is([data-workspace-titlebar-controls], [data-sidebar-control][data-sidebar-closed]) {
+    margin-top: 0.5rem;
+  }
+
   html.wco[data-theme-id="elbo"]:not([data-window-material]):is(
       .dark[data-team-map-dark="on"],
       :not(.dark)[data-team-map-light="on"]

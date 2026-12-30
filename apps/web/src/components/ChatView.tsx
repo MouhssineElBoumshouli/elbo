@@ -4774,6 +4774,12 @@ export default function ChatView(props: ChatViewProps) {
                                 getShortcutContext={getShortcutContextStable}
                                 terminalOpen={Boolean(terminalUiState.terminalOpen)}
                                 gitCwd={gitCwd}
+                                // team-layer: without its own folder yet, a No project chat would
+                                // offer every other No project chat's files.
+                                mentionsFiles={
+                                  !activeProjectIsScratch || Boolean(activeThread?.worktreePath)
+                                }
+                                onCancelQueuedEdit={queuedRunEdit.cancelEdit} // team-layer
                                 pullRequestProjectId={
                                   supportsPullRequests ? (activeProject?.id ?? null) : null
                                 }

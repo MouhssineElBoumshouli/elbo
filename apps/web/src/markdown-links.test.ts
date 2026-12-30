@@ -105,3 +105,27 @@ describe("chat file chip paths", () => {
     });
   });
 });
+
+describe("files of a WSL project named from Windows", () => {
+  const share = "//wsl.localhost/Ubuntu/home/me/shop/index.html";
+
+  it.each([
+    [share, "/home/me/shop", "/home/me/shop/index.html"],
+    [`${share}#L5`, "/home/me/shop", "/home/me/shop/index.html:5"],
+    ["\\\\wsl.localhost\\Ubuntu\\home\\me\\shop\\a.ts", "/home/me/shop", "/home/me/shop/a.ts"],
+    [
+      share,
+      "\\\\wsl.localhost\\Ubuntu\\home\\me\\shop",
+      "\\\\wsl.localhost\\Ubuntu\\home\\me\\shop\\index.html",
+    ],
+  ])("%s in %s opens the project's file", (href, cwd, target) => {
+    expect(resolveMarkdownFileLinkMeta(href, cwd)?.targetPath).toBe(target);
+  });
+
+  it.each([
+    ["//wsl.localhost/Ubuntu/etc/passwd", "/home/me/shop"],
+    ["//server/share/index.html", "/home/me/shop"],
+  ])("%s outside the project is no file link", (href, cwd) => {
+    expect(resolveMarkdownFileLinkMeta(href, cwd)).toBeNull();
+  });
+});

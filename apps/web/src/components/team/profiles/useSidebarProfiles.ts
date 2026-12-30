@@ -81,10 +81,11 @@ export function useSidebarProfiles(input: {
         })),
         Date.now(),
         (thread) => startedFromFolder(threadKeyOf(thread)),
+        threads.filter((thread) => !appeared.includes(thread)),
       );
       return follows ? followChat(filed, opened) : filed;
     });
-  }, [on, projectOf, roots, routeThreadKey]);
+  }, [on, projectOf, roots, routeThreadKey, threads]);
 
   return {
     on,

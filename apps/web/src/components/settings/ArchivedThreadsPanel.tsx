@@ -344,7 +344,12 @@ export function ArchivedThreadsPanel() {
             contextMenuSourceOf(event),
           );
         }}
-        title={<span dir={textDirection(thread.title)}>{thread.title}</span>}
+        title={
+          // team-layer: a long name stays clear of the buttons.
+          <span className="line-clamp-2 wrap-anywhere" dir={textDirection(thread.title)}>
+            {thread.title}
+          </span>
+        }
         description={
           <span className={hasMultipleEnvironments ? "block truncate" : undefined}>
             {hasMultipleEnvironments ? `${thread.environmentLabel} · ` : null}

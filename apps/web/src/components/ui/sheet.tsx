@@ -66,9 +66,12 @@ function SheetPopup({
   transitionDurationMs,
   side = "right",
   variant = "default",
+  dimsBehind = false,
   style,
   ...props
 }: SheetPrimitive.Popup.Props & {
+  /** team-layer: always darkens the page behind, also when Base UI sees the sheet as nested. */
+  dimsBehind?: boolean;
   showCloseButton?: boolean;
   keepMounted?: boolean;
   transitionDurationMs?: number;
@@ -85,11 +88,12 @@ function SheetPopup({
   return (
     <SheetPortal keepMounted={keepMounted}>
       <SheetBackdrop
-        className={
-          instant
-            ? "transition-none! data-ending-style:opacity-100! data-starting-style:opacity-100!"
-            : undefined
-        }
+        forceRender={dimsBehind}
+        className={cn(
+          dimsBehind && "bg-black/25 backdrop-blur-none dark:bg-black/50",
+          instant &&
+            "transition-none! data-ending-style:opacity-100! data-starting-style:opacity-100!",
+        )}
         style={transitionStyle}
       />
       <SheetViewport side={side} variant={variant}>

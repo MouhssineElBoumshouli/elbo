@@ -1,3 +1,14 @@
+## 2026-12-30: Bug hunt with three other agents
+
+- **How.** Neon, Opus and Sonnet each used the running app alone, in their own test project and area, with pictures as proof (29 findings). Every finding was checked against the code before it was fixed. The owner's own app records were read too.
+- **Work that could be lost:** tasks stay when a project's folder moves; keys and passwords are caught before a project's first version, not only on Share; an unsent task or note survives closing it; Escape on "Delete this chat's folder too?" stops the delete.
+- **Chat.** Stop stays next to Send while you type (left of it, so a click meant for Send cannot stop the agent). Escape leaves the edit of a waiting message. Links to a WSL project's files open in Elbo instead of a dead tab. In a chat without a project, `@` no longer lists files of other such chats, and "Add project script" is gone. The side panel darkens the chat it covers in windows up to 980 px.
+- **Projects and profiles.** A full address typed after `~/` is taken as it is. One new chat no longer moves an existing project into the profile on screen. Two projects of the same name get a number.
+- **Settings.** A scheduled task shows what it may do and lets you change it; it always ran with full access and never said so. "Working section" is hidden while profiles are on, where it did nothing.
+- **Look.** Today / Team and Setup are in the phone's sidebar. "Today" no longer turns into "Team" on Settings. Long names in the archive wrap. A long skill description opens on click. With the map background, the top buttons line up with the panel.
+- **Windows.** Git status in a subfolder of a repository without commits failed every time (95 times in the owner's records).
+- **Not fixed:** a project whose folder is gone is only reported after a message is sent; the message is kept and the card offers "Choose folder".
+
 ## 2026-12-29: Agents try the web pages they change
 
 - **What it does.** After changing a web page, the agent uses it at computer and phone size and shows a card above its reply: works, broken, maybe broken (said without a picture) or not checked, each with its picture. The owner approved the card.

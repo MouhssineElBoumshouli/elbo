@@ -100,6 +100,11 @@ describe("new and opened chats", () => {
     expect(fileNewChats(state, [first], now, () => null).projects["e:app"]).toBe("s");
   });
 
+  it("leaves a project that already had chats where it is", () => {
+    const next = { ...chat("n", "app"), ...fresh, isScratch: false };
+    expect(fileNewChats(state, [next], now, () => null, [chat("old", "app")])).toBe(state);
+  });
+
   it("shows the profile of the chat that opens", () => {
     expect(followChat(state, chat("d", "site")).current).toBe("w");
     expect(followChat(state, chat("a"))).toBe(state);

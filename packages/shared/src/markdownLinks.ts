@@ -13,6 +13,7 @@ import {
   isWindowsAbsolutePath,
   isWindowsDrivePath,
   stripSlashPrefixedWindowsDrive,
+  isWslSharePath,
   workspaceRelativeFilePath,
 } from "./path.ts";
 import {
@@ -1237,6 +1238,20 @@ export function resolveMarkdownFileLinkTarget(
   return resolveMarkdownFileLink(href, cwd, baseDir)?.targetPath ?? null;
 }
 
+/**
+ * team-layer: an agent on Windows names a WSL project's file `//wsl.localhost/<distro>/…`. Spells
+ * it the way the project's folder is spelled; a file outside the project keeps its spelling.
+ */
+function ownWslShareLink(href: string, cwd: string | undefined): string {
+  const link = normalizeMarkdownLinkDestination(href);
+  if (cwd === undefined || !isWslSharePath(link)) return href;
+  if (isWslSharePath(cwd)) return link.replaceAll("/", "\\");
+  const path = link
+    .replaceAll("\\", "/")
+    .replace(/^\/\/(?:[?.]\/UNC\/)?wsl(?:\.localhost|\$)\/[^/]+/i, "");
+  return cwd.startsWith("/") && workspaceRelativeFilePath(path, cwd) !== null ? path : href;
+}
+
 /** Resolves the displayed position and the editor target, which opens at the start line. */
 export function resolveMarkdownFileLink(
   href: string | undefined,
@@ -1244,7 +1259,7 @@ export function resolveMarkdownFileLink(
   baseDir: string | undefined = cwd,
   homeDirectory?: string,
 ): { sourcePath: string; targetPath: string; position: FilePathPosition } | null {
-  const source = href ? parseMarkdownFileLink(href) : null;
+  const source = href ? parseMarkdownFileLink(ownWslShareLink(href, cwd)) : null;
   if (!source) return null;
 
   const targetPath = resolveParsedFileLinkTarget(source, cwd, baseDir, homeDirectory);

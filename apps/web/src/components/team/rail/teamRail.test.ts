@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 
-import { teamRailActive, teamSetupNeedsYou, teamWaitingText } from "./teamRail";
+import { teamRailActive, teamSetupNeedsText, teamWaitingText } from "./teamRail";
 
 describe("teamRailActive", () => {
   it.each([
@@ -20,10 +20,10 @@ describe("teamRailActive", () => {
   });
 });
 
-describe("teamSetupNeedsYou", () => {
+describe("teamSetupNeedsText", () => {
   it("counts only rows waiting for the person", () => {
     expect(
-      teamSetupNeedsYou([
+      teamSetupNeedsText([
         { state: "ready" },
         { state: "needsAction" },
         { state: "off" },
@@ -31,8 +31,8 @@ describe("teamSetupNeedsYou", () => {
         { state: "checking" },
         { state: "needsAction" },
       ]),
-    ).toBe(2);
-    expect(teamSetupNeedsYou([{ state: "ready" }, { state: "info" }])).toBe(0);
+    ).toBe("2 things need you");
+    expect(teamSetupNeedsText([{ state: "ready" }, { state: "info" }])).toBeUndefined();
   });
 });
 
