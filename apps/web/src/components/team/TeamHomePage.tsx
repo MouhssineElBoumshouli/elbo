@@ -155,18 +155,18 @@ export function TeamHomePage(props: {
             <span className="grow" />
             {solo ? null : (
               <Button size="compact" variant="ghost" onClick={openPullRequests}>
-                <PullRequestGlyph.pullRequest className="size-3.5" />
+                <PullRequestGlyph.pullRequest className="size-3.5 max-sm:hidden" />
                 Pull requests
               </Button>
             )}
             <Button size="compact" variant="ghost" onClick={() => setSkillsOpen(true)}>
-              <BookMarkedIcon className="size-3.5" />
+              <BookMarkedIcon className="size-3.5 max-sm:hidden" />
               Skills
             </Button>
             {/* A solo project has it lower down, beside what working together means. */}
             {solo ? null : (
               <Button size="compact" variant="ghost" onClick={() => void navigate({ to: "/join" })}>
-                <UserPlusIcon className="size-3.5" />
+                <UserPlusIcon className="size-3.5 max-sm:hidden" />
                 Join a team
               </Button>
             )}

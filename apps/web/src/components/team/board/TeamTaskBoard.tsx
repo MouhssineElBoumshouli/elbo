@@ -118,10 +118,13 @@ export function TeamTaskBoard(props: {
       action={
         <>
           {empty ? null : planButton}
-          <Button size="xs" variant="outline" onClick={() => setAdding((open) => !open)}>
-            <PlusIcon className="size-3.5" />
-            Add task
-          </Button>
+          {/* A kept draft opens the form by itself; a click here must not close it. */}
+          {adding ? null : (
+            <Button size="xs" variant="outline" onClick={() => setAdding(true)}>
+              <PlusIcon className="size-3.5" />
+              Add task
+            </Button>
+          )}
         </>
       }
     >
