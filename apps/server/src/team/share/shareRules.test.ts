@@ -5,14 +5,21 @@ import { readPush, secretFiles } from "./shareRules.ts";
 describe("secretFiles", () => {
   it("stops on files that hold passwords or keys, in any folder", () => {
     assert.deepEqual(
-      secretFiles([".env", "app/.env.local", "keys/server.PEM", "id_rsa", "credentials.json"]),
-      [".env", "app/.env.local", "keys/server.PEM", "id_rsa", "credentials.json"],
+      secretFiles([".env", "app/.env.local", "keys/server.P12", "id_rsa", "secrets.json"]),
+      [".env", "app/.env.local", "keys/server.P12", "id_rsa", "secrets.json"],
     );
   });
 
   it("lets templates and ordinary files through", () => {
     assert.deepEqual(
-      secretFiles([".env.example", "src/environment.ts", "docs/keyboard.md", "monkey.ts"]),
+      secretFiles([
+        ".env.example",
+        "src/environment.ts",
+        "docs/keyboard.md",
+        "Our talk.key",
+        ".npmrc",
+        "node_modules/x/.env",
+      ]),
       [],
     );
   });

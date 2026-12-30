@@ -11,6 +11,7 @@ import { teamAccessWords } from "./TeamPermissionList";
 export function TaskPermissionSelect(props: {
   readonly id: string;
   readonly value: RuntimeMode;
+  readonly disabled?: boolean;
   readonly policy: ManagedPolicySummary | undefined;
   readonly onChange: (mode: RuntimeMode) => void;
 }) {
@@ -19,6 +20,7 @@ export function TaskPermissionSelect(props: {
     <div className="space-y-1.5">
       <Select
         value={props.value}
+        disabled={props.disabled === true}
         onValueChange={(mode) => {
           if (mode) props.onChange(mode);
         }}

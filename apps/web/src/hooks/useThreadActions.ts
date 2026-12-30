@@ -769,7 +769,8 @@ export function useThreadActions() {
       if (confirmationResult._tag === "Failure") {
         return confirmationResult;
       }
-      if (dismissed) return AsyncResult.success(undefined);
+      // Interrupted, not done: deleting several chats stops here too.
+      if (dismissed) return AsyncResult.failure(Cause.interrupt());
       shouldDeleteWorktree = confirmationResult.value;
     }
 

@@ -2,21 +2,24 @@
 // shareGit.ts runs the Git steps.
 
 const SECRET_NAMES = new Set([
-  ".npmrc",
   ".netrc",
   ".pypirc",
   "credentials.json",
   "service-account.json",
+  "secrets.json",
   "id_rsa",
   "id_ecdsa",
   "id_ed25519",
 ]);
-const SECRET_ENDINGS = [".pem", ".key", ".p12", ".pfx", ".keystore", ".jks"];
+// `.pem`, `.key` and `.npmrc` are judged by what is in them (keysInFiles.ts): a certificate, a
+// Keynote talk and plain npm settings are safe.
+const SECRET_ENDINGS = [".p12", ".pfx", ".keystore", ".jks"];
 const ENV_TEMPLATE = /\.(example|sample|template|dist)$/u;
 
 /** New files that probably hold passwords or keys. A share reaches everyone, so it stops on them. */
 export const secretFiles = (paths: ReadonlyArray<string>): ReadonlyArray<string> =>
   paths.filter((path) => {
+    if (/(^|\/)node_modules\//u.test(path)) return false;
     const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
     if (name === ".env" || name.startsWith(".env.")) return !ENV_TEMPLATE.test(name);
     return SECRET_NAMES.has(name) || SECRET_ENDINGS.some((ending) => name.endsWith(ending));

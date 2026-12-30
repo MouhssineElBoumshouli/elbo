@@ -193,7 +193,9 @@ it("swaps the collapsed composer's send button for Stop while a turn can be stop
   );
   await using screen = await render(collapsed({ hasSendableContent: true }));
   await expect.element(screen.getByRole("button", { name: "Send message" })).toBeVisible();
+  await expect.element(screen.getByRole("button", { name: "Stop generation" })).toBeVisible();
   await screen.rerender(collapsed());
+  expect(screen.getByRole("button", { name: "Send message" }).query()).toBeNull();
   using _timers = fakeTimers();
   await act(() =>
     (

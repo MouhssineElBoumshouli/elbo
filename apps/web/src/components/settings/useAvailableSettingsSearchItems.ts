@@ -1,3 +1,4 @@
+import { useClientSettings } from "~/hooks/useSettings"; // team-layer
 import { useMessages } from "gt-react";
 import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
 import { AuthEnvironmentMaintainScope } from "@t3tools/contracts/auth";
@@ -27,6 +28,7 @@ export function useHasSecretProvidersEnvironment() {
 }
 
 export function useAvailableSettingsSearchItems() {
+  const hasProfiles = useClientSettings((settings) => settings.sidebarProfiles.profiles.length > 0); // team-layer
   const { environments } = useEnvironments();
   // Explicit booleans keep flags out of the filter cache so environment updates do not rebuild the list.
   const hasEnvironment =
@@ -85,6 +87,7 @@ export function useAvailableSettingsSearchItems() {
     isWslSettingsRowVisible({ state: desktopWsl.data, error: desktopWsl.error }) === true;
 
   return filterAvailableSettingsSearchItems({
+    hasProfiles, // team-layer
     localEnvironmentDisabled,
     hasCloudPublicConfig: cloudPublicConfig,
     hasEnvironment,

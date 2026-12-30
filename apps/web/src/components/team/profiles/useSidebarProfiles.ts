@@ -36,7 +36,7 @@ export function useSidebarProfiles(input: {
   readonly delegatedUnderParent: ReadonlySet<string>;
   readonly projectOf: (
     thread: EnvironmentThreadShell,
-  ) => { readonly isScratch?: boolean | undefined } | undefined;
+  ) => { readonly isScratch?: boolean | undefined; readonly createdAt?: string } | undefined;
   readonly routeThreadKey: string | null;
 }) {
   const { threads, delegatedUnderParent, projectOf, routeThreadKey } = input;
@@ -78,6 +78,7 @@ export function useSidebarProfiles(input: {
           projectId: thread.projectId,
           createdAt: thread.createdAt,
           isScratch: projectOf(thread)?.isScratch === true,
+          projectCreatedAt: projectOf(thread)?.createdAt,
         })),
         Date.now(),
         (thread) => startedFromFolder(threadKeyOf(thread)),

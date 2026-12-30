@@ -247,10 +247,11 @@ const isGitMissing = (error: GitManagerServiceError) =>
   PlatformError.isPlatformError(error.cause.cause) &&
   error.cause.cause.reason._tag === "NotFound";
 
-/** team-layer: the folder "shop-2" is the project "shop 2": two called "shop" look the same. */
-const numberedTitle = (name: string, folder: string) => {
-  const own = newProjectFolderName(name);
-  return folder === own ? name : `${name} ${folder.slice(own.length + 1)}`;
+/** team-layer: a second "shop" is called "shop 2": two of the same name look the same. */
+const numberedTitle = (name: string, taken: ReadonlySet<string>) => {
+  let title = name;
+  for (let number = 2; taken.has(title.toLowerCase()); number++) title = `${name} ${number}`;
+  return title;
 };
 
 const make = Effect.gen(function* () {
@@ -590,6 +591,11 @@ const make = Effect.gen(function* () {
         cause: "Choose a full folder path, like ~/Elbo projects.",
       });
     }
+    // team-layer
+    const takenTitles = yield* projects.listShells().pipe(
+      Effect.map((shells) => new Set(shells.map((shell) => shell.title.toLowerCase()))),
+      Effect.orElseSucceed(() => new Set<string>()),
+    );
     const workspaceRoot = yield* claimNamedFolder(input.name, root);
     const removeFolder = fileSystem
       .remove(workspaceRoot, { recursive: true })
@@ -607,7 +613,7 @@ const make = Effect.gen(function* () {
       .create({
         commandId: CommandId.make(`named-project:${id}`),
         projectId: ProjectId.make(id),
-        title: numberedTitle(input.name, path.basename(workspaceRoot)), // team-layer
+        title: numberedTitle(input.name, takenTitles), // team-layer
         workspaceRoot,
         ...(input.scripts === undefined ? {} : { scripts: input.scripts }),
       })

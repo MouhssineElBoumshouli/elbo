@@ -5508,11 +5508,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     className="absolute bottom-0 right-0 flex items-center justify-end gap-1"
                   >
                     <ComposerPrimaryActions
+                      key={`${environmentId}:${activeThreadId ?? "new"}`}
                       compact
                       canOperateThread={canOperateThread}
                       pendingAction={pendingPrimaryAction}
                       isRunning={false}
-                      canInterrupt={false}
+                      canInterrupt={canInterrupt} // team-layer: Stop also while the AI asks
+                      runId={activeThread?.runtime?.activeRunId ?? null}
                       isSendBusy={isSendBusy}
                       sendDisabledReason={primaryActionSendDisabledReason}
                       isEnvironmentUnavailable={primaryActionEnvironmentUnavailable}

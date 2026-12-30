@@ -340,9 +340,9 @@ function ProjectDetail({
   };
 
   const hasMultipleCheckouts = group.memberProjects.length > 1;
+  const isNoProject = group.memberProjects.every((member) => member.isScratch);
   const canResetScratchTitle =
-    group.memberProjects.every((member) => member.isScratch) &&
-    group.memberProjects.some((member) => member.title !== SCRATCH_PROJECT_TITLE);
+    isNoProject && group.memberProjects.some((member) => member.title !== SCRATCH_PROJECT_TITLE);
 
   const removeMembers = async (members: ReadonlyArray<SidebarProjectGroupMember>) => {
     if ((await removeProjectMembers(members, group, allMembers)) && isViewingGroup()) {
@@ -620,7 +620,8 @@ function ProjectDetail({
           ) : null}
         </SettingsSection>
         <ProjectDefaultsSettings category="project" />
-        <ProjectActionsSettings />
+        {/* team-layer: these chats share no folder, so an action has nowhere to run. */}
+        {isNoProject ? null : <ProjectActionsSettings />}
         <ProjectRepositoriesSettings members={group.memberProjects} />
         <ProjectWorktreeLayoutSettings members={group.memberProjects} />
         {checkoutChoices}

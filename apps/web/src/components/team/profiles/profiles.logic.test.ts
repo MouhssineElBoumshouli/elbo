@@ -103,6 +103,8 @@ describe("new and opened chats", () => {
   it("leaves a project that already had chats where it is", () => {
     const next = { ...chat("n", "app"), ...fresh, isScratch: false };
     expect(fileNewChats(state, [next], now, () => null, [chat("old", "app")])).toBe(state);
+    const archived = { ...next, projectCreatedAt: "2026-12-01T00:00:00Z" };
+    expect(fileNewChats(state, [archived], now, () => null)).toBe(state);
   });
 
   it("shows the profile of the chat that opens", () => {

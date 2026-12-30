@@ -1803,6 +1803,10 @@ function ScheduledTaskEditorForm({
   const boundModelSelection = useThreadModelSelection(
     draft.threadId ? scopeThreadRef(environmentId, draft.threadId as ThreadId) : null,
   );
+  const boundRuntimeMode = useQuietThreadShellSelector(
+    draft.threadId ? scopeThreadRef(environmentId, draft.threadId as ThreadId) : null,
+    (shell) => shell?.runtimeMode ?? null,
+  );
   // Bound runs use the thread's current model, so the locked picker shows that one.
   const shownSelection = draft.threadId
     ? boundModelSelection
@@ -2265,11 +2269,12 @@ function ScheduledTaskEditorForm({
           </Field>
 
           {/* team-layer: a task sent to an existing chat runs with that chat's own permissions. */}
-          {draft.threadId === "" ? (
+          {draft.threadId === "" || boundRuntimeMode !== null ? (
             <Field label={gt`Permissions`} htmlFor="scheduled-task-permissions">
               <TaskPermissionSelect
                 id="scheduled-task-permissions"
-                value={runtimeMode}
+                value={boundRuntimeMode ?? runtimeMode}
+                disabled={boundRuntimeMode !== null}
                 policy={managedPolicy}
                 onChange={(mode) => setDraft((current) => ({ ...current, runtimeMode: mode }))}
               />

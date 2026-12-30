@@ -29,9 +29,11 @@ export function TaskForm(props: {
   const keep = task === undefined ? taskDraftKey(team.teamId) : null;
   const [title, setTitle] = useKeptText(keep, task?.title);
   const [note, setNote] = useKeptText(keep && `${keep}:note`, task?.note ?? "");
-  const [owner, setOwner] = useState<string>(
+  const [keptOwner, setOwner] = useKeptText(
+    keep && `${keep}:owner`,
     (task === undefined ? team.me : task.ownerMemberId) ?? NOBODY,
   );
+  const owner = team.members.some((member) => member.memberId === keptOwner) ? keptOwner : NOBODY;
   const [saving, setSaving] = useState(false);
   const people = [
     ...team.members.map((member) => ({
@@ -45,14 +47,6 @@ export function TaskForm(props: {
     title.trim() !== "" &&
     !isTooLong(title, TEAM_TASK_LIMITS.title) &&
     !isTooLong(note, TEAM_TASK_LIMITS.note);
-
-  const close = () => {
-    if (task === undefined) {
-      setTitle("");
-      setNote("");
-    }
-    props.onClose();
-  };
 
   const save = async () => {
     if (!complete || saving) return;
@@ -119,7 +113,7 @@ export function TaskForm(props: {
           </div>
         )}
         <span className="grow" />
-        <Button type="button" size="compact" variant="ghost" onClick={close}>
+        <Button type="button" size="compact" variant="ghost" onClick={props.onClose}>
           {task === undefined ? "Close" : "Cancel"}
         </Button>
         <Button type="submit" size="compact" disabled={saving || !complete}>

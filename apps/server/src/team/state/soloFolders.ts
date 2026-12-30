@@ -19,14 +19,32 @@ const encode = Schema.encodeEffect(SoloFoldersJson);
 
 export const keptId = (folders: SoloFolders, ownId: TeamId): TeamId => folders[ownId] ?? ownId;
 
-/** `freshId` is for a later project in the folder left behind, which must not see this one's notes. */
+/** Where the id of a folder waits while a project from elsewhere sits in it. */
+const waiting = (ownId: TeamId) => `before:${ownId}`;
+
+/**
+ * The project's id goes with it. The folder left behind gets back the tasks it had before, else
+ * `freshId`: a later project there must not see this one's.
+ */
 export const withMove = (
   folders: SoloFolders,
-  move: { readonly from: TeamId; readonly to: TeamId; readonly freshId: TeamId },
-): SoloFolders =>
-  move.from === move.to
-    ? folders
-    : { ...folders, [move.to]: keptId(folders, move.from), [move.from]: move.freshId };
+  move: {
+    readonly from: TeamId;
+    readonly to: TeamId;
+    readonly freshId: TeamId;
+    /** Whether the new folder already has tasks, of a project that was there before. */
+    readonly toHasTasks: boolean;
+  },
+): SoloFolders => {
+  if (move.from === move.to) return folders;
+  const { [waiting(move.from)]: before, ...rest } = folders;
+  return {
+    ...rest,
+    ...(move.toHasTasks ? { [waiting(move.to)]: keptId(folders, move.to) } : {}),
+    [move.to]: keptId(folders, move.from),
+    [move.from]: before ?? move.freshId,
+  };
+};
 
 export const readSoloFolders = (stateDirectory: string) =>
   Effect.gen(function* () {

@@ -230,10 +230,10 @@ describe("shareGit", () => {
         git(me, "add", ".env");
         const staged = yield* prepare(me);
         assert.deepEqual(staged, { _tag: "Secrets", files: [".env"] });
-        writeFile(yassin, "keys/server.pem", "x\n");
+        writeFile(yassin, "keys/server.p12", "x\n");
         commitAll(yassin, "keys");
         const saved = yield* prepare(yassin);
-        assert.deepEqual(saved, { _tag: "Secrets", files: ["keys/server.pem"] });
+        assert.deepEqual(saved, { _tag: "Secrets", files: ["keys/server.p12"] });
         assert.equal(sharedTip(), tip);
       }),
     );

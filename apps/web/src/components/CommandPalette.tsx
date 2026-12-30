@@ -3995,17 +3995,21 @@ function OpenCommandPaletteDialog(props: {
               }
             : addProjectCloneFlow?.step === "confirm"
               ? { emptyStateMessage: gt`Choose a destination path and press Enter to clone.` }
-              : relativePathNeedsActiveProject
-                ? { emptyStateMessage: gt`Relative paths require an active project.` }
-                : willCreateProjectPath
-                  ? {
-                      emptyStateMessage: gt`Press Enter to create this folder and add it as a project.`,
-                    }
-                  : isThreadSearchPending
-                    ? { emptyStateMessage: gt`Searching thread messages…` }
-                    : isThreadSearchFailed
-                      ? { emptyStateMessage: gt`Couldn't search thread messages.` }
-                      : {})}
+              : // team-layer: said while typing, not only after Enter.
+                canBrowsePaths &&
+                  isUnsupportedWindowsProjectPath(query.trim(), browseEnvironmentPlatform)
+                ? { emptyStateMessage: gt`Windows-style paths are only supported on Windows.` }
+                : relativePathNeedsActiveProject
+                  ? { emptyStateMessage: gt`Relative paths require an active project.` }
+                  : willCreateProjectPath
+                    ? {
+                        emptyStateMessage: gt`Press Enter to create this folder and add it as a project.`,
+                      }
+                    : isThreadSearchPending
+                      ? { emptyStateMessage: gt`Searching thread messages…` }
+                      : isThreadSearchFailed
+                        ? { emptyStateMessage: gt`Couldn't search thread messages.` }
+                        : {})}
         />
       </CommandPaletteThreadQueryContext>
     </CommandPaletteContent>

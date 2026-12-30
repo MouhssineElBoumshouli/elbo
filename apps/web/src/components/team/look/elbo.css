@@ -186,7 +186,8 @@ html[data-window-material] [data-app-sidebar] .surface-grain {
   [data-slot="sidebar-wrapper"][data-team-rail-room]
     [data-collapsible="offcanvas"]
     [data-slot="sidebar-container"] {
-    left: calc(var(--team-rail-width) - var(--sidebar-width));
+    /* All the way out: the rail is see-through over the map. */
+    left: calc(var(--sidebar-width) * -1);
   }
 
   [data-slot="sidebar-wrapper"][data-team-rail-room] [data-sidebar-control] {
@@ -229,7 +230,7 @@ html[data-window-material] [data-app-sidebar] .surface-grain {
       :not(.dark)[data-team-map-light="on"]
     )
     [data-slot="sidebar-wrapper"][data-team-rail-room]
-    :is([data-workspace-titlebar-controls], [data-sidebar-control][data-sidebar-closed]) {
+    :is([data-workspace-titlebar-controls], [data-sidebar-control]) {
     margin-top: 0.5rem;
   }
 

@@ -113,6 +113,10 @@ describe("files of a WSL project named from Windows", () => {
     [share, "/home/me/shop", "/home/me/shop/index.html"],
     [`${share}#L5`, "/home/me/shop", "/home/me/shop/index.html:5"],
     ["\\\\wsl.localhost\\Ubuntu\\home\\me\\shop\\a.ts", "/home/me/shop", "/home/me/shop/a.ts"],
+    ["//wsl.localhost/Ubuntu/home/me/my%20shop/a.ts", "/home/me/my shop", "/home/me/my shop/a.ts"],
+    ["//wsl.localhost/Ubuntu/home/me/caf%C3%A9/a.ts", "/home/me/café", "/home/me/café/a.ts"],
+    [`file:${share}`, "/home/me/shop", "/home/me/shop/index.html"],
+    [`file:///${share}`, "/home/me/shop", "/home/me/shop/index.html"],
     [
       share,
       "\\\\wsl.localhost\\Ubuntu\\home\\me\\shop",
@@ -125,6 +129,7 @@ describe("files of a WSL project named from Windows", () => {
   it.each([
     ["//wsl.localhost/Ubuntu/etc/passwd", "/home/me/shop"],
     ["//server/share/index.html", "/home/me/shop"],
+    ["file://server/share/index.html", "/home/me/shop"],
   ])("%s outside the project is no file link", (href, cwd) => {
     expect(resolveMarkdownFileLinkMeta(href, cwd)).toBeNull();
   });

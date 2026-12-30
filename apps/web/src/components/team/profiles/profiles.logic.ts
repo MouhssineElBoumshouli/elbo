@@ -167,10 +167,13 @@ export function waitingByProfile<T extends ProfileThread>(
 
 /** A chat made this recently was started now, not loaded late. */
 const FRESH_MS = 10 * 60_000;
+/** An older project may hold archived chats, which the list does not have. */
+const NEW_PROJECT_MS = 24 * 60 * 60_000;
 
 export interface ProfileNewThread extends ProfileThread {
   readonly createdAt: string;
   readonly isScratch: boolean;
+  readonly projectCreatedAt?: string | undefined;
 }
 
 /** The place a folder of chats stands for; null for a project folder or one that is gone. */
@@ -205,7 +208,10 @@ export function fileNewChats(
           ? null
           : { profileId: current, groupId: null };
     if (place === null || profileIdOf(next, thread) !== null) return next;
-    if (!thread.isScratch && usedProjects.has(projectKeyOf(thread))) return next;
+    const projectIsNew =
+      !usedProjects.has(projectKeyOf(thread)) &&
+      nowMs - Date.parse(thread.projectCreatedAt ?? thread.createdAt) <= NEW_PROJECT_MS;
+    if (!thread.isScratch && !projectIsNew) return next;
     return thread.isScratch
       ? moveChat(next, threadKeyOf(thread), place.profileId, place.groupId)
       : moveProject(next, [thread], place.profileId);

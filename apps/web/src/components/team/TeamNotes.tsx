@@ -156,11 +156,13 @@ function NoteForm(props: {
 }) {
   const { team, act } = props;
   const [text, setText] = useKeptText(`note:${team.teamId}`);
-  const [to, setTo] = useState<string>(EVERYONE);
-  const [path, setPath] = useState("");
+  // Kept with the text: a note for one teammate must not come back addressed to everyone.
+  const [keptTo, setTo] = useKeptText(`note:${team.teamId}:to`, EVERYONE);
+  const [path, setPath] = useKeptText(`note:${team.teamId}:path`);
   const [forAgents, setForAgents] = useState(false);
   const [pending, setPending] = useState(false);
   const teammates = team.members.filter((member) => member.memberId !== team.me);
+  const to = teammates.some((member) => member.memberId === keptTo) ? keptTo : EVERYONE;
   const hasPath = path.trim().length > 0;
 
   const send = () => {

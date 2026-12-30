@@ -72,8 +72,15 @@ export const moveSoloTeam = Effect.fn("SoloTeam.move")(function* (input: {
   const from = soloTeamId(left, platform);
   const to = soloTeamId(yield* realFolder(input.to), platform);
   const folders = yield* readSoloFolders(input.stateDirectory);
-  const state = path.join(input.stateDirectory, `${keptId(folders, from)}.git`);
-  if (from === to || !(yield* fs.exists(state))) return;
-  const freshId = soloTeamId(`${left}\n${to}`, platform);
-  yield* writeSoloFolders(input.stateDirectory, withMove(folders, { from, to, freshId }));
+  const hasTasks = (id: TeamId) =>
+    fs.exists(path.join(input.stateDirectory, `${keptId(folders, id)}.git`));
+  if (from === to || !(yield* hasTasks(from))) return;
+  const toHasTasks = yield* hasTasks(to);
+  const freshId = TeamId.make(
+    `${SOLO_TEAM_ID_PREFIX}${NodeCrypto.randomBytes(16).toString("hex")}`,
+  );
+  yield* writeSoloFolders(
+    input.stateDirectory,
+    withMove(folders, { from, to, freshId, toHasTasks }),
+  );
 });

@@ -1243,13 +1243,17 @@ export function resolveMarkdownFileLinkTarget(
  * it the way the project's folder is spelled; a file outside the project keeps its spelling.
  */
 function ownWslShareLink(href: string, cwd: string | undefined): string {
-  const link = normalizeMarkdownLinkDestination(href);
+  const link = normalizeMarkdownLinkDestination(href).replace(
+    /^file:(?:\/{3})?(?=\/\/wsl(?:\.localhost|\$)\/)/i,
+    "",
+  );
   if (cwd === undefined || !isWslSharePath(link)) return href;
   if (isWslSharePath(cwd)) return link.replaceAll("/", "\\");
   const path = link
     .replaceAll("\\", "/")
     .replace(/^\/\/(?:[?.]\/UNC\/)?wsl(?:\.localhost|\$)\/[^/]+/i, "");
-  return cwd.startsWith("/") && workspaceRelativeFilePath(path, cwd) !== null ? path : href;
+  const inProject = workspaceRelativeFilePath(safeDecodeURIComponent(path), cwd) !== null;
+  return cwd.startsWith("/") && inProject ? path : href;
 }
 
 /** Resolves the displayed position and the editor target, which opens at the start line. */

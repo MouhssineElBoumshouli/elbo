@@ -402,7 +402,6 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
         (mobileSidebarSheetMounted || wrappedOpen) && "hidden",
       )}
       data-sidebar-control=""
-      data-sidebar-closed={isSidebarVisible ? undefined : ""} // team-layer: look/elbo.css
     >
       {showSidebar ? (
         <SharedTooltipTrigger

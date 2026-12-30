@@ -208,7 +208,7 @@ function StopGenerationButton({
   );
 }
 
-/** The collapsed mobile composer's Stop, shown in place of `children` while a turn can be stopped. */
+/** The collapsed mobile composer's Stop: replaces an unusable Send, and sits beside a usable one. */
 export function CollapsedComposerStopAction({
   children,
   stopShortcutLabel = null,
@@ -240,13 +240,22 @@ export function CollapsedComposerStopAction({
   const guardLandedClick: MouseEventHandler = (event) => {
     if (stopPhase === "landed") event.stopPropagation();
   };
-  if (
-    !(canInterrupt || stopPhase === "pending" || stopPhase === "timedOut") ||
-    hasSendableContent ||
-    isEditingQueuedMessage
-  ) {
+  const stopButton =
+    canInterrupt || stopPhase === "pending" || stopPhase === "timedOut" ? (
+      <StopGenerationButton
+        stopPhase={stopPhase}
+        canOperateThread={canOperateThread}
+        insidePendingAction={false}
+        stopShortcutLabel={stopShortcutLabel}
+        preserveComposerFocusOnPointerDown
+        onStop={() => requestStop(true)}
+      />
+    ) : null;
+  if (stopButton === null || hasSendableContent || isEditingQueuedMessage) {
     return (
       <span className="contents" onClickCapture={guardLandedClick}>
+        {/* team-layer: a kept draft must not take Stop away. */}
+        {stopButton}
         {children}
       </span>
     );
@@ -257,14 +266,7 @@ export function CollapsedComposerStopAction({
       data-chat-composer-collapsed-controls="true"
       className="flex shrink-0"
     >
-      <StopGenerationButton
-        stopPhase={stopPhase}
-        canOperateThread={canOperateThread}
-        insidePendingAction={false}
-        stopShortcutLabel={stopShortcutLabel}
-        preserveComposerFocusOnPointerDown
-        onStop={() => requestStop(true)}
-      />
+      {stopButton}
     </span>
   );
 }
@@ -373,13 +375,10 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   const withStopButton = (action: ReactNode) => (
     <>
       {/* team-layer: Stop stays while you type, left of Send so a click meant for Send can't stop. */}
-      {canInterrupt && stopPhase !== "pending" && stopPhase !== "timedOut"
+      {canInterrupt || stopPhase === "pending" || stopPhase === "timedOut"
         ? renderStopGenerationButton(false)
         : null}
       {action}
-      {stopPhase === "pending" || stopPhase === "timedOut"
-        ? renderStopGenerationButton(false)
-        : null}
     </>
   );
 

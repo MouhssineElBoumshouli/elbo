@@ -5,7 +5,7 @@ import * as Effect from "effect/Effect";
 
 import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { QUIET_GIT_ENV } from "../quietGit.ts";
-import { KEY_SHAPE, keysInFolder, keysInHistory, keysNow } from "./keysInFiles.ts";
+import { KEY_SHAPE, OWN_FILES, keysInFolder, keysInHistory, keysNow } from "./keysInFiles.ts";
 import { ShareGitError } from "./shareGitError.ts";
 import { secretFiles } from "./shareRules.ts";
 import { replaceError } from "../replaceError.ts";
@@ -64,13 +64,20 @@ export const secretsBeforeFirstVersion = (
     return [...new Set([...secretFiles(files), ...(yield* keysInFolder(git, folder))])];
   });
 
-/** Files with secrets in any saved version of a project that was never uploaded. */
-export const secretsInAllVersions = (git: GitVcsDriver.GitVcsDriver["Service"], folder: string) =>
+/** The saved versions GitHub does not have yet; all of them when nothing was ever uploaded. */
+export const NOT_UPLOADED = ["HEAD", "--not", "--remotes=origin"];
+
+/** Files with secrets in the saved versions an upload would send, also files deleted since. */
+export const secretsInVersions = (
+  git: GitVcsDriver.GitVcsDriver["Service"],
+  folder: string,
+  versions: ReadonlyArray<string>,
+) =>
   Effect.gen(function* () {
     const read = reader(git, folder);
-    const log = ["log", "--format=", "--name-only", "--no-renames", "-z", "HEAD"];
-    const added = yield* read([...log, "--diff-filter=A"]);
-    const withKeys = yield* read([...log, `-G${KEY_SHAPE}`]);
+    const log = ["log", "--format=", "--name-only", "--no-renames", "-z"];
+    const added = yield* read([...log, "--diff-filter=A", ...versions]);
+    const withKeys = yield* read([...log, `-G${KEY_SHAPE}`, ...versions, "--", ...OWN_FILES]);
     const files = secretFiles(added.map((path) => path.trimStart()));
     return [...new Set([...files, ...withKeys.map((path) => path.trimStart())])];
   });

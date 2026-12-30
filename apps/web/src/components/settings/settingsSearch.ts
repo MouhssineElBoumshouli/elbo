@@ -88,6 +88,7 @@ export interface SettingsSearchItem {
 
 export interface SettingsSearchAvailability {
   readonly localEnvironmentDisabled?: boolean;
+  readonly hasProfiles?: boolean; // team-layer
   readonly hasCloudPublicConfig: boolean;
   readonly hasEnvironment: boolean;
   readonly hasProviderSettingsEnvironment: boolean;
@@ -2005,6 +2006,8 @@ export function filterAvailableSettingsSearchItems(
       // team-layer: agent feedback goes to the T3 team through usage data, which Elbo never sends.
       (item.id !== "agent-feedback" || TEAM_IDENTITY.usageData) &&
       (item.id !== "telemetry" || TEAM_IDENTITY.usageData) &&
+      // team-layer: its row is hidden while profiles are on.
+      (item.id !== "working-shelf" || availability.hasProfiles !== true) &&
       (!item.cloudOnly || availability.hasCloudPublicConfig) &&
       (!item.environmentOnly || availability.hasEnvironment) &&
       (!item.providerSettingsOnly || availability.hasProviderSettingsEnvironment) &&

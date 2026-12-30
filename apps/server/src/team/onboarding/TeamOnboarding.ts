@@ -21,7 +21,7 @@ import * as ProjectService from "../../project/ProjectService.ts";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { folderKey, realFolder, unsafeTeamRoot } from "../folders.ts";
 import { elboProjectsRoot } from "../newProjectFolder.ts";
-import { secretsBeforeFirstVersion, secretsInAllVersions } from "../share/newSecrets.ts";
+import { secretsBeforeFirstVersion, secretsInVersions, NOT_UPLOADED } from "../share/newSecrets.ts";
 import * as TeamHost from "../state/TeamHost.ts";
 import { findTeamFile, initTeamProject, TeamProjectRegisterError } from "../TeamProjectFiles.ts";
 import { planTeamRemote, type RemotePlan, soloTeamToCarry } from "../teamInitRemote.ts";
@@ -257,9 +257,7 @@ const make = Effect.gen(function* () {
     // Before the first version is saved: a saved version keeps the file even after it is deleted.
     const secrets = yield* (
       facts.hasCommits
-        ? plan.createRepo === null
-          ? Effect.succeed([])
-          : secretsInAllVersions(git, repoRoot)
+        ? secretsInVersions(git, repoRoot, plan.createRepo === null ? NOT_UPLOADED : ["HEAD"])
         : secretsBeforeFirstVersion(git, repoRoot)
     ).pipe(Effect.mapError((error) => fail(error.message)));
     if (secrets.length > 0) return yield* fail(teamSecretWords(secrets, facts.hasCommits));

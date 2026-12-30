@@ -56,3 +56,32 @@ it.effect("a project without tasks takes what the new folder has", () =>
     assert.equal(yield* idOf("shop"), id);
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
+
+it.effect("a folder gets back its own tasks once another project leaves it", () =>
+  Effect.gen(function* () {
+    const { at, id, idOf, stateDirectory } = yield* setUp;
+    for (const name of ["old", "right"]) NodeFS.mkdirSync(at(name));
+    const oldId = yield* idOf("old");
+    NodeFS.mkdirSync(NodePath.join(stateDirectory, `${oldId}.git`));
+    yield* moveSoloTeam({ from: at("shop"), to: at("old"), stateDirectory });
+    assert.equal(yield* idOf("old"), id);
+    yield* moveSoloTeam({ from: at("old"), to: at("right"), stateDirectory });
+    assert.equal(yield* idOf("right"), id);
+    assert.equal(yield* idOf("old"), oldId);
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);
+
+it.effect("a folder left twice never hands out the same tasks twice", () =>
+  Effect.gen(function* () {
+    const { at, idOf, move, stateDirectory } = yield* setUp;
+    yield* move("shop", "b");
+    NodeFS.mkdirSync(at("shop"));
+    const second = yield* idOf("shop");
+    NodeFS.mkdirSync(NodePath.join(stateDirectory, `${second}.git`));
+    yield* move("shop", "d");
+    yield* move("b", "shop");
+    yield* move("shop", "b");
+    assert.notEqual(yield* idOf("shop"), second);
+    assert.equal(yield* idOf("d"), second);
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);
