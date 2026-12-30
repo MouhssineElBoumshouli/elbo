@@ -1,4 +1,4 @@
-# Now: where we stopped (2026-12-29)
+# Now: where we stopped (2026-12-30)
 
 Read this first when a chat starts with "continue Elbo". Then read `WORKING_RULES.md` and the newest entry of `PROGRESS.md`. Code and git are the truth where they differ from this note. Rewrite this file when work stops; don't append.
 
@@ -17,13 +17,13 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 
 ## State
 
-- Newest Beta: `v1.0.1-nightly.20261227.20`, from `7106ccfab9a`: fixes the three faults the owner found in Beta 19 on Windows (top entry of `PROGRESS.md`). Not yet confirmed by the owner in the installed app.
-- In main, not in any Beta yet: agents try the web pages they change and show a card, and Claude asks before closing programs its chat did not start (top entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
+- Newest Beta: `v1.0.1-nightly.20261230.21`, from `89d83bbe5a8`: agents check the web pages they change, and Claude asks before closing programs. Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
+- New in Beta 21: agents try the web pages they change and show a card, and Claude asks before closing programs its chat did not start (top entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order
 
-1. The owner updates to Beta 20, checks the three fixes, uses it alone for a few minutes, then does the friends' test. Fix what it finds.
+1. The owner updates to Beta 21, checks the three fixes from Beta 20 and the new card, uses it alone for a few minutes, then does the friends' test. Fix what it finds.
 2. After 2 to 3 days of use without losing work: one more Beta, which could become the first stable version.
 3. Test Share on a bigger real project, also with a weaker AI. If it passes, remove the "someone is on this file" card.
 4. Build the handover ("give my part to a teammate").
