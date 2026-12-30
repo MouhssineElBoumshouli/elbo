@@ -21,6 +21,7 @@ import * as ProjectService from "../../project/ProjectService.ts";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { folderKey, realFolder, unsafeTeamRoot } from "../folders.ts";
 import { elboProjectsRoot } from "../newProjectFolder.ts";
+import { secretsBeforeFirstVersion, secretsInAllVersions } from "../share/newSecrets.ts";
 import * as TeamHost from "../state/TeamHost.ts";
 import { findTeamFile, initTeamProject, TeamProjectRegisterError } from "../TeamProjectFiles.ts";
 import { planTeamRemote, type RemotePlan, soloTeamToCarry } from "../teamInitRemote.ts";
@@ -32,6 +33,7 @@ import {
   validLogin,
   makeTeamPlan,
   parseRepoInput,
+  teamSecretWords,
 } from "./teamOnboarding.logic.ts";
 
 const GIT_ENV = { GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", GCM_INTERACTIVE: "never" };
@@ -252,6 +254,15 @@ const make = Effect.gen(function* () {
       }
     }
     if (!facts.isRepo) yield* must("start Git", root, ["init", "-b", "main"]);
+    // Before the first version is saved: a saved version keeps the file even after it is deleted.
+    const secrets = yield* (
+      facts.hasCommits
+        ? plan.createRepo === null
+          ? Effect.succeed([])
+          : secretsInAllVersions(git, repoRoot)
+        : secretsBeforeFirstVersion(git, repoRoot)
+    ).pipe(Effect.mapError((error) => fail(error.message)));
+    if (secrets.length > 0) return yield* fail(teamSecretWords(secrets, facts.hasCommits));
     yield* ensureIdentity(repoRoot, facts.login);
     if (!facts.hasCommits) {
       yield* must("add the files", repoRoot, ["add", "-A"]);

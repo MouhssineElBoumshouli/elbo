@@ -46,6 +46,8 @@ const SENT_KEY = GITHUB_STAR_PROMPT_SENT_KEY;
 const DISMISSED_KEY = GITHUB_STAR_PROMPT_DISMISSED_KEY;
 // User-driven actions (send, navigate, type, scroll) start with one of these; touch fires pointerdown.
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "wheel", "focus"] as const;
+// team-layer: it lies over the chat, so it must not wait there for ever.
+const STAR_PROMPT_VISIBLE_MS = 20_000;
 
 const starPromptServersAtom = Atom.make((get): ReadonlyArray<StarPromptServer> =>
   [...get(environmentCatalog.catalogValueAtom).entries.keys()].map((environmentId) => ({
@@ -191,7 +193,7 @@ function showStarPrompt(environmentId: EnvironmentId, m: M) {
   const id = toastManager.add({
     title: m(msg("Enjoying T3 Code?")),
     description: m(msg("Give us a star on GitHub to let us know!")),
-    timeout: 0,
+    timeout: STAR_PROMPT_VISIBLE_MS, // team-layer
     onClose: () => {
       closed = true;
       if (activeToastId === id) activeToastId = null;

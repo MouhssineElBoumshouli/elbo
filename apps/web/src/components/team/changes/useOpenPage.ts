@@ -15,6 +15,7 @@ import { usePreviewAvailable } from "~/browser/previewRuntime";
 import { readThreadPreviewState } from "~/previewStateStore";
 import { rightPanelHostRef } from "~/rightPanelStore";
 import { assetEnvironment } from "~/state/assets";
+import { useThreadShell } from "~/state/entities";
 import { useEnvironmentHttpBaseUrl } from "~/state/environments";
 import { previewEnvironment } from "~/state/preview";
 import { useEnvironmentScope } from "~/state/session";
@@ -27,7 +28,7 @@ import { toastManager } from "../../ui/toast";
 /** The tab each page was last opened in, so opening it again replaces that tab. */
 const tabByPage = new Map<string, string>();
 
-/** Null where this device has no browser to show a page in. `opening` is the page on its way. */
+/** Null where this device has no browser to show a page in, and before the first message. `opening` is the page on its way. */
 export function useOpenPage(threadRef: ScopedThreadRef, cwd: string) {
   const available = usePreviewAvailable(threadRef.environmentId);
   const allowed = useEnvironmentScope(threadRef.environmentId, AuthPreviewOperateScope);
@@ -40,7 +41,9 @@ export function useOpenPage(threadRef: ScopedThreadRef, cwd: string) {
   const closePreview = useAtomCommand(previewEnvironment.close, { reportFailure: false });
   const busy = useRef(false);
   const [opening, setOpening] = useState<string | null>(null);
-  if (!available || !allowed || !httpBaseUrl) return null;
+  // The server hands out a page's address by chat, and knows a chat from its first message on.
+  const started = useThreadShell(threadRef) !== null;
+  if (!available || !allowed || !httpBaseUrl || !started) return null;
   const open = async (path: string) => {
     const result = await openFileInPreview({
       threadRef,

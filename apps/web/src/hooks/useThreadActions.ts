@@ -748,6 +748,7 @@ export function useThreadActions() {
       ? resolveWorktreeCleanup(environmentSettings, thread.projectId).worktreeOnDelete
       : false;
     if (canDeleteWorktree && localApi && !automaticWorktreeCleanup) {
+      let dismissed = false; // team-layer: Escape stops the delete, "Keep folder" does not
       const confirmationResult = await settlePromise(() =>
         localApi.dialogs.confirm(
           // team-layer: "Cancel" here still deleted the chat, and nothing said what is lost.
@@ -759,12 +760,16 @@ export function useThreadActions() {
           {
             variant: "destructive",
             labels: { confirm: m(msg("Delete folder")), cancel: m(msg("Keep folder")) },
+            onDismiss: () => {
+              dismissed = true;
+            },
           },
         ),
       );
       if (confirmationResult._tag === "Failure") {
         return confirmationResult;
       }
+      if (dismissed) return AsyncResult.success(undefined);
       shouldDeleteWorktree = confirmationResult.value;
     }
 

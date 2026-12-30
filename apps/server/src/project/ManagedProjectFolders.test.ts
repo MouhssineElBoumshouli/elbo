@@ -544,6 +544,10 @@ it.effect("starts a named project as a committed repository, and suffixes a take
         assert.isUndefined(first.commitError);
         const project = Option.getOrThrow(yield* projects.getById(first.projectId));
         assert.equal(project.title, "Pinball Stats");
+        assert.equal(
+          Option.getOrThrow(yield* projects.getById(second.projectId)).title,
+          "pinball stats 2",
+        );
         assert.equal(project.workspaceRoot, first.workspaceRoot);
 
         const readme = yield* fileSystem.readFileString(

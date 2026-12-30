@@ -33,7 +33,6 @@ import * as VcsProcess from "../../vcs/VcsProcess.ts";
 import { git } from "../testing/gitRepo.ts";
 import type { TeamMembership } from "../TeamService.ts";
 import * as GitTeamService from "./GitTeamService.ts";
-import { soloTeamIdOf } from "./SoloTeam.ts";
 import * as TeamHost from "./TeamHost.ts";
 
 const TestLayer = GitVcsDriver.layer.pipe(
@@ -1354,7 +1353,7 @@ describe("GitTeamService solo (no team file)", () => {
         assert.equal(me.displayName, "You");
         const teamId =
           opened.status === "member" ? opened.team.teamId : assert.fail("not a member");
-        assert.equal(teamId, yield* soloTeamIdOf(folder));
+        assert.equal(teamId, yield* teams.soloTeamOf(folder));
         assert.isTrue(yield* teams.isSolo(teamId));
 
         yield* teams.claimPaths({

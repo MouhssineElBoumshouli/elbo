@@ -41,7 +41,6 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
 import * as ProjectService from "../project/ProjectService.ts";
-import { soloTeamIdOf } from "./state/SoloTeam.ts";
 import { isNotePastKeeping } from "./state/TeamNotesModel.ts";
 import * as TeamCards from "./TeamCards.ts";
 import * as TeamMergeCheck from "./TeamMergeCheck.ts";
@@ -85,7 +84,7 @@ export const make = Effect.gen(function* () {
         return { teamId: found.value.teamFile.teamId, projectId: project.id, pathPrefix: prefix };
       }
       return {
-        teamId: yield* soloTeamIdOf(project.workspaceRoot),
+        teamId: yield* teams.soloTeamOf(project.workspaceRoot),
         projectId: project.id,
         pathPrefix: "",
       };

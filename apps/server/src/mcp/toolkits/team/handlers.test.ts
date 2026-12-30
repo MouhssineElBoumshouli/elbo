@@ -49,7 +49,6 @@ import {
   testTeamServiceLayer,
   useTeamOrigin,
 } from "../../../team/testing/teamState.ts";
-import { soloTeamIdOf } from "../../../team/state/SoloTeam.ts";
 import type * as TeamHost from "../../../team/state/TeamHost.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
@@ -376,9 +375,7 @@ describe("team toolkit", () => {
         // Kept in T3 home: nothing in the project, nothing on a remote.
         assert.deepEqual(NodeFS.readdirSync(root), []);
         assert.equal(originStateRefs(), "");
-        const soloId = yield* soloTeamIdOf(root).pipe(
-          Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-        );
+        const soloId = yield* teams.soloTeamOf(root);
         assert.isTrue(yield* teams.isSolo(soloId));
         assert.isTrue(Option.isNone(yield* teams.getTeam(TEAM_ID)));
       }),

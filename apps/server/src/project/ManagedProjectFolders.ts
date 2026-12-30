@@ -247,6 +247,12 @@ const isGitMissing = (error: GitManagerServiceError) =>
   PlatformError.isPlatformError(error.cause.cause) &&
   error.cause.cause.reason._tag === "NotFound";
 
+/** team-layer: the folder "shop-2" is the project "shop 2": two called "shop" look the same. */
+const numberedTitle = (name: string, folder: string) => {
+  const own = newProjectFolderName(name);
+  return folder === own ? name : `${name} ${folder.slice(own.length + 1)}`;
+};
+
 const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
   const fileSystem = yield* FileSystem.FileSystem;
@@ -601,7 +607,7 @@ const make = Effect.gen(function* () {
       .create({
         commandId: CommandId.make(`named-project:${id}`),
         projectId: ProjectId.make(id),
-        title: input.name,
+        title: numberedTitle(input.name, path.basename(workspaceRoot)), // team-layer
         workspaceRoot,
         ...(input.scripts === undefined ? {} : { scripts: input.scripts }),
       })

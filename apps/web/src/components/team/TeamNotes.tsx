@@ -29,6 +29,7 @@ import { Textarea } from "~/components/ui/textarea";
 
 import { NoteItem, useNoteAction } from "./TeamNoteItem";
 import { isTooLong, TooLong } from "./TooLong";
+import { useKeptText } from "./useKeptText";
 
 const EVERYONE = "everyone";
 
@@ -154,7 +155,7 @@ function NoteForm(props: {
   readonly act: ReturnType<typeof useNoteAction>;
 }) {
   const { team, act } = props;
-  const [text, setText] = useState("");
+  const [text, setText] = useKeptText(`note:${team.teamId}`);
   const [to, setTo] = useState<string>(EVERYONE);
   const [path, setPath] = useState("");
   const [forAgents, setForAgents] = useState(false);

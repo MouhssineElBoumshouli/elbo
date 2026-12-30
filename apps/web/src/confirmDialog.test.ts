@@ -22,6 +22,23 @@ describe("confirm dialog coordinator", () => {
     resetConfirmDialogForTests();
   });
 
+  it("tells closing without an answer apart from the second button", async () => {
+    const unregister = main.subscribe(() => {});
+    let closed = 0;
+    const ask = () =>
+      requireConfirmation(requestConfirmDialog("Folder too?", { onDismiss: () => closed++ }));
+    const kept = ask();
+    main.respond(main.read(), false);
+    await expect(kept).resolves.toBe(false);
+    expect(closed).toBe(0);
+    main.completeClose(main.read());
+    const escaped = ask();
+    main.respond(main.read(), false, true);
+    await expect(escaped).resolves.toBe(false);
+    expect(closed).toBe(1);
+    unregister();
+  });
+
   it("serializes concurrent confirmations", async () => {
     const unregister = main.subscribe(() => {});
     const first = requireConfirmation(

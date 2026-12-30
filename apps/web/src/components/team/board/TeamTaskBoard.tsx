@@ -25,7 +25,8 @@ import { toastManager } from "../../ui/toast";
 import { useOpenPlan } from "../planning/useOpenPlan";
 import { useUnsavedPlan } from "../planning/useUnsavedPlan";
 import { Section } from "../TeamHomeParts";
-import { TaskForm } from "./TaskForm";
+import { readKeptText } from "../useKeptText";
+import { TaskForm, taskDraftKey } from "./TaskForm";
 import { type TaskChat, TaskRow } from "./TaskRow";
 import { unsentDraft } from "./unsentDraft";
 
@@ -63,7 +64,7 @@ export function TeamTaskBoard(props: {
   const openPlan = useOpenPlan();
   const newThread = useNewThreadHandler();
   const navigate = useNavigate();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(() => readKeptText(taskDraftKey(teamId)) !== "");
   const columns = boardColumns(team);
   const [showDone, setShowDone] = useState(false);
   // What is under way first; a group without tasks is not drawn.
@@ -76,7 +77,11 @@ export function TeamTaskBoard(props: {
 
   const start = async (task: TeamTask) => {
     const prompt = taskStartMessage(task, team.solo);
-    const waiting = unsentDraft(useComposerDraftStore.getState(), projectId, prompt);
+    const waiting = unsentDraft(useComposerDraftStore.getState(), {
+      projectId,
+      prompt,
+      threadId: task.thread?.threadId ?? null,
+    });
     if (waiting !== null) {
       await navigate({ to: "/draft/$draftId", params: { draftId: waiting } });
       return;

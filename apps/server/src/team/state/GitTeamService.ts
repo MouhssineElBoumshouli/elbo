@@ -838,16 +838,19 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
       yield* reload(entry);
     });
 
+  const soloTeamOf = (folder: string) =>
+    SoloTeam.soloTeamIdOf(folder, options.stateDirectory).pipe(
+      Effect.provideService(FileSystem.FileSystem, fs),
+      Effect.provideService(Path.Path, path),
+    );
+
   /**
    * The solo team of a project folder (./SoloTeam.ts), started on first use.
    * Once the folder became a team, a chat whose checkout has no
    * `.team/team.json` yet (an older worktree) gets the team this server opened.
    */
   const openSolo = Effect.fn("GitTeamService.openSolo")(function* (input: OpenSoloInput) {
-    const teamId = yield* SoloTeam.soloTeamIdOf(input.projectRoot).pipe(
-      Effect.provideService(FileSystem.FileSystem, fs),
-      Effect.provideService(Path.Path, path),
-    );
+    const teamId = yield* soloTeamOf(input.projectRoot);
     const existing = teams.get(teamId);
     const entry = existing ?? (yield* entryFor(teamId, null));
     if (entry.remoteUrl !== null) {
@@ -1418,6 +1421,7 @@ export const make = Effect.fn("GitTeamService.make")(function* (options: GitTeam
   return TeamService.of({
     openTeam: (input) => open(input, false).pipe(Effect.map((result) => result.membership)),
     openSolo,
+    soloTeamOf,
     isSolo: (teamId) => Effect.sync(() => teams.get(teamId)?.remoteUrl === null),
     syncState: (teamId) =>
       Effect.sync(() => {

@@ -14,6 +14,7 @@ type Confirmation = {
   readonly initialFocus: ConfirmDialogOptions["initialFocus"];
   readonly labels: ConfirmDialogOptions["labels"]; // team-layer
   readonly details: ReactNode;
+  readonly onDismiss: ConfirmDialogOptions["onDismiss"]; // team-layer
 };
 
 type ConfirmDialogState =
@@ -35,8 +36,8 @@ function createConfirmDialogQueue() {
   function showNext() {
     const next = pending[0];
     if (!next) return publish(idleState);
-    const { message, variant, initialFocus, labels, details } = next;
-    publish({ status: "confirming", message, variant, initialFocus, labels, details });
+    const { message, variant, initialFocus, labels, details, onDismiss } = next;
+    publish({ status: "confirming", message, variant, initialFocus, labels, details, onDismiss });
   }
 
   function reset() {
@@ -62,14 +63,16 @@ function createConfirmDialogQueue() {
           initialFocus: options?.initialFocus,
           labels: options?.labels,
           details: options?.details,
+          onDismiss: options?.onDismiss,
           resolve,
         });
         if (state.status === "idle") showNext();
       });
     },
     // A late click or animation callback must never answer the next question.
-    respond(shown: ConfirmDialogState, confirmed: boolean) {
+    respond(shown: ConfirmDialogState, confirmed: boolean, dismissed = false) {
       if (state !== shown || state.status !== "confirming") return;
+      if (dismissed) state.onDismiss?.();
       pending.shift()?.resolve(confirmed);
       publish({ ...state, status: "closing" });
     },

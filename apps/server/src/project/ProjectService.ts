@@ -39,7 +39,9 @@ import {
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecutor.ts";
 import { planThreadDeletion } from "../orchestration-v2/ThreadDeletion.ts";
+import * as ServerConfig from "../config.ts"; // team-layer
 import * as ServerSettings from "../serverSettings.ts";
+import { moveSoloTeam } from "../team/state/SoloTeam.ts"; // team-layer
 import { deletedProjectOverridePatch } from "../provider/ProjectSettingsOverrideSweep.ts";
 import { makeIsManagedWorktreePath } from "../worktreesDirectory.ts";
 import * as ProcessRunner from "../processRunner.ts";
@@ -220,6 +222,7 @@ export const make = Effect.gen(function* () {
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const serverConfig = yield* ServerConfig.ServerConfig; // team-layer
   const isManagedWorktreePath = yield* makeIsManagedWorktreePath;
   const isWorktreeContainer = yield* makeIsWorktreeContainer.pipe(
     Effect.provide(ProcessRunner.layer),
@@ -836,6 +839,18 @@ export const make = Effect.gen(function* () {
       );
       if (workspaceRoot !== previousRoot || input.faviconPath !== undefined) {
         yield* projectEnrichment.invalidate([previousRoot, workspaceRoot]);
+      }
+      // team-layer: the project's tasks and notes come along.
+      if (workspaceRoot !== previousRoot) {
+        yield* moveSoloTeam({
+          from: previousRoot,
+          to: workspaceRoot,
+          stateDirectory: path.join(serverConfig.stateDir, "team"),
+        }).pipe(
+          Effect.provideService(FileSystem.FileSystem, fileSystem),
+          Effect.provideService(Path.Path, path),
+          Effect.ignoreCause({ log: true }),
+        );
       }
       return yield* readCommitted(input.projectId);
     },

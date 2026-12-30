@@ -7346,6 +7346,23 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
       }),
     );
 
+    // team-layer: "No project" chats live in such a subfolder.
+    it.effect("counts changes on Windows in a subfolder of a repository with no commits", () =>
+      Effect.gen(function* () {
+        const cwd = yield* makeTmpDir();
+        const driver = yield* GitVcsDriver.GitVcsDriver;
+        yield* driver.initRepo({ cwd });
+        yield* writeTextFile(cwd, "chat/notes.md", "one\ntwo\n");
+        yield* git(cwd, ["add", "chat/notes.md"]);
+
+        const status = yield* driver
+          .statusDetailsLocal(`${cwd}/chat`)
+          .pipe(Effect.provideService(HostProcess.Platform, "win32"));
+
+        assert.equal(status.workingTree.insertions, 2);
+      }),
+    );
+
     it.effect("can read cached remote divergence without fetching upstream", () =>
       Effect.gen(function* () {
         const cwd = yield* makeTmpDir();

@@ -20,6 +20,7 @@ import { changeProfiles, useProfileDialog } from "./profileStore";
 
 export type ProfileMenuId = `profile:${string}`;
 type Item = ContextMenuItem<ProfileMenuId>;
+const OUTSIDE = "profile:to:";
 
 export const isProfileMenuId = (id: string | null): id is ProfileMenuId =>
   id?.startsWith("profile:") === true;
@@ -27,14 +28,20 @@ export const isProfileMenuId = (id: string | null): id is ProfileMenuId =>
 const moveMenu = (children: ReadonlyArray<Item>): Item[] =>
   children.length === 0 ? [] : [{ id: "profile:move", label: "Move to", icon: "folder", children }];
 
+const profileItems = (state: SidebarProfiles, current: string | null): Item[] =>
+  state.profiles.map((profile) => ({
+    id: `profile:to:${profile.id}`,
+    label: profile.name,
+    checked: profile.id === current,
+  }));
+
 export const projectMoveItems = (state: SidebarProfiles, current: string | null) =>
-  moveMenu(
-    state.profiles.map((profile) => ({
-      id: `profile:to:${profile.id}` as const,
-      label: profile.name,
-      checked: profile.id === current,
-    })),
-  );
+  moveMenu([
+    ...profileItems(state, current),
+    ...(current === null
+      ? []
+      : [{ id: OUTSIDE, label: "Not in a profile", separatorBefore: true } as const]),
+  ]);
 
 /** A chat in a folder project moves with its project, so it offers none of its own. */
 export function chatMoveItems(state: SidebarProfiles, thread: ProfileThread, isScratch: boolean) {
@@ -75,7 +82,7 @@ export function runChatMove(id: ProfileMenuId, threadKey: string) {
 }
 
 export const runProjectMove = (id: ProfileMenuId, group: ProfileProjectGroup) =>
-  changeProfiles((state) => moveProject(state, group.memberProjectRefs, id.split(":")[2] ?? ""));
+  changeProfiles((state) => moveProject(state, group.memberProjectRefs, id.split(":")[2] || null));
 
 /** The menu of a project made of chats. */
 export async function showChatGroupMenu(
@@ -87,7 +94,7 @@ export async function showChatGroupMenu(
   if (group === undefined) return;
   const picked = await show([
     { id: "profile:rename", label: "Rename…", icon: "pencil" },
-    ...projectMoveItems(state, group.profileId),
+    ...moveMenu(profileItems(state, group.profileId)),
     { id: "profile:delete", label: "Delete project…", icon: "trash", separatorBefore: true },
   ]);
   if (picked === "profile:rename") {

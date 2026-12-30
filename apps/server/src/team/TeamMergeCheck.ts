@@ -89,7 +89,6 @@ import {
 import { hasUnshared } from "./share/hasUnshared.ts";
 import { mergingWith } from "./share/shareGit.ts";
 import { sharedBranch, sharedVersionRef } from "./share/sharedBranch.ts";
-import { soloTeamIdOf } from "./state/SoloTeam.ts";
 import { diffToTeamPaths } from "./TeamAutoNotes.ts";
 import { claimPullRequestOf, mergeOrder, type MergeOrderSide } from "./mergeOrder.ts";
 import {
@@ -286,7 +285,7 @@ const make = Effect.gen(function* () {
               repoRoot: repoRoot.value,
             }
           : {
-              teamId: yield* soloTeamIdOf(project.workspaceRoot),
+              teamId: yield* teams.soloTeamOf(project.workspaceRoot),
               teamRoot: project.workspaceRoot,
               repoRoot: repoRoot.value,
             },

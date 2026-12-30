@@ -8,7 +8,8 @@
  *
  * The team id comes from the project folder, so every chat of the project
  * (worktrees included) finds the same state, and `t3 team init` in that
- * folder can make it a team under the same id, notes kept: the solo writer
+ * folder can make it a team under the same id, notes kept (./soloFolders.ts keeps
+ * the id when the project gets another folder): the solo writer
  * file is renamed to the person's GitHub login when the team opens.
  *
  * @module SoloTeam
@@ -20,9 +21,12 @@ import { TeamId } from "@t3tools/contracts/team";
 import { TeamLogin } from "@t3tools/contracts/teamState";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
 import { folderKey, realFolder } from "../folders.ts";
+import { keptId, readSoloFolders, withMove, writeSoloFolders } from "./soloFolders.ts";
 
 /** Who writes a solo team's state. Renamed to the GitHub login when it becomes a team. */
 export const SOLO_LOGIN = Schema.decodeSync(TeamLogin)("me");
@@ -39,8 +43,37 @@ const soloTeamId = (folder: string, platform: NodeJS.Platform) =>
       .slice(0, 32)}`,
   );
 
-/** The solo team id of a project folder, links resolved, on this platform. */
-export const soloTeamIdOf = (folder: string) =>
+/** The solo team id of a project folder. `stateDirectory` is `<state dir>/team`. */
+export const soloTeamIdOf = (folder: string, stateDirectory: string) =>
   Effect.gen(function* () {
-    return soloTeamId(yield* realFolder(folder), yield* HostProcess.Platform);
+    const ownId = soloTeamId(yield* realFolder(folder), yield* HostProcess.Platform);
+    return keptId(yield* readSoloFolders(stateDirectory), ownId);
   });
+
+/** A folder that is gone still sits in one whose links resolve. */
+const goneFolder = (folder: string) =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    if (yield* fs.exists(folder)) return yield* realFolder(folder);
+    return path.join(yield* realFolder(path.dirname(folder)), path.basename(folder));
+  });
+
+/** Keeps a project's tasks and notes when the person points it at another folder. */
+export const moveSoloTeam = Effect.fn("SoloTeam.move")(function* (input: {
+  readonly from: string;
+  readonly to: string;
+  readonly stateDirectory: string;
+}) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const platform = yield* HostProcess.Platform;
+  const left = yield* goneFolder(input.from);
+  const from = soloTeamId(left, platform);
+  const to = soloTeamId(yield* realFolder(input.to), platform);
+  const folders = yield* readSoloFolders(input.stateDirectory);
+  const state = path.join(input.stateDirectory, `${keptId(folders, from)}.git`);
+  if (from === to || !(yield* fs.exists(state))) return;
+  const freshId = soloTeamId(`${left}\n${to}`, platform);
+  yield* writeSoloFolders(input.stateDirectory, withMove(folders, { from, to, freshId }));
+});

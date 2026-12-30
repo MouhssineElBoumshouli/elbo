@@ -2,6 +2,7 @@ import { NO_SIDEBAR_PROFILES, type SidebarProfiles } from "@t3tools/contracts/si
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  moveProject,
   deleteGroup,
   deleteProfile,
   draftInCurrentProfile,
@@ -188,4 +189,11 @@ describe("draftInCurrentProfile", () => {
   it("never hides a draft that belongs to no profile yet", () => {
     expect(draftInCurrentProfile(state, draft("scratch"))).toBe(true);
   });
+});
+
+it("takes a project out of its profile again", () => {
+  const ref = { environmentId: "e", projectId: "site" };
+  const inside = moveProject(state, [ref], "w");
+  expect(inside.projects["e:site"]).toBe("w");
+  expect(moveProject(inside, [ref], null).projects).not.toHaveProperty("e:site");
 });

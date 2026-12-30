@@ -104,6 +104,14 @@ export function makeTeamPlan(facts: MakeTeamFacts): MakeTeamPlan {
   return { _tag: "ready", createRepo, steps };
 }
 
+/** Why the project is not uploaded yet, and what to ask the AI. */
+export function teamSecretWords(files: ReadonlyArray<string>, saved: boolean): string {
+  const names = files.slice(0, 3).join(", ");
+  return saved
+    ? `Not made a team yet: a saved version of this project holds ${names}, which may hold passwords or keys. Ask the AI to take it out of the project's Git history, then try again.`
+    : `Not made a team yet: ${names} may hold passwords or keys, and your team would get them. Ask the AI to keep it out of Git, then try again.`;
+}
+
 /** GitHub's answer to "add a collaborator", in words. */
 export function inviteAnswer(status: number, login: string): { ok: boolean; text: string } {
   switch (status) {

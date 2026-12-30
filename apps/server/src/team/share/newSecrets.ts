@@ -5,7 +5,7 @@ import * as Effect from "effect/Effect";
 
 import type * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { QUIET_GIT_ENV } from "../quietGit.ts";
-import { keysInHistory, keysNow } from "./keysInFiles.ts";
+import { KEY_SHAPE, keysInFolder, keysInHistory, keysNow } from "./keysInFiles.ts";
 import { ShareGitError } from "./shareGitError.ts";
 import { secretFiles } from "./shareRules.ts";
 import { replaceError } from "../replaceError.ts";
@@ -49,6 +49,30 @@ export const secretsNow = (git: GitVcsDriver.GitVcsDriver["Service"], input: Sin
       ]),
     );
     return [...new Set([...found.filter((path) => !shared.has(path)), ...withKeys])];
+  });
+
+/** Files with secrets in a project about to get its first saved version. */
+export const secretsBeforeFirstVersion = (
+  git: GitVcsDriver.GitVcsDriver["Service"],
+  folder: string,
+) =>
+  Effect.gen(function* () {
+    const files = yield* reader(
+      git,
+      folder,
+    )(["ls-files", "--cached", "--others", "--exclude-standard", "-z"]);
+    return [...new Set([...secretFiles(files), ...(yield* keysInFolder(git, folder))])];
+  });
+
+/** Files with secrets in any saved version of a project that was never uploaded. */
+export const secretsInAllVersions = (git: GitVcsDriver.GitVcsDriver["Service"], folder: string) =>
+  Effect.gen(function* () {
+    const read = reader(git, folder);
+    const log = ["log", "--format=", "--name-only", "--no-renames", "-z", "HEAD"];
+    const added = yield* read([...log, "--diff-filter=A"]);
+    const withKeys = yield* read([...log, `-G${KEY_SHAPE}`]);
+    const files = secretFiles(added.map((path) => path.trimStart()));
+    return [...new Set([...files, ...withKeys.map((path) => path.trimStart())])];
   });
 
 /** Whether one of the chat's saved versions holds a new secret, also one deleted since. */

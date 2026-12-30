@@ -3131,7 +3131,9 @@ function OpenCommandPaletteDialog(props: {
   const newProjectsRoot = newProjectFlow ? newProjectsRootFor(newProjectFlow.environmentId) : null;
   const newProjectParent = newProjectChoice.parentFolder ?? newProjectsRoot; // team-layer
   const newProjectPathPreview =
-    newProjectParent === null ? null : getNewProjectPathPreview(newProjectParent, newProjectName);
+    newProjectFlow === null || newProjectParent === null
+      ? null
+      : getNewProjectPathPreview(newProjectParent, newProjectName);
   const newProjectPublishToggleValue = "new-project:publish";
   const showExistingProjectSources = (environmentId: EnvironmentId) => {
     const sourcesEnvironmentId = newProjectFlow?.sourcesEnvironmentId ?? null;

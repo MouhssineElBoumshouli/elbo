@@ -124,7 +124,7 @@ export const soloTeamToCarry = Effect.fn("soloTeamToCarry")(function* (input: {
   return yield* Effect.gen(function* () {
     const repoRoot = yield* findRepoRoot(input.startDirectory);
     for (const folder of [input.startDirectory, ...Option.toArray(repoRoot)]) {
-      const teamId = yield* SoloTeam.soloTeamIdOf(folder);
+      const teamId = yield* SoloTeam.soloTeamIdOf(folder, input.stateDirectory);
       if (yield* fs.exists(path.join(input.stateDirectory, `${teamId}.git`))) return teamId;
     }
     return undefined;

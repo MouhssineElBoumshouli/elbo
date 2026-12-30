@@ -1516,6 +1516,8 @@ export interface ConfirmDialogOptions {
   readonly initialFocus?: "confirm" | "cancel";
   /** team-layer: for a question where "Cancel" would not stop what is happening. */
   readonly labels?: { readonly confirm: string; readonly cancel: string };
+  /** team-layer: closed without an answer (Escape), where "no" would still do something. */
+  readonly onDismiss?: () => void;
 }
 
 export interface LocalApi {

@@ -1,5 +1,5 @@
 // team-layer: writing a task by hand, a new one or one already on the board.
-import type { TeamMemberId, TeamTask } from "@t3tools/contracts/team";
+import type { TeamId, TeamMemberId, TeamTask } from "@t3tools/contracts/team";
 import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { TEAM_TASK_LIMITS } from "@t3tools/contracts/teamTasks";
 import { useState } from "react";
@@ -9,8 +9,10 @@ import { Input } from "../../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../../ui/select";
 import { Textarea } from "../../ui/textarea";
 import { isTooLong, TooLong } from "../TooLong";
+import { useKeptText } from "../useKeptText";
 
 const NOBODY = "nobody";
+export const taskDraftKey = (teamId: TeamId) => `task:${teamId}`;
 
 export function TaskForm(props: {
   readonly team: TeamFeedTeam;
@@ -24,8 +26,9 @@ export function TaskForm(props: {
   readonly onClose: () => void;
 }) {
   const { team, task } = props;
-  const [title, setTitle] = useState(task?.title ?? "");
-  const [note, setNote] = useState(task?.note ?? "");
+  const keep = task === undefined ? taskDraftKey(team.teamId) : null;
+  const [title, setTitle] = useKeptText(keep, task?.title);
+  const [note, setNote] = useKeptText(keep && `${keep}:note`, task?.note ?? "");
   const [owner, setOwner] = useState<string>(
     (task === undefined ? team.me : task.ownerMemberId) ?? NOBODY,
   );
@@ -42,6 +45,14 @@ export function TaskForm(props: {
     title.trim() !== "" &&
     !isTooLong(title, TEAM_TASK_LIMITS.title) &&
     !isTooLong(note, TEAM_TASK_LIMITS.note);
+
+  const close = () => {
+    if (task === undefined) {
+      setTitle("");
+      setNote("");
+    }
+    props.onClose();
+  };
 
   const save = async () => {
     if (!complete || saving) return;
@@ -108,7 +119,7 @@ export function TaskForm(props: {
           </div>
         )}
         <span className="grow" />
-        <Button type="button" size="compact" variant="ghost" onClick={props.onClose}>
+        <Button type="button" size="compact" variant="ghost" onClick={close}>
           {task === undefined ? "Close" : "Cancel"}
         </Button>
         <Button type="submit" size="compact" disabled={saving || !complete}>

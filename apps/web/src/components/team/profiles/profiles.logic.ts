@@ -267,14 +267,14 @@ export const moveChat = (
 export const moveProject = (
   state: SidebarProfiles,
   refs: ReadonlyArray<{ readonly environmentId: string; readonly projectId: string }>,
-  profileId: string,
-): SidebarProfiles => ({
-  ...state,
-  projects: {
-    ...state.projects,
-    ...Object.fromEntries(refs.map((ref) => [projectKeyOf(ref), profileId])),
-  },
-});
+  /** Null: outside any profile. */
+  profileId: string | null,
+): SidebarProfiles => {
+  const keys = new Set(refs.map(projectKeyOf));
+  const others = Object.entries(state.projects).filter(([key]) => !keys.has(key));
+  const moved = profileId === null ? [] : [...keys].map((key) => [key, profileId] as const);
+  return { ...state, projects: Object.fromEntries([...others, ...moved]) };
+};
 
 /** Adds the chat group, renames it, or moves it with its chats to another profile. */
 export function saveGroup(

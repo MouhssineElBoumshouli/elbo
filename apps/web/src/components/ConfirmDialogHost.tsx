@@ -68,14 +68,13 @@ export function ConfirmDialogHost() {
   const focusConfirm = state.status !== "idle" && state.initialFocus === "confirm";
   const labels = state.status === "idle" ? undefined : state.labels; // team-layer
   const details = state.status === "idle" ? null : state.details;
-  const onCancel = () => queue.respond(state, false);
   const onConfirm = () => queue.respond(state, true);
 
   return (
     <AlertDialog
       open={state.status === "confirming"}
-      onOpenChange={(open) => {
-        if (!open) onCancel();
+      onOpenChange={(open, { reason }) => {
+        if (!open) queue.respond(state, false, reason !== "close-press");
       }}
       onOpenChangeComplete={(open) => {
         if (!open) queue.completeClose(state);

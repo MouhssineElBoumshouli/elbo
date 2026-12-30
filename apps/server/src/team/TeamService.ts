@@ -201,6 +201,8 @@ export class TeamService extends Context.Service<
      * first use. Always `member` (as "You") unless the folder became a team.
      */
     readonly openSolo: (input: OpenSoloInput) => Effect.Effect<TeamMembership, TeamServiceError>;
+    /** The id {@link openSolo} uses for this folder; nothing is started. */
+    readonly soloTeamOf: (folder: string) => Effect.Effect<TeamId>;
     /** Whether the team is a solo team, kept on this computer. */
     readonly isSolo: (teamId: TeamId) => Effect.Effect<boolean>;
     /** Solo, synced, offline (the last check failed) or not fresh (the last read failed). */
