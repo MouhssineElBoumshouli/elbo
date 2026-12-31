@@ -8,6 +8,7 @@
 - **Lost typing.** Rewriting a task, "Plan for later", a new scheduled task and "Save as skill" keep or protect what was typed. A secret pasted in an unsent message no longer shows in the side menu.
 - **"No project" chats** no longer turn Today into Team, offer a team skill, or say "type @".
 - **Smaller:** a project name with a slash, a plain word under "From a link", full addresses in notes, WSL links with four slashes, Stop left of Submit on a question, the Close button of the floating page on touch screens, the terminal's buttons on a phone.
+- **Round four** (the same three tried to break these fixes). A message removed from the queue kept its number, so a later undo went back too far and took the person's own files with it. The new message box lay over the "…" button of a new chat, so nothing there could be clicked. A reply or a question drew a second box around the message box, and after making the window narrow and wide again the permission stayed hidden. Links to WSL files worked in the tests but not in real messages, which rewrite the address first; the test now goes the same way. Today got stuck on a removed project. Notes know `~/`, `file://` and `\\wsl.localhost` addresses.
 - **Tidied.** One `oneLine`, `timeOf`, `sameThread` and failure notice instead of several; dead code removed.
 - **Not fixed, known:** two "Changes" buttons and a cut line in the side-by-side comparison on a phone; "Project settings" of a "No project" chat.
 

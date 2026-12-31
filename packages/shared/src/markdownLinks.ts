@@ -23,6 +23,7 @@ import {
   resolveMarkdownLinkPath,
   resolvePathLinkTarget,
   splitFilePathPosition,
+  wslShareOfFileUrl,
 } from "./fileLinks.ts";
 
 export { decodeString as decodeMarkdownString };
@@ -1243,10 +1244,8 @@ export function resolveMarkdownFileLinkTarget(
  * it the way the project's folder is spelled; a file outside the project keeps its spelling.
  */
 function ownWslShareLink(href: string, cwd: string | undefined): string {
-  const link = normalizeMarkdownLinkDestination(href).replace(
-    /^file:\/{0,3}(?=[\\/]{2}wsl(?:\.localhost|\$)[\\/])/i,
-    "",
-  );
+  const destination = normalizeMarkdownLinkDestination(href);
+  const link = wslShareOfFileUrl(destination) ?? destination;
   if (cwd === undefined || !isWslSharePath(link)) return href;
   if (isWslSharePath(cwd)) return link.replaceAll("/", "\\");
   const path = link

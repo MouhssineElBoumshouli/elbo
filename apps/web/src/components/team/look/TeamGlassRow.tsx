@@ -4,21 +4,21 @@ import { SettingsRow } from "../../settings/settingsLayout";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../../ui/select";
 import { Switch } from "../../ui/switch";
 import {
-  setTeamGlass,
-  setTeamGlassFrosted,
-  teamGlassOffered,
-  useTeamGlass,
-  useTeamGlassFrosted,
+  setWindowGlass,
+  setWindowGlassFrosted,
+  windowGlassOffered,
+  useWindowGlass,
+  useWindowGlassFrosted,
   useTeamReducedTransparency,
 } from "./windowGlass";
 
 const STYLE_LABELS = { frosted: "Frosted (Acrylic)", subtle: "Subtle (Mica)" } as const;
 
 export function TeamGlassRow() {
-  const on = useTeamGlass();
-  const frosted = useTeamGlassFrosted();
+  const on = useWindowGlass();
+  const frosted = useWindowGlassFrosted();
   const reduced = useTeamReducedTransparency();
-  if (!teamGlassOffered()) return null;
+  if (!windowGlassOffered()) return null;
   const style = frosted ? "frosted" : "subtle";
   return (
     <>
@@ -30,7 +30,7 @@ export function TeamGlassRow() {
             : "Windows draws a see-through background behind the sidebar. The chat stays solid, and so does the window when it isn't in front. Hides the backdrop. This device only."
         }
         control={
-          <Switch checked={on} onCheckedChange={setTeamGlass} aria-label="See-through window" />
+          <Switch checked={on} onCheckedChange={setWindowGlass} aria-label="See-through window" />
         }
       />
       {on ? (
@@ -41,7 +41,7 @@ export function TeamGlassRow() {
             <div className="w-full sm:w-44">
               <Select
                 value={style}
-                onValueChange={(value) => setTeamGlassFrosted(value === "frosted")}
+                onValueChange={(value) => setWindowGlassFrosted(value === "frosted")}
               >
                 <SelectTrigger size="sm" className="w-full min-w-0" aria-label="Window style">
                   <SelectValue>{STYLE_LABELS[style]}</SelectValue>

@@ -14,6 +14,18 @@ const POSITION_SUFFIX_CAPTURE_PATTERN = /:(\d+)(?::(\d+)|-(\d+))?$/;
 const POSITION_HASH_PATTERN = /^#L(\d+)(?:C(\d+))?(?:-L?(\d+)(?:C\d+)?)?$/i;
 
 /**
+ * team-layer: the `//wsl.localhost/…` share a `file:` link names, whatever its slashes, or null.
+ * Agents write 2 to 5 of them, or backslashes, which Markdown turns into `%5C`; read as a URL, most
+ * of those lose the share's name.
+ */
+export function wslShareOfFileUrl(href: string): string | null {
+  const share = /^file:(?:[\\/]|%5C)*(wsl(?:\.localhost|\$)(?:[\\/]|%5C).*)$/i.exec(
+    href.trim(),
+  )?.[1];
+  return share === undefined ? null : `//${share.replace(/\\|%5C/gi, "/")}`;
+}
+
+/**
  * Keeps paths percent-encoded to avoid double decoding. `localhost` and `localHostname` (the
  * machine the path lives on) are local authorities; any other becomes a UNC share.
  */
@@ -26,7 +38,8 @@ export function parseFileUrlHref(
   // such links into file links only on Windows.
   if (!href.trim().toLowerCase().startsWith("file:")) return null;
   try {
-    const parsed = new URL(href);
+    const wslShare = wslShareOfFileUrl(href); // team-layer
+    const parsed = new URL(wslShare === null ? href : `file:${wslShare}`);
     if (parsed.protocol.toLowerCase() !== "file:") return null;
 
     const host = parsed.hostname.toLowerCase();

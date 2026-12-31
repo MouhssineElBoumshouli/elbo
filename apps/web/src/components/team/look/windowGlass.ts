@@ -15,12 +15,12 @@ const bridge = () =>
   typeof window === "undefined" ? undefined : window.desktopBridge?.teamWindowGlass;
 
 /** Only the desktop app on Windows 11 22H2 and later offers glass. */
-export const teamGlassOffered = (): boolean => bridge()?.supported === true;
+export const windowGlassOffered = (): boolean => bridge()?.supported === true;
 
-export const setTeamGlass = glass.set;
-export const useTeamGlass = glass.use;
-export const setTeamGlassFrosted = frosted.set;
-export const useTeamGlassFrosted = frosted.use;
+export const setWindowGlass = glass.set;
+export const useWindowGlass = glass.use;
+export const setWindowGlassFrosted = frosted.set;
+export const useWindowGlassFrosted = frosted.use;
 
 /** Windows' "Transparency effects" off: glass stays solid, and the setting says why. */
 export function useTeamReducedTransparency(): boolean {
@@ -28,11 +28,11 @@ export function useTeamReducedTransparency(): boolean {
 }
 
 /** Glass is on screen right now, which hides the backdrop (backdrop.css). */
-export function useTeamGlassShown(): boolean {
+export function useWindowGlassShown(): boolean {
   const material = teamWindowMaterial({
     on: glass.use(),
     frosted: frosted.use(),
-    supported: teamGlassOffered(),
+    supported: windowGlassOffered(),
     reducedTransparency: useTeamReducedTransparency(),
   });
   return material !== "none";

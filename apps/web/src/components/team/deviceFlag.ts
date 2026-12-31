@@ -1,5 +1,5 @@
-// team-layer: an on/off choice kept on this device (localStorage), shared by simple mode, the
-// composer's "More options" and glass.
+// team-layer: choices kept on this device (localStorage), such as simple mode, glass and the
+// backdrop.
 import { useSyncExternalStore } from "react";
 
 export function readDeviceFlag(stored: string | null, fallback: boolean): boolean {
@@ -8,18 +8,19 @@ export function readDeviceFlag(stored: string | null, fallback: boolean): boolea
   return fallback;
 }
 
-export function deviceFlag(key: string, fallback: () => boolean) {
+/** `parse` turns what is stored, null for nothing, into the choice. */
+export function deviceChoice<Choice>(key: string, parse: (stored: string | null) => Choice) {
   const listeners = new Set<() => void>();
-  const read = (): boolean => {
+  const read = (): Choice => {
     try {
-      return readDeviceFlag(window.localStorage.getItem(key), fallback());
+      return parse(window.localStorage.getItem(key));
     } catch {
-      return fallback();
+      return parse(null);
     }
   };
-  const set = (on: boolean): void => {
+  const set = (stored: string): void => {
     try {
-      window.localStorage.setItem(key, on ? "on" : "off");
+      window.localStorage.setItem(key, stored);
     } catch {}
     for (const listener of listeners) listener();
   };
@@ -36,6 +37,11 @@ export function deviceFlag(key: string, fallback: () => boolean) {
       globalThis.window?.removeEventListener?.("storage", onStorage);
     };
   };
-  const use = (): boolean => useSyncExternalStore(subscribe, read, fallback);
+  const use = (): Choice => useSyncExternalStore(subscribe, read, () => parse(null));
   return { read, set, subscribe, use };
+}
+
+export function deviceFlag(key: string, fallback: () => boolean) {
+  const choice = deviceChoice(key, (stored) => readDeviceFlag(stored, fallback()));
+  return { ...choice, set: (on: boolean) => choice.set(on ? "on" : "off") };
 }

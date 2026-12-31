@@ -7,19 +7,19 @@ import {
   type ElboBackdropMode,
   setElboBackdrop,
   setElboBackdropAnimate,
-  setElboFrosted,
+  setElboGlass,
   useElboBackdrop,
   useElboBackdropAnimate,
-  useElboFrosted,
+  useElboGlass,
 } from "./backdropStyle";
-import { setTeamGlass, useTeamGlassShown } from "./windowGlass";
+import { setWindowGlass, useWindowGlassShown } from "./windowGlass";
 
 export function TeamBackdropRows() {
   const gt = useGT();
   const backdrop = useElboBackdrop();
-  const frosted = useElboFrosted();
+  const glass = useElboGlass();
   const animate = useElboBackdropAnimate();
-  const glassShown = useTeamGlassShown();
+  const windowGlassShown = useWindowGlassShown();
   const hasAnimatedCanvas = backdrop === "pixel-koi" || backdrop === "ascii-drift";
 
   const options: ReadonlyArray<{ readonly id: ElboBackdropMode; readonly label: string }> = [
@@ -35,13 +35,13 @@ export function TeamBackdropRows() {
         id="workspace-backdrop"
         title={gt`Workspace backdrop`}
         description={
-          glassShown ? (
+          windowGlassShown ? (
             <>
               {gt`Not shown while the see-through window is on.`}{" "}
               <button
                 type="button"
                 className="cursor-pointer font-medium text-primary underline underline-offset-2"
-                onClick={() => setTeamGlass(false)}
+                onClick={() => setWindowGlass(false)}
               >
                 {gt`Turn it off`}
               </button>
@@ -64,7 +64,7 @@ export function TeamBackdropRows() {
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  disabled={glassShown}
+                  disabled={windowGlassShown}
                   onClick={() => setElboBackdrop(option.id)}
                   className={
                     selected
@@ -79,7 +79,7 @@ export function TeamBackdropRows() {
           </div>
         }
       />
-      {!glassShown ? (
+      {!windowGlassShown ? (
         <div className="relative isolate mx-3 mb-2 flex h-36 items-center justify-center overflow-hidden rounded-xl border border-border">
           <ElboBackdrop compact />
           <span className="surface-glass w-64 max-w-[85%] rounded-full border border-border px-4 py-2 text-xs text-muted-foreground">
@@ -87,7 +87,7 @@ export function TeamBackdropRows() {
           </span>
         </div>
       ) : null}
-      {hasAnimatedCanvas && !glassShown ? (
+      {hasAnimatedCanvas && !windowGlassShown ? (
         <SettingsRow
           title={gt`Animate backdrop`}
           description={gt`Pixel Sharks and ASCII Drift move, even when Windows' own animations are off.`}
@@ -106,8 +106,8 @@ export function TeamBackdropRows() {
         description={gt`See-through sidebar, message box, menus and dialogs, with the backdrop blurred behind them. Off makes them solid.`}
         control={
           <Switch
-            checked={frosted}
-            onCheckedChange={(checked) => setElboFrosted(checked)}
+            checked={glass}
+            onCheckedChange={(checked) => setElboGlass(checked)}
             aria-label={gt`Glass`}
           />
         }

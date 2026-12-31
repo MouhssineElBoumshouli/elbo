@@ -4540,7 +4540,7 @@ export default function ChatView(props: ChatViewProps) {
                     : { historyControls: threadHistoryControls })}
                 />
               </ThreadWorkspaceMutationIdProvider>
-              {showScrollToBottom && !isThreadFindActive && (
+              {showScrollToBottom && !isThreadFindActive && timelineEntries.length > 0 && (
                 <ScrollToEndButton
                   bottom={scrollToEndClearance + 4}
                   summary={scrollToEndSummary}
@@ -4779,6 +4779,7 @@ export default function ChatView(props: ChatViewProps) {
                                 mentionsFiles={
                                   !activeProjectIsScratch || Boolean(activeThread?.worktreePath)
                                 }
+                                invitesFiles={!activeProjectIsScratch} // team-layer
                                 onCancelQueuedEdit={queuedRunEdit.cancelEdit} // team-layer
                                 pullRequestProjectId={
                                   supportsPullRequests ? (activeProject?.id ?? null) : null

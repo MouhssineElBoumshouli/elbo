@@ -3,7 +3,7 @@
  * Loaded after index.css and unlayered, so it wins over upstream's layered utilities. Colors come
  * from the Elbo theme (packages/shared/src/teamTheme.ts); type, corners and the chat card are
  * scoped to it, so other themes keep upstream's look. The rail's room is not: the rail shows in
- * every theme. No backdrop blur and nothing that repaints while idle; glass is the OS's material.
+ * every theme.
  */
 
 @import "./backdrop.css";

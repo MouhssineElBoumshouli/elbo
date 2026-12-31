@@ -30,6 +30,7 @@ import { ThemeLibrary } from "./ThemeSettings";
 import { ProfilesSettingsRow } from "../team/profiles/ProfilesSettingsRow"; // team-layer
 import { TeamGlassRow } from "../team/look/TeamGlassRow"; // team-layer
 import { TeamBackdropRows } from "../team/look/TeamBackdropRows"; // team-layer
+import { useElboGlass } from "../team/look/backdropStyle"; // team-layer
 import {
   SettingResetButton,
   SettingsPageContainer,
@@ -137,6 +138,7 @@ export function AppearanceSettingsPanel() {
     : environmentStageVariant
       ? gt`Choose how the sidebar shows that this is a Beta or Dev version.` // team-layer: Beta
       : gt`Show Dev or Beta artwork in the sidebar header.`;
+  const glassOn = useElboGlass(); // team-layer
   const glassOpacityRatio =
     (settings.glassOpacity - MIN_GLASS_OPACITY) / (MAX_GLASS_OPACITY - MIN_GLASS_OPACITY);
   const glassOpacitySliderStyle = {
@@ -252,7 +254,8 @@ export function AppearanceSettingsPanel() {
               </output>
               <input
                 aria-label={gt`Menu opacity`} // team-layer
-                className="settings-slider min-w-0 flex-1"
+                className="settings-slider min-w-0 flex-1 disabled:opacity-50"
+                disabled={!glassOn} // team-layer: without glass everything is solid already
                 id="glass-opacity"
                 max={MAX_GLASS_OPACITY}
                 min={MIN_GLASS_OPACITY}

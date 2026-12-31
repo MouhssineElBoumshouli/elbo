@@ -80,3 +80,11 @@ html.dark[data-elbo-backdrop="world-map"] [data-elbo-backdrop-layer]::before {
 [data-elbo-backdrop-layer="quiet"]::before {
   opacity: 0.5;
 }
+
+/* High contrast is for reading: nothing behind the text. */
+@media (forced-colors: active) {
+  [data-elbo-backdrop-layer] > canvas,
+  html[data-elbo-backdrop] [data-elbo-backdrop-layer]::before {
+    display: none;
+  }
+}

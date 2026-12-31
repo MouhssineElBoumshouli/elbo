@@ -5,6 +5,7 @@ import {
   resolveInlineCodeFileLinkMeta,
   resolveMarkdownFileLinkMeta,
 } from "./markdown-links";
+import { markdownUrlTransform } from "./components/chat/markdownUrlTransform";
 import {
   markdownFileCopyPaths,
   markdownFileEditorTarget,
@@ -128,8 +129,20 @@ describe("files of a WSL project named from Windows", () => {
       "\\\\wsl.localhost\\Ubuntu\\home\\me\\shop",
       "\\\\wsl.localhost\\Ubuntu\\home\\me\\shop\\index.html",
     ],
+    [
+      "file:///%5C%5Cwsl.localhost%5CUbuntu%5Chome%5Cme%5Cshop%5Ca.ts",
+      "/home/me/shop",
+      "/home/me/shop/a.ts",
+    ],
+    [
+      "file:////wsl.localhost/Ubuntu/home/me/shop/my%20file.txt",
+      "/home/me/shop",
+      "/home/me/shop/my file.txt",
+    ],
   ])("%s in %s opens the project's file", (href, cwd, target) => {
     expect(resolveMarkdownFileLinkMeta(href, cwd)?.targetPath).toBe(target);
+    // What a message's link holds by the time it is resolved.
+    expect(resolveMarkdownFileLinkMeta(markdownUrlTransform(href), cwd)?.targetPath).toBe(target);
   });
 
   it.each([

@@ -604,6 +604,7 @@ export interface ChatComposerProps {
   terminalOpen: boolean;
   gitCwd: string | null;
   mentionsFiles: boolean; // team-layer
+  invitesFiles: boolean; // team-layer: the empty box says "type @ to point at a file"
   onCancelQueuedEdit: () => void; // team-layer
   pullRequestProjectId: ProjectId | null;
   pullRequestRepository: string | null;
@@ -817,6 +818,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     terminalOpen,
     gitCwd,
     mentionsFiles,
+    invitesFiles,
     onCancelQueuedEdit,
     pullRequestProjectId,
     pullRequestRepository,
@@ -3612,7 +3614,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           description: (
             <button
               type="button"
-              className="block w-full cursor-pointer truncate text-left hover:text-foreground" // team-layer: ends in "…" before the close button
+              className="block w-full cursor-pointer overflow-hidden text-ellipsis [white-space:var(--inline-button-white-space,nowrap)] text-left hover:text-foreground" // team-layer: ends in "…" before the close button, whole in the details
               onClick={() => {
                 const { citation } = replyTo;
                 const source = readThreadShell(
@@ -5465,7 +5467,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                               ? gt`Enable a provider in Settings to send a message`
                               : (offeredPromptSuggestion ??
                                 m(
-                                  mentionsFiles
+                                  invitesFiles
                                     ? DEFAULT_COMPOSER_PLACEHOLDER
                                     : NO_FILES_COMPOSER_PLACEHOLDER,
                                 ))
