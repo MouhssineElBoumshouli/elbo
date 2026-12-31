@@ -17,14 +17,14 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 
 ## State
 
-- Newest Beta: `v1.0.1-nightly.20261230.21`, from `89d83bbe5a8`: agents check the web pages they change, and Claude asks before closing programs (in Beta 21 also on Full access, which the owner did not want). Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
-- New in Beta 21: agents try the web pages they change and show a card, and Claude asks before closing programs its chat did not start (2026-12-29 entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
-- After Beta 21, on `main` but in no Beta yet: no questions on Full access, the glass look, and the fixes of the 2026-12-30 and 2026-12-31 bug hunts (top entries of `PROGRESS.md`). The owner was asked about a new Beta and has not answered.
+- Newest Beta: `v1.0.1-nightly.20261231.22`, from `3d79f1e24ff`: no questions on Full access, the glass look, and the fixes of the 2026-12-30 and 2026-12-31 bug hunts (top entries of `PROGRESS.md`). Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
+- Since Beta 21: agents try the web pages they change and show a card (2026-12-29 entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
+- Next fix: in a chat with its own project copy, undoing far back also removes files an earlier undo kept, and the dialog does not say so.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order
 
-1. The owner updates to Beta 21, checks the three fixes from Beta 20 and the new card, uses it alone for a few minutes, then does the friends' test. Fix what it finds.
+1. The owner updates to Beta 22, checks the three fixes from Beta 20 and the new card, uses it alone for a few minutes, then does the friends' test. Fix what it finds.
 2. After 2 to 3 days of use without losing work: one more Beta, which could become the first stable version.
 3. Test Share on a bigger real project, also with a weaker AI. If it passes, remove the "someone is on this file" card.
 4. Build the handover ("give my part to a teammate").
