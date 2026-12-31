@@ -1,10 +1,6 @@
 // team-layer: one note on Team home / Today, with its replies and, for a shared plan decision,
 // its votes (team/UI_PLAN.md slice 4, PLANNING_FEATURE_PLAN.md slice 6).
 import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import {
   holderHue,
   holderInitials,
   teamMemberName,
@@ -25,7 +21,6 @@ import { useState } from "react";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { toastManager } from "~/components/ui/toast";
 import { ensureLocalApi } from "~/localApi";
 import { teamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -34,20 +29,15 @@ import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 import { TeamDecisionCard } from "./TeamDecisionCard";
 import { TeamFace } from "./TeamHolderMarks";
 import { isTooLong, TooLong } from "./TooLong";
+import { toastIfFailed } from "./failureToast";
 
+/** One note action; a failure shows as a toast. Resolves true when it was saved. */
 export function useNoteAction(environmentId: EnvironmentId) {
   const note = useAtomCommand(teamFeed.note, { reportFailure: false });
   return (input: TeamNoteInput, failedTitle: string | null) =>
     note({ environmentId, input }).then((result) => {
       if (result._tag !== "Failure") return true;
-      if (failedTitle !== null && !isAtomCommandInterrupted(result)) {
-        const error = squashAtomCommandFailure(result);
-        toastManager.add({
-          type: "error",
-          title: failedTitle,
-          description: error instanceof Error ? error.message : "Try again.",
-        });
-      }
+      if (failedTitle !== null) toastIfFailed(failedTitle, result);
       return false;
     });
 }

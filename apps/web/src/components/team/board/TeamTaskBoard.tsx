@@ -2,10 +2,6 @@
 // action is one `team.task` call and the feed brings the result back. Tasks also move by themselves
 // as their chat gets on (server: TeamTaskProgress.ts).
 import { boardColumns, boardHasPlan, nextToStart } from "@t3tools/client-runtime/state/teamBoard";
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { TeamTask } from "@t3tools/contracts/team";
 import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
@@ -21,14 +17,13 @@ import { teamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
 
 import { Button } from "../../ui/button";
-import { toastManager } from "../../ui/toast";
 import { useOpenPlan } from "../planning/useOpenPlan";
 import { useUnsavedPlan } from "../planning/useUnsavedPlan";
 import { Section } from "../TeamHomeParts";
-import { readKeptText } from "../useKeptText";
-import { TaskForm, taskDraftKey } from "./TaskForm";
+import { hasTaskDraft, TaskForm } from "./TaskForm";
 import { type TaskChat, TaskRow } from "./TaskRow";
 import { unsentDraft } from "./unsentDraft";
+import { toastIfFailed } from "../failureToast";
 
 const LIST_ORDER = ["in_progress", "in_review", "todo", "done"] as const;
 
@@ -36,16 +31,7 @@ function useTaskAction(environmentId: EnvironmentId) {
   const task = useAtomCommand(teamFeed.task, { reportFailure: false });
   return async (input: TeamTaskInput) => {
     const result = await task({ environmentId, input });
-    if (result._tag !== "Failure") return true;
-    if (!isAtomCommandInterrupted(result)) {
-      const error = squashAtomCommandFailure(result);
-      toastManager.add({
-        type: "error",
-        title: "The task was not changed",
-        description: error instanceof Error ? error.message : "Try again.",
-      });
-    }
-    return false;
+    return !toastIfFailed("The task was not changed", result);
   };
 }
 
@@ -64,7 +50,7 @@ export function TeamTaskBoard(props: {
   const openPlan = useOpenPlan();
   const newThread = useNewThreadHandler();
   const navigate = useNavigate();
-  const [adding, setAdding] = useState(() => readKeptText(taskDraftKey(teamId)) !== "");
+  const [adding, setAdding] = useState(() => hasTaskDraft(teamId));
   const columns = boardColumns(team);
   const [showDone, setShowDone] = useState(false);
   // What is under way first; a group without tasks is not drawn.

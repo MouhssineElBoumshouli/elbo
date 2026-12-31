@@ -58,18 +58,23 @@ export interface MakeTeamFacts {
   /** The GitHub login, or null when signed out. */
   readonly login: string | null;
   readonly folderName: string;
+  /** The project is a folder inside a bigger Git folder, which would go up as a whole. */
+  readonly insideBiggerRepo: boolean;
   /** Files with changes not saved in Git (only for a repo). */
   readonly unsavedFiles: number;
 }
 
 export type MakeTeamPlan =
-  | { readonly _tag: "blocked"; readonly reason: string }
+  | { readonly _tag: "blocked"; readonly reason: string; readonly needsSignIn?: boolean }
   | {
       readonly _tag: "ready";
       /** The private repo to create, or null when the project already has a remote. */
       readonly createRepo: RepoRef | null;
       readonly steps: ReadonlyArray<string>;
     };
+
+export const SIGN_IN_FIRST =
+  "Sign in to GitHub first: open Setup and click Sign in on the GitHub CLI row.";
 
 /** What "Make this a team project" will do here, as the confirm lists it. */
 export function makeTeamPlan(facts: MakeTeamFacts): MakeTeamPlan {
@@ -78,7 +83,14 @@ export function makeTeamPlan(facts: MakeTeamFacts): MakeTeamPlan {
   if (needsRepo && facts.login === null) {
     return {
       _tag: "blocked",
-      reason: "Sign in to GitHub first: open Setup and click Sign in on the GitHub CLI row.",
+      reason: SIGN_IN_FIRST,
+      needsSignIn: true,
+    };
+  }
+  if (facts.insideBiggerRepo && (needsRepo || !facts.hasCommits)) {
+    return {
+      _tag: "blocked",
+      reason: `This project is inside "${facts.folderName}", and Git saves that whole folder together. Your team would get every file in "${facts.folderName}", not only this project. Move the project out of "${facts.folderName}", or ask the AI to give it its own Git, then try again.`,
     };
   }
   if (!facts.isRepo) {

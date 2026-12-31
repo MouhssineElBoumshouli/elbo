@@ -10,10 +10,6 @@
  * "Build on top" moves this chat's copy onto the holder's pushed branch.
  */
 import { findProjectTeam, planHolders } from "@t3tools/client-runtime/state/teamMarkers";
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
 import type { TeamChoiceCard as TeamChoiceCardData } from "@t3tools/client-runtime/work-log/team-cards";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
@@ -35,7 +31,6 @@ import { PierreEntryIcon } from "~/components/chat/PierreEntryIcon";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { MiddleTruncate } from "~/components/ui/middle-truncate";
-import { toastManager } from "~/components/ui/toast";
 import { cn } from "~/lib/utils";
 import { useThreadShell } from "~/state/entities";
 import { teamFeed, useTeamFeed } from "~/state/teamFeed";
@@ -44,6 +39,7 @@ import { teamRelativeTime } from "~/components/team/teamRelativeTime";
 
 import { TeamChoiceOptions, TeamOwnChatTitle, useTeamHolders } from "./TeamChoiceOptions";
 import { TeamHolderMarks, TeamEditingNames } from "./TeamHolderMarks";
+import { toastIfFailed } from "./failureToast";
 
 const CHOICE_LABELS = {
   anotherWay: "Find another way",
@@ -137,14 +133,7 @@ export const TeamChoiceCard = memo(function TeamChoiceCard(props: {
     }).then((result) => {
       setPending(null);
       if (result._tag === "Success" && choice === "ask") setAsking(false);
-      if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-        const error = squashAtomCommandFailure(result);
-        toastManager.add({
-          type: "error",
-          title: "Your choice was not sent",
-          description: error instanceof Error ? error.message : "Try again.",
-        });
-      }
+      toastIfFailed("Your choice was not sent", result);
     });
   };
 

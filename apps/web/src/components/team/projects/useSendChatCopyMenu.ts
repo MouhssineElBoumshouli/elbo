@@ -1,9 +1,5 @@
 // team-layer: "Send a copy to…" in a chat's menus (PROJECTS_PLAN.md slice 3): the chat header's
 // menu, the command palette and the sidebar's right-click menu all add these items.
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
@@ -20,6 +16,7 @@ import {
   type SendCopyMenuId,
   sendCopyMenuItems,
 } from "./sendChatCopyMenu.logic";
+import { toastIfFailed } from "../failureToast";
 
 export function useSendChatCopyMenu() {
   const sendChatCopy = useAtomCommand(teamPlanning.sendChatCopy, { reportFailure: false });
@@ -44,13 +41,7 @@ export function useSendChatCopyMenu() {
       });
       return;
     }
-    if (isAtomCommandInterrupted(result)) return;
-    const error = squashAtomCommandFailure(result);
-    toastManager.add({
-      type: "error",
-      title: "The copy was not sent",
-      description: error instanceof Error ? error.message : "Try again.",
-    });
+    toastIfFailed("The copy was not sent", result);
   };
 
   return { items, handles: isSendCopyMenuId, run };

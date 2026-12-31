@@ -3,10 +3,9 @@
 // and opens it as a team project.
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { TeamJoinable } from "@t3tools/contracts/teamOnboarding";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
 import { UserPlusIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { isElectron } from "~/env";
 import { teamOnboarding } from "~/state/teamOnboarding";
@@ -17,6 +16,7 @@ import { ScrollArea } from "../../ui/scroll-area";
 import { SidebarInset } from "../../ui/sidebar";
 import { WorkspacePageContainer } from "../../WorkspacePageContainer";
 import { WorkspacePageHeader } from "../../WorkspacePageHeader";
+import { failureText } from "../failureToast";
 import { useAddProjectFolder } from "./useAddProjectFolder";
 import { useOnboardingCall } from "./useOnboardingCall";
 
@@ -31,47 +31,46 @@ export function JoinTeamPage(props: { readonly environmentId: EnvironmentId }) {
   const [link, setLink] = useState("");
   const [joining, setJoining] = useState<string | null>(null);
 
+  const readJoinable = async (environmentId: EnvironmentId): Promise<TeamJoinable> => {
+    const result = await loadJoinable({ environmentId, input: {} });
+    return result._tag === "Success"
+      ? result.value
+      : {
+          problem: `${failureText(result)} You can still paste a link below, or open this page again to retry.`,
+          invites: [],
+          repos: [],
+        };
+  };
+  const readOnOpen = useEffectEvent(readJoinable);
+
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- asks GitHub, through the server, what this person can join
   useEffect(() => {
     let live = true;
-    void loadJoinable({ environmentId, input: {} }).then((result) => {
-      if (!live) return;
-      if (result._tag === "Success") return setJoinable(result.value);
-      const error = squashAtomCommandFailure(result);
-      const reason = error instanceof Error ? error.message : "GitHub did not answer.";
-      setJoinable({
-        problem: `${reason} You can still paste a link below, or open this page again to retry.`,
-        invites: [],
-        repos: [],
-      });
+    void readOnOpen(environmentId).then((list) => {
+      if (live) setJoinable(list);
     });
     return () => {
       live = false;
     };
-  }, [loadJoinable, environmentId]);
+  }, [environmentId]);
 
   const joinRepo = async (repo: string, invitationId: number | null) => {
     if (joining !== null) return;
     setJoining(repo);
-    try {
-      const downloaded = await call(
-        () => join({ environmentId, input: { repo, invitationId } }),
-        "Could not join the team",
-      );
-      const added =
-        downloaded === null
-          ? null
-          : await addProjectFolder(downloaded.workspaceRoot, downloaded.title);
-      if (added !== null) {
-        await navigate({
-          to: "/team",
-          search: { environmentId, projectId: added.ref.projectId },
-        });
-      }
-    } catch {
-      // Errors are surfaced by `call` / project addition; keep state reset below.
-    }
+    const downloaded = await call(
+      () => join({ environmentId, input: { repo, invitationId } }),
+      "Could not join the team",
+    );
+    // An invite accepted before a download that failed is used up: the list has to be asked again.
+    if (downloaded === null) setJoinable(await readJoinable(environmentId));
+    const added =
+      downloaded === null
+        ? null
+        : await addProjectFolder(downloaded.workspaceRoot, downloaded.title);
     setJoining(null);
+    if (added !== null) {
+      await navigate({ to: "/team", search: { environmentId, projectId: added.ref.projectId } });
+    }
   };
 
   const button = (repo: string, invitationId: number | null, label: string) => (

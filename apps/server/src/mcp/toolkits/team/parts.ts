@@ -11,6 +11,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
 import type * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";
+import { sameThread } from "../../../team/heldElsewhere.ts";
 import { sharedBranch } from "../../../team/share/sharedBranch.ts";
 import type * as TeamService from "../../../team/TeamService.ts";
 import type * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
@@ -105,9 +106,6 @@ export function checkAssignPart<T extends Pick<TeamTask, "title" | "status">>(in
   }
   return { task };
 }
-
-const sameThread = (left: TeamThreadRef, right: TeamThreadRef) =>
-  left.environmentId === right.environmentId && left.threadId === right.threadId;
 
 export const partToolsFor = (deps: {
   readonly teams: TeamService.TeamService["Service"];

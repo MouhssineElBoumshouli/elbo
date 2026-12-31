@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { teamPlanning } from "~/state/teamPlanning";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { toastManager } from "../../ui/toast";
-import { failureText } from "./planFailure";
+import { failureText } from "../failureToast";
 
 export function useFinishLine(environmentId: EnvironmentId, projectId: ProjectId) {
   const load = useAtomCommand(teamPlanning.finishLine, { reportFailure: false });

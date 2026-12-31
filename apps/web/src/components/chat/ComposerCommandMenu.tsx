@@ -17,6 +17,7 @@ import {
   PackageIcon,
   SettingsIcon,
   UserRoundIcon,
+  UsersIcon, // team-layer
   type LucideIcon,
 } from "lucide-react";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
@@ -443,6 +444,7 @@ const LISTBOX_LABEL_BY_TRIGGER: Record<ComposerTriggerKind, string> = {
 
 const SKILL_SOURCE_ICON_BY_KIND: Record<ProviderSkillSourceKind, LucideIcon> = {
   app: BlocksIcon,
+  team: UsersIcon, // team-layer
   repo: FolderIcon,
   project: FolderIcon,
   personal: UserRoundIcon,
@@ -457,6 +459,11 @@ const SKILL_SOURCE_LABEL_BY_KIND: Record<
   app: {
     label: msg({ context: "skill source badge" })`App`,
     skillLabel: msg("App Skill"),
+  },
+  // team-layer
+  team: {
+    label: msg({ context: "skill source badge" })`Team`,
+    skillLabel: msg("Team Skill"),
   },
   repo: {
     label: msg({ context: "skill source badge" })`Repo`,

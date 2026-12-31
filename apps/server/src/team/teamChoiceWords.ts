@@ -7,7 +7,7 @@
 import type { TeamChoice, TeamChoiceAnswer } from "@t3tools/contracts/teamChoice";
 import type { TeamPlanFile } from "@t3tools/contracts/teamPlan";
 
-const quoted = (paths: ReadonlyArray<string>) => paths.map((path) => `\`${path}\``).join(", ");
+import { quoted } from "./promptText.ts";
 
 /** "Omar", "Sara and Omar", "another chat". */
 export const holderWords = (files: ReadonlyArray<TeamPlanFile>) => {

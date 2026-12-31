@@ -12,7 +12,6 @@ import {
   draftRuntimeModeLimitsInstance,
   draftSupportedRuntimeModes,
 } from "./chat/runtimeModeConfig";
-import { ElboBackdropCanvas } from "./team/look/ElboBackdropCanvas"; // team-layer
 import { TurnPermissions } from "./team/simple/TurnPermissions"; // team-layer
 import { ShareBar } from "./team/share/ShareBar"; // team-layer
 import { madePages } from "./team/changes/madePages.logic"; // team-layer
@@ -4418,8 +4417,9 @@ export default function ChatView(props: ChatViewProps) {
                 lockSelectionDuringTimelineDrag(composerOverlayElement, view);
               }}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
+              // team-layer: look/glass.css fades the messages out before the message box
+              style={{ "--elbo-composer-height": `${composerTimelineInset}px` } as CSSProperties}
             >
-              <ElboBackdropCanvas isHero={isDraftHeroState} /> {/* team-layer */}
               <ThreadWorkspaceMutationIdProvider workspace={threadWorkspace}>
                 <ThreadTimeline
                   turnNavigationRef={turnNavigationRef}

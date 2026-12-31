@@ -11,7 +11,7 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { Button } from "../../ui/button";
 import { toastManager } from "../../ui/toast";
 import { briefFromAnswers, type PlanAnswers, suggestedSize } from "./planAnswers.logic";
-import { failureText } from "./planFailure";
+import { failureText } from "../failureToast";
 import { type InterviewState, PlanInterview } from "./PlanInterview";
 import { PlanLater } from "./PlanLater";
 import { PlanQuestions, PlanWhat } from "./PlanQuestions";

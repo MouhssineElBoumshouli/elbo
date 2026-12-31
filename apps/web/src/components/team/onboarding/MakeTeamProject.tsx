@@ -1,6 +1,5 @@
 // team-layer: "Make this a team project" on Team home (team/FINISH_LINE.md row 8). One clear modal
 // dialog checks Git & GitHub, lists every step, surfaces errors inline, and confirms before running.
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { TeamMakePreview } from "@t3tools/contracts/teamOnboarding";
 import { useNavigate } from "@tanstack/react-router";
@@ -27,6 +26,7 @@ import {
   DialogTitle,
 } from "../../ui/dialog";
 import { toastManager } from "../../ui/toast";
+import { failureText, toastIfFailed } from "../failureToast";
 import { TEAM_SETUP_PATH } from "../rail/teamRail";
 
 export function MakeTeamProject(props: {
@@ -49,25 +49,9 @@ export function MakeTeamProject(props: {
     setPhase("checking");
     setErrorText(null);
     setPreview(null);
-    try {
-      const result = await previewMake({ environmentId, input: { projectId } });
-      if (result._tag === "Failure") {
-        const error = squashAtomCommandFailure(result as never);
-        setErrorText(
-          error instanceof Error && error.message
-            ? error.message
-            : "Could not check this project right now. Try again.",
-        );
-      } else {
-        setPreview(result.value);
-      }
-    } catch (error) {
-      setErrorText(
-        error instanceof Error && error.message
-          ? error.message
-          : "Could not check this project right now. Try again.",
-      );
-    }
+    const result = await previewMake({ environmentId, input: { projectId } });
+    if (result._tag === "Failure") setErrorText(failureText(result));
+    else setPreview(result.value);
     setPhase("idle");
   };
 
@@ -79,42 +63,23 @@ export function MakeTeamProject(props: {
   const confirm = async () => {
     setPhase("creating");
     setErrorText(null);
-    try {
-      const result = await make({ environmentId, input: { projectId } });
-      if (result._tag === "Failure") {
-        const error = squashAtomCommandFailure(result as never);
-        const detail =
-          error instanceof Error && error.message ? error.message : "Could not make the team.";
-        setErrorText(detail);
-        toastManager.add({
-          type: "error",
-          title: "Could not make the team",
-          description: detail,
-        });
-      } else {
-        setOpen(false);
-        toastManager.add({
-          type: "success",
-          title: `Team "${result.value.teamName}" is ready`,
-          description: "Invite your teammates from the Team page.",
-        });
-      }
-    } catch (error) {
-      const detail =
-        error instanceof Error && error.message ? error.message : "Could not make the team.";
-      setErrorText(detail);
+    const result = await make({ environmentId, input: { projectId } });
+    if (result._tag === "Failure") {
+      setErrorText(failureText(result));
+      toastIfFailed("Could not make the team", result);
+    } else {
+      setOpen(false);
       toastManager.add({
-        type: "error",
-        title: "Could not make the team",
-        description: detail,
+        type: "success",
+        title: `Team "${result.value.teamName}" is ready`,
+        description: "Invite your teammates from the Team page.",
       });
     }
     setPhase("idle");
   };
 
   const busy = phase !== "idle";
-  const needsGitHubSetup =
-    preview?._tag === "blocked" && preview.reason.toLowerCase().includes("setup");
+  const needsGitHubSetup = preview?._tag === "blocked" && preview.needsSignIn === true;
 
   return (
     <>

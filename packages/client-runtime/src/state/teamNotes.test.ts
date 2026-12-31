@@ -88,8 +88,17 @@ describe("note paths", () => {
     expect(notePathInProject(note("a", { path: "apps/web/src/DB" }), "apps/web")).toBe("src/DB");
     expect(notePathInProject(note("a", { path: "apps" }), "apps/web")).toBe("the whole project");
     expect(notePathInProject(note("a"), "")).toBeNull();
-    expect(projectPathToTeamPath("./src/db/", "apps/web")).toBe("apps/web/src/db/");
-    expect(projectPathToTeamPath(" src\\db ", "")).toBe("src/db");
+    expect(projectPathToTeamPath("./src/db/", "apps/web", null)).toBe("apps/web/src/db/");
+    expect(projectPathToTeamPath(" src\\db ", "", null)).toBe("src/db");
+  });
+
+  it("reads a pasted full address when it is in the project, and refuses one that is not", () => {
+    const at = (typed: string, folder: string) => projectPathToTeamPath(typed, "", folder);
+    expect(at("/home/sara/shop/src/app.js", "/home/sara/shop")).toBe("src/app.js");
+    expect(at('"C:\\Users\\Sara\\Shop\\README.md"', "c:\\users\\sara\\shop")).toBe("README.md");
+    expect(at("/home/sara/shop-old/app.js", "/home/sara/shop")).toBeNull();
+    expect(at("D:/notes.txt", "C:/shop")).toBeNull();
+    expect(at("/src/app.js", "/home/sara/shop")).toBe("src/app.js");
   });
 
   it("marks only the file or folder a note sits on, open notes only", () => {

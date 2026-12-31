@@ -641,6 +641,10 @@ export const pastedSecretReference = (name: string, file: string) =>
 const PASTED_SECRET_REFERENCE_FILE =
   /\b([A-Za-z_][A-Za-z0-9_]{0,63}) \(saved in `([^`\r\n]+[\\/]secrets[\\/]files[\\/][0-9a-f]{32})`; read it inside commands and never print it\)/g;
 
+/** team-layer: short previews show only the key's name. */
+export const pastedSecretReferencesToNames = (text: string) =>
+  text.replace(PASTED_SECRET_REFERENCE_FILE, "$1");
+
 export function pastedSecretReferenceFiles(text: string) {
   if (!text.includes("never print it)")) return [];
   return Array.from(text.matchAll(PASTED_SECRET_REFERENCE_FILE), (match) => ({

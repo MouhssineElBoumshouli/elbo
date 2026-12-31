@@ -10,7 +10,6 @@
  *
  * @module TeamNotesModel
  */
-import { TeamMemberId } from "@t3tools/contracts/team";
 import {
   type TeamNote,
   type TeamNoteReply,
@@ -19,7 +18,9 @@ import {
   type TeamStateTeamNote,
   TEAM_NOTE_LIMITS,
 } from "@t3tools/contracts/teamNotes";
-import type { TeamLogin, TeamWriterFile } from "@t3tools/contracts/teamState";
+import type { TeamWriterFile } from "@t3tools/contracts/teamState";
+
+import { memberIdOf, timeOf } from "./stateValues.ts";
 
 /** The writer files a view is built from; the key breaks ties. */
 interface NoteWriter {
@@ -28,14 +29,6 @@ interface NoteWriter {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-const timeOf = (iso: string | null) => {
-  if (iso === null) return Number.NEGATIVE_INFINITY;
-  const time = Date.parse(iso);
-  return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time;
-};
-
-const memberIdOf = (login: TeamLogin | string) => TeamMemberId.make(login);
 
 /**
  * Every note with everyone's marks and replies, newest first. `writers` must

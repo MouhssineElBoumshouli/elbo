@@ -1,15 +1,14 @@
 // team-layer: Settings → Appearance → Profiles: the way back to the set-up after its offer in the
 // sidebar was hidden.
-import { useNavigate } from "@tanstack/react-router";
-
 import { useClientSettings } from "~/hooks/useSettings";
 
 import { SettingsRow } from "../../settings/settingsLayout";
+import { useCloseAppModal } from "../../sidebar/mainAppLocation";
 import { Button } from "../../ui/button";
 import { useProfileDialog } from "./profileStore";
 
 export function ProfilesSettingsRow() {
-  const navigate = useNavigate();
+  const closeSettings = useCloseAppModal();
   const show = useProfileDialog((store) => store.show);
   const count = useClientSettings((settings) => settings.sidebarProfiles.profiles.length);
   return (
@@ -23,7 +22,7 @@ export function ProfilesSettingsRow() {
           onClick={() => {
             // The sidebar draws the dialog, next to the chats it sorts.
             show({ kind: "sort" });
-            void navigate({ to: "/" });
+            void closeSettings();
           }}
         >
           {count === 0 ? "Set up profiles" : "Sort chats"}

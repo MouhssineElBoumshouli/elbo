@@ -20,7 +20,6 @@ import {
   CHATGPT_USAGE_LIMIT_CODE,
   CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
 } from "@t3tools/shared/usageLimits";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { ArrowLeftRightIcon, CreditCardIcon, GaugeIcon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -50,6 +49,7 @@ import {
 import { limitStore, useLimitSwitch } from "./limitStore";
 import { isSetupProblem, setupRowFor } from "./setupProblem.logic";
 import { setupProblemItem } from "./setupProblemItem";
+import { toastIfFailed } from "../failureToast";
 
 interface LimitCardInput {
   readonly environmentId: EnvironmentId;
@@ -156,15 +156,7 @@ export function useLimitCard(input: LimitCardInput): {
       },
     });
     setBusy(false);
-    if (result._tag === "Failure") {
-      const error = squashAtomCommandFailure(result);
-      toastManager.add({
-        type: "error",
-        title: "Could not continue",
-        description: error instanceof Error ? error.message : "Try again.",
-      });
-      return;
-    }
+    if (toastIfFailed("Could not continue", result)) return;
     useComposerDraftStore.getState().setModelSelection(threadRef, choice.selection, {
       explicit: true,
     });

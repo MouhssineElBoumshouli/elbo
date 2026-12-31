@@ -1244,7 +1244,7 @@ export function resolveMarkdownFileLinkTarget(
  */
 function ownWslShareLink(href: string, cwd: string | undefined): string {
   const link = normalizeMarkdownLinkDestination(href).replace(
-    /^file:(?:\/{3})?(?=\/\/wsl(?:\.localhost|\$)\/)/i,
+    /^file:\/{0,3}(?=[\\/]{2}wsl(?:\.localhost|\$)[\\/])/i,
     "",
   );
   if (cwd === undefined || !isWslSharePath(link)) return href;

@@ -52,11 +52,27 @@ export function notePathInProject(note: TeamNote, pathPrefix: string): string | 
   return trimmed.slice(trimmed.length - inProject.length);
 }
 
-/** A path typed on the page, relative to the project, as the team's root names it. */
-export function projectPathToTeamPath(path: string, pathPrefix: string): string {
-  const trimmed = path
+/** An address on the whole computer: "C:/…", "~/…", "/home/…", "\\\\server\\…". */
+const FULL_ADDRESS = /^(?:[a-z]:|~\/|\/\/|\/(?:home|users|mnt|root|tmp|var|srv|opt)\/)/iu;
+
+/**
+ * A path typed or pasted on the page, relative to the project, as the team's root names it. Null
+ * for one outside the project's folder: no chat there would ever match it.
+ */
+export function projectPathToTeamPath(
+  path: string,
+  pathPrefix: string,
+  projectFolder: string | null,
+): string | null {
+  const typed = path
     .trim()
-    .replaceAll("\\", "/")
+    .replace(/^(["'`])(.*)\1$/u, "$2")
+    .trim()
+    .replaceAll("\\", "/");
+  const folder = (projectFolder ?? "").replaceAll("\\", "/").replace(/\/+$/u, "");
+  const inside = folder !== "" && `${typed}/`.toLowerCase().startsWith(`${folder}/`.toLowerCase());
+  if (!inside && FULL_ADDRESS.test(typed)) return null;
+  const trimmed = (inside ? typed.slice(folder.length) : typed)
     .replace(/^(?:\.\/)+/u, "")
     .replace(/^\/+/u, "");
   const prefix = pathPrefix.replace(/\/+$/u, "");

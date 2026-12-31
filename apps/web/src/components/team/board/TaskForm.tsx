@@ -1,5 +1,5 @@
 // team-layer: writing a task by hand, a new one or one already on the board.
-import type { TeamId, TeamMemberId, TeamTask } from "@t3tools/contracts/team";
+import type { TeamId, TeamMemberId, TeamTask, TeamTaskId } from "@t3tools/contracts/team";
 import type { TeamFeedTeam } from "@t3tools/contracts/teamFeed";
 import { TEAM_TASK_LIMITS } from "@t3tools/contracts/teamTasks";
 import { useState } from "react";
@@ -9,15 +9,22 @@ import { Input } from "../../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../../ui/select";
 import { Textarea } from "../../ui/textarea";
 import { isTooLong, TooLong } from "../TooLong";
-import { useKeptText } from "../useKeptText";
+import { readKeptText, useKeptText } from "../useKeptText";
 
 const NOBODY = "nobody";
-export const taskDraftKey = (teamId: TeamId) => `task:${teamId}`;
+const taskDraftKey = (teamId: TeamId, taskId?: TeamTaskId) =>
+  taskId === undefined ? `task:${teamId}` : `task:${teamId}:${taskId}`;
+
+/** Text someone started writing for this task, or for a new one, and has not saved. */
+export const hasTaskDraft = (teamId: TeamId, taskId?: TeamTaskId) => {
+  const key = taskDraftKey(teamId, taskId);
+  return readKeptText(key) !== "" || readKeptText(`${key}:note`) !== "";
+};
 
 export function TaskForm(props: {
   readonly team: TeamFeedTeam;
   /** The task to change; without it the form writes new ones, one after another. */
-  readonly task?: Pick<TeamTask, "title" | "note" | "ownerMemberId">;
+  readonly task?: Pick<TeamTask, "taskId" | "title" | "note" | "ownerMemberId">;
   readonly onSave: (task: {
     readonly title: string;
     readonly note: string;
@@ -26,11 +33,11 @@ export function TaskForm(props: {
   readonly onClose: () => void;
 }) {
   const { team, task } = props;
-  const keep = task === undefined ? taskDraftKey(team.teamId) : null;
+  const keep = taskDraftKey(team.teamId, task?.taskId);
   const [title, setTitle] = useKeptText(keep, task?.title);
-  const [note, setNote] = useKeptText(keep && `${keep}:note`, task?.note ?? "");
+  const [note, setNote] = useKeptText(`${keep}:note`, task?.note ?? "");
   const [keptOwner, setOwner] = useKeptText(
-    keep && `${keep}:owner`,
+    `${keep}:owner`,
     (task === undefined ? team.me : task.ownerMemberId) ?? NOBODY,
   );
   const owner = team.members.some((member) => member.memberId === keptOwner) ? keptOwner : NOBODY;
@@ -58,9 +65,13 @@ export function TaskForm(props: {
     });
     setSaving(false);
     if (!saved) return;
-    if (task !== undefined) return props.onClose();
+    if (task !== undefined) return cancelEdit();
     setTitle("");
     setNote("");
+  };
+  const cancelEdit = () => {
+    for (const forget of [setTitle, setNote, setOwner]) forget("");
+    props.onClose();
   };
 
   return (
@@ -113,7 +124,12 @@ export function TaskForm(props: {
           </div>
         )}
         <span className="grow" />
-        <Button type="button" size="compact" variant="ghost" onClick={props.onClose}>
+        <Button
+          type="button"
+          size="compact"
+          variant="ghost"
+          onClick={task === undefined ? props.onClose : cancelEdit}
+        >
           {task === undefined ? "Close" : "Cancel"}
         </Button>
         <Button type="submit" size="compact" disabled={saving || !complete}>

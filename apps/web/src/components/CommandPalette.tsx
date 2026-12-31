@@ -134,7 +134,11 @@ import {
 import { updateClientSettings, useClientSettings } from "../hooks/useSettings";
 import { useStableCallback } from "../hooks/useStableCallback";
 import { readLocalApi } from "../localApi";
-import { newProjectTarget, pickedProjectsFolder } from "./team/newProjectTarget.logic"; // team-layer
+import {
+  isRepositoryAddress,
+  newProjectTarget,
+  pickedProjectsFolder,
+} from "./team/newProjectTarget.logic"; // team-layer
 import { useOpenPlan } from "~/components/team/planning/useOpenPlan"; // team-layer
 import { desktopLocalBackendId } from "../connection/desktopLocal";
 import { filesystemEnvironment, useFilesystemReadAccess } from "../state/filesystem";
@@ -2896,6 +2900,17 @@ function OpenCommandPaletteDialog(props: {
           settings: browseEnvironment?.serverConfig?.settings,
           projects,
         });
+        // team-layer: a plain word made a project that could never be downloaded.
+        if (!isRepositoryAddress(remoteUrl)) {
+          toastManager.add(
+            stackedThreadToast({
+              type: "error",
+              title: gt`That is not a link`,
+              description: gt`Paste the project's address, like https://github.com/owner/project.`,
+            }),
+          );
+          return;
+        }
         const destinationPath = getDefaultCloneDestination(
           addProjectCloneFlow.environmentId,
           remoteUrl,

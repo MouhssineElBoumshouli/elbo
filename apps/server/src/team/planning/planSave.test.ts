@@ -376,7 +376,7 @@ describe("previewPlanSave", () => {
     };
     assert.deepStrictEqual(planSaveProblems(odd), [
       'Task "Build the list page": "./" names the whole repo. Name the files or folders instead.',
-      'Task "Build the list page": "../secrets" leaves the repo. Use repo-relative paths.',
+      'Task "Build the list page": "../secrets" is outside the project. Write it from the project\'s folder, like src/app.js.',
     ]);
   });
 

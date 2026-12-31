@@ -141,7 +141,10 @@ import {
   extendReplacementRangeForTrailingSpace,
   replaceTextRange,
 } from "../../composer-logic";
-import { DEFAULT_COMPOSER_PLACEHOLDER } from "../../composerPlaceholder";
+import {
+  DEFAULT_COMPOSER_PLACEHOLDER,
+  NO_FILES_COMPOSER_PLACEHOLDER,
+} from "../../composerPlaceholder";
 import { deriveComposerSendState, getAntigravitySendBlockReason } from "../ChatView.logic";
 import { threadHasStarted } from "../../lib/chatThreadActions";
 import {
@@ -3609,7 +3612,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           description: (
             <button
               type="button"
-              className="cursor-pointer hover:text-foreground"
+              className="block w-full cursor-pointer truncate text-left hover:text-foreground" // team-layer: ends in "…" before the close button
               onClick={() => {
                 const { citation } = replyTo;
                 const source = readThreadShell(
@@ -5460,7 +5463,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                             ? gt`Choose a project above to start a thread`
                             : showProviderUnavailable
                               ? gt`Enable a provider in Settings to send a message`
-                              : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
+                              : (offeredPromptSuggestion ??
+                                m(
+                                  mentionsFiles
+                                    ? DEFAULT_COMPOSER_PLACEHOLDER
+                                    : NO_FILES_COMPOSER_PLACEHOLDER,
+                                ))
                     }
                     placeholderSuffix={
                       offeredPromptSuggestion !== null ? (

@@ -23,7 +23,7 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import { folderKey, realFolder } from "../../../team/folders.ts";
-import { holdersOf } from "../../../team/heldElsewhere.ts";
+import { holdersOf, sameThread } from "../../../team/heldElsewhere.ts";
 import { makeChatHolders } from "../../../team/chatHolders.ts";
 import * as TeamCards from "../../../team/TeamCards.ts";
 import * as TeamChoices from "../../../team/TeamChoices.ts";
@@ -101,8 +101,8 @@ export const CLAIM_WHERE = {
   sameCheckout: "same checkout as you",
 } as const;
 
-const sameThread = (left: TeamThreadRef | null, right: TeamThreadRef) =>
-  left !== null && left.environmentId === right.environmentId && left.threadId === right.threadId;
+const heldBy = (left: TeamThreadRef | null, right: TeamThreadRef) =>
+  left !== null && sameThread(left, right);
 
 const byNewest =
   <A>(dateOf: (item: A) => string) =>
@@ -242,7 +242,7 @@ const make = Effect.gen(function* () {
     where: string,
   ) => ({
     who: names.get(claim.memberId) ?? "Unknown member",
-    task: tasks.findLast((task) => sameThread(task.thread, claim.thread))?.title ?? "no task",
+    task: tasks.findLast((task) => heldBy(task.thread, claim.thread))?.title ?? "no task",
     where,
     paths: capPaths(paths),
     ...(claim.note === null ? {} : { note: claim.note }),
@@ -271,7 +271,7 @@ const make = Effect.gen(function* () {
       Effect.map((claims) => [
         ...new Set(
           claims
-            .filter((claim) => sameThread(claim.thread, context.thread))
+            .filter((claim) => heldBy(claim.thread, context.thread))
             .flatMap((claim) => claim.paths),
         ),
       ]),
@@ -396,7 +396,7 @@ const make = Effect.gen(function* () {
   const writtenHere = (entry: MemoryEntry, context: TeamContext) => {
     const thread = entry.handoff?.thread;
     if (thread === undefined) return Effect.succeed(false);
-    if (sameThread(context.thread, thread)) return Effect.succeed(true);
+    if (heldBy(context.thread, thread)) return Effect.succeed(true);
     if (thread.environmentId !== context.thread.environmentId) return Effect.succeed(false);
     return workingFolderOf(thread).pipe(
       Effect.flatMap((folder) =>
@@ -431,7 +431,7 @@ const make = Effect.gen(function* () {
 
           // Written notes from other chats; this chat knows its own.
           const handoffs = notes
-            .filter((note) => !note.automatic && !sameThread(note.thread, context.thread))
+            .filter((note) => !note.automatic && !heldBy(note.thread, context.thread))
             .slice(0, TEAM_STATUS_LIMITS.handoffs)
             .map((note) =>
               handoffHeadline(
@@ -441,12 +441,12 @@ const make = Effect.gen(function* () {
               ),
             );
 
-          const yourTask = tasks.findLast((task) => sameThread(task.thread, context.thread));
+          const yourTask = tasks.findLast((task) => heldBy(task.thread, context.thread));
           const openTasks = tasks
             .filter((task) => task !== yourTask && task.status !== "done")
             .toSorted(byNewest((task) => task.updatedAt));
           const otherClaims = (yield* chatHolders.outsideFamily(context, claims, (c) => c.thread))
-            .filter((claim) => !sameThread(claim.thread, context.thread))
+            .filter((claim) => !heldBy(claim.thread, context.thread))
             .toSorted(byNewest((claim) => claim.claimedAt));
           const whereOf = makeWhereOf(context);
           const shownClaims = yield* Effect.forEach(
@@ -478,7 +478,7 @@ const make = Effect.gen(function* () {
             yourClaims: capPaths([
               ...new Set(
                 claims
-                  .filter((claim) => sameThread(claim.thread, context.thread))
+                  .filter((claim) => heldBy(claim.thread, context.thread))
                   .flatMap((claim) => claim.paths),
               ),
             ]),

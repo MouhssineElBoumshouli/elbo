@@ -1,8 +1,6 @@
 // team-layer: runs one team-flow command and turns a failure into a toast with the server's words.
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useState } from "react";
-
-import { toastManager } from "../../ui/toast";
+import { toastIfFailed } from "../failureToast";
 
 export function useOnboardingCall() {
   const [busy, setBusy] = useState(false);
@@ -16,12 +14,7 @@ export function useOnboardingCall() {
     const result = await run();
     setBusy(false);
     if (result._tag === "Failure") {
-      const error = squashAtomCommandFailure(result as never);
-      toastManager.add({
-        type: "error",
-        title: failure,
-        description: error instanceof Error ? error.message : "Try again.",
-      });
+      toastIfFailed(failure, result as never);
       return null;
     }
     return (result as { readonly value: A }).value;

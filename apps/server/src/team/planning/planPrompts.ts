@@ -247,7 +247,3 @@ ${numbered(input.parts)}
 ${numbered(input.tasks)}
 ${input.ask.kind === "push-back" ? `\n## The push-back\n${input.ask.message}` : ""}`;
 }
-
-/** What a plain chat gets for the eval's baseline: the same brief, no method. @public */
-export const baselinePrompt = (input: PlanBrief) =>
-  `Make me a project plan for this.\n\n${briefText(input)}`;

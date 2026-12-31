@@ -46,6 +46,7 @@ export function TeamProjectBody(props: {
   readonly projectId: ProjectId;
   readonly team: TeamFeedTeam;
   readonly pathPrefix: string;
+  readonly projectFolder: string | null;
   readonly overview: ProjectOverviewState | null;
   readonly chats: ReadonlyMap<string, ProjectChat>;
   readonly catchUp: ReactNode;
@@ -114,7 +115,12 @@ export function TeamProjectBody(props: {
       work={work}
       notes={
         <>
-          <NotesSection environmentId={environmentId} team={team} pathPrefix={pathPrefix} />
+          <NotesSection
+            environmentId={environmentId}
+            team={team}
+            pathPrefix={pathPrefix}
+            projectFolder={props.projectFolder}
+          />
           <TeamHandoffs team={team} />
         </>
       }

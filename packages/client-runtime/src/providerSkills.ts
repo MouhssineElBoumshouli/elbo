@@ -29,7 +29,14 @@ export function providerSkillHasFile(skill: Pick<ServerProviderSkill, "path">): 
   return !/^[a-z][a-z\d+.-]*:\/\//i.test(skill.path);
 }
 
-export type ProviderSkillSourceKind = "app" | "repo" | "project" | "personal" | "system" | "other";
+export type ProviderSkillSourceKind =
+  | "app"
+  | "team" // team-layer
+  | "repo"
+  | "project"
+  | "personal"
+  | "system"
+  | "other";
 
 function normalizePathSeparators(pathValue: string): string {
   return pathValue.replaceAll("\\", "/");
@@ -121,6 +128,8 @@ export function resolveProviderSkillSourceKind(
 
   const normalizedScope = skill.scope?.trim().toLowerCase();
   switch (normalizedScope) {
+    case "team": // team-layer
+      return "team";
     case "repo":
     case "repository":
       return "repo";

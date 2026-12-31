@@ -33,12 +33,12 @@ import { useKeptText } from "./useKeptText";
 
 const EVERYONE = "everyone";
 
-/** One note action; a failure shows as a toast. Resolves true when it was saved. */
 /** The three lists (team) or one (solo), the done ones folded, and the form. */
 export function TeamNotes(props: {
   readonly environmentId: EnvironmentId;
   readonly team: TeamFeedTeam;
   readonly pathPrefix: string;
+  readonly projectFolder: string | null;
 }) {
   const { environmentId, team, pathPrefix } = props;
   const act = useNoteAction(environmentId);
@@ -86,7 +86,7 @@ export function TeamNotes(props: {
           ? "Kept on this computer. If this project becomes a team, your team can read them."
           : "Your team can read these notes."}
       </p>
-      <NoteForm team={team} pathPrefix={pathPrefix} act={act} />
+      <NoteForm team={team} pathPrefix={pathPrefix} projectFolder={props.projectFolder} act={act} />
       {team.solo ? (
         <NoteList title="Notes to future you" count={lists.forYou.length}>
           {lists.forYou.map((note) => item(note, false))}
@@ -152,6 +152,7 @@ function NoteList(props: {
 function NoteForm(props: {
   readonly team: TeamFeedTeam;
   readonly pathPrefix: string;
+  readonly projectFolder: string | null;
   readonly act: ReturnType<typeof useNoteAction>;
 }) {
   const { team, act } = props;
@@ -164,6 +165,7 @@ function NoteForm(props: {
   const teammates = team.members.filter((member) => member.memberId !== team.me);
   const to = teammates.some((member) => member.memberId === keptTo) ? keptTo : EVERYONE;
   const hasPath = path.trim().length > 0;
+  const teamPath = projectPathToTeamPath(path, props.pathPrefix, props.projectFolder);
 
   const send = () => {
     const trimmed = text.trim();
@@ -176,7 +178,7 @@ function NoteForm(props: {
         teamId: team.teamId,
         text: trimmed,
         to: team.solo ? null : recipient,
-        ...(hasPath ? { path: projectPathToTeamPath(path, props.pathPrefix) } : {}),
+        ...(hasPath && teamPath !== null ? { path: teamPath } : {}),
         forAgents: hasPath && forAgents,
       },
       "The note was not saved",
@@ -236,6 +238,12 @@ function NoteForm(props: {
           onValueChange={setPath}
         />
       </div>
+      {teamPath === null ? (
+        <p className="text-xs text-warning-foreground">
+          That file is not in this project. Write it from the project&apos;s folder, like
+          src/app.js.
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {hasPath ? (
           <label className="flex items-center gap-2 text-xs">
@@ -250,7 +258,12 @@ function NoteForm(props: {
         <Button
           size="compact"
           className="ms-auto"
-          disabled={pending || text.trim().length === 0 || isTooLong(text, TEAM_NOTE_LIMITS.text)}
+          disabled={
+            pending ||
+            teamPath === null ||
+            text.trim().length === 0 ||
+            isTooLong(text, TEAM_NOTE_LIMITS.text)
+          }
           onClick={send}
         >
           {pending ? "Saving…" : "Add note"}

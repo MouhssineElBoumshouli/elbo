@@ -1,9 +1,5 @@
 // team-layer: opens a page the AI made (an .html file) in Elbo's own browser, beside the chat.
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
 import { AuthPreviewOperateScope } from "@t3tools/contracts/auth";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { resolveWorkspaceFilePath } from "@t3tools/shared/path";
@@ -23,7 +19,7 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { useAtomQueryRunner } from "~/state/use-atom-query-runner";
 
 import { closePreviewSession } from "../../preview/closePreviewSession";
-import { toastManager } from "../../ui/toast";
+import { toastIfFailed } from "../failureToast";
 
 /** The tab each page was last opened in, so opening it again replaces that tab. */
 const tabByPage = new Map<string, string>();
@@ -66,13 +62,7 @@ export function useOpenPage(threadRef: ScopedThreadRef, cwd: string) {
       }
       return;
     }
-    if (isAtomCommandInterrupted(result)) return;
-    const error = squashAtomCommandFailure(result);
-    toastManager.add({
-      type: "error",
-      title: "Could not open the page",
-      description: error instanceof Error ? error.message : "Try again.",
-    });
+    toastIfFailed("Could not open the page", result);
   };
   const openPage = async (path: string) => {
     if (busy.current) return;

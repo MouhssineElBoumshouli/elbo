@@ -1,10 +1,9 @@
-import { TeamPlanBrief, type TeamPlanPerson, teamPlanHours } from "@t3tools/contracts/teamPlanning";
+import { TeamPlanBrief, teamPlanHours } from "@t3tools/contracts/teamPlanning";
 import * as Schema from "effect/Schema";
 
 /** The answers to the planning questions; defined in contracts so clients build it too. */
 export const PlanBrief = TeamPlanBrief;
 export type PlanBrief = TeamPlanBrief;
-export type PlanPerson = TeamPlanPerson;
 
 export const decodeBrief = Schema.decodeUnknownEffect(Schema.fromJsonString(PlanBrief));
 

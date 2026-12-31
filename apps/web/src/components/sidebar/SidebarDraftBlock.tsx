@@ -1,3 +1,4 @@
+import { pastedSecretReferencesToNames } from "@t3tools/client-runtime/secret-request"; // team-layer
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
@@ -128,7 +129,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
     assistantCitationsToPlainText(
       composerFileLinksToPlainText(
         replaceComposerContextReferences(
-          composer.prompt,
+          pastedSecretReferencesToNames(composer.prompt), // team-layer
           (occurrence) =>
             (occurrence.kind === "terminal"
               ? terminalLabels.get(occurrence.contextId)

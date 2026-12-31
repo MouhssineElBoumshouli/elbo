@@ -44,7 +44,7 @@ describe("pickHomeProject", () => {
   it("opens the project asked for, and a team project when none is", () => {
     expect(pick("plain")).toBe("plain");
     expect(pick(undefined)).toBe("team");
-    expect(pick("gone")).toBe("team");
+    expect(pick("archived")).toBeUndefined();
   });
 
   it("opens the scratch folder only when there is no real project", () => {

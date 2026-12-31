@@ -33,6 +33,8 @@ import {
   validLogin,
   makeTeamPlan,
   parseRepoInput,
+  type RepoRef,
+  SIGN_IN_FIRST,
   teamSecretWords,
 } from "./teamOnboarding.logic.ts";
 
@@ -53,7 +55,7 @@ export class TeamOnboarding extends Context.Service<
   TeamOnboarding,
   {
     readonly previewMake: (projectId: ProjectId) => Effect.Effect<
-      | { readonly _tag: "blocked"; readonly reason: string }
+      | { readonly _tag: "blocked"; readonly reason: string; readonly needsSignIn?: boolean }
       | {
           readonly _tag: "ready";
           readonly steps: ReadonlyArray<string>;
@@ -188,6 +190,8 @@ const make = Effect.gen(function* () {
         remoteUrl: remote?.exitCode === 0 ? remote.stdout.trim() || null : null,
         login: yield* github.viewer,
         folderName: path.basename(repoRoot),
+        insideBiggerRepo:
+          folderKey(yield* realFolder(repoRoot).pipe(files, paths), platform) !== rootKey,
         unsavedFiles:
           status === null ? 0 : status.stdout.split("\n").filter((line) => line.trim()).length,
       },
@@ -370,7 +374,7 @@ const make = Effect.gen(function* () {
   const joinable = Effect.gen(function* () {
     if ((yield* github.viewer) === null) {
       return {
-        problem: "Sign in to GitHub first: open Setup and click Sign in on the GitHub CLI row.",
+        problem: SIGN_IN_FIRST,
         invites: [],
         repos: [],
       };
@@ -379,6 +383,33 @@ const make = Effect.gen(function* () {
       concurrency: 2,
     }).pipe(Effect.mapError(words));
     return { problem: null, invites, repos };
+  });
+
+  /** A copy of the repo an earlier Join already downloaded, so joining again opens that one. */
+  const downloadedBefore = Effect.fn("TeamOnboarding.downloadedBefore")(function* (
+    repo: RepoRef,
+    parent: string,
+    names: ReadonlyArray<string>,
+  ) {
+    for (const name of names) {
+      if (name !== repo.name && !name.startsWith(`${repo.name}-`)) continue;
+      const folder = path.join(parent, name);
+      const answer = (args: ReadonlyArray<string>) =>
+        run("look for an earlier download", folder, args).pipe(
+          Effect.map((out) => (out.exitCode === 0 ? out.stdout.trim() : null)),
+          Effect.orElseSucceed(() => null),
+        );
+      const remote = yield* answer(["remote", "get-url", "origin"]);
+      const from = remote === null ? null : parseRepoInput(remote);
+      if (
+        from !== null &&
+        `${from.owner}/${from.name}`.toLowerCase() === `${repo.owner}/${repo.name}`.toLowerCase() &&
+        (yield* answer(["rev-parse", "--verify", "HEAD"])) !== null
+      ) {
+        return folder;
+      }
+    }
+    return null;
   });
 
   const join = Effect.fn("TeamOnboarding.join")(function* (input: TeamJoinInput) {
@@ -394,8 +425,9 @@ const make = Effect.gen(function* () {
     const parent = elboProjectsRoot(home, platform, path);
     yield* fs.makeDirectory(parent, { recursive: true }).pipe(Effect.mapError(words));
     const taken = yield* fs.readDirectory(parent).pipe(Effect.orElseSucceed(() => []));
-    const folder = path.join(parent, freeFolderName(repo.name, taken));
-    yield* github.clone(repo, folder).pipe(Effect.mapError(words));
+    const before = yield* downloadedBefore(repo, parent, taken);
+    const folder = before ?? path.join(parent, freeFolderName(repo.name, taken));
+    if (before === null) yield* github.clone(repo, folder).pipe(Effect.mapError(words));
     // Open the team now, so the project shows as a team at once, not after the next project check.
     const found = yield* findTeamFile(folder).pipe(
       files,

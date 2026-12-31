@@ -14,6 +14,7 @@ import {
   readPullRequestListPreferences,
 } from "../pullRequest/pullRequestListPreferences";
 import { useHomeProject } from "./useHomeProject";
+import { useIsRealProject } from "./useIsRealProject";
 import { teamHomeTarget } from "./teamHomeTarget";
 import { teamPullRequestSearch } from "./teamPullRequests";
 
@@ -36,7 +37,7 @@ const isProjectRef = Schema.is(
   Schema.Struct({ environmentId: EnvironmentId, projectId: ProjectId }),
 );
 
-/** The project last on screen. Settings and Usage have none, and must not switch to another. */
+/** The project last on screen. Settings, Usage and "No project" chats must not switch to another. */
 let lastProject: OpenProject | null = readLastProject();
 
 function readLastProject(): OpenProject | null {
@@ -58,11 +59,12 @@ function rememberProject(project: OpenProject) {
 /** The project the Team / Today entry opens, so its name and dot match the page behind it. */
 export function useHomeTeam() {
   const open = useOpenTeamProject().target;
-  const target = open.projectId === undefined ? (lastProject ?? open) : open;
+  const isReal = useIsRealProject(open.environmentId, open.projectId);
+  const target = isReal ? open : (lastProject ?? open);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- remembers the project on screen for pages that have none
   useEffect(() => {
-    if (target.projectId !== undefined) rememberProject(target);
-  }, [target]);
+    if (isReal) rememberProject(target);
+  }, [isReal, target]);
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const environmentId = target.environmentId ?? primaryEnvironmentId;
   const project = useHomeProject(environmentId, target.projectId);

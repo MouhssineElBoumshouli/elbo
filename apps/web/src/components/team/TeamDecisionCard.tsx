@@ -1,7 +1,6 @@
 // team-layer: a shared plan decision on its Note (team/PLANNING_FEATURE_PLAN.md slice 6): the
 // votes, the team's push-backs, and what this member can do: vote, push back on their own AI, and,
 // as the decider, decide, reopen or hand the role over. The rules live in contracts teamDecisions.
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { teamMemberName } from "@t3tools/client-runtime/state/teamMarkers";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
@@ -20,6 +19,7 @@ import { Spinner } from "~/components/ui/spinner";
 import { toastManager } from "~/components/ui/toast";
 import { teamPlanning } from "~/state/teamPlanning";
 import { useAtomCommand } from "~/state/use-atom-command";
+import { toastIfFailed } from "./failureToast";
 
 const VOTE_WORDS = { agree: "agrees", prefer: "prefers", against: "is against" } as const;
 const MY_VOTE_WORDS = { agree: "agree", prefer: "prefer", against: "are against" } as const;
@@ -49,15 +49,6 @@ export function TeamDecisionCard(props: {
   const deciding = state.decider === me;
   const others = decision.options.filter((option) => option !== state.pick);
 
-  const failed = (title: string, result: { readonly _tag: "Failure" } & object) => {
-    const error = squashAtomCommandFailure(result as never);
-    toastManager.add({
-      type: "error",
-      title,
-      description: error instanceof Error ? error.message : "Try again.",
-    });
-  };
-
   const act = async (next: Exclude<TeamNoteAct, { readonly _tag: "pushBack" }>, label: string) => {
     const problem = teamDecisionActProblem(note, me, next);
     if (problem !== null) {
@@ -70,8 +61,7 @@ export function TeamDecisionCard(props: {
       input: { teamId: team.teamId, noteId: note.noteId, act: next },
     });
     setPending(null);
-    if (result._tag === "Failure") failed("That did not go through", result);
-    else setReason("");
+    if (!toastIfFailed("That did not go through", result)) setReason("");
   };
 
   const pushBack = async () => {
@@ -82,8 +72,7 @@ export function TeamDecisionCard(props: {
       input: { teamId: team.teamId, noteId: note.noteId, message: message.trim() },
     });
     setPending(null);
-    if (result._tag === "Failure") failed("The push-back got no answer", result);
-    else setMessage("");
+    if (!toastIfFailed("The push-back got no answer", result)) setMessage("");
   };
 
   const vote = (choice: "agree" | "prefer" | "against", option = "") =>

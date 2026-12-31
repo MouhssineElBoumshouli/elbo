@@ -1,6 +1,7 @@
 // team-layer: the message that asks a chat's AI to fit its work together with what others shared.
 // The same AI built this chat's change, so it is pointed at it instead of being told it again.
 
+import { oneLine } from "../promptText.ts";
 import type { FitDiffs } from "./fitDiffs.ts";
 
 export interface FitPromptInput {
@@ -19,13 +20,9 @@ export interface FitPromptInput {
 
 const LISTED = 8;
 const LINE_CHARS = 160;
-const oneLine = (text: string) => {
-  const line = text.replace(/\s+/gu, " ").trim();
-  return line.length <= LINE_CHARS ? line : `${line.slice(0, LINE_CHARS - 1).trimEnd()}…`;
-};
 const list = (lines: ReadonlyArray<string>) =>
   [
-    ...lines.slice(0, LISTED).map((line) => `- ${oneLine(line)}`),
+    ...lines.slice(0, LISTED).map((line) => `- ${oneLine(line, LINE_CHARS)}`),
     ...(lines.length > LISTED ? [`- and ${lines.length - LISTED} more`] : []),
   ].join("\n");
 
@@ -66,7 +63,7 @@ export const buildFitPrompt = (input: FitPromptInput): string =>
     "Use your file tools to read and edit. Every command may stop to ask the user, who only pressed Share, so run as few as you can and none just to look around.",
     input.check === undefined
       ? "If the project has a quick test, run it once. If not, read the result through instead."
-      : `Then run \`${oneLine(input.check)}\` and fix what fails because of combining them.`,
+      : `Then run \`${oneLine(input.check, LINE_CHARS)}\` and fix what fails because of combining them.`,
     "Do not commit, stage, merge, push or switch branches: the user looks at the result and presses a button.",
     "End with one or two plain sentences for someone who does not read code: what now works together, and what to try to see it. Say nothing about Git: the user already knows nothing was sent.",
     "</team_share_fit>",

@@ -278,10 +278,10 @@ export interface CheckpointServiceV2Shape {
   /** team-layer: undoes one chat's files in a shared folder; answers with those it left. */
   readonly undoOwnFiles: (input: {
     readonly scope: Pick<OrchestrationV2CheckpointScope, "id" | "cwd">;
-    readonly before: Pick<OrchestrationV2Checkpoint, "id" | "ref" | "ordinalWithinScope">;
+    readonly before: Pick<OrchestrationV2Checkpoint, "id" | "ref">;
     readonly after: CheckpointRef | null;
-    /** The saved points between the undone messages. */
-    readonly between: ReadonlyArray<Pick<OrchestrationV2Checkpoint, "ref" | "ordinalWithinScope">>;
+    /** Numbers of the undone messages, oldest first. Ones undone earlier leave holes. */
+    readonly undone: ReadonlyArray<number>;
     readonly endedAt: number;
     readonly activity: FolderActivity;
   }) => Effect.Effect<ReadonlyArray<string>, CheckpointServiceV2Error>;
@@ -1163,30 +1163,50 @@ export const layer: Layer.Layer<
     );
 
     // team-layer
-    // team-layer
-    const sentAfter = Effect.fnUntraced(function* (
-      scope: Pick<OrchestrationV2CheckpointScope, "id" | "cwd">,
-      point: Pick<OrchestrationV2Checkpoint, "ordinalWithinScope">,
+    const savedRef = Effect.fnUntraced(function* (
+      cwd: string,
+      findRef: Effect.Effect<CheckpointRef>,
     ) {
-      const checkpointRef = yield* sentRefFor({
-        scopeId: scope.id,
-        ordinalWithinScope: point.ordinalWithinScope,
-      });
-      const saved = yield* checkpointStore.hasCheckpointRef({ cwd: scope.cwd, checkpointRef });
+      const checkpointRef = yield* findRef;
+      const saved = yield* checkpointStore.hasCheckpointRef({ cwd, checkpointRef });
       return saved ? checkpointRef : null;
+    });
+    /**
+     * team-layer: the folder when that message was sent. After an undo the point before it belongs
+     * to an undone message, so it is taken afresh and there is no separate "sent" one.
+     */
+    const sentState = Effect.fnUntraced(function* (
+      scope: Pick<OrchestrationV2CheckpointScope, "id" | "cwd">,
+      message: number,
+    ) {
+      const point = { scopeId: scope.id, ordinalWithinScope: message - 1 };
+      return (
+        (yield* savedRef(scope.cwd, sentRefFor(point))) ??
+        (yield* savedRef(scope.cwd, checkpointRefFor(point)))
+      );
     });
     const undoOwnFiles: CheckpointServiceV2Shape["undoOwnFiles"] = ({ scope, ...input }) =>
       withWorkspaceLock(
         scope.cwd,
         Effect.gen(function* () {
-          const gaps = yield* Effect.forEach(input.between, (point) =>
-            sentAfter(scope, point).pipe(
-              Effect.map((sent) => (sent === null ? [] : [{ ended: point.ref, sent }])),
-            ),
+          const [first, ...later] = input.undone;
+          const gaps = yield* Effect.forEach(later, (message, index) =>
+            Effect.gen(function* () {
+              const ended = yield* savedRef(
+                scope.cwd,
+                checkpointRefFor({
+                  scopeId: scope.id,
+                  ordinalWithinScope: input.undone[index]!,
+                }),
+              );
+              const sent = yield* sentState(scope, message);
+              return ended === null || sent === null || ended === sent ? [] : [{ ended, sent }];
+            }),
           );
+          const before = first === undefined ? null : yield* sentState(scope, first);
           return yield* checkpointStore.undoOwnFiles({
             cwd: scope.cwd,
-            before: (yield* sentAfter(scope, input.before)) ?? input.before.ref,
+            before: before ?? input.before.ref,
             after: input.after,
             gaps: gaps.flat(),
             endedAt: input.endedAt,

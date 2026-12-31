@@ -3,6 +3,7 @@ import { T, useGT } from "gt-react";
 import { Loader2Icon, LockIcon } from "lucide-react";
 import { useId, useState } from "react";
 
+import { useKeepTyped } from "../team/useKeepTyped";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -56,6 +57,8 @@ function SaveSkillDialogBody({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const typed = useKeepTyped();
+
   const nameInvalid = name !== "" && !isValidSkillName(name);
   const ready = isValidSkillName(name) && description.trim() !== "" && body.trim() !== "";
   const folderName = name || "name";
@@ -80,11 +83,16 @@ function SaveSkillDialogBody({
   return (
     <Dialog
       open
-      onOpenChange={(next) => {
-        if (!next && !saving) onOpenChange(false);
+      onOpenChange={(next, { reason }) => {
+        if (!next && !saving && !typed.keepsOpen(reason)) onOpenChange(false);
       }}
     >
-      <DialogPopup className="max-w-xl" showCloseButton={!saving} data-save-skill-dialog="">
+      <DialogPopup
+        className="max-w-xl"
+        showCloseButton={!saving}
+        data-save-skill-dialog=""
+        {...typed.popup}
+      >
         <DialogHeader>
           <DialogTitle>
             <T>Save as skill</T>

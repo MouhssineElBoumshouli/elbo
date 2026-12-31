@@ -22,7 +22,7 @@ import { ensureLocalApi } from "~/localApi";
 import { Button } from "../../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../../ui/menu";
 import { TeamFace } from "../TeamHolderMarks";
-import { TaskForm } from "./TaskForm";
+import { hasTaskDraft, TaskForm } from "./TaskForm";
 
 export interface TaskChat {
   readonly id: string;
@@ -54,7 +54,7 @@ interface TaskRowProps {
 export function TaskRow(props: TaskRowProps) {
   const { task, team, chat } = props;
   const [busy, setBusy] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(() => hasTaskDraft(team.teamId, task.taskId));
   const during = (work: Promise<unknown>) => {
     setBusy(true);
     void work.finally(() => setBusy(false));

@@ -12,7 +12,6 @@ import {
   type TeamClaim,
   type TeamClaimOverlap,
   type TeamHandoff,
-  TeamMemberId,
   type TeamMemberRole,
   teamPathsOverlap,
   type TeamTask,
@@ -58,6 +57,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { sameThread } from "../heldElsewhere.ts";
+import { memberIdOf, timeOf } from "./stateValues.ts";
 import { buildTeamNotes, capTeamNotes } from "./TeamNotesModel.ts";
 
 /** One server's writer file, with the key readers break ties by. */
@@ -263,15 +263,7 @@ export const parseTeamState = (files: ReadonlyMap<string, string>): ParsedTeamSt
   return { team, writers, warnings };
 };
 
-/** Milliseconds, or -Infinity for a time that does not parse, so it sorts oldest. */
-const timeOf = (iso: string) => {
-  const parsed = Date.parse(iso);
-  return Number.isNaN(parsed) ? Number.NEGATIVE_INFINITY : parsed;
-};
-
 const compareText = (left: string, right: string) => (left < right ? -1 : left > right ? 1 : 0);
-
-const memberIdOf = (login: TeamLogin) => TeamMemberId.make(login);
 
 /** Builds the team view from every writer file. Readers given the same files in any order agree. */
 export const buildTeamView = (

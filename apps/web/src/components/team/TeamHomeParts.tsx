@@ -60,6 +60,7 @@ export function NotesSection(props: {
   readonly environmentId: EnvironmentId;
   readonly team: TeamFeedTeam | null;
   readonly pathPrefix: string;
+  readonly projectFolder: string | null;
 }) {
   return (
     <Section title="Notes">
@@ -70,6 +71,7 @@ export function NotesSection(props: {
           environmentId={props.environmentId}
           team={props.team}
           pathPrefix={props.pathPrefix}
+          projectFolder={props.projectFolder}
         />
       )}
     </Section>

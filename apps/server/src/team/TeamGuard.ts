@@ -50,6 +50,7 @@ import { folderKey, realFolder } from "./folders.ts";
 import { makeChatHolders } from "./chatHolders.ts";
 import { heldElsewhere, sameThread } from "./heldElsewhere.ts";
 import { diffToTeamPaths } from "./TeamAutoNotes.ts";
+import { quoted } from "./promptText.ts";
 import * as TeamChoices from "./TeamChoices.ts";
 import { holderWords } from "./teamChoiceWords.ts";
 import { installTeamEditCheck, type TeamEditCheck } from "./teamEditCheck.ts";
@@ -58,8 +59,6 @@ import * as TeamService from "./TeamService.ts";
 
 /** A check that cannot finish in time lets the write through: the guard never blocks work. */
 const EDIT_CHECK_TIMEOUT = "5 seconds";
-
-const quoted = (paths: ReadonlyArray<string>) => paths.map((path) => `\`${path}\``).join(", ");
 
 /** The reason a refused write gives the agent. */
 const heldEditReason = (files: ReadonlyArray<TeamPlanFile>) => {

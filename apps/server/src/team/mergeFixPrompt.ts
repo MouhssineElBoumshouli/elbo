@@ -8,6 +8,7 @@ import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer
  *
  * @module mergeFixPrompt
  */
+import { oneLine } from "./promptText.ts";
 
 /** About 600 tokens. */
 export const MERGE_FIX_PROMPT_CHARS = 2_400;
@@ -38,11 +39,6 @@ export interface MergeFixPromptInput {
   readonly combinedErrors?: ReadonlyArray<string>;
 }
 
-const oneLine = (text: string) => {
-  const line = text.replace(/\s+/gu, " ").trim();
-  return line.length <= ITEM_CHARS ? line : `${line.slice(0, ITEM_CHARS - 1).trimEnd()}…`;
-};
-
 export function buildMergeFixPrompt(input: MergeFixPromptInput): string {
   const files = input.conflicts
     .slice(0, LISTED_FILES)
@@ -60,7 +56,7 @@ export function buildMergeFixPrompt(input: MergeFixPromptInput): string {
       : [
           `Combined, the check finds errors neither side has alone:\n${(input.combinedErrors ?? [])
             .slice(0, LISTED_FILES)
-            .map((error) => `- ${oneLine(error)}`)
+            .map((error) => `- ${oneLine(error, ITEM_CHARS)}`)
             .join("\n")}`,
         ]),
     files.length > 0
@@ -70,7 +66,7 @@ export function buildMergeFixPrompt(input: MergeFixPromptInput): string {
   const tail = [
     input.check === undefined
       ? "Then run the project's usual typecheck or tests for these files if there are any."
-      : `Then run \`${oneLine(input.check)}\` and fix what the merge broke.`,
+      : `Then run \`${oneLine(input.check, ITEM_CHARS)}\` and fix what the merge broke.`,
     `Stage the files with \`git add\`. Do not commit, push, abort the merge or switch branches: the user reviews the diff and approves or undoes it in ${TEAM_IDENTITY.name}. End with a short summary of how you combined the two sides.`,
   ];
   const open = "<team_merge_fix>";
@@ -84,12 +80,12 @@ export function buildMergeFixPrompt(input: MergeFixPromptInput): string {
     for (const side of [input.mine, input.theirs]) {
       const reason = side.reasons[index];
       if (reason !== undefined) {
-        optional.push({ section: "why", line: `- ${side.who}: ${oneLine(reason)}` });
+        optional.push({ section: "why", line: `- ${side.who}: ${oneLine(reason, ITEM_CHARS)}` });
       }
     }
   }
   for (const decision of input.decisions) {
-    optional.push({ section: "decisions", line: `- ${oneLine(decision)}` });
+    optional.push({ section: "decisions", line: `- ${oneLine(decision, ITEM_CHARS)}` });
   }
   const why: Array<string> = [];
   const decisions: Array<string> = [];

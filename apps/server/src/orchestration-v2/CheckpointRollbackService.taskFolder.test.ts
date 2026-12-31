@@ -3,6 +3,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,
+  ContextHandoffId,
   EventId,
   MessageId,
   NodeId,
@@ -68,6 +69,8 @@ interface Options {
 /** What the test supplies before the layer is built; the last commit's events land in `committed`. */
 interface State extends TaskFoldersTestState {
   readonly committed: Array<OrchestrationV2DomainEvent>;
+  /** team-layer: where each undo sent the provider's own conversation back to. */
+  readonly rolledBackTo: Array<string>;
 }
 
 const layerFor = (state: State) => {
@@ -99,7 +102,14 @@ const layerFor = (state: State) => {
   const layerRuntime = ProviderReplayHarness.layerWithRegistry(
     { name: "checkpoint-rollback-task-folder" },
     ProviderAdapterRegistry.layerFromAdapters([
-      makeRollbackAdapter({ instanceId: providerInstanceId, driver }),
+      makeRollbackAdapter({
+        instanceId: providerInstanceId,
+        driver,
+        onRollbackThread: ({ target }) =>
+          Effect.sync(() => {
+            state.rolledBackTo.push(target.type);
+          }),
+      }),
     ]),
     {
       databaseLayer: layerDatabase,
@@ -386,7 +396,11 @@ const taskFolderThread = Effect.fn(function* (state: State, options: Options) {
   });
 
   /** One turn: baseline, the turn's edits, then the capture. Returns the files each folder recorded. */
-  const turn = Effect.fnUntraced(function* (ordinal: number, edits: Effect.Effect<void>) {
+  const turn = Effect.fnUntraced(function* (
+    ordinal: number,
+    edits: Effect.Effect<void>,
+    nativeThreadId?: string,
+  ) {
     const key = String(ordinal);
     const runId = RunId.make(`run:rewind:${key}`);
     const nodeId = NodeId.make(`node:rewind:${key}`);
@@ -425,6 +439,7 @@ const taskFolderThread = Effect.fn(function* (state: State, options: Options) {
         providerInstanceId,
         providerThreadId,
         providerTurnId: turnId,
+        ...(nativeThreadId === undefined ? {} : { nativeThreadId }),
         reason: "initial",
         status: "completed",
         startedAt: now,
@@ -482,7 +497,11 @@ const taskFolderThread = Effect.fn(function* (state: State, options: Options) {
     ),
   );
   /** Rewinds to the end of run `ordinal`, restoring files. */
-  const rewind = Effect.fnUntraced(function* (ordinal: number, requestId?: CommandId) {
+  const rewind = Effect.fnUntraced(function* (
+    ordinal: number,
+    requestId?: CommandId,
+    restoreFiles?: boolean,
+  ) {
     const checkpointId = yield* ids.allocate
       .checkpoint({ checkpointScopeId: rootScope.id, name: String(ordinal) })
       .pipe(Effect.orDie);
@@ -492,6 +511,7 @@ const taskFolderThread = Effect.fn(function* (state: State, options: Options) {
       checkpointId,
       scopeId: rootScope.id,
       ...(requestId === undefined ? {} : { requestId }),
+      ...(restoreFiles === undefined ? {} : { restoreFiles }),
     });
   });
   /** Run statuses by ordinal, and each folder's checkpoint statuses by ordinal. */
@@ -523,6 +543,8 @@ const taskFolderThread = Effect.fn(function* (state: State, options: Options) {
     apply,
     edited,
     otherThreadEdited,
+    committed,
+    rolledBackTo: state.rolledBackTo,
   };
 });
 
@@ -532,7 +554,13 @@ const withThread = <A, E>(
     thread: Effect.Success<ReturnType<typeof taskFolderThread>>,
   ) => Effect.Effect<A, E, Layer.Success<ReturnType<typeof layerFor>>>,
 ) => {
-  const state: State = { workspaceRoot: "/unset", trackedFolders: [], thread: null, committed: [] };
+  const state: State = {
+    workspaceRoot: "/unset",
+    trackedFolders: [],
+    thread: null,
+    committed: [],
+    rolledBackTo: [],
+  };
   return taskFolderThread(state, options).pipe(
     Effect.flatMap(test),
     Effect.provide(layerFor(state)),
@@ -860,6 +888,99 @@ it.live("in the project's own folder, takes back only this thread's files and na
       assert.deepEqual((yield* thread.recorded).runs, ["completed", "rolled_back"]);
       const store = yield* ProjectionStore.ProjectionStoreV2;
       assert.deepEqual((yield* store.getThread(threadId)).rollbackUnrestored?.files, ["both.js"]);
+    }),
+  ),
+);
+
+// team-layer
+it.live("an undo leaves what an earlier undo kept and what the person wrote since", () =>
+  withThread({ projectIsRepository: true, inProjectFolder: true }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, write, read } = thread;
+      const file = (name: string) => path.join(folders.shop, name);
+      const state = Effect.forEach(["app.js", "kept.js", "homework.txt", "third.js"], (name) =>
+        read(file(name)),
+      );
+      yield* thread.turn(1, write(file("app.js"), "1"));
+      yield* thread.turn(2, write(file("kept.js"), "2"));
+      yield* thread.rewind(1, undefined, false);
+      yield* write(file("homework.txt"), "by hand");
+      yield* thread.turn(3, write(file("third.js"), "3"));
+
+      yield* thread.rewind(1, CommandId.make("command:second-undo"));
+      assert.deepEqual(yield* state, ["1", "2", "by hand", null]);
+
+      // Undoing further back crosses the hole the first undo left.
+      yield* thread.turn(4, write(file("third.js"), "4"));
+      yield* thread.rewind(0, CommandId.make("command:third-undo"));
+      assert.deepEqual(yield* state, [null, "2", "by hand", null]);
+    }),
+  ),
+);
+
+// team-layer
+it.live("in a chat's own copy, an undo leaves what an earlier undo kept", () =>
+  withThread({ projectIsRepository: true }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, write, read } = thread;
+      const kept = [path.join(folders.shop, "kept.js"), path.join(folders.api, "kept.js")];
+      const next = [path.join(folders.shop, "next.js"), path.join(folders.api, "next.js")];
+      const writeAll = (files: ReadonlyArray<string>) =>
+        Effect.forEach(files, (target) => write(target, "x"), { discard: true });
+      yield* thread.turn(1, writeAll(kept));
+      yield* thread.rewind(0, undefined, false);
+      yield* thread.turn(2, writeAll(next));
+
+      yield* thread.rewind(0);
+      assert.deepEqual(yield* Effect.forEach([...kept, ...next], read), ["x", "x", null, null]);
+    }),
+  ),
+);
+
+// team-layer
+it.live("undoing the message that moved to a new session hands that history over again", () =>
+  withThread({ projectIsRepository: true, inProjectFolder: true }, (thread) =>
+    Effect.gen(function* () {
+      const now = yield* DateTime.now;
+      yield* thread.turn(1, Effect.void, "session:lost");
+      yield* thread.turn(2, Effect.void, "session:new");
+      yield* thread.apply({
+        type: "provider-thread.updated",
+        payload: makeProviderThread(threadId, providerThreadId, now, {
+          driver,
+          providerInstanceId,
+          providerSessionId: ProviderSessionId.make("provider-session:rewind"),
+          nativeThreadRef: { driver, nativeId: "session:new", strength: "strong" },
+        }),
+      });
+      yield* thread.apply({
+        type: "context-handoff.updated",
+        payload: {
+          id: ContextHandoffId.make("handoff:rewind"),
+          threadId,
+          targetRunId: RunId.make("run:rewind:2"),
+          fromProviderThreadIds: [providerThreadId],
+          toProviderThreadId: providerThreadId,
+          coveredRunOrdinals: { from: 1, to: 1 },
+          strategy: "full_thread_summary",
+          status: "ready",
+          summaryMessageId: null,
+          summaryText: "what was said",
+          delivery: { nativeThreadId: "session:new", status: "inline", itemIds: [] },
+          createdByProviderInstanceId: null,
+          createdAt: now,
+          updatedAt: now,
+        },
+      });
+
+      yield* thread.rewind(1);
+      assert.deepEqual(thread.rolledBackTo, ["thread_start"]);
+      assert.deepEqual(
+        thread.committed.flatMap((event) =>
+          event.type === "context-handoff.updated" ? [event.payload.delivery?.status] : [],
+        ),
+        ["pending"],
+      );
     }),
   ),
 );

@@ -116,7 +116,13 @@ describe("files of a WSL project named from Windows", () => {
     ["//wsl.localhost/Ubuntu/home/me/my%20shop/a.ts", "/home/me/my shop", "/home/me/my shop/a.ts"],
     ["//wsl.localhost/Ubuntu/home/me/caf%C3%A9/a.ts", "/home/me/café", "/home/me/café/a.ts"],
     [`file:${share}`, "/home/me/shop", "/home/me/shop/index.html"],
+    [`file://${share}`, "/home/me/shop", "/home/me/shop/index.html"],
     [`file:///${share}`, "/home/me/shop", "/home/me/shop/index.html"],
+    [
+      "file:///\\\\wsl.localhost\\Ubuntu\\home\\me\\shop\\a.ts",
+      "/home/me/shop",
+      "/home/me/shop/a.ts",
+    ],
     [
       share,
       "\\\\wsl.localhost\\Ubuntu\\home\\me\\shop",

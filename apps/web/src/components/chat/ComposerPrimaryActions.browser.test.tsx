@@ -39,21 +39,11 @@ function setup() {
   } satisfies ComponentProps<typeof ComposerPrimaryActions>;
 }
 
-it.each(["resume", "draft", "question"] as const)(
+it.each(["resume", "draft"] as const)(
   "keeps repeat Stop clicks from reaching the action that replaces it (%s)",
   async (mode) => {
     const props = setup();
     const submit = vi.fn();
-    const pendingAction =
-      mode === "question"
-        ? {
-            questionIndex: 0,
-            isLastQuestion: true,
-            canAdvance: true,
-            isResponding: false,
-            isComplete: true,
-          }
-        : null;
     const view = (overrides: Partial<ComponentProps<typeof ComposerPrimaryActions>> = {}) => (
       <form
         style={{ display: "flex", justifyContent: "flex-end", width: "400px" }}
@@ -62,7 +52,7 @@ it.each(["resume", "draft", "question"] as const)(
           submit();
         }}
       >
-        <ComposerPrimaryActions {...props} pendingAction={pendingAction} {...overrides} />
+        <ComposerPrimaryActions {...props} {...overrides} />
       </form>
     );
     await using screen = await render(view());
@@ -89,7 +79,7 @@ it.each(["resume", "draft", "question"] as const)(
         hasSendableContent: mode === "draft",
       }),
     );
-    const action = { resume: "Resume thread", draft: "Submit message", question: "Submit" }[mode];
+    const action = { resume: "Resume thread", draft: "Submit message" }[mode];
     expect(screen.getByRole("button", { name: "Stop generation" }).query()).toBeNull();
     expect(target()).toBe(screen.getByRole("button", { name: action, exact: true }).element());
     await act(() => {
@@ -102,13 +92,27 @@ it.each(["resume", "draft", "question"] as const)(
     expect(submit).not.toHaveBeenCalled();
     await act(() => vi.advanceTimersByTime(1));
     await act(() => target()?.click());
-    expect(
-      { resume: props.onResume, draft: props.onSubmitMessage, question: submit }[mode],
-    ).toHaveBeenCalledTimes(1);
+    expect({ resume: props.onResume, draft: props.onSubmitMessage }[mode]).toHaveBeenCalledTimes(1);
     await screen.rerender(view());
     expect(screen.getByRole("button", { name: "Stop generation" }).element()).toBeEnabled();
   },
 );
+
+it("keeps Submit in the corner of a question, with Stop on its left", async () => {
+  const pendingAction = {
+    questionIndex: 0,
+    isLastQuestion: true,
+    canAdvance: true,
+    isResponding: false,
+    isComplete: true,
+  };
+  await using screen = await render(
+    <ComposerPrimaryActions {...setup()} pendingAction={pendingAction} />,
+  );
+  const edgeOf = (name: string) =>
+    screen.getByRole("button", { name, exact: true }).element().getBoundingClientRect();
+  expect(edgeOf("Stop generation").right).toBeLessThanOrEqual(edgeOf("Submit").left);
+});
 
 it("shows a shortcut stop as Stopping without guarding the action that replaces Stop", async () => {
   const props = setup();

@@ -29,7 +29,7 @@ import { Input } from "../../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../../ui/select";
 import { Spinner } from "../../ui/spinner";
 import { Toggle } from "../../ui/toggle";
-import { failureText } from "../planning/planFailure";
+import { failureText } from "../failureToast";
 import {
   groupProfileId,
   type ProfileProjectGroup,

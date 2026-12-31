@@ -1,3 +1,16 @@
+## 2026-12-31: The glass look, a third bug hunt, no questions on Full access
+
+- **Full access never asks.** The program guard asked even there. It now stops such a command once and tells the agent why; the same command a second time runs. Below Full access it still asks.
+- **The look** (from a video the owner liked). One backdrop lies behind the whole window; the side menu, message box, menus and dialogs are blurred glass over it. The message box is one slim line, with the model and permission under it. Settings, Appearance has "Glass" to make everything solid. The sharks are bright on a new chat and dimmed wherever there is text to read. All of it is in `components/team/look/`: `backdrop.css`, `glass.css`, `composer.css` and `backdrop/`. The old 854-line canvas file is six small ones.
+- **How the bugs were found.** Neon, Opus and Sonnet each used a frozen copy of the app in their own area; every finding was checked in the code first.
+- **Undo.** An undo took back files an earlier undo had been told to keep, and what the person wrote since. After a failed message that made Claude start over, undoing it left Claude with no memory of the chat.
+- **Team projects.** A folder inside a bigger Git project no longer uploads all of that bigger project. Joining again after a failed download reuses what is there. Today shows nothing from another project when the one asked for is archived or gone.
+- **Lost typing.** Rewriting a task, "Plan for later", a new scheduled task and "Save as skill" keep or protect what was typed. A secret pasted in an unsent message no longer shows in the side menu.
+- **"No project" chats** no longer turn Today into Team, offer a team skill, or say "type @".
+- **Smaller:** a project name with a slash, a plain word under "From a link", full addresses in notes, WSL links with four slashes, Stop left of Submit on a question, the Close button of the floating page on touch screens, the terminal's buttons on a phone.
+- **Tidied.** One `oneLine`, `timeOf`, `sameThread` and failure notice instead of several; dead code removed.
+- **Not fixed, known:** two "Changes" buttons and a cut line in the side-by-side comparison on a phone; "Project settings" of a "No project" chat; the Commit button has no key check.
+
 ## 2026-12-30: Bug hunt with three other agents
 
 - **How.** Neon, Opus and Sonnet each used the running app alone, in their own test project and area, with pictures as proof (29 findings). Every finding was checked against the code before it was fixed. The owner's own app records were read too.

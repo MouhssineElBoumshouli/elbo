@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useThreadShell } from "~/state/entities";
 import { portableSkills } from "~/state/portableSkills";
 
+import { useIsRealProject } from "../team/useIsRealProject";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { SaveSkillDialog } from "./SaveSkillDialog";
@@ -24,7 +25,9 @@ export function SaveAsSkillButton({
   const gt = useGT();
   const [open, setOpen] = useState(false);
   const allowed = useAtomValue(portableSkills.save.permissionAtom(threadRef.environmentId));
-  const projectId = useThreadShell(threadRef)?.projectId ?? null;
+  const threadProjectId = useThreadShell(threadRef)?.projectId;
+  const isReal = useIsRealProject(threadRef.environmentId, threadProjectId);
+  const projectId = isReal && threadProjectId !== undefined ? threadProjectId : null;
   const onSave = useSavePortableSkill(threadRef.environmentId, projectId);
   if (!allowed) return null;
   const firstLine =

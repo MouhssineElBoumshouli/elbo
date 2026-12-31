@@ -142,10 +142,7 @@ export function TeamHomePage(props: {
 
   return (
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none isolate">
-      <div
-        className="flex min-h-0 min-w-0 flex-1 flex-col bg-background text-foreground"
-        data-team-map=""
-      >
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background text-foreground">
         <WorkspacePageHeader electron={isElectron}>
           <div className="flex w-full items-center gap-2">
             <span className="flex items-center gap-2 text-sm font-medium">
@@ -266,6 +263,7 @@ export function TeamHomePage(props: {
                 projectId={projectId}
                 team={team}
                 pathPrefix={pathPrefix}
+                projectFolder={project?.workspaceRoot ?? null}
                 overview={overview}
                 chats={chatsById}
                 catchUp={catchUpList}
@@ -305,7 +303,12 @@ export function TeamHomePage(props: {
                   />
                 )}
                 <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
-                  <NotesSection environmentId={environmentId} team={team} pathPrefix={pathPrefix} />
+                  <NotesSection
+                    environmentId={environmentId}
+                    team={team}
+                    pathPrefix={pathPrefix}
+                    projectFolder={project?.workspaceRoot ?? null}
+                  />
                   <MakeTeamSection
                     environmentId={environmentId}
                     projectId={projectId}

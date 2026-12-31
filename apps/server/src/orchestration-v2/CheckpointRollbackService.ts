@@ -256,6 +256,7 @@ export const layer: Layer.Layer<
       }
       const targetOrdinal = checkpoint.appRunOrdinal ?? checkpoint.ordinalWithinScope;
       let rollbackTarget: ProviderAdapter.ProviderAdapterRollbackTarget;
+      let keptInOlderSession = false; // team-layer
       if (targetOrdinal === 0 || intermediateBaseline) {
         rollbackTarget = {
           type: "thread_start",
@@ -287,13 +288,24 @@ export const layer: Layer.Layer<
           attempt === undefined
             ? undefined
             : yield* projections.getRunMessage(input.threadId, attempt.runId);
-        rollbackTarget = {
-          type: "provider_turn",
-          checkpointId: checkpoint.id,
-          appRunOrdinal: targetOrdinal,
-          providerTurn: targetTurn,
-          ...(message === undefined ? {} : { message }),
-        };
+        // team-layer: after a failure the thread moved to a new native session that was told the
+        // earlier messages. This message was never in it, so there is no place in it to go back to.
+        keptInOlderSession =
+          attempt?.nativeThreadId !== undefined &&
+          attempt.nativeThreadId !== providerThread.nativeThreadRef?.nativeId &&
+          (context.discardedInlineHandoffs ?? []).some(
+            (handoff) =>
+              handoff.delivery?.nativeThreadId === providerThread.nativeThreadRef?.nativeId,
+          );
+        rollbackTarget = keptInOlderSession
+          ? { type: "thread_start", checkpointId: checkpoint.id, appRunOrdinal: 0 }
+          : {
+              type: "provider_turn",
+              checkpointId: checkpoint.id,
+              appRunOrdinal: targetOrdinal,
+              providerTurn: targetTurn,
+              ...(message === undefined ? {} : { message }),
+            };
       }
 
       const isolated = isCheckpointRestoreIsolated(context.thread, scope, taskFolder, {
@@ -415,10 +427,23 @@ export const layer: Layer.Layer<
         repositories.length === 0
           ? []
           : (yield* projections.getCheckpointContext(input.threadId)).checkpoints;
+      // team-layer: files go back to when the first undone message was sent. Changes kept by an
+      // earlier undo came after the target, so going back to the target would lose them.
+      const filesOrdinal =
+        runsToRollback.length === 0
+          ? targetOrdinal
+          : Math.min(...runsToRollback.map((run) => run.ordinal)) - 1;
+      const filesCheckpoint =
+        context.staleCheckpoints.find(
+          (candidate) =>
+            candidate.scopeId === scope.id &&
+            candidate.ordinalWithinScope === filesOrdinal &&
+            candidate.status === "ready",
+        ) ?? checkpoint;
       const repositoryTargets = repositories.flatMap((repository) => {
         const target = repositoryRewindCheckpoint(
           recorded.filter((candidate) => candidate.scopeId === repository.id),
-          targetOrdinal,
+          filesOrdinal,
         );
         return target === null ? [] : [{ scope: repository, checkpoint: target }];
       });
@@ -441,7 +466,7 @@ export const layer: Layer.Layer<
         });
       }
       const restoreTargets = [
-        ...(checkpoint.status === "ready" ? [{ scope, checkpoint }] : []),
+        ...(filesCheckpoint.status === "ready" ? [{ scope, checkpoint: filesCheckpoint }] : []),
         ...repositoryTargets,
       ];
       if (restoreFiles && restoreTargets.length === 0) return yield* invalidTarget();
@@ -528,13 +553,7 @@ export const layer: Layer.Layer<
           scope,
           before: checkpoint,
           after: after?.ref ?? null,
-          between: context.staleCheckpoints.filter(
-            (stale) =>
-              stale.scopeId === scope.id &&
-              stale.status === "ready" &&
-              stale.ordinalWithinScope > checkpoint.ordinalWithinScope &&
-              stale.ordinalWithinScope < last.ordinal,
-          ),
+          undone: runsToRollback.map((run) => run.ordinal),
           endedAt: window.to,
           activity,
         });
@@ -611,7 +630,7 @@ export const layer: Layer.Layer<
                 createdAt: providerThread.createdAt,
                 // Usage measured before the rewind counts discarded turns; the kept turns' reports remain.
                 contextUsage: null,
-                ...(intermediateBaseline
+                ...(intermediateBaseline || keptInOlderSession
                   ? { firstRunOrdinal: providerThread.firstRunOrdinal }
                   : {}),
                 lastRunOrdinal: targetOrdinal === 0 ? null : targetOrdinal,
@@ -629,6 +648,10 @@ export const layer: Layer.Layer<
           for (const discarded of handoffsToClear) {
             // Inline history was part of the discarded prompt, even if the native session kept its id.
             const { delivery: _discarded, ...handoff } = discarded;
+            // team-layer: "pending" has the next message open a session that is told what was kept.
+            const emptySessionId = keptInOlderSession
+              ? snapshot.providerThread.nativeThreadRef?.nativeId
+              : undefined;
             events.push(
               yield* makeEvent({
                 type: "context-handoff.updated",
@@ -637,6 +660,15 @@ export const layer: Layer.Layer<
                 occurredAt: now,
                 payload: {
                   ...handoff,
+                  ...(emptySessionId == null
+                    ? {}
+                    : {
+                        delivery: {
+                          nativeThreadId: emptySessionId,
+                          status: "pending" as const,
+                          itemIds: [],
+                        },
+                      }),
                   toProviderThreadId: providerThread.id,
                   updatedAt: now,
                 },

@@ -1,10 +1,10 @@
 // team-layer: `.team/later.md` on the plan page (Part D): ideas for after this version, kept out of
 // the build. "Plan the next part" shows them here to pick from.
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import { useState } from "react";
 
 import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
+import { useKeptText } from "../useKeptText";
 import { useFinishLine } from "./useFinishLine";
 
 export function PlanLater(props: {
@@ -12,7 +12,7 @@ export function PlanLater(props: {
   readonly projectId: ProjectId;
 }) {
   const finishLine = useFinishLine(props.environmentId, props.projectId);
-  const [idea, setIdea] = useState("");
+  const [idea, setIdea] = useKeptText(`later:${props.projectId}`);
   const ideas = finishLine.state?.ideas ?? [];
 
   return (

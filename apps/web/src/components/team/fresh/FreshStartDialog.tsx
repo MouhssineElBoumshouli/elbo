@@ -21,7 +21,7 @@ import {
 } from "../../ui/dialog";
 import { Spinner } from "../../ui/spinner";
 import { Textarea } from "../../ui/textarea";
-import { failureText } from "../planning/planFailure";
+import { failureText } from "../failureToast";
 import type { FreshDraft } from "./freshDrafts";
 
 export function FreshStartDialog(props: {

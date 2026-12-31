@@ -1513,7 +1513,8 @@ interface ThreadTerminalDrawerProps {
 
 function FloatingTerminalToolbar({ children }: { children: ReactNode }) {
   return (
-    <div className="pointer-events-none absolute right-2 top-2 z-20">
+    // team-layer: a row of its own on a phone, where it would cover the first line.
+    <div className="pointer-events-none absolute right-2 top-2 z-20 max-sm:static max-sm:flex max-sm:shrink-0 max-sm:justify-end max-sm:px-2 max-sm:pt-2">
       <div className="pointer-events-auto inline-flex items-center overflow-hidden rounded-md border border-border/80 bg-background shadow-xs">
         {children}
       </div>

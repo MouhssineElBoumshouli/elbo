@@ -22,7 +22,7 @@ import { DEFAULT_INTERACTION_MODE } from "../../../types";
 import type { ComposerBannerStackItem } from "../../chat/ComposerBannerStack";
 import { disarmFreshSession } from "../../chat/freshSessionArms";
 import { Button } from "../../ui/button";
-import { failureText } from "../planning/planFailure";
+import { failureText } from "../failureToast";
 import { freshDraftsAtom, setFreshDraft } from "./freshDrafts";
 import { FreshStartDialog } from "./FreshStartDialog";
 import { type ChatSize, freshStartWords, offersFreshStart } from "./freshStart.logic";

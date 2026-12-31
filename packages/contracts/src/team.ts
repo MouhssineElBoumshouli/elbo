@@ -232,7 +232,8 @@ export function teamPathProblem(raw: string): string | null {
   const path = normalizeTeamPath(raw);
   if (path === "" || path === ".")
     return `"${raw}" names the whole repo. Name the files or folders instead.`;
-  if (path.split("/").includes("..")) return `"${raw}" leaves the repo. Use repo-relative paths.`;
+  if (path.split("/").includes(".."))
+    return `"${raw}" is outside the project. Write it from the project's folder, like src/app.js.`;
   return null;
 }
 

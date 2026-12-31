@@ -16,10 +16,6 @@
  */
 import { useAtomValue } from "@effect/atom-react";
 import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import {
   combinedCheckOffered,
   combinedSentence,
   fixCheckSentence,
@@ -55,6 +51,7 @@ import { cn } from "~/lib/utils";
 import { teamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { teamRelativeTime } from "~/components/team/teamRelativeTime";
+import { toastIfFailed } from "./failureToast";
 
 /** A pair's identity in a list: its chat and what it merges with. */
 const mergePairKey = (pair: Pick<TeamMergePair, "mine" | "other">) =>
@@ -174,13 +171,7 @@ function useMergeFixAction(environmentId: EnvironmentId, onUpdateConflict?: () =
     void mergeFix({ environmentId, input }).then((result) => {
       setPending(false);
       if (result._tag === "Failure") {
-        if (isAtomCommandInterrupted(result)) return;
-        const error = squashAtomCommandFailure(result);
-        toastManager.add({
-          type: "error",
-          title: failedTitle,
-          description: error instanceof Error ? error.message : "Try again.",
-        });
+        toastIfFailed(failedTitle, result);
         return;
       }
       const outcome = result.value;

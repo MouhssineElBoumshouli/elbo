@@ -4,10 +4,6 @@
  * or no, with an optional line. Shown on the chat that holds those files and
  * in the presence popover; answered from either, on any client.
  */
-import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
 import type { TeamQuestionCard as TeamQuestionCardData } from "@t3tools/client-runtime/work-log/team-cards";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { TeamId } from "@t3tools/contracts/team";
@@ -16,10 +12,10 @@ import { memo, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { toastManager } from "~/components/ui/toast";
 import { teamFeed } from "~/state/teamFeed";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { teamRelativeTime } from "~/components/team/teamRelativeTime";
+import { toastIfFailed } from "./failureToast";
 
 const quotedPaths = (paths: ReadonlyArray<string>) => (
   <>
@@ -55,14 +51,7 @@ export const TeamAnswerForm = memo(function TeamAnswerForm(props: {
       },
     }).then((result) => {
       setPending(null);
-      if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-        const error = squashAtomCommandFailure(result);
-        toastManager.add({
-          type: "error",
-          title: "Your answer was not sent",
-          description: error instanceof Error ? error.message : "Try again.",
-        });
-      }
+      toastIfFailed("Your answer was not sent", result);
     });
   };
 

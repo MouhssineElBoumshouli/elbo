@@ -17,11 +17,17 @@ import { useEnvironmentQuery } from "./query";
 
 export const teamFeed = createTeamFeedAtoms(connectionAtomRuntime);
 
+const useTeamFeedQuery = (environmentId: EnvironmentId | null) =>
+  useEnvironmentQuery(environmentId === null ? null : teamFeed.feed({ environmentId, input: {} }));
+
 function useTeamFeedState(environmentId: EnvironmentId | null): TeamFeedState {
-  const query = useEnvironmentQuery(
-    environmentId === null ? null : teamFeed.feed({ environmentId, input: {} }),
-  );
-  return query.data ?? EMPTY_TEAM_FEED_STATE;
+  return useTeamFeedQuery(environmentId).data ?? EMPTY_TEAM_FEED_STATE;
+}
+
+/** Whether it is still unknown which projects have a team. A server that cannot say has none. */
+export function useTeamFeedLoading(environmentId: EnvironmentId | null): boolean {
+  const query = useTeamFeedQuery(environmentId);
+  return query.data === null && query.error === null;
 }
 
 /** Every team and solo project the environment has open, kept current by the server. */

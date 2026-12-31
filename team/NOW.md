@@ -1,4 +1,4 @@
-# Now: where we stopped (2026-12-30)
+# Now: where we stopped (2026-12-31)
 
 Read this first when a chat starts with "continue Elbo". Then read `WORKING_RULES.md` and the newest entry of `PROGRESS.md`. Code and git are the truth where they differ from this note. Rewrite this file when work stops; don't append.
 
@@ -17,9 +17,9 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 
 ## State
 
-- Newest Beta: `v1.0.1-nightly.20261230.21`, from `89d83bbe5a8`: agents check the web pages they change, and Claude asks before closing programs. Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
+- Newest Beta: `v1.0.1-nightly.20261230.21`, from `89d83bbe5a8`: agents check the web pages they change, and Claude asks before closing programs (in Beta 21 also on Full access, which the owner did not want). Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
 - New in Beta 21: agents try the web pages they change and show a card, and Claude asks before closing programs its chat did not start (2026-12-29 entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
-- After Beta 21, on `main` but in no Beta yet: the fixes of the 2026-12-30 bug hunt (top entry of `PROGRESS.md`).
+- After Beta 21, on `main` but in no Beta yet: no questions on Full access, the glass look, and the fixes of the 2026-12-30 and 2026-12-31 bug hunts (top entries of `PROGRESS.md`). The owner was asked about a new Beta and has not answered.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order

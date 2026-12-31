@@ -157,6 +157,7 @@ import {
   type ScheduleMode,
   type WorkspaceMode,
 } from "./scheduledTasksSettings.logic";
+import { useKeepTyped } from "../team/useKeepTyped"; // team-layer
 import { Label } from "../ui/label";
 import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from "../ui/menu";
 import { ToggleGroup, Toggle } from "../ui/toggle-group";
@@ -1496,17 +1497,18 @@ function ScheduledTaskEditorDialog({
   readonly onClose: () => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const typed = useKeepTyped(); // team-layer
   return (
     <Dialog
       open
-      // A stray click outside would discard the unsaved draft; Escape and Cancel still close it.
+      // A stray click outside would discard the unsaved draft; Cancel still closes it.
       disablePointerDismissal
-      onOpenChange={(open) => {
-        if (!open && !saving) onClose();
+      onOpenChange={(open, { reason }) => {
+        if (!open && !saving && !typed.keepsOpen(reason)) onClose();
       }}
     >
       {/* The form owns the draft so a keystroke re-renders it, not the dialog chrome. */}
-      <DialogPopup className="max-w-xl" {...(finalFocus && { finalFocus })}>
+      <DialogPopup className="max-w-xl" {...typed.popup} {...(finalFocus && { finalFocus })}>
         <ScheduledTaskEditorForm
           initialEnvironmentId={initialEnvironmentId}
           task={task}
@@ -1853,7 +1855,10 @@ function ScheduledTaskEditorForm({
       !projects.some((project) => project.id === selectedProjectId) ||
       selection === null
     ) {
-      reportFailure(gt`Scheduled task is incomplete`, gt`Add a title, prompt, project, and model.`);
+      reportFailure(
+        gt`Scheduled task is incomplete`,
+        gt`Add a name, a prompt, a project and a model.`,
+      );
       return;
     }
     const sendWebhookSettings = cannotInheritWebhookSettings(

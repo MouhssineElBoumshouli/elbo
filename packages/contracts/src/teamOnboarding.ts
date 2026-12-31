@@ -19,7 +19,11 @@ export const TeamMakePreviewInput = Schema.Struct({ projectId: ProjectId });
 export type TeamMakePreviewInput = typeof TeamMakePreviewInput.Type;
 /** What "Make this a team project" will do, for the one confirm. */
 export const TeamMakePreview = Schema.Union([
-  Schema.TaggedStruct("blocked", { reason: Schema.String }),
+  Schema.TaggedStruct("blocked", {
+    reason: Schema.String,
+    /** GitHub sign-in is what is missing: the dialog offers Setup. */
+    needsSignIn: Schema.optional(Schema.Boolean),
+  }),
   Schema.TaggedStruct("ready", {
     steps: Schema.Array(Schema.String),
     /** "owner/name" of the private repo it creates, or null. */

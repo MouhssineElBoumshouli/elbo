@@ -97,7 +97,7 @@ it.effect("undoing the second message keeps what the person did after the first"
       scope,
       before: first,
       after: second.ref,
-      between: [],
+      undone: [2],
       endedAt: Infinity,
       activity: { mine: [], others: [], othersWorked: false },
     });

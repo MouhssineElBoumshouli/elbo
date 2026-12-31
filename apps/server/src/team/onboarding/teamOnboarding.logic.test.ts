@@ -58,8 +58,17 @@ describe("makeTeamPlan", () => {
     remoteUrl: "https://github.com/sara-k/club-shop.git",
     login: "sara-k",
     folderName: "club-shop",
+    insideBiggerRepo: false,
     unsavedFiles: 0,
   };
+
+  it("never uploads the bigger folder a project sits in", () => {
+    const inside = { ...facts, insideBiggerRepo: true, folderName: "school" };
+    const noRemote = makeTeamPlan({ ...inside, remoteUrl: null });
+    assert.match(noRemote._tag === "blocked" ? noRemote.reason : "", /every file in "school"/u);
+    assert.strictEqual(makeTeamPlan({ ...inside, hasCommits: false })._tag, "blocked");
+    assert.strictEqual(makeTeamPlan(inside)._tag, "ready");
+  });
 
   it("uses the existing remote and only adds the team", () => {
     const plan = makeTeamPlan(facts);

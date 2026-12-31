@@ -34,8 +34,7 @@ import { PlanSaveDialog } from "./PlanSaveDialog";
 import { PlanError, PlanInterrupted, PlanProgress, PlanResult } from "./PlanSteps";
 import { usePlanDraft } from "./usePlanDraft";
 import { usePlanSave } from "./usePlanSave";
-import { toastIfFailed } from "../failureToast";
-import { failureText } from "./planFailure";
+import { failureText, toastIfFailed } from "../failureToast";
 import { PlanLater } from "./PlanLater";
 
 export function PlanPage(props: {
@@ -155,10 +154,7 @@ export function PlanPage(props: {
 
   return (
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none isolate">
-      <div
-        className="flex min-h-0 min-w-0 flex-1 flex-col bg-background text-foreground"
-        data-team-map="" // the navy map behind the page (look/navy.css)
-      >
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background text-foreground">
         <WorkspacePageHeader electron={isElectron}>
           <span className="flex items-center gap-2 text-sm font-medium">
             <ListChecksIcon className="size-4" />
