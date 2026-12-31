@@ -237,18 +237,18 @@ async function main() {
       await app.screenshot({ path: NodePath.join(SHOTS, "opencode-choice.png") });
       await step("Pick a free model", true, async () => {
         await app.getByRole("button", { name: "Use this model" }).click();
-        await app.getByText("One is ready").waitFor({ timeout: 60_000 });
+        await app.getByText("enough to start").waitFor({ timeout: 60_000 });
       });
     } else {
       await step("Set up Claude (install)", true, async () => {
         await app.getByRole("button", { name: "Set up Claude" }).click();
-        await app.getByText("One is ready").waitFor({ timeout: 15 * 60_000 });
+        await app.getByText("enough to start").waitFor({ timeout: 15 * 60_000 });
       });
       steps.push({ name: "Sign in to Claude (stubbed: API key)", ms: 0, counted: true });
     }
 
     await step("Pick a project folder", true, async () => {
-      await app.getByRole("button", { name: "Pick a folder" }).click();
+      await app.getByRole("button", { name: "Open a folder you have" }).click();
       const start = app.getByRole("button", { name: "Start a chat" });
       await sleep(1500);
       // With Claude ready, Start a chat turns on once the folder is added. Enter in the dialog's

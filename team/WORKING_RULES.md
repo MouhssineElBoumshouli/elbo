@@ -50,6 +50,7 @@ The agent runs the manual tests itself in a headless browser, so a slice reaches
 
 Taken from how Linear works (Quality Wednesdays, zero bugs) and from Emil Kowalski's "break the UI" method.
 
+- **A Beta is out when "Team first run (Windows)" is green too.** It starts by itself after the release and plays a new user, from the installer to the first answer. It looks for words on the Welcome page: change those words and `scripts/team-first-answer.ts` together. It was red for four Betas (19 to 22) before anyone looked.
 - **Look, then code.** Open the real screens before each Beta: wide and 900 px, light and dark, sidebar open and closed. Write down what looks off. Fix it now, or decide not to; no pile for later.
 - **Break it.** Give each screen the worst real content: a very long name, an email, zero items, thirty items.
 - **Test in the owner's conditions.** Installed Windows app, dark, Pixel Sharks on, Windows animations off, a taskbar that hides itself, chats without a project inside a repository, background work still running.

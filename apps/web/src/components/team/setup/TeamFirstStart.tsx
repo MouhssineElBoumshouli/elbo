@@ -159,7 +159,7 @@ export function TeamFirstStart({
             <div className="mb-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <p>
                 {aiReady
-                  ? `${readyNames.join(" and ")} ${readyNames.length === 1 ? "is" : "are"} ready. That's enough to start.`
+                  ? `Ready: ${readyNames.join(", ")}. That's enough to start.`
                   : openCodeWaiting
                     ? "Pick a model under Free or other models, then Use this model."
                     : "One working AI is enough."}
