@@ -102,7 +102,7 @@ describe("undoOwnFiles", () => {
     }).pipe(Effect.provide(TestLayer)),
   );
 
-  it.effect("keeps and names what the person made between two undone messages", () =>
+  it.effect("keeps what changed between two undone messages, and names what they changed too", () =>
     Effect.gen(function* () {
       const ended = CheckpointRef.make("refs/t3/checkpoints/test/first-ended");
       const sent = CheckpointRef.make("refs/t3/checkpoints/test/second-sent");
@@ -110,12 +110,17 @@ describe("undoOwnFiles", () => {
       write("app.js", "by the chat\n");
       yield* save(ended);
       write("notes.txt", "mine\n");
+      write("both.txt", "mine\n");
+      NodeFS.rmSync(NodePath.join(folder, "gone.js"));
       yield* save(sent);
+      write("both.txt", "mine, then the chat's\n");
       write("page.js", "by the chat\n");
       yield* save(AFTER);
 
-      assert.deepEqual(yield* undo(ALONE, AFTER, Infinity, [{ ended, sent }]), ["notes.txt"]);
+      assert.deepEqual(yield* undo(ALONE, AFTER, Infinity, [{ ended, sent }]), ["both.txt"]);
       assert.equal(read("notes.txt"), "mine\n");
+      assert.equal(read("both.txt"), "mine, then the chat's\n");
+      assert.isFalse(exists("gone.js"));
       assert.equal(read("app.js"), "app\n");
       assert.isFalse(exists("page.js"));
     }).pipe(Effect.provide(TestLayer)),

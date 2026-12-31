@@ -19,6 +19,7 @@ import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestratio
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
@@ -44,6 +45,7 @@ import * as CheckpointRollbackService from "./CheckpointRollbackService.ts";
 import * as CheckpointService from "./CheckpointService.ts";
 import * as EventSink from "./EventSink.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
+import { sharedVersionRef } from "../team/share/sharedBranch.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProjectStore from "./ProjectStore.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
@@ -953,6 +955,12 @@ it.live(
           ),
           ["1", "by hand", null, "by hand"],
         );
+
+        // Nothing but a removed message to undo: no file is anyone's to put back.
+        yield* removedFromQueue(5);
+        yield* write(file("app.js"), "by hand");
+        yield* thread.rewind(1, CommandId.make("command:undo-removed"));
+        assert.deepEqual(yield* read(file("app.js")), "by hand");
       }),
     ),
 );
@@ -972,6 +980,265 @@ it.live("in a chat's own copy, an undo leaves what an earlier undo kept", () =>
 
       yield* thread.rewind(0);
       assert.deepEqual(yield* Effect.forEach([...kept, ...next], read), ["x", "x", null, null]);
+    }),
+  ),
+);
+
+// team-layer
+it.live("in a chat's own copy, undoing far back leaves what an earlier undo kept", () =>
+  withThread({ projectIsRepository: true }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, write, read } = thread;
+      const inBoth = (name: string) => [
+        path.join(folders.shop, name),
+        path.join(folders.api, name),
+      ];
+      const writeBoth = (name: string, contents: string) =>
+        Effect.forEach(inBoth(name), (file) => write(file, contents), { discard: true });
+      const state = (...names: ReadonlyArray<string>) =>
+        Effect.forEach(names, (name) => Effect.forEach(inBoth(name), read));
+      yield* thread.turn(1, writeBoth("first.js", "1"));
+      yield* thread.turn(2, writeBoth("kept.js", "2"));
+      yield* thread.rewind(1, undefined, false);
+      yield* thread.turn(3, writeBoth("third.js", "3"));
+
+      yield* thread.rewind(0);
+      assert.deepEqual(yield* state("first.js", "kept.js", "third.js"), [
+        [null, null],
+        ["2", "2"],
+        [null, null],
+      ]);
+    }),
+  ),
+);
+
+// team-layer
+it.live(
+  "in a chat's own copy, several kept messages and a commit survive undoing to the start",
+  () =>
+    withThread({ projectIsRepository: true }, (thread) =>
+      Effect.gen(function* () {
+        const { path, folders, fileSystem, run, write, read } = thread;
+        const shop = (name: string) => path.join(folders.shop, name);
+        const api = (name: string) => path.join(folders.api, name);
+        yield* thread.turn(
+          1,
+          Effect.all([write(shop("first.js"), "1"), write(shop("shared.js"), "1")]),
+        );
+        yield* thread.turn(
+          2,
+          Effect.gen(function* () {
+            yield* write(shop("shared.js"), "2");
+            yield* fileSystem.remove(shop("AGENTS.md")).pipe(Effect.orDie);
+            yield* write(api("kept.js"), "2");
+            yield* run(folders.api, "add", ".");
+            yield* run(folders.api, "commit", "-m", "kept");
+          }),
+        );
+        yield* thread.rewind(1, undefined, false);
+        yield* thread.turn(3, write(shop("third.js"), "3"));
+        yield* thread.turn(4, write(shop("kept.js"), "4"));
+        yield* thread.rewind(3, undefined, false);
+        yield* thread.turn(5, write(shop("fifth.js"), "5"));
+
+        yield* thread.rewind(0, CommandId.make("command:far"));
+        assert.deepEqual(
+          yield* Effect.forEach(
+            [
+              shop("first.js"),
+              shop("third.js"),
+              shop("fifth.js"),
+              shop("AGENTS.md"),
+              shop("shared.js"),
+              shop("kept.js"),
+              api("kept.js"),
+            ],
+            read,
+          ),
+          [null, null, null, null, "2", "4", "2"],
+        );
+        const store = yield* ProjectionStore.ProjectionStoreV2;
+        assert.deepEqual((yield* store.getThread(threadId)).rollbackUnrestored?.files, [
+          "shared.js",
+        ]);
+      }),
+    ),
+);
+
+// team-layer
+it.live(
+  "in a chat's own copy, an undo leaves everything when a point around a kept message is lost",
+  () =>
+    withThread({ projectIsRepository: true }, (thread) =>
+      Effect.gen(function* () {
+        const { path, folders, run, write, read } = thread;
+        const file = (name: string) => path.join(folders.shop, name);
+        yield* thread.turn(1, write(file("first.js"), "1"));
+        yield* thread.turn(2, write(file("kept.js"), "2"));
+        yield* thread.rewind(1, undefined, false);
+        yield* thread.turn(3, write(file("third.js"), "3"));
+        const points = (yield* run(folders.shop, "for-each-ref", "--format=%(refname)"))
+          .split("\n")
+          .filter((ref) => ref.endsWith("/ordinal/2"));
+        assert.isNotEmpty(points);
+        yield* Effect.forEach(points, (ref) => run(folders.shop, "update-ref", "-d", ref));
+
+        yield* thread.rewind(0);
+        assert.deepEqual(
+          yield* Effect.forEach(["first.js", "kept.js", "third.js"], (name) => read(file(name))),
+          ["1", "2", "3"],
+        );
+      }),
+    ),
+);
+
+// team-layer
+it.live("in a chat's own copy, nothing goes when the point after a kept message is lost", () =>
+  withThread({ projectIsRepository: true }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, run, write, read } = thread;
+      const file = (name: string) => path.join(folders.shop, name);
+      yield* thread.turn(1, write(file("kept.js"), "1"));
+      yield* thread.rewind(0, undefined, false);
+      yield* thread.turn(2, write(file("second.js"), "2"));
+      const points = (yield* run(folders.shop, "for-each-ref", "--format=%(refname)"))
+        .split("\n")
+        .filter((ref) => /\/ordinal\/1(-sent)?$/.test(ref));
+      assert.isNotEmpty(points);
+      yield* Effect.forEach(points, (ref) => run(folders.shop, "update-ref", "-d", ref));
+
+      yield* thread.rewind(0, CommandId.make("command:lost"));
+      assert.equal(yield* read(file("kept.js")), "1");
+      assert.equal(yield* read(file("second.js")), "2");
+      assert.deepEqual((yield* thread.recorded).runs, ["rolled_back", "rolled_back"]);
+      const store = yield* ProjectionStore.ProjectionStoreV2;
+      const { rollbackUnrestored } = yield* store.getThread(threadId);
+      assert.deepEqual(rollbackUnrestored?.files, ["kept.js", "second.js"]);
+    }),
+  ),
+);
+
+// team-layer
+it.live("what an earlier undone message shared from a repository stays shared", () =>
+  withThread({ projectIsRepository: true }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, run, write, read } = thread;
+      const draft = path.join(folders.api, "draft.js");
+      yield* thread.turn(1, write(path.join(folders.shop, "first.js"), "1"));
+      yield* thread.turn(2, write(path.join(folders.api, "kept.js"), "2"));
+      yield* run(folders.api, "add", ".");
+      yield* run(folders.api, "commit", "-m", "Share kept");
+      yield* run(folders.api, "update-ref", sharedVersionRef("main"), "HEAD");
+      const shared = yield* run(folders.api, "rev-parse", "HEAD");
+      yield* write(draft, "2");
+      yield* thread.rewind(1, undefined, false);
+      yield* thread.turn(3, write(path.join(folders.shop, "third.js"), "3"));
+
+      yield* thread.rewind(0);
+      assert.equal(yield* run(folders.api, "rev-parse", "HEAD"), shared);
+      assert.equal(yield* read(draft), "2");
+      assert.equal(yield* read(path.join(folders.shop, "first.js")), null);
+    }),
+  ),
+);
+
+// team-layer
+it.live("leaves a repository as it is when the point after a kept message is lost there", () =>
+  withThread({ projectIsRepository: true }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, run, write, read } = thread;
+      const kept = path.join(folders.api, "kept.js");
+      const second = path.join(folders.api, "second.js");
+      yield* thread.turn(1, write(kept, "1"));
+      yield* thread.rewind(0, undefined, false);
+      yield* thread.turn(2, write(second, "2"));
+      const points = (yield* run(folders.api, "for-each-ref", "--format=%(refname)"))
+        .split("\n")
+        .filter((ref) => /\/ordinal\/1(-sent)?$/.test(ref));
+      assert.isNotEmpty(points);
+      yield* Effect.forEach(points, (ref) => run(folders.api, "update-ref", "-d", ref));
+
+      yield* thread.rewind(0);
+      assert.deepEqual(yield* Effect.forEach([kept, second], read), ["1", "2"]);
+      assert.deepEqual((yield* thread.recorded).runs, ["rolled_back", "rolled_back"]);
+    }),
+  ),
+);
+
+// team-layer
+it.live("in a chat's own copy, an undo that fails in one repository changes none", () =>
+  withThread({ projectIsRepository: true }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, fileSystem, run, write, read } = thread;
+      const inBoth = (name: string) => [
+        path.join(folders.shop, name),
+        path.join(folders.api, name),
+      ];
+      const writeBoth = (name: string, contents: string) =>
+        Effect.forEach(inBoth(name), (file) => write(file, contents), { discard: true });
+      yield* thread.turn(1, writeBoth("first.js", "1"));
+      yield* thread.turn(2, writeBoth("kept.js", "2"));
+      yield* thread.rewind(1, undefined, false);
+      const lock = `${path.resolve(folders.api, yield* run(folders.api, "rev-parse", "--git-path", "index"))}.lock`;
+      yield* write(lock, "");
+
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(thread.rewind(0))));
+      const state = Effect.forEach([...inBoth("first.js"), ...inBoth("kept.js")], read);
+      assert.deepEqual(yield* state, ["1", "1", "2", "2"]);
+
+      yield* fileSystem.remove(lock).pipe(Effect.orDie);
+      yield* thread.rewind(0);
+      assert.deepEqual(yield* state, [null, null, "2", "2"]);
+      const refs = yield* run(folders.shop, "for-each-ref", "--format=%(refname)");
+      assert.notMatch(refs, /kept|pre-rewind/);
+    }),
+  ),
+);
+
+// team-layer
+it.live("undoes to the start when only an earlier undone message changed a repository", () =>
+  withThread({ projectIsRepository: false }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, write, read } = thread;
+      yield* thread.turn(1, write(path.join(folders.api, "kept.js"), "1"));
+      yield* thread.rewind(0, undefined, false);
+      yield* thread.turn(2, write(path.join(folders.shop, "plain.txt"), "2"));
+
+      yield* thread.rewind(0);
+      assert.equal(yield* read(path.join(folders.api, "kept.js")), "1");
+      assert.deepEqual((yield* thread.recorded).runs, ["rolled_back", "rolled_back"]);
+    }),
+  ),
+);
+
+// team-layer
+it.live("in a chat's own copy, an undo leaves what an undo of a later message kept", () =>
+  withThread({ projectIsRepository: true }, (thread) =>
+    Effect.gen(function* () {
+      const { path, folders, write, read } = thread;
+      const inBoth = (name: string) => [
+        path.join(folders.shop, name),
+        path.join(folders.api, name),
+      ];
+      const writeBoth = (name: string, contents: string) =>
+        Effect.forEach(inBoth(name), (file) => write(file, contents), { discard: true });
+      yield* thread.turn(1, writeBoth("first.js", "1"));
+      yield* thread.turn(
+        2,
+        writeBoth("kept.js", "2").pipe(
+          Effect.andThen(write(path.join(folders.web, "kept.js"), "2")),
+        ),
+      );
+      yield* thread.rewind(1, undefined, false);
+
+      yield* thread.rewind(0);
+      assert.deepEqual(
+        yield* Effect.forEach(
+          [...inBoth("first.js"), ...inBoth("kept.js"), path.join(folders.web, "kept.js")],
+          read,
+        ),
+        [null, null, "2", "2", "2"],
+      );
     }),
   ),
 );

@@ -75,6 +75,7 @@ import * as VcsProcess from "./VcsProcess.ts";
 import { isBelowHomeRepository } from "../team/homeRepository.ts";
 import { followRewind } from "../team/share/followRewind.ts"; // team-layer
 import { withFreeIndex } from "../team/undo/freeIndex.ts"; // team-layer
+import { keepFiles } from "../team/undo/keepFiles.ts"; // team-layer
 import { undoOwnFiles } from "../team/undo/undoOwnFiles.ts"; // team-layer
 import { TEAM_IDENTITY } from "@t3tools/shared/teamIdentity"; // team-layer // team-layer
 import type { PreparedCheckout } from "./worktreeCheckoutCache.ts";
@@ -3511,6 +3512,7 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
               })).exitCode === 0;
             if (written) {
               yield* resetIndex;
+              yield* followRewind(execute, { cwd: input.cwd, checkpoint: commitOid }); // team-layer
               yield* restoreSubmodules;
               return true;
             }
@@ -3852,6 +3854,21 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
     undoOwnFiles: (input) =>
       undoOwnFiles(
         { execute, listAuthoredPaths: checkpoints.listAuthoredPaths },
+        { fileSystem, path },
+        input,
+      ),
+
+    // team-layer
+    keepFiles: (input) =>
+      keepFiles(
+        {
+          execute: (command) =>
+            execute({ ...command, env: { ...checkpointIdentity, ...command.env } }),
+          listSubmodules: (cwd) =>
+            Effect.flatMap(hasGitlinks(cwd), (some) =>
+              some ? listSubmodules(cwd) : Effect.succeed([]),
+            ),
+        },
         { fileSystem, path },
         input,
       ),

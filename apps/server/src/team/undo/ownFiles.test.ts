@@ -42,6 +42,13 @@ describe("pickOwnFiles", () => {
     assert.deepEqual(pick({ activity, ignoreCase: true }).undo, ["a.js"]);
   });
 
+  it("leaves a file that also changed between the undone messages", () => {
+    assert.deepEqual(pick({ inGaps: new Set(["A.js"]), ignoreCase: true }), {
+      undo: ["b.js"],
+      left: ["a.js"],
+    });
+  });
+
   it("on Windows, leaves a file whose name only changed its capitals", () => {
     const changed = ["App.js", "app.js", "b.js"];
     assert.deepEqual(pick({ changed, ignoreCase: true }), {

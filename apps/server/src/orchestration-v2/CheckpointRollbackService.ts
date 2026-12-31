@@ -433,24 +433,41 @@ export const layer: Layer.Layer<
       const undoneRuns = runsToRollback.filter((run) => !cancelledBeforeStart(run));
       // team-layer: files go back to when the first undone message was sent. Changes kept by an
       // earlier undo came after the target, so going back to the target would lose them.
+      const undoneOrdinals = undoneRuns.map((run) => run.ordinal);
       const filesOrdinal =
-        undoneRuns.length === 0
-          ? targetOrdinal
-          : Math.min(...undoneRuns.map((run) => run.ordinal)) - 1;
+        undoneOrdinals.length === 0 ? targetOrdinal : Math.min(...undoneOrdinals) - 1;
+      const beforeUndone = context.staleCheckpoints.find(
+        (candidate) =>
+          candidate.scopeId === scope.id &&
+          candidate.ordinalWithinScope === filesOrdinal &&
+          candidate.status === "ready",
+      );
       const filesCheckpoint =
-        context.staleCheckpoints.find(
-          (candidate) =>
-            candidate.scopeId === scope.id &&
-            candidate.ordinalWithinScope === filesOrdinal &&
-            candidate.status === "ready",
-        ) ?? checkpoint;
-      const repositoryTargets = repositories.flatMap((repository) => {
-        const target = repositoryRewindCheckpoint(
-          recorded.filter((candidate) => candidate.scopeId === repository.id),
-          filesOrdinal,
-        );
-        return target === null ? [] : [{ scope: repository, checkpoint: target }];
-      });
+        beforeUndone !== undefined && (yield* checkpoints.isSaved(scope.cwd, beforeUndone))
+          ? beforeUndone
+          : checkpoint;
+      const repositoryTargets = yield* Effect.forEach(
+        repositories,
+        Effect.fnUntraced(function* (repository) {
+          const points = recorded.filter((candidate) => candidate.scopeId === repository.id);
+          const newest = repositoryRewindCheckpoint(points, filesOrdinal);
+          if (newest === null) return [];
+          // team-layer: a lost point falls back to an older one, as for the project itself.
+          const target = (yield* checkpoints.isSaved(repository.cwd, newest))
+            ? newest
+            : (repositoryRewindCheckpoint(points, targetOrdinal) ?? newest);
+          const changedIt = new Set(
+            points.flatMap((point) => (point.runId === null ? [] : [point.ordinalWithinScope])),
+          );
+          return [
+            {
+              scope: repository,
+              checkpoint: target,
+              undone: undoneOrdinals.filter((ordinal) => changedIt.has(ordinal)),
+            },
+          ];
+        }),
+      ).pipe(Effect.map((targets) => targets.flat()));
       // Changed by a discarded run, with no snapshot of how it was before: left as it is.
       const unrestorable = repositories.filter(
         (repository) =>
@@ -470,10 +487,27 @@ export const layer: Layer.Layer<
         });
       }
       const restoreTargets = [
-        ...(filesCheckpoint.status === "ready" ? [{ scope, checkpoint: filesCheckpoint }] : []),
+        ...(filesCheckpoint.status === "ready"
+          ? [{ scope, checkpoint: filesCheckpoint, undone: undoneOrdinals }]
+          : []),
         ...repositoryTargets,
       ];
-      if (restoreFiles && restoreTargets.length === 0) return yield* invalidTarget();
+      // team-layer: a repository only earlier-undone messages changed has nothing to put back now.
+      const offered = repositories.some(
+        (repository) =>
+          repositoryRewindCheckpoint(
+            recorded.filter((candidate) => candidate.scopeId === repository.id),
+            targetOrdinal,
+          ) !== null,
+      );
+      if (restoreFiles && restoreTargets.length === 0 && !offered) return yield* invalidTarget();
+      // team-layer: found out now, before the agent forgets the messages; afterwards is too late.
+      if (restoreFiles && !ownFilesOnly) {
+        for (const target of restoreTargets) {
+          if (yield* checkpoints.isSaved(target.scope.cwd, target.checkpoint)) continue;
+          return yield* invalidTarget();
+        }
+      }
 
       const modelSelection = context.thread.modelSelection;
       const resolvedRuntimePolicy = yield* runtimePolicy.resolve({
@@ -561,8 +595,16 @@ export const layer: Layer.Layer<
           endedAt: window.to,
           activity,
         });
-      } else if (restoreFiles) {
-        yield* checkpoints.restore({ targets: restoreTargets, scopes: [scope, ...repositories] });
+      } else if (restoreFiles && !ownFilesOnly) {
+        const { runs } = yield* projections.getThreadRecords(input.threadId, ["runs"]);
+        leftFiles = yield* checkpoints.restoreKeeping({
+          checkpointId: checkpoint.id,
+          targets: restoreTargets,
+          scopes: [scope, ...repositories],
+          undoneEarlier: runs.flatMap((run) =>
+            run.status === "rolled_back" && run.ordinal > targetOrdinal ? [run.ordinal] : [],
+          ),
+        });
       }
       // Lock against full-row thread writes that could restore the old native session after rollback.
       const committed = yield* threadCommands.withLock(

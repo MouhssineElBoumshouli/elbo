@@ -279,12 +279,14 @@ export function RevertConfirmHost(props: {
               <T>
                 Rewind chat to before this message. Your prompt and attachments return to the
                 composer. “Revert repositories too” also undoes your own edits in this thread’s
-                repository worktrees. Files in the project folder itself stay as they are.
+                repository worktrees. Files in the project folder itself, and files you kept in an
+                earlier undo, stay as they are.
               </T>
             ) : (
+              // team-layer: files kept in an earlier undo stay.
               <T>
-                Rewind chat to before this message. Your prompt and attachments return to the
-                composer. “Revert files too” also undoes your own edits.
+                Your message returns to the composer. “Revert files too” also undoes your own edits.
+                Files you kept in an earlier undo stay.
               </T>
             )}
           </AlertDialogDescription>

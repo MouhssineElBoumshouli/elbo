@@ -8,6 +8,7 @@ import type * as Path from "effect/Path";
 
 import type * as VcsDriver from "../../vcs/VcsDriver.ts";
 import { withFreeIndex } from "./freeIndex.ts";
+import { ignoresCase } from "./keepFiles.ts";
 import { type FolderActivity, pickOwnFiles } from "./ownFiles.ts";
 
 export interface UndoOwnFilesInput {
@@ -18,6 +19,8 @@ export interface UndoOwnFilesInput {
   readonly after: CheckpointRef | null;
   /** From the end of one undone message until the next was sent: what changed then is not theirs. */
   readonly gaps: ReadonlyArray<{ readonly ended: CheckpointRef; readonly sent: CheckpointRef }>;
+  /** A gap with a message in it whose files stay was not saved: nothing is surely the undone ones'. */
+  readonly gapUnsaved?: boolean;
   /** When that last message ended, in milliseconds. */
   readonly endedAt: number;
   readonly activity: FolderActivity;
@@ -146,14 +149,16 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
       `${from}^{commit}`,
       `${to}^{commit}`,
     ]).pipe(Effect.map((output) => output.split("\0").filter((file) => file !== "")));
-  const inGaps = yield* Effect.forEach(input.gaps, ({ ended, sent }) =>
-    changedBetween(ended, sent),
-  );
 
   let changed: ReadonlyArray<string> = activity.mine;
   let authored: ReadonlySet<string> | null = null;
   if (after !== null) {
-    changed = yield* changedBetween(before, after);
+    const starts = [before, ...input.gaps.map((gap) => gap.sent)];
+    const ends = [...input.gaps.map((gap) => gap.ended), after];
+    const byMessage = yield* Effect.forEach(starts, (start, index) =>
+      changedBetween(start, ends[index]!),
+    );
+    changed = [...new Set(byMessage.flat())];
     const inRepository = yield* git.listAuthoredPaths({
       cwd,
       fromCheckpointRef: before,
@@ -167,12 +172,16 @@ export const undoOwnFiles = Effect.fn("TeamUndo.undoOwnFiles")(function* (
       );
     }
   }
+  if (input.gapUnsaved === true) return changed;
+  const inGaps = yield* Effect.forEach(input.gaps, ({ ended, sent }) =>
+    changedBetween(ended, sent),
+  );
   const picked = pickOwnFiles({
     changed,
     authored,
     inGaps: new Set(inGaps.flat()),
     activity,
-    ignoreCase: path.sep === "\\",
+    ignoreCase: yield* ignoresCase(git.execute, cwd),
   });
   const left = [...picked.left];
 

@@ -25,12 +25,13 @@ export function pickOwnFiles(input: {
   /** Changed between the undone messages, by the person or another program. */
   readonly inGaps: ReadonlySet<string>;
   readonly activity: FolderActivity;
-  /** Windows: two spellings of one name are one file. */
+  /** Two spellings of one name are one file, as on Windows and most Macs. */
   readonly ignoreCase: boolean;
 }): OwnFiles {
   const key = (file: string) => (input.ignoreCase ? file.toLowerCase() : file);
   const mine = new Set(input.activity.mine.map(key));
   const others = new Set(input.activity.others.map(key));
+  const inGaps = new Set([...input.inGaps].map(key));
   const undo: string[] = [];
   const left: string[] = [];
   const spellings = new Map<string, number>();
@@ -48,7 +49,7 @@ export function pickOwnFiles(input: {
     if (
       shared ||
       renamedOnly ||
-      input.inGaps.has(file) ||
+      inGaps.has(key(file)) ||
       (input.activity.othersWorked && !mine.has(key(file)))
     ) {
       left.push(file);

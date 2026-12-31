@@ -3,6 +3,7 @@ import type * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";
 
 import { CheckpointRef } from "@t3tools/contracts/baseSchemas";
+import type { KeepFilesInput } from "../team/undo/keepFiles.ts"; // team-layer
 import type { UndoOwnFilesInput } from "../team/undo/undoOwnFiles.ts"; // team-layer
 import type { VcsInitInput } from "@t3tools/contracts/git";
 import type {
@@ -159,6 +160,8 @@ export interface VcsCheckpointOps {
   readonly undoOwnFiles: (
     input: UndoOwnFilesInput,
   ) => Effect.Effect<ReadonlyArray<string>, VcsError>;
+  /** team-layer: saves a point to go back to that leaves what an earlier undo kept. */
+  readonly keepFiles: (input: KeepFilesInput) => Effect.Effect<ReadonlyArray<string>, VcsError>;
   /**
    * Copies the index of the folder's repository and its populated submodules until the scope closes.
    * The returned effect puts the copies back; an index it cannot copy or put back is left alone.

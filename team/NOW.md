@@ -4,7 +4,7 @@ Read this first when a chat starts with "continue Elbo". Then read `WORKING_RULE
 
 ## How to talk to the owner
 
-Not technical. Short, plain sentences, one idea at a time, no jargon. Reason honestly and disagree when there is cause. Say what was checked and what was not. No other AI models or helpers unless asked. Betas and stable versions only when the owner says so.
+Not technical. Short, plain sentences, one idea at a time, no jargon. Reason honestly and disagree when there is cause. Say what was checked and what was not. Neon High (Gemini 4) reviews the plan and the finished change of all real work; the owner asked for that. No other AI models or helpers unless asked. Never leave a bug that loses files on a "known" list. Betas and stable versions only when the owner says so.
 
 ## The product
 
@@ -19,7 +19,7 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 
 - Newest Beta: `v1.0.1-nightly.20261231.22`, from `3d79f1e24ff`: no questions on Full access, the glass look, and the fixes of the 2026-12-30 and 2026-12-31 bug hunts (top entries of `PROGRESS.md`). Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
 - Since Beta 21: agents try the web pages they change and show a card (2026-12-29 entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
-- Next fix: in a chat with its own project copy, undoing far back also removes files an earlier undo kept, and the dialog does not say so.
+- On `main`, not in Beta 22: undoing far back keeps files an earlier undo kept, and sharing after such an undo no longer removes a teammate's work (top entry of `PROGRESS.md`). The owner has not been asked yet whether to make Beta 23.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order

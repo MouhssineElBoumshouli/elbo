@@ -14,6 +14,7 @@ import type {
   VcsPreparedRestore,
   VcsPrepareRestoreInput,
 } from "../vcs/VcsDriver.ts";
+import type { KeepFilesInput } from "../team/undo/keepFiles.ts"; // team-layer
 import type { UndoOwnFilesInput } from "../team/undo/undoOwnFiles.ts"; // team-layer
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
@@ -120,6 +121,11 @@ export class CheckpointStore extends Context.Service<
     /** team-layer: undoes one chat's files in a shared folder; answers with those it left. */
     readonly undoOwnFiles: (
       input: UndoOwnFilesInput,
+    ) => Effect.Effect<ReadonlyArray<string>, CheckpointStoreError>;
+
+    /** team-layer: saves a point to go back to that leaves what an earlier undo kept. */
+    readonly keepFiles: (
+      input: KeepFilesInput,
     ) => Effect.Effect<ReadonlyArray<string>, CheckpointStoreError>;
 
     readonly saveIndex: VcsCheckpointOps["saveIndex"];
@@ -246,6 +252,12 @@ export const make = Effect.gen(function* () {
       return yield* checkpoints.undoOwnFiles(input);
     },
   );
+  const keepFiles: CheckpointStore["Service"]["keepFiles"] = Effect.fn("keepFiles")(
+    function* (input) {
+      const checkpoints = yield* resolveCheckpoints(input.cwd);
+      return yield* checkpoints.keepFiles(input);
+    },
+  );
 
   const saveIndex: CheckpointStore["Service"]["saveIndex"] = Effect.fn("CheckpointStore.saveIndex")(
     function* (cwd) {
@@ -288,6 +300,7 @@ export const make = Effect.gen(function* () {
     prepareRestore,
     restoreCheckpoint,
     undoOwnFiles,
+    keepFiles,
     saveIndex,
     diffCheckpoints,
     listAuthoredPaths,

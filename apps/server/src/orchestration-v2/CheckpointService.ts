@@ -40,6 +40,8 @@ import { CHECKPOINT_REFS_PREFIX } from "../vcs/VcsDriver.ts";
 import { isWithinRoot } from "../workspace/KnownWorkspaces.ts";
 import * as WorkspaceFolders from "../workspace/WorkspaceFolders.ts";
 import type { FolderActivity } from "../team/undo/ownFiles.ts"; // team-layer
+import * as TeamUndo from "../team/undo/restoreKeeping.ts"; // team-layer
+import type { RestoreKeepingInput } from "../team/undo/restoreKeeping.ts"; // team-layer
 
 const ROOT_CHECKPOINT_SCOPE_NAME = "root";
 // The provider turn waits on the baseline, so a workspace too slow for this starts without one.
@@ -278,13 +280,22 @@ export interface CheckpointServiceV2Shape {
   /** team-layer: undoes one chat's files in a shared folder; answers with those it left. */
   readonly undoOwnFiles: (input: {
     readonly scope: Pick<OrchestrationV2CheckpointScope, "id" | "cwd">;
-    readonly before: Pick<OrchestrationV2Checkpoint, "id" | "ref">;
+    readonly before: Pick<OrchestrationV2Checkpoint, "id" | "ref" | "ordinalWithinScope">;
     readonly after: CheckpointRef | null;
     /** Numbers of the undone messages, oldest first. Ones undone earlier leave holes. */
     readonly undone: ReadonlyArray<number>;
     readonly endedAt: number;
     readonly activity: FolderActivity;
   }) => Effect.Effect<ReadonlyArray<string>, CheckpointServiceV2Error>;
+  /** team-layer: whether a point's files can still be read. */
+  readonly isSaved: (
+    cwd: string,
+    checkpoint: Pick<OrchestrationV2Checkpoint, "ref">,
+  ) => Effect.Effect<boolean>;
+  /** team-layer: `restore`, but what an earlier undo kept stays; see restoreKeeping.ts. */
+  readonly restoreKeeping: (
+    input: RestoreKeepingInput,
+  ) => Effect.Effect<ReadonlyArray<string>, CheckpointServiceV2Error>;
   readonly deleteStaleRefs: (input: {
     readonly scope: OrchestrationV2CheckpointScope;
     readonly checkpoints: ReadonlyArray<OrchestrationV2Checkpoint>;
@@ -1190,6 +1201,7 @@ export const layer: Layer.Layer<
         scope.cwd,
         Effect.gen(function* () {
           const [first, ...later] = input.undone;
+          let gapUnsaved = false;
           const gaps = yield* Effect.forEach(later, (message, index) =>
             Effect.gen(function* () {
               const ended = yield* savedRef(
@@ -1200,15 +1212,22 @@ export const layer: Layer.Layer<
                 }),
               );
               const sent = yield* sentState(scope, message);
+              if ((ended === null || sent === null) && message > input.undone[index]! + 1) {
+                gapUnsaved = true;
+              }
               return ended === null || sent === null || ended === sent ? [] : [{ ended, sent }];
             }),
           );
           const before = first === undefined ? null : yield* sentState(scope, first);
+          if (before === null && first !== undefined) {
+            gapUnsaved ||= first > input.before.ordinalWithinScope + 1;
+          }
           return yield* checkpointStore.undoOwnFiles({
             cwd: scope.cwd,
             before: before ?? input.before.ref,
             after: input.after,
             gaps: gaps.flat(),
+            gapUnsaved,
             endedAt: input.endedAt,
             activity: input.activity,
           });
@@ -1222,6 +1241,33 @@ export const layer: Layer.Layer<
               cause,
             }),
         ),
+      );
+
+    const isSaved: CheckpointServiceV2Shape["isSaved"] = (cwd, { ref }) =>
+      checkpointStore
+        .hasCheckpointRef({ cwd, checkpointRef: ref })
+        .pipe(Effect.orElseSucceed(() => false));
+
+    const restoreKeeping: CheckpointServiceV2Shape["restoreKeeping"] = (input) =>
+      TeamUndo.restoreKeeping(
+        {
+          store: checkpointStore,
+          restore,
+          nestedScopePaths: resolveNestedScopePaths,
+          withWorkspaceLock,
+          refFor: (scopeId, name) =>
+            scopeRef(scopeId, name).pipe(Effect.provideService(Digest.Digest, crypto)),
+          endOf: (scopeId, message) => checkpointRefFor({ scopeId, ordinalWithinScope: message }),
+          sentOf: (scopeId, message) => {
+            const point = { scopeId, ordinalWithinScope: message - 1 };
+            return Effect.all([sentRefFor(point), checkpointRefFor(point)]);
+          },
+          fail: (scopeId, cause) =>
+            Effect.fail(
+              new CheckpointRestoreError({ scopeId, checkpointId: input.checkpointId, cause }),
+            ),
+        },
+        input,
       );
 
     const repositoryScopesIfReadable: CheckpointServiceV2Shape["repositoryScopesIfReadable"] =
@@ -1518,6 +1564,8 @@ export const layer: Layer.Layer<
       captureRepository,
       restore,
       undoOwnFiles,
+      isSaved,
+      restoreKeeping,
       deleteStaleRefs,
       discardRepositorySnapshots,
     } satisfies CheckpointServiceV2Shape);

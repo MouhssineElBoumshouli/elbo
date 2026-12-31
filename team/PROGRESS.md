@@ -1,3 +1,15 @@
+## 2026-12-31: Undo keeps what it was told to keep, and Share after Undo loses nothing
+
+Both bugs are in Beta 22 and earlier. They are fixed on `main`, not in a Beta yet.
+
+- **Files kept in an earlier undo.** In a chat with its own project copy, undoing far back also removed files an earlier "Revert and keep changes" had kept. They stay now, and the dialog says so. What the person changed right after that earlier undo stays too. A kept file that a later message deleted comes back when that message is undone.
+- **Share after Undo.** Undoing back past a teammate's shared work, then sharing, removed that work for everyone. The undo's quick path skipped the step that goes back to the older shared version; the old tests only used the slow path. The tests now go the way the app goes.
+- **When the branch stays on the newer shared version** (`team/share/followRewind.ts`): only when every file others changed or deleted since is still as they left it. This looks at the files, never at records of who did what, which can be missing. In doubt it goes back. The worst case is then files that read as unshared, or a clash.
+- **How the files stay.** The undo still puts the whole folder back in one step. Before that, `team/undo/keepFiles.ts` builds a version with the kept files in it; `keptEarlier.ts` decides which files those are. If a saved point is missing, files stay and are named instead of guessed at. A point missing altogether is found out before the agent forgets the messages.
+- **Going back comes first.** A kept file that is gone returns only if no file of the point to go back to needs its place (`inTarget` in `keptEarlier.ts`).
+- **How it was checked.** Neon reviewed every version and found a way to lose work in almost all of them, so each of those cases is a test now. The sharing rule was also run on 849 random team histories. The choice of files was run on 800,000 random ones with the final code, with edits by hand, half with Windows' rules for capitals. The undo itself was done in the running app on Linux. Not tried: the installed Windows app.
+- **Accepted:** Elbo can't tell an earlier undo that reverted files from one that kept them, so hand edits made right after it stay. A teammate's files that arrived between kept messages stay in the folder too. An undo never takes back what was already shared. A combining that was waiting starts again. On Windows and macOS, a file whose capitals an undone message changed can be named twice in the notice.
+
 ## 2026-12-31: The glass look, a third bug hunt, no questions on Full access
 
 - **Full access never asks.** The program guard asked even there. It now stops such a command once and tells the agent why; the same command a second time runs. Below Full access it still asks.

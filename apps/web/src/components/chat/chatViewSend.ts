@@ -273,7 +273,9 @@ export async function rewindToMessage(input: {
       toastManager.add({
         type: "warning",
         title: m(msg("Some files were left as they are")),
-        description: m(msg`You or another chat may have changed them too: ${{ files }}`),
+        description: m(
+          msg`You kept them in an earlier undo, or you or another chat changed them too: ${{ files }}`,
+        ),
       });
     }
     const records = message.context?.records ?? [];
