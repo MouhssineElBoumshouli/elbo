@@ -35,8 +35,8 @@ const chat = (mode: string) => {
 };
 
 describe("claudeProgramHooks", () => {
-  it("never asks the person on Full access: it tells the agent once, then lets it", async () => {
-    const run = chat("bypassPermissions");
+  it.each(["bypassPermissions", "plan"])("tells the agent once in %s, never asks", async (mode) => {
+    const run = chat(mode);
     expect(await run("kill 42")).toBe("deny");
     expect(await run("kill 43")).toBe("deny");
     expect(await run("kill 42")).toBeUndefined();

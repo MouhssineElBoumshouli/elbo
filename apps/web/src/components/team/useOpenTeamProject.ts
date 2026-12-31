@@ -7,7 +7,9 @@ import { useEffect } from "react";
 
 import { useHandleNewThread } from "~/hooks/useHandleNewThread";
 import { usePrimaryEnvironmentId } from "~/state/environments";
+import { useEnvironmentShellStatus } from "~/state/shell";
 import { useTeamFeed } from "~/state/teamFeed";
+import { isThreadRouteSnapshotAuthoritative } from "~/threadRoutes";
 
 import {
   type PullRequestListPreferences,
@@ -60,14 +62,20 @@ function rememberProject(project: OpenProject) {
 export function useHomeTeam() {
   const open = useOpenTeamProject().target;
   const isReal = useIsRealProject(open.environmentId, open.projectId);
-  const target = isReal ? open : (lastProject ?? open);
+  const wanted = isReal ? open : (lastProject ?? open);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- remembers the project on screen for pages that have none
   useEffect(() => {
-    if (isReal) rememberProject(target);
-  }, [isReal, target]);
+    if (isReal) rememberProject(wanted);
+  }, [isReal, wanted]);
   const primaryEnvironmentId = usePrimaryEnvironmentId();
-  const environmentId = target.environmentId ?? primaryEnvironmentId;
-  const project = useHomeProject(environmentId, target.projectId);
+  const environmentId = wanted.environmentId ?? primaryEnvironmentId;
+  const loaded = isThreadRouteSnapshotAuthoritative(useEnvironmentShellStatus(environmentId));
+  const wantedProject = useHomeProject(environmentId, wanted.projectId);
+  const anyProject = useHomeProject(environmentId, undefined);
+  // Removed or archived since: Today opens a project that is still there.
+  const gone = loaded && wantedProject === null && environmentId !== null;
+  const target: OpenProject = gone ? { environmentId } : wanted;
+  const project = gone ? anyProject : wantedProject;
   const team = findProjectTeam(useTeamFeed(environmentId), project?.id ?? null)?.team;
   return { target, projectTeam: team, isTeam: team?.solo === false };
 }

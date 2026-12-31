@@ -55,6 +55,17 @@ export function notePathInProject(note: TeamNote, pathPrefix: string): string | 
 /** An address on the whole computer: "C:/…", "~/…", "/home/…", "\\\\server\\…". */
 const FULL_ADDRESS = /^(?:[a-z]:|~\/|\/\/|\/(?:home|users|mnt|root|tmp|var|srv|opt)\/)/iu;
 
+/** The one spelling of an address: forward slashes, no `file://`, a WSL share as its Linux path. */
+function plainAddress(address: string): string {
+  return address
+    .replaceAll("\\", "/")
+    .replace(/^file:\/\/(?:\/(?=[a-z]:))?/iu, "")
+    .replace(/^\/\/wsl(?:\.localhost|\$)\/[^/]+/iu, "");
+}
+
+/** The home folder a project sits in, for `~/…`: "/home/sara", "C:/Users/Sara", "/root". */
+const HOME_FOLDER = /^(?:(?:[a-z]:)?\/(?:home|users)\/[^/]+|\/root)(?=\/)/iu;
+
 /**
  * A path typed or pasted on the page, relative to the project, as the team's root names it. Null
  * for one outside the project's folder: no chat there would ever match it.
@@ -64,12 +75,13 @@ export function projectPathToTeamPath(
   pathPrefix: string,
   projectFolder: string | null,
 ): string | null {
-  const typed = path
+  const folder = plainAddress(projectFolder ?? "").replace(/\/+$/u, "");
+  const home = HOME_FOLDER.exec(folder)?.[0] ?? "~";
+  const unquoted = path
     .trim()
     .replace(/^(["'`])(.*)\1$/u, "$2")
-    .trim()
-    .replaceAll("\\", "/");
-  const folder = (projectFolder ?? "").replaceAll("\\", "/").replace(/\/+$/u, "");
+    .trim();
+  const typed = plainAddress(unquoted).replace(/^~(?=\/)/u, () => home);
   const inside = folder !== "" && `${typed}/`.toLowerCase().startsWith(`${folder}/`.toLowerCase());
   if (!inside && FULL_ADDRESS.test(typed)) return null;
   const trimmed = (inside ? typed.slice(folder.length) : typed)

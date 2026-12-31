@@ -26,7 +26,7 @@ import {
   DialogTitle,
 } from "../../ui/dialog";
 import { toastManager } from "../../ui/toast";
-import { failureText, toastIfFailed } from "../failureToast";
+import { failureText } from "../failureToast";
 import { TEAM_SETUP_PATH } from "../rail/teamRail";
 
 export function MakeTeamProject(props: {
@@ -66,7 +66,6 @@ export function MakeTeamProject(props: {
     const result = await make({ environmentId, input: { projectId } });
     if (result._tag === "Failure") {
       setErrorText(failureText(result));
-      toastIfFailed("Could not make the team", result);
     } else {
       setOpen(false);
       toastManager.add({

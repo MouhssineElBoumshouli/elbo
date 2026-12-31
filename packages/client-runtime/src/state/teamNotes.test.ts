@@ -101,6 +101,21 @@ describe("note paths", () => {
     expect(at("/src/app.js", "/home/sara/shop")).toBe("src/app.js");
   });
 
+  it("knows the other ways to write the same address", () => {
+    const at = (typed: string, folder = "/home/sara/shop") =>
+      projectPathToTeamPath(typed, "", folder);
+    const share = "\\\\wsl.localhost\\Ubuntu\\home\\sara\\shop";
+    expect(at("~/shop/app.js")).toBe("app.js");
+    expect(at("~/other/app.js")).toBeNull();
+    expect(at("~/shop/app.js", "/srv/shop")).toBeNull();
+    expect(at("file:///home/sara/shop/app.js")).toBe("app.js");
+    expect(at("file:///C:/shop/app.js", "C:\\shop")).toBe("app.js");
+    expect(at("file:///home/sara/other.js")).toBeNull();
+    expect(at(`${share}\\app.js`)).toBe("app.js");
+    expect(at(`${share}\\app.js`, share)).toBe("app.js");
+    expect(at("/home/sara/shop/app.js", share)).toBe("app.js");
+  });
+
   it("marks only the file or folder a note sits on, open notes only", () => {
     const projectTeam = {
       team: team([

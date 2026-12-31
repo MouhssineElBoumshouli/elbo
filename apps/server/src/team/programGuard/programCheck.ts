@@ -34,8 +34,11 @@ const decision = (permissionDecision: "ask" | "deny", permissionDecisionReason: 
 
 /**
  * Full access means the person is never asked: the agent is told once instead, and the same
- * command goes through when it runs it again. Every other mode asks the person.
+ * command goes through when it runs it again. Plan mode hides which access the chat has, so it is
+ * told there too, and the usual permission flow decides the second time. Other modes ask.
  */
+const TELLS_THE_AGENT = new Set(["bypassPermissions", "plan"]);
+
 export const claudeProgramHooks = (
   threadId: ThreadId,
   run: <A>(effect: Effect.Effect<A>) => Promise<A>,
@@ -52,7 +55,7 @@ export const claudeProgramHooks = (
           if (told.delete(command)) return {};
           const reason = await run(installedCheck(threadId, command));
           if (reason === undefined) return {};
-          if (input.permission_mode !== "bypassPermissions") return decision("ask", reason);
+          if (!TELLS_THE_AGENT.has(input.permission_mode ?? "")) return decision("ask", reason);
           told.add(command);
           return decision("deny", `${reason} ${TOLD_ONCE}`);
         },

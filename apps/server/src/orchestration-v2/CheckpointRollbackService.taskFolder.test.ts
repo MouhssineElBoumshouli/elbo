@@ -919,6 +919,45 @@ it.live("an undo leaves what an earlier undo kept and what the person wrote sinc
 );
 
 // team-layer
+it.live(
+  "an undo leaves the person's own work when a queued message was removed before or after",
+  () =>
+    withThread({ projectIsRepository: true, inProjectFolder: true }, (thread) =>
+      Effect.gen(function* () {
+        const { path, folders, write, read } = thread;
+        const now = yield* DateTime.now;
+        const file = (name: string) => path.join(folders.shop, name);
+        const removedFromQueue = (ordinal: number) =>
+          thread.apply({
+            type: "run.created",
+            payload: makeRun(threadId, RunId.make(`run:rewind:${ordinal}`), now, {
+              ordinal,
+              providerInstanceId,
+              modelSelection,
+              status: "cancelled",
+              startedAt: null,
+              completedAt: now,
+            }),
+          });
+        yield* thread.turn(1, write(file("app.js"), "1"));
+        yield* removedFromQueue(2);
+        yield* write(file("homework.txt"), "by hand");
+        yield* thread.turn(3, write(file("third.js"), "3"));
+        yield* removedFromQueue(4);
+        yield* write(file("later.txt"), "by hand");
+
+        yield* thread.rewind(1, CommandId.make("command:undo"));
+        assert.deepEqual(
+          yield* Effect.forEach(["app.js", "homework.txt", "third.js", "later.txt"], (name) =>
+            read(file(name)),
+          ),
+          ["1", "by hand", null, "by hand"],
+        );
+      }),
+    ),
+);
+
+// team-layer
 it.live("in a chat's own copy, an undo leaves what an earlier undo kept", () =>
   withThread({ projectIsRepository: true }, (thread) =>
     Effect.gen(function* () {

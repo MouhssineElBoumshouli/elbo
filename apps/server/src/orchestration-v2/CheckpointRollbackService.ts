@@ -45,6 +45,7 @@ import { ProviderSessionManagerV2 } from "./ProviderSessionManager.ts";
 import { RuntimePolicyAboveCeilingError, RuntimePolicyV2 } from "./RuntimePolicy.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import { readFolderActivity, undoneWindow } from "../team/undo/folderActivity.ts"; // team-layer
+import { cancelledBeforeStart } from "./RestartBackgroundNote.ts"; // team-layer
 
 export const ROLLBACK_FAILED_MESSAGE =
   "The provider could not roll back this conversation. Try again; if it keeps failing, check the provider and server logs.";
@@ -427,12 +428,15 @@ export const layer: Layer.Layer<
         repositories.length === 0
           ? []
           : (yield* projections.getCheckpointContext(input.threadId)).checkpoints;
+      // team-layer: a message removed from the queue keeps its number but never touched a file, and
+      // no point was saved for it: counting it would undo what the person wrote around that time.
+      const undoneRuns = runsToRollback.filter((run) => !cancelledBeforeStart(run));
       // team-layer: files go back to when the first undone message was sent. Changes kept by an
       // earlier undo came after the target, so going back to the target would lose them.
       const filesOrdinal =
-        runsToRollback.length === 0
+        undoneRuns.length === 0
           ? targetOrdinal
-          : Math.min(...runsToRollback.map((run) => run.ordinal)) - 1;
+          : Math.min(...undoneRuns.map((run) => run.ordinal)) - 1;
       const filesCheckpoint =
         context.staleCheckpoints.find(
           (candidate) =>
@@ -531,29 +535,29 @@ export const layer: Layer.Layer<
               providerThreadTurns,
             });
       let leftFiles: ReadonlyArray<string> = [];
-      if (ownFilesOnly && runsToRollback.length > 0) {
-        const last = runsToRollback.reduce((a, b) => (a.ordinal > b.ordinal ? a : b));
+      if (ownFilesOnly && undoneRuns.length > 0) {
+        const last = undoneRuns.reduce((a, b) => (a.ordinal > b.ordinal ? a : b));
         const after = context.staleCheckpoints.find(
           (stale) =>
             stale.scopeId === scope.id &&
             stale.ordinalWithinScope === last.ordinal &&
             stale.status === "ready",
         );
-        const window = undoneWindow(checkpoint, runsToRollback);
+        const window = undoneWindow(checkpoint, undoneRuns);
         const activity = yield* readFolderActivity(
           { projections, projects, path },
           {
             thread: context.thread,
             cwd: scope.cwd,
             window,
-            runIds: runsToRollback.map((run) => run.id),
+            runIds: undoneRuns.map((run) => run.id),
           },
         );
         leftFiles = yield* checkpoints.undoOwnFiles({
           scope,
           before: checkpoint,
           after: after?.ref ?? null,
-          undone: runsToRollback.map((run) => run.ordinal),
+          undone: undoneRuns.map((run) => run.ordinal),
           endedAt: window.to,
           activity,
         });

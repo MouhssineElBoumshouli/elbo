@@ -15,10 +15,11 @@ const NOBODY = "nobody";
 const taskDraftKey = (teamId: TeamId, taskId?: TeamTaskId) =>
   taskId === undefined ? `task:${teamId}` : `task:${teamId}:${taskId}`;
 
-/** Text someone started writing for this task, or for a new one, and has not saved. */
+/** A change someone started for this task, or a new one's text, and has not saved. */
 export const hasTaskDraft = (teamId: TeamId, taskId?: TeamTaskId) => {
   const key = taskDraftKey(teamId, taskId);
-  return readKeptText(key) !== "" || readKeptText(`${key}:note`) !== "";
+  const kept = [key, `${key}:note`, ...(taskId === undefined ? [] : [`${key}:owner`])];
+  return kept.some((part) => readKeptText(part) !== "");
 };
 
 export function TaskForm(props: {
