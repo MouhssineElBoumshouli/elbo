@@ -1000,8 +1000,13 @@ describe("team toolkit", () => {
         changed: "Avatar upload.",
         files: [],
       });
-      yield* sara.sync(TEAM_ID);
-      yield* teams.sync(TEAM_ID);
+      // The jumps above can time out a background sync's Git call, which leaves one of these undone.
+      for (const service of [sara, teams]) {
+        const synced = yield* service
+          .sync(TEAM_ID)
+          .pipe(Effect.repeat({ until: (result) => result.confirmed, times: 5 }));
+        assert.isTrue(synced.confirmed);
+      }
 
       const status = inTeam(yield* call("team_status", {}));
       assert.deepEqual(status.handoffs, [
