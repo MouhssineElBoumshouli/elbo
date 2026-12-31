@@ -650,6 +650,7 @@ const SKILL_SOURCE_SYMBOL: Record<ProviderSkillSourceKind, string> = {
   app: "square.grid.2x2",
   repo: "folder",
   project: "folder",
+  team: "person.2",
   personal: "person.crop.circle",
   system: "gearshape",
   other: "cube",
