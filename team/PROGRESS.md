@@ -9,12 +9,12 @@
 - **"No project" chats** no longer turn Today into Team, offer a team skill, or say "type @".
 - **Smaller:** a project name with a slash, a plain word under "From a link", full addresses in notes, WSL links with four slashes, Stop left of Submit on a question, the Close button of the floating page on touch screens, the terminal's buttons on a phone.
 - **Tidied.** One `oneLine`, `timeOf`, `sameThread` and failure notice instead of several; dead code removed.
-- **Not fixed, known:** two "Changes" buttons and a cut line in the side-by-side comparison on a phone; "Project settings" of a "No project" chat; the Commit button has no key check.
+- **Not fixed, known:** two "Changes" buttons and a cut line in the side-by-side comparison on a phone; "Project settings" of a "No project" chat.
 
 ## 2026-12-30: Bug hunt with three other agents
 
 - **How.** Neon, Opus and Sonnet each used the running app alone, in their own test project and area, with pictures as proof (29 findings). Every finding was checked against the code before it was fixed. The owner's own app records were read too.
-- **Work that could be lost:** tasks stay when a project's folder moves; keys and passwords are caught before a project becomes a team project, also in saved versions GitHub does not have yet, not only on Share (the Commit button itself still does not look); an unsent task or note survives closing it; Escape on "Delete this chat's folder too?" stops the delete.
+- **Work that could be lost:** tasks stay when a project's folder moves; keys and passwords are caught before a project becomes a team project, also in saved versions GitHub does not have yet, not only on Share; the Commit button looks too, and saves and uploads nothing while a new file holds one; an unsent task or note survives closing it; Escape on "Delete this chat's folder too?" stops the delete.
 - **Chat.** Stop stays next to Send while you type (left of it, so a click meant for Send cannot stop the agent). Escape leaves the edit of a waiting message. Links to a WSL project's files open in Elbo instead of a dead tab. In a chat without a project, `@` no longer lists files of other such chats, and "Add project script" is gone. The side panel darkens the chat it covers in windows up to 980 px.
 - **Projects and profiles.** A full address typed after `~/` is taken as it is. One new chat no longer moves an existing project into the profile on screen. A second project of the same name gets a number.
 - **Settings.** A scheduled task shows what it may do and lets you change it; it always ran with full access and never said so. "Working section" is hidden while profiles are on, where it did nothing.

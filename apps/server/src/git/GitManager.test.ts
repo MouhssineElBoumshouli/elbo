@@ -2506,6 +2506,24 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
     }),
   );
 
+  // team-layer
+  it.effect("saves and uploads nothing while a new file holds passwords", () =>
+    Effect.gen(function* () {
+      const repoDir = yield* makeTempDir("t3code-git-manager-");
+      yield* initRepo(repoDir);
+      NodeFS.writeFileSync(NodePath.join(repoDir, ".env"), "KEY=1\n");
+      const head = (yield* runGit(repoDir, ["rev-parse", "HEAD"])).stdout;
+      const { manager } = yield* makeManager({});
+
+      const error = yield* runStackedAction(manager, { cwd: repoDir, action: "commit_push" }).pipe(
+        Effect.flip,
+      );
+
+      expect(error.message).toContain(".env may hold passwords or keys");
+      expect((yield* runGit(repoDir, ["rev-parse", "HEAD"])).stdout).toBe(head);
+    }),
+  );
+
   it.effect("stages the worktree once for a typed commit message", () =>
     Effect.gen(function* () {
       const repoDir = yield* makeTempDir("t3code-git-manager-");

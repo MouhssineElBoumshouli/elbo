@@ -83,6 +83,8 @@ import {
   limitCommandOutput,
   selectHistory,
 } from "@t3tools/provider-core/server/handoffBudget";
+import { secretsToCommit } from "../team/share/newSecrets.ts"; // team-layer
+import { commitHoldsSecrets } from "../team/share/shareWords.ts"; // team-layer
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import {
   conventionalCommitsTextGenerationPolicy,
@@ -5098,6 +5100,18 @@ export const make = Effect.gen(function* () {
             operation: "runStackedAction",
             cwd: input.cwd,
             detail: `${input.expectedBranch} is no longer checked out at ${input.cwd}. Nothing was changed.`,
+          });
+        }
+
+        // team-layer: before the AI reads the changes for a message, and before anything is saved.
+        const secrets = wantsCommit
+          ? yield* secretsToCommit(gitCore, input.cwd, input.filePaths)
+          : [];
+        if (secrets.length > 0) {
+          return yield* new GitManagerError({
+            operation: "runStackedAction",
+            cwd: input.cwd,
+            detail: commitHoldsSecrets(secrets),
           });
         }
 

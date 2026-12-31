@@ -12,7 +12,12 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as ServerConfig from "../../config.ts";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { commitAll, git as runGit, writeFile } from "../testing/gitRepo.ts";
-import { NOT_UPLOADED, secretsBeforeFirstVersion, secretsInVersions } from "./newSecrets.ts";
+import {
+  NOT_UPLOADED,
+  secretsBeforeFirstVersion,
+  secretsInVersions,
+  secretsToCommit,
+} from "./newSecrets.ts";
 
 // Put together here, so this file holds no key itself.
 const KEY = ["sk", "ant", "a".repeat(30)].join("-");
@@ -70,6 +75,21 @@ it.effect("before an upload, looks only at versions GitHub does not have", () =>
     writeFile(folder, ".env", "KEY=1\n");
     commitAll(folder, "Not uploaded yet");
     assert.deepEqual(yield* secretsInVersions(git, folder, NOT_UPLOADED), [".env"]);
+  }).pipe(Effect.scoped, Effect.provide(layer)),
+);
+
+it.effect("before a commit, names new secrets in the files picked and no old ones", () =>
+  Effect.gen(function* () {
+    const { folder, git } = yield* project;
+    writeFile(folder, ".env", "KEY=1\n");
+    assert.deepEqual(yield* secretsToCommit(git, folder, undefined), [".env"]);
+    commitAll(folder, "Saved long ago");
+    writeFile(folder, ".env", "KEY=2\n");
+    assert.deepEqual(yield* secretsToCommit(git, folder, undefined), []);
+    writeFile(folder, "app.js", `const key = "${KEY}";\n`);
+    writeFile(folder, "index.html", "<h1>New</h1>\n");
+    assert.deepEqual(yield* secretsToCommit(git, folder, undefined), ["app.js"]);
+    assert.deepEqual(yield* secretsToCommit(git, folder, ["index.html"]), []);
   }).pipe(Effect.scoped, Effect.provide(layer)),
 );
 

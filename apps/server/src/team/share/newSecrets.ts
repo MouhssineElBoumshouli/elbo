@@ -64,6 +64,22 @@ export const secretsBeforeFirstVersion = (
     return [...new Set([...secretFiles(files), ...(yield* keysInFolder(git, folder))])];
   });
 
+/** New secrets the Commit button would save: in the files picked, or in all of them. */
+export const secretsToCommit = (
+  git: GitVcsDriver.GitVcsDriver["Service"],
+  folder: string,
+  picked: ReadonlyArray<string> | undefined,
+) =>
+  secretsNow(git, { folder, base: "HEAD" }).pipe(
+    // Without a first version there is no HEAD to compare with.
+    Effect.catch(() => secretsBeforeFirstVersion(git, folder)),
+    Effect.map((found) =>
+      picked === undefined ? found : found.filter((path) => picked.includes(path)),
+    ),
+    // A folder that cannot be read says so itself when it is committed.
+    Effect.orElseSucceed((): ReadonlyArray<string> => []),
+  );
+
 /** The saved versions GitHub does not have yet; all of them when nothing was ever uploaded. */
 export const NOT_UPLOADED = ["HEAD", "--not", "--remotes=origin"];
 
