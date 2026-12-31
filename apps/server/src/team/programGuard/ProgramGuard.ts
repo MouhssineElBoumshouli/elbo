@@ -1,5 +1,5 @@
 /**
- * Asks the person before an agent closes a program its chat did not start.
+ * Holds a command that would close a program its chat did not start (`programCheck.ts` says how).
  *
  * An agent that tidied up after itself once closed the person's own app, which listened on the
  * same port. Claude's PreToolUse hook is the only place an adapter can hold a command in every
@@ -22,7 +22,7 @@ import * as ProcessRunner from "../../processRunner.ts";
 import { installProgramCheck, type ProgramCheck } from "./programCheck.ts";
 import { type Program, readStopTargets, strangersReason } from "./stopCommand.ts";
 
-/** A lookup that hangs must not hold the agent's command for long; the person is asked instead. */
+/** A lookup that hangs must not hold the agent's command for long; it counts as unclear. */
 const LOOKUP_TIMEOUT = "5 seconds";
 
 class ProcessTableError extends Schema.TaggedError<ProcessTableError>()("ProcessTableError", {}) {}

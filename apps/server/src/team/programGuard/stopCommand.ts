@@ -100,7 +100,7 @@ export function readStopTargets(command: string): StopTargets | undefined {
   return any || targets.unclear ? targets : undefined;
 }
 
-/** What the person is asked before the command runs; undefined when only this chat's programs stop. */
+/** What is wrong with running the command; undefined when only this chat's programs stop. */
 export function strangersReason(
   programs: ReadonlyArray<Program>,
   threadId: string,
