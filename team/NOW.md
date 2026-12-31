@@ -19,7 +19,7 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 
 - Newest Beta: `v1.0.1-nightly.20261231.22`, from `3d79f1e24ff`: no questions on Full access, the glass look, and the fixes of the 2026-12-30 and 2026-12-31 bug hunts (top entries of `PROGRESS.md`). Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
 - Since Beta 21: agents try the web pages they change and show a card (2026-12-29 entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
-- On `main`, not in Beta 22: undoing far back keeps files an earlier undo kept, and sharing after such an undo no longer removes a teammate's work (top entry of `PROGRESS.md`). The owner has not been asked yet whether to make Beta 23.
+- On `main`, not in Beta 22: undoing far back keeps files an earlier undo kept, and sharing after such an undo no longer removes a teammate's work (top entry of `PROGRESS.md`). "Team first run (Windows)" was red from Beta 19 to 22 because it waited for old words; with the new ones Beta 22 passes (2027-01-01). The owner has not been asked yet whether to make Beta 23.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order

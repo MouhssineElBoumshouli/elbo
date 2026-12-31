@@ -165,6 +165,7 @@ export function checkpointStoreTestLayer(
     diffCheckpoints: unused("CheckpointStore.diffCheckpoints"),
     listAuthoredPaths: () => Effect.succeed(null),
     undoOwnFiles: unused("CheckpointStore.undoOwnFiles"), // team-layer
+    keepFiles: unused("CheckpointStore.keepFiles"), // team-layer
     deleteCheckpointRefs: () => Effect.void,
     ...overrides,
   });
