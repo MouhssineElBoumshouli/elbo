@@ -1,0 +1,90 @@
+/*
+ * team-layer: Elbo's glass (Settings -> Appearance -> Glass surfaces, on by default, off when the
+ * system asks for less transparency). The window is one sheet over the backdrop layer: rail and
+ * sidebar are tinted glass, the chat is clear, menus and dialogs use upstream's glass utilities.
+ * Upstream's "Glass opacity" setting drives every tint here through --glass-opacity.
+ */
+html[data-elbo-glass="on"] body {
+  --glass-blur: 22px;
+  --glass-saturation: 1.5;
+  --elbo-glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.75), inset 0 0 0 1px rgb(15 20 40 / 0.09);
+}
+
+html.dark[data-elbo-glass="on"] body {
+  --elbo-glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+/* !important: appInit.tsx writes the setting inline on <html>. */
+html:not([data-elbo-glass="on"]) {
+  --glass-opacity: 100% !important;
+  --glass-backdrop-filter: none;
+  --elbo-glass-edge: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+
+/* The three panes. The tint sits on ::before: a blur on the pane itself would pin every `fixed`
+   child to it and keep glass inside it from seeing the backdrop. */
+html[data-elbo-glass="on"]:not([data-window-material])
+  :is(
+    [data-team-rail],
+    [data-app-sidebar] [data-slot="sidebar-inner"],
+    [data-preview-panel-mode="inline"][data-workspace-area]
+  ) {
+  background-color: transparent;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: color-mix(
+      in srgb,
+      var(--sidebar) calc(var(--glass-opacity) * 0.72),
+      transparent
+    );
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  }
+}
+
+/* The Settings window is one pane; its own menu column only shades it. */
+html[data-elbo-glass="on"] [data-slot="dialog-popup"] nav.bg-sidebar {
+  background-color: color-mix(in srgb, var(--sidebar) 45%, transparent);
+}
+
+/* The backdrop shows through the page itself, with or without glass. */
+html:not([data-window-material])
+  :is(
+    [data-slot="sidebar-wrapper"],
+    main[data-slot="sidebar-inset"],
+    main[data-slot="sidebar-inset"] > div,
+    [data-chat-header],
+    [data-workspace-area="conversation"]
+  ) {
+  background-color: transparent;
+}
+
+/* Messages fade out before the see-through message box. The scrollbar keeps its own lane, as in
+   upstream's topbar-scroll-fade, whose top fade this has to repeat. */
+.messages-timeline-scroll {
+  --elbo-top-fade: 0px;
+  --elbo-end: calc(100% - var(--elbo-composer-height, 0px));
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      black var(--elbo-top-fade),
+      black var(--elbo-end),
+      transparent calc(var(--elbo-end) + 1.5rem)
+    ),
+    linear-gradient(black, black);
+  mask-position: left, right;
+  mask-repeat: no-repeat;
+  mask-size:
+    calc(100% - var(--app-scrollbar-width)) 100%,
+    var(--app-scrollbar-width) 100%;
+}
+
+.messages-timeline-scroll.topbar-scroll-fade {
+  --elbo-top-fade: var(--workspace-titlebar-scroll-fade-height);
+}

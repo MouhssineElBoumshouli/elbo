@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vite-plus/test";
-import { render } from "../../../../test/render";
+import { render } from "../../../../../test/render";
 import { ElboBackdropCanvas } from "./ElboBackdropCanvas";
-import { setElboBackdrop, setElboBackdropAnimate } from "./backdropStyle";
+import { setElboBackdrop, setElboBackdropAnimate } from "../backdropStyle";
 
 function readAlphaFingerprint(canvas: HTMLCanvasElement): {
   visible: number;
@@ -28,7 +28,7 @@ it("paints visible pixels and smoothly animates for both Pixel Sharks and ASCII 
     setElboBackdrop(mode);
     await using screen = await render(
       <div style={{ position: "relative", width: 420, height: 240 }}>
-        <ElboBackdropCanvas isHero />
+        <ElboBackdropCanvas compact={false} />
       </div>,
     );
     const canvas = screen.container.querySelector("canvas");

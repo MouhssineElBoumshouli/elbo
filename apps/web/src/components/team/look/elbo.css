@@ -6,7 +6,9 @@
  * every theme. No backdrop blur and nothing that repaints while idle; glass is the OS's material.
  */
 
-@import "./navy.css";
+@import "./backdrop.css";
+@import "./glass.css";
+@import "./composer.css";
 
 /* Figtree, bundled so it works offline (SIL Open Font License, fonts/Figtree-OFL.txt). */
 @font-face {
@@ -69,11 +71,6 @@ html[data-theme-id="elbo"] :is(.text-primary, .hover\:text-primary:hover) {
 .dark [data-elbo-icon] > img {
   width: 88%;
   height: 88%;
-}
-
-/* The chat ends above the message box: nothing scrolls under or below it. */
-html[data-theme-id="elbo"] [data-chat-composer-overlay="true"]:not([data-chat-composer-hero]) {
-  background-color: var(--background);
 }
 
 /* Upstream's hard-coded sky, teal and indigo status colors, marked `team-*` where they are used. */
@@ -207,51 +204,6 @@ html[data-window-material] [data-app-sidebar] .surface-grain {
     overflow: hidden;
     border-radius: 0;
     border-inline-start: 1px solid var(--border);
-    box-shadow: none;
-  }
-
-  /* Opt-in Map background restores floating inset panels. */
-  html[data-theme-id="elbo"]:not([data-window-material]):is(
-      .dark[data-team-map-dark="on"],
-      :not(.dark)[data-team-map-light="on"]
-    )
-    [data-slot="sidebar-wrapper"][data-team-rail-room]
-    > main[data-slot="sidebar-inset"] {
-    height: calc(100dvh - 1rem);
-    margin: 0.5rem 0.5rem 0.5rem 0;
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.22);
-  }
-
-  /* Buttons pinned to the window's top follow the panel in, so they stay level with its header. */
-  html:not(.wco)[data-theme-id="elbo"]:not([data-window-material]):is(
-      .dark[data-team-map-dark="on"],
-      :not(.dark)[data-team-map-light="on"]
-    )
-    [data-slot="sidebar-wrapper"][data-team-rail-room]
-    :is([data-workspace-titlebar-controls], [data-sidebar-control]) {
-    margin-top: 0.5rem;
-  }
-
-  html.wco[data-theme-id="elbo"]:not([data-window-material]):is(
-      .dark[data-team-map-dark="on"],
-      :not(.dark)[data-team-map-light="on"]
-    )
-    [data-slot="sidebar-wrapper"][data-team-rail-room]
-    > main[data-slot="sidebar-inset"] {
-    height: calc(100dvh - 0.5rem);
-    margin-top: 0;
-    margin-right: 0;
-    border-top-width: 0;
-    border-right-width: 0;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-
-  html.dark[data-theme-id="elbo"]
-    [data-slot="sidebar-wrapper"][data-team-rail-room]
-    > main[data-slot="sidebar-inset"] {
     box-shadow: none;
   }
 }

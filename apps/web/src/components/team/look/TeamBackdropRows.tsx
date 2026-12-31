@@ -1,10 +1,8 @@
-// team-layer: Settings -> Appearance -> Workspace backdrop & Frosted surfaces.
-// Lets users pick Clean Studio (default), Pixel Sharks, ASCII Drift, or World Map, plus
-// glossy frosted glass surfaces and live motion controls with an interactive preview.
+// team-layer: Settings -> Appearance: what shows behind the window, whether it moves, and glass.
 import { useGT } from "gt-react";
 import { SettingsRow } from "../../settings/settingsLayout";
 import { Switch } from "../../ui/switch";
-import { ElboBackdropCanvas } from "./ElboBackdropCanvas";
+import { ElboBackdrop } from "./backdrop/ElboBackdrop";
 import {
   type ElboBackdropMode,
   setElboBackdrop,
@@ -16,7 +14,7 @@ import {
 } from "./backdropStyle";
 import { setTeamGlass, useTeamGlassShown } from "./windowGlass";
 
-export function TeamMapRow() {
+export function TeamBackdropRows() {
   const gt = useGT();
   const backdrop = useElboBackdrop();
   const frosted = useElboFrosted();
@@ -34,21 +32,22 @@ export function TeamMapRow() {
   return (
     <>
       <SettingsRow
+        id="workspace-backdrop"
         title={gt`Workspace backdrop`}
         description={
           glassShown ? (
             <>
-              {gt`Not shown while Glass is on.`}{" "}
+              {gt`Not shown while the see-through window is on.`}{" "}
               <button
                 type="button"
                 className="cursor-pointer font-medium text-primary underline underline-offset-2"
                 onClick={() => setTeamGlass(false)}
               >
-                {gt`Turn off Glass`}
+                {gt`Turn it off`}
               </button>
             </>
           ) : (
-            gt`Choose a clean studio canvas or a lightweight animated backdrop (Pixel Sharks, ASCII Drift, or World Map). Pauses automatically when hidden.`
+            gt`What shows behind the whole window. Pixel Sharks and ASCII Drift move, and pause while the window is hidden.`
           )
         }
         control={
@@ -81,37 +80,17 @@ export function TeamMapRow() {
         }
       />
       {!glassShown ? (
-        <div
-          aria-hidden="true"
-          data-elbo-backdrop-preview={backdrop}
-          className="relative mx-3 mb-2 flex h-36 items-center justify-center overflow-hidden rounded-xl border border-border bg-background"
-        >
-          <ElboBackdropCanvas isHero compact modeOverride={backdrop} />
-          <div
-            data-elbo-preview-composer=""
-            className={
-              frosted
-                ? "relative z-10 flex w-64 max-w-[85%] flex-col gap-1.5 rounded-xl border border-border/80 bg-card/70 px-3.5 py-2.5 shadow-sm backdrop-blur-md"
-                : "relative z-10 flex w-64 max-w-[85%] flex-col gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2.5 shadow-sm"
-            }
-          >
-            <span className="text-xs font-medium text-foreground">{gt`What's on your mind?`}</span>
-            <span className="text-2xs text-muted-foreground">
-              {backdrop === "pixel-koi"
-                ? gt`Pixel Sharks backdrop active`
-                : backdrop === "ascii-drift"
-                  ? gt`ASCII Drift backdrop active`
-                  : backdrop === "world-map"
-                    ? gt`World Map backdrop active`
-                    : gt`Clean studio canvas`}
-            </span>
-          </div>
+        <div className="relative isolate mx-3 mb-2 flex h-36 items-center justify-center overflow-hidden rounded-xl border border-border">
+          <ElboBackdrop compact />
+          <span className="surface-glass w-64 max-w-[85%] rounded-full border border-border px-4 py-2 text-xs text-muted-foreground">
+            {gt`What's on your mind?`}
+          </span>
         </div>
       ) : null}
       {hasAnimatedCanvas && !glassShown ? (
         <SettingsRow
           title={gt`Animate backdrop`}
-          description={gt`Keep Pixel Sharks and ASCII Drift smoothly animated even if your OS disables system animations.`}
+          description={gt`Pixel Sharks and ASCII Drift move, even when Windows' own animations are off.`}
           control={
             <Switch
               checked={animate}
@@ -122,13 +101,14 @@ export function TeamMapRow() {
         />
       ) : null}
       <SettingsRow
-        title={gt`Frosted surfaces`}
-        description={gt`Adds subtle translucent blur and glass highlights to the composer, model picker, and floating menus.`}
+        id="setting-glass"
+        title={gt`Glass`}
+        description={gt`See-through sidebar, message box, menus and dialogs, with the backdrop blurred behind them. Off makes them solid.`}
         control={
           <Switch
             checked={frosted}
             onCheckedChange={(checked) => setElboFrosted(checked)}
-            aria-label={gt`Frosted surfaces`}
+            aria-label={gt`Glass`}
           />
         }
       />

@@ -1,0 +1,82 @@
+/*
+ * team-layer: what sits behind the whole window (backdrop/ElboBackdrop.tsx): soft light in the
+ * theme's own color for the glass to pick up, then the sharks, the ASCII drift or the world map.
+ * Windows' own glass shows the desktop instead, so there the layer steps aside.
+ */
+[data-slot="sidebar-wrapper"] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-elbo-backdrop-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--background);
+}
+
+html[data-window-material] [data-elbo-backdrop-layer] {
+  display: none;
+}
+
+html {
+  --elbo-light: 0.84;
+  --elbo-light-strength: 58%;
+}
+
+html.dark {
+  --elbo-light: 0.46;
+  --elbo-light-strength: 52%;
+}
+
+html[data-elbo-glass="on"] [data-elbo-backdrop-layer] {
+  background-color: color-mix(in oklab, var(--primary) 3%, var(--background));
+  --near: oklch(from var(--primary) var(--elbo-light) min(c, 0.11) h);
+  --far: oklch(from var(--primary) var(--elbo-light) min(c, 0.1) calc(h + 40));
+  --low: oklch(from var(--primary) var(--elbo-light) min(c, 0.09) calc(h - 65));
+  background-image:
+    radial-gradient(
+      62% 60% at 6% 0%,
+      color-mix(in srgb, var(--near) var(--elbo-light-strength), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      48% 56% at 102% 24%,
+      color-mix(in srgb, var(--far) var(--elbo-light-strength), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      64% 48% at 66% 108%,
+      color-mix(in srgb, var(--low) var(--elbo-light-strength), transparent),
+      transparent 72%
+    );
+}
+
+/* A still image at a fixed size, so a 2x screen copies it unscaled; quieter in the middle, where
+   the chat's text runs, and gone behind the title bar. */
+html[data-elbo-backdrop="world-map"] [data-elbo-backdrop-layer]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./map-light.webp") center / 1920px 1040px no-repeat;
+  mask-image:
+    radial-gradient(ellipse 46% 70% at 58% 50%, rgb(0 0 0 / 0.28) 55%, black),
+    linear-gradient(transparent 44px, black 120px);
+  mask-composite: intersect;
+}
+
+html.dark[data-elbo-backdrop="world-map"] [data-elbo-backdrop-layer]::before {
+  background-image: url("./map-dark.webp");
+}
+
+/* Everywhere but on a new chat there is text to read over it. */
+[data-elbo-backdrop-layer] > canvas,
+[data-elbo-backdrop-layer]::before {
+  transition: opacity 600ms ease-out;
+}
+
+[data-elbo-backdrop-layer="quiet"] > canvas,
+[data-elbo-backdrop-layer="quiet"]::before {
+  opacity: 0.5;
+}

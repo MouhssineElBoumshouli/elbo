@@ -45,7 +45,7 @@ import { startElboThemeAdoption } from "./components/team/look/teamLook"; // tea
 import { startElboMathDefault } from "./components/team/look/mathDefault"; // team-layer
 import { startTeamNotifyDefault } from "./components/team/notify/teamNotify"; // team-layer
 import { startTeamWindowGlass } from "./components/team/look/windowGlass"; // team-layer
-import { startTeamMapBackground } from "./components/team/look/mapBackground"; // team-layer
+import { startElboBackdrop } from "./components/team/look/backdropStyle"; // team-layer
 import { startEnvironmentThemeRepaint } from "./hooks/useEnvironmentTheme";
 import { startThemeBackground } from "./themeBackground";
 import { readLocalStorageValue, subscribeLocalStorageKey } from "./hooks/useLocalStorage";
@@ -333,7 +333,7 @@ export function startAppServices(): AppRouter {
   void startElboMathDefault(); // team-layer
   void startTeamNotifyDefault(); // team-layer: "needs you" notifications on
   startTeamWindowGlass(); // team-layer
-  startTeamMapBackground(); // team-layer
+  startElboBackdrop(); // team-layer
   startDefaultThemeAdoption();
   startModelPreferencesMigration();
   startGitHubStarPromptSync();

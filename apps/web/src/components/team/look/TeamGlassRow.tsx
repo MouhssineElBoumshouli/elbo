@@ -1,4 +1,4 @@
-// team-layer: Settings → Appearance → Glass (Windows 11) and its style; hidden where glass isn't
+// team-layer: Settings → Appearance → See-through window (Windows 11) and its style; hidden where glass isn't
 // offered.
 import { SettingsRow } from "../../settings/settingsLayout";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../../ui/select";
@@ -23,17 +23,19 @@ export function TeamGlassRow() {
   return (
     <>
       <SettingsRow
-        title="Glass (Windows 11)"
+        title="See-through window (Windows 11)"
         description={
           on && reduced
             ? "Windows' transparency effects are off, so the window stays solid. Turn them on in Windows Settings → Personalization → Colors."
-            : "Windows draws a see-through background behind the sidebar. The chat stays solid, and so does the window when it isn't in front. Hides the map background. This device only."
+            : "Windows draws a see-through background behind the sidebar. The chat stays solid, and so does the window when it isn't in front. Hides the backdrop. This device only."
         }
-        control={<Switch checked={on} onCheckedChange={setTeamGlass} aria-label="Glass" />}
+        control={
+          <Switch checked={on} onCheckedChange={setTeamGlass} aria-label="See-through window" />
+        }
       />
       {on ? (
         <SettingsRow
-          title="Glass style"
+          title="Window style"
           description="Frosted blurs whatever is behind the window. Subtle only tints with your desktop picture."
           control={
             <div className="w-full sm:w-44">
@@ -41,7 +43,7 @@ export function TeamGlassRow() {
                 value={style}
                 onValueChange={(value) => setTeamGlassFrosted(value === "frosted")}
               >
-                <SelectTrigger size="sm" className="w-full min-w-0" aria-label="Glass style">
+                <SelectTrigger size="sm" className="w-full min-w-0" aria-label="Window style">
                   <SelectValue>{STYLE_LABELS[style]}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>

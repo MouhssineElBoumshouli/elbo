@@ -44,6 +44,7 @@ import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import ThreadSidebar from "./Sidebar";
+import { ElboBackdrop } from "./team/look/backdrop/ElboBackdrop"; // team-layer
 import { TeamRail } from "./team/rail/TeamRail"; // team-layer
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
@@ -491,6 +492,7 @@ export function AppSidebarLayout({
         storageKey="chat_thread_sidebar_open"
         style={sidebarProviderStyle}
       >
+        <ElboBackdrop /> {/* team-layer */}
         {showSidebar ? <TeamRail /> : null /* team-layer: the left rail, before the sidebar */}
         {showSidebar ? (
           <>

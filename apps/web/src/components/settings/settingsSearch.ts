@@ -389,10 +389,24 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/appearance",
     searchTerms: [msg("colors borders interface")],
   },
+  // team-layer
+  {
+    id: "workspace-backdrop",
+    title: msg("Workspace backdrop"),
+    to: "/settings/appearance",
+    searchTerms: [msg("background wallpaper pixel sharks ascii drift world map animate")],
+  },
+  {
+    id: "setting-glass",
+    title: msg("Glass"),
+    to: "/settings/appearance",
+    searchTerms: [msg("blur frosted transparent transparency solid sidebar")],
+  },
+  // end team-layer
   {
     // Prefixed because the slider control already owns the `glass-opacity` id.
     id: "setting-glass-opacity",
-    title: msg("Menu opacity"), // team-layer: was msg("Glass opacity"), next to Elbo's Glass (Windows 11)
+    title: msg("Menu opacity"), // team-layer: was msg("Glass opacity"), next to Elbo's Glass
     to: "/settings/appearance",
     searchTerms: [msg("glass transparent transparency solid menus dialogs composer")],
   },

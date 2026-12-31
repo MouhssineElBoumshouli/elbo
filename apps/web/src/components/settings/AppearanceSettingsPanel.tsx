@@ -28,8 +28,8 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../
 import { Switch } from "../ui/switch";
 import { ThemeLibrary } from "./ThemeSettings";
 import { ProfilesSettingsRow } from "../team/profiles/ProfilesSettingsRow"; // team-layer
-import { TeamGlassRow } from "../team/look/TeamGlassRow"; // team-layer: Glass (Windows 11) row
-import { TeamMapRow } from "../team/look/TeamMapRow"; // team-layer: Map background row
+import { TeamGlassRow } from "../team/look/TeamGlassRow"; // team-layer
+import { TeamBackdropRows } from "../team/look/TeamBackdropRows"; // team-layer
 import {
   SettingResetButton,
   SettingsPageContainer,
@@ -181,7 +181,7 @@ export function AppearanceSettingsPanel() {
       <SettingsSection id="appearance-interface" title={gt`Interface`}>
         <ProfilesSettingsRow /> {/* team-layer */}
         <TeamGlassRow />
-        <TeamMapRow /> {/* team-layer */}
+        <TeamBackdropRows /> {/* team-layer */}
         <SettingsRow
           {...searchableSetting("setting-appearance-contrast")}
           description={gt`Adjust the contrast of colors and borders across the interface.`}

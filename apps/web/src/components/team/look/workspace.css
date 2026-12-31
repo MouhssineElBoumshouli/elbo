@@ -11,18 +11,16 @@ html[data-theme-id="elbo"] {
   --elbo-accent-ring: color-mix(in srgb, var(--primary) 28%, transparent);
   --elbo-hairline: var(--border);
   --elbo-hairline-strong: color-mix(in srgb, var(--foreground) 16%, transparent);
-  --elbo-surface-subtle: color-mix(in srgb, var(--foreground) 3%, var(--background));
+  --elbo-surface-subtle: color-mix(in srgb, var(--foreground) 3%, transparent);
   --elbo-surface-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
   --elbo-surface-active: color-mix(in srgb, var(--foreground) 8%, transparent);
-  --elbo-composer-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.08);
   --elbo-card-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
 
   &[class~="dark"] {
     --elbo-hairline-strong: color-mix(in srgb, var(--foreground) 15%, transparent);
-    --elbo-surface-subtle: color-mix(in srgb, var(--foreground) 3.5%, var(--background));
+    --elbo-surface-subtle: color-mix(in srgb, var(--foreground) 4%, transparent);
     --elbo-surface-hover: color-mix(in srgb, var(--foreground) 6%, transparent);
     --elbo-surface-active: color-mix(in srgb, var(--foreground) 9%, transparent);
-    --elbo-composer-shadow: 0 2px 6px rgb(0 0 0 / 0.28), 0 16px 32px -16px rgb(0 0 0 / 0.45);
     --elbo-card-shadow: 0 1px 2px rgb(0 0 0 / 0.22);
   }
 
@@ -84,9 +82,10 @@ html[data-theme-id="elbo"] {
 
   /* Chat timeline: clean editorial measure, crisp code frames, calm user bubbles */
   [data-user-message-bubble] {
-    border-radius: 12px;
-    background-color: var(--secondary);
-    box-shadow: inset 0 0 0 1px var(--elbo-hairline);
+    border-radius: 1rem;
+    /* No blur here: the fading message list is its own layer, so there is nothing to blur. */
+    background-color: color-mix(in srgb, var(--secondary) var(--glass-opacity), transparent);
+    box-shadow: var(--elbo-glass-edge);
   }
   [data-message-role="assistant"] {
     text-wrap: pretty;
@@ -116,25 +115,6 @@ html[data-theme-id="elbo"] {
     border-radius: var(--elbo-r-md);
     background-color: var(--elbo-surface-subtle);
     border-color: var(--elbo-hairline);
-  }
-
-  /* Composer: grounded elevated studio surface with restrained focus precision */
-  [data-chat-composer-surface="true"] {
-    border-radius: var(--elbo-r-lg);
-    background-color: var(--card);
-    box-shadow:
-      var(--elbo-composer-shadow),
-      0 0 0 1px var(--elbo-hairline-strong);
-  }
-  [data-chat-composer-surface="true"]:focus-within {
-    box-shadow:
-      var(--elbo-composer-shadow),
-      0 0 0 1px var(--elbo-accent),
-      0 0 0 3px var(--elbo-accent-ring);
-  }
-  [data-chat-composer-footer="true"] {
-    border-top: 1px solid var(--elbo-hairline);
-    padding-top: 6px;
   }
 
   /* Settings */
@@ -182,8 +162,7 @@ html[data-theme-id="elbo"] {
       [data-settings-section],
       [data-elbo-inbox-item],
       [data-elbo-steer-button],
-      [data-elbo-quota-card],
-      [data-chat-composer-surface="true"]
+      [data-elbo-quota-card]
     ) {
       transition:
         background-color 140ms cubic-bezier(0.2, 0, 0, 1),
@@ -192,60 +171,4 @@ html[data-theme-id="elbo"] {
         box-shadow 140ms cubic-bezier(0.2, 0, 0, 1);
     }
   }
-}
-
-/*
- * Opt-in glossy frosted surfaces & living backdrop rules apply across ALL themes
- * (not only html[data-theme-id="elbo"]), and override elbo.css's opaque composer footer mask.
- */
-html[data-elbo-frosted="on"] [data-chat-composer-surface="true"] {
-  background-color: color-mix(in srgb, var(--card) 70%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    0 2px 10px rgb(0 0 0 / 0.08),
-    0 0 0 1px color-mix(in srgb, var(--foreground) 14%, transparent);
-}
-
-html.dark[data-elbo-frosted="on"] [data-chat-composer-surface="true"] {
-  background-color: color-mix(in srgb, var(--card) 62%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 4px 18px rgb(0 0 0 / 0.36),
-    0 0 0 1px color-mix(in srgb, var(--foreground) 16%, transparent);
-}
-
-html[data-elbo-frosted="on"]
-  :is([data-model-picker-content="true"], .dropdown-glass, .surface-glass) {
-  background-color: color-mix(in srgb, var(--popover) 76%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
-  backdrop-filter: blur(18px) saturate(155%);
-}
-
-html[data-elbo-backdrop="pixel-koi"] [data-chat-composer-overlay="true"],
-html[data-elbo-backdrop="ascii-drift"] [data-chat-composer-overlay="true"] {
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--background) 78%, transparent) 0%,
-    color-mix(in srgb, var(--background) 28%, transparent) 65%,
-    transparent 100%
-  ) !important;
-}
-
-html[data-elbo-backdrop="pixel-koi"]
-  [data-chat-composer-overlay="true"][data-chat-composer-hero="true"],
-html[data-elbo-backdrop="ascii-drift"]
-  [data-chat-composer-overlay="true"][data-chat-composer-hero="true"] {
-  background: transparent !important;
-}
-
-html[data-elbo-backdrop="pixel-koi"]
-  [data-workspace-area="conversation"]
-  > :not([data-elbo-backdrop-canvas]),
-html[data-elbo-backdrop="ascii-drift"]
-  [data-workspace-area="conversation"]
-  > :not([data-elbo-backdrop-canvas]) {
-  position: relative;
-  z-index: 1;
 }
