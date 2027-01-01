@@ -17,14 +17,13 @@ Stop signal: shared work keeps breaking unnoticed, or people avoid Share.
 
 ## State
 
-- Newest Beta: `v1.0.1-nightly.20261231.22`, from `3d79f1e24ff`: no questions on Full access, the glass look, and the fixes of the 2026-12-30 and 2026-12-31 bug hunts (top entries of `PROGRESS.md`). Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
+- Newest Beta: `v1.0.1-nightly.20270101.23`, from `8254caa7378`: Undo keeps what an earlier undo kept, and Share after Undo no longer removes a teammate's work (top entry of `PROGRESS.md`). "Team first run (Windows)" passed on it. Beta 22 brought no questions on Full access, the glass look and the fixes of two bug hunts. Not yet confirmed by the owner in the installed app; neither are Beta 20's three fixes.
 - Since Beta 21: agents try the web pages they change and show a card (2026-12-29 entry of `PROGRESS.md`). Next there: make slides cheaper to check, then documents and phone apps; the same program protection for the other AIs.
-- On `main`, not in Beta 22: undoing far back keeps files an earlier undo kept, and sharing after such an undo no longer removes a teammate's work (top entry of `PROGRESS.md`). "Team first run (Windows)" was red from Beta 19 to 22 because it waited for old words; with the new ones Beta 22 passes (2027-01-01). The owner has not been asked yet whether to make Beta 23.
 - The friends' test page exists: https://claude.ai/artifact/JxrRU2kQkVikgVygmHhSVg (private until the owner shares it). Its results come back as pasted text.
 
 ## Next, in this order
 
-1. The owner updates to Beta 22, checks the three fixes from Beta 20 and the new card, uses it alone for a few minutes, then does the friends' test. Fix what it finds.
+1. The owner updates to Beta 23, checks the three fixes from Beta 20 and the new card, uses it alone for a few minutes, then does the friends' test. Fix what it finds.
 2. After 2 to 3 days of use without losing work: one more Beta, which could become the first stable version.
 3. Test Share on a bigger real project, also with a weaker AI. If it passes, remove the "someone is on this file" card.
 4. Build the handover ("give my part to a teammate").

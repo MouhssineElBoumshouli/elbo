@@ -1,6 +1,6 @@
 ## 2026-12-31: Undo keeps what it was told to keep, and Share after Undo loses nothing
 
-Both bugs are in Beta 22 and earlier. They are fixed on `main`, not in a Beta yet.
+Both bugs are in Beta 22 and earlier. They are fixed in Beta 23.
 
 - **Files kept in an earlier undo.** In a chat with its own project copy, undoing far back also removed files an earlier "Revert and keep changes" had kept. They stay now, and the dialog says so. What the person changed right after that earlier undo stays too. A kept file that a later message deleted comes back when that message is undone.
 - **Share after Undo.** Undoing back past a teammate's shared work, then sharing, removed that work for everyone. The undo's quick path skipped the step that goes back to the older shared version; the old tests only used the slow path. The tests now go the way the app goes.
